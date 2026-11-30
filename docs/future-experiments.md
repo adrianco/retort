@@ -575,7 +575,7 @@ invest in the solver dependency, master.db merge, and first-class docs.
 <!-- SCAN-HEARTBEAT: the daily scan rewrites the next line on EVERY run, including
      days it finds nothing. Do not hand-edit it. If the date is more than ~2 days
      stale, the scan is not running — see "when the heartbeat goes stale" below. -->
-**Daily scan last completed: 2026-11-29** (scanning for new coding models: 64GB-fittable open weights, and frontier cloud models/versions)
+**Daily scan last completed: 2026-11-30** (scanning for new coding models: 64GB-fittable open weights, and frontier cloud models/versions)
 
 - 2026-09-08 — **GPT-6 Astra (OpenAI) — `gpt-6-astra`** — *the "new codex model"; added by hand
   because the daily scan's scope was open-weights-only until today (widened the same day, see the
@@ -2192,6 +2192,35 @@ survives the toggle, restart the Claude desktop app, which clears the in-memory 
   [IDS lab write-up](https://ids-lab-asia.github.io/blog/2026/post-iquest-coder),
   [Transformers 5.23.0](https://freedom.tech/posts/2026-11-13-hugging-face-transformers-5-23-0/),
   [The New Stack](https://thenewstack.io/cognition-swe21-coding-model/).
+- 2026-11-30 — **DaisyRose-27B (RadixArk) — `RadixArk/DaisyRose-27B`** — *published **2026-11-18**; missed by the
+  scans in between. An RL-only post-train of the already-listed **Qwen3.8-27B** on ~1,200 long-horizon agent tasks
+  (sessions up to 1M tokens, >100 tool calls each), with no SFT or distillation.* **Apache 2.0.** It keeps the base's
+  architecture, tokenizer, chat template and **262,144 context**, and the card calls it "a drop-in replacement for
+  Qwen3.8-27B": 27.8B total (0.46B vision encoder, 0.42B MTP head), Gated DeltaNet 3:1 hybrid. **~17–19 GB at 4-bit
+  → fits 64GB with enormous headroom.** Vendor-reported against its own base: **Terminal-Bench 4.1 12.0 vs 5.6**,
+  Terminal-Bench 2.1 75.5 vs 73.0, DeepSWE v1.1 46.2 vs 42.2, SWE-bench Pro v2 94.7 vs 91.3, IFBench 82.4 vs 79.5.
+  Tool calls use **`--tool-call-parser qwen3_coder`** with the `qwen3` reasoning parser, which is our parser family.
+  **Serving:** first-party BF16 / FP8 / NVFP4 (NVFP4 is CUDA-only), and the card links a GGUF plus a matched
+  **`RadixArk/Qwen3.8-27B-DSpark`** speculative draft. No MLX build was found. Because the arch is unchanged, the
+  Qwen3.8-27B gates are the only ones: Gated DeltaNet needs a recent llama.cpp, an `mlx_lm` convert should be
+  routine, and you should smoke-test a real `<tool_call>` through Hermes on the specific quant. **Record per
+  CLAUDE.md:** thinking is **on by default**. Recommended sampling is **temperature 1.0 / top_p 0.95 / top_k 20 /
+  min_p 0**, which is the temp-1.0 trap, so set, verify and record it. The card also says to send `reasoning_content`
+  back each turn, which the hermes-adapted entry above found can exhaust a 131K window. **Why it earns a slot:** it is
+  a fourth matched-base probe on Qwen3.8-27B, beside ThinkingCap (shorter thinking), the hermes-adapted LoRA
+  (harness-specific RL) and Ternary Bonsai 2 (quant). Here the variable is **generic long-horizon agentic RL**, so
+  it pairs with the hermes-adapted LoRA: generic agent RL vs RL for our exact harness, on the same base. It needs the
+  stock Qwen3.8-27B 4-bit cell as its control. *(Also this cycle: **Xing4.1-Preview** (China Telecom, 2026-11-25) is
+  a 285B-A17B MoE, ~143 GB at 4-bit, so it is oversized; the listed Xing4.0-29B-A4B stays the in-scope Xing entry.
+  **FoxBrain v2.1** (Hon Hai, 2026-11-27, 31B) is a Traditional-Chinese enterprise model, not a coder. **Mistral
+  Multimodal Embed** (2026-11-30) is an embedding model. **GLM-5.4** still has no published weights, and The New
+  Stack's 2026-11-30 GLM-5.4 vs Sonnet 5.5 piece is a comparison, not a release. No new Track B model or version
+  since GPT-6.2 Astra/Sol, Gemini 4 Neon and Fable 5.2. The New Stack was read via its RSS feed this run.)*
+  Sources: [HF card](https://huggingface.co/RadixArk/DaisyRose-27B),
+  [RadixArk blog](https://www.radixark.com/blog/daisyrose-27b),
+  [nocode.mba tracker](https://www.nocode.mba/ai-release-tracker/2026/11),
+  [Xing4.1-Preview](https://huggingface.co/XingChen-AGI/Xing4.1-Preview),
+  [The New Stack](https://thenewstack.io/glm54-vs-sonnet55-coding/) (2026-11-30).
 
 *Excluded 2026-11-24, recorded so they are not re-investigated:* **Sarvam-105B-1711** (Sarvam AI, 2026-11-22,
 open weights, a tool-calling/agentic post-train of Sarvam-105B) — 105B-A10.3B MoE, ~53–55 GB at 4-bit, over the
