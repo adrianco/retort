@@ -575,7 +575,7 @@ invest in the solver dependency, master.db merge, and first-class docs.
 <!-- SCAN-HEARTBEAT: the daily scan rewrites the next line on EVERY run, including
      days it finds nothing. Do not hand-edit it. If the date is more than ~2 days
      stale, the scan is not running — see "when the heartbeat goes stale" below. -->
-**Daily scan last completed: 2026-12-01** (scanning for new coding models: 64GB-fittable open weights, and frontier cloud models/versions)
+**Daily scan last completed: 2026-12-02** (scanning for new coding models: 64GB-fittable open weights, and frontier cloud models/versions)
 
 - 2026-09-08 — **GPT-6 Astra (OpenAI) — `gpt-6-astra`** — *the "new codex model"; added by hand
   because the daily scan's scope was open-weights-only until today (widened the same day, see the
@@ -2221,6 +2221,15 @@ survives the toggle, restart the Claude desktop app, which clears the in-memory 
   [nocode.mba tracker](https://www.nocode.mba/ai-release-tracker/2026/11),
   [Xing4.1-Preview](https://huggingface.co/XingChen-AGI/Xing4.1-Preview),
   [The New Stack](https://thenewstack.io/glm54-vs-sonnet55-coding/) (2026-11-30).
+
+*Excluded 2026-12-02, recorded so they are not re-investigated:* **Amazon Ergo** (AWS re:Invent, 2026-12-01,
+open weights under the Amazon Ergo Open-Weights License, coding/agent-targeted) — 1.1T-total / 55B-active MoE,
+626 GB even in the default MXFP4 repo, far oversized; also on Bedrock at $1 / $3 per 1M but not reachable via
+`claude` or `codex`. **Nemotron 4** (NVIDIA, announced 2026-12-01) — no card or sizes published yet; earlier
+reporting puts the flagship at ≥1T, re-check only if a sub-40 GB variant appears. **CellGemma** (Google) — a
+cell-biology model, not a coder. No new Track B model or version since GPT-6.2 Astra/Sol, Gemini 4 Neon and Fable
+5.2. Sources: https://thenewstack.io/aws-ergo-model/ · https://www.aboutamazon.com/amazon-ergo ·
+https://www.cnbc.com/2026/12/01/nvidia-nemotron-4-open-models.html
 
 *Excluded 2026-11-24, recorded so they are not re-investigated:* **Sarvam-105B-1711** (Sarvam AI, 2026-11-22,
 open weights, a tool-calling/agentic post-train of Sarvam-105B) — 105B-A10.3B MoE, ~53–55 GB at 4-bit, over the
