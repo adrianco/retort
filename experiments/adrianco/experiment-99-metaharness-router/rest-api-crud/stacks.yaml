@@ -1,0 +1,35 @@
+# exp-99: the three local Hermes stacks metaharness may route to, each AS FEATURED
+# (m80 from exp-38/39, tcap from exp-88/89, m35 from exp-49). oMLX on port 8081:
+# 8080 is held by an unrelated app (WirePod, #66) and _kill_port() would kill it.
+serving:
+  omlx_bin: /Applications/oMLX.app/Contents/MacOS/omlx-cli
+  hermes_bin: /Users/adriancockcroft/code/hermes-agent/.venv/bin/hermes
+  model_dir: /Users/adriancockcroft/models
+  host: 127.0.0.1
+  port: 8081
+  settings_path: /Users/adriancockcroft/.omlx/settings.json
+  hermes_config: /Users/adriancockcroft/.hermes/config.yaml
+  serve_flags:
+  - --hf-cache
+  - --memory-guard-gb
+  - '54'
+  - --paged-ssd-cache-max-size
+  - 10GB
+  log: /Users/adriancockcroft/.retort/omlx-exp99.log
+  warm_timeout_s: 600
+presets:
+  m80:
+    model: mlx-community--Qwen3-Coder-Next-4bit
+    context_length: 262144
+    context_threshold: 0.9
+    sampling: {temperature: 0.7, top_p: 0.95, top_k: 40, repetition_penalty: 1.0}
+  tcap:
+    model: bottlecapai--ThinkingCap-Qwen3.8-27B-MLX-4bit-DWQ
+    context_length: 262144
+    context_threshold: 0.9
+    sampling: {temperature: 0.6, top_p: 0.95, top_k: 20, repetition_penalty: 1.0}
+  m35:
+    model: Qwen3.6-35B-A3B
+    context_length: 262144
+    context_threshold: 0.9
+    sampling: {temperature: 0.6, top_p: 0.95, top_k: 20, repetition_penalty: 1.0}

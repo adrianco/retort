@@ -1,0 +1,583 @@
+{
+ "task": "brazil-soccer-mcp",
+ "router": {
+  "package": "@metaharness/router",
+  "version": "0.4.1"
+ },
+ "trained_on": {
+  "path": "/Users/adriancockcroft/code/retort/optimal.json",
+  "sha256": "644239c9827d0f498d449b4e034d62be2d2e2678926ea78a18c8d7a484bc7d74",
+  "generated_at": "2026-12-04T17:47:37Z",
+  "master_db_runs": 1819
+ },
+ "settings": {
+  "k": 1,
+  "quality_bar": 1.0,
+  "embedding": "one-hot(language)",
+  "languages": [
+   "c",
+   "clojure",
+   "cpp",
+   "csharp",
+   "elixir",
+   "erlang",
+   "go",
+   "java",
+   "objc",
+   "python",
+   "rust",
+   "swift",
+   "typescript"
+  ],
+  "cost": "candidate's mean optimal.json cost (USD/run) over its routed cells"
+ },
+ "cells": [
+  {
+   "language": "c",
+   "candidate": "GPT-6.2 Sol (codex, low)@low",
+   "stack": "GPT-6.2 Sol (codex, low)",
+   "kind": "cloud",
+   "effort": "low",
+   "agent": "codex",
+   "model": "gpt-6.2-sol",
+   "preset": "none",
+   "predicted_quality": 1,
+   "met_bar": true,
+   "router_cost": 0.4929422,
+   "evidence": {
+    "n": 1,
+    "pass": 1.0,
+    "cost": 0.5207452
+   },
+   "considered": [
+    {
+     "id": "Claude Haiku 5.5@low",
+     "cost": 0.27755414733333333,
+     "predictedQuality": 0,
+     "evidence": null
+    },
+    {
+     "id": "GPT-5.6 Terra (codex)@low",
+     "cost": 0.387374,
+     "predictedQuality": 0,
+     "evidence": null
+    },
+    {
+     "id": "GPT-6.2 Sol (codex, low)@low",
+     "cost": 0.4929422,
+     "predictedQuality": 1,
+     "evidence": {
+      "n": 1,
+      "pass": 1.0,
+      "cost": 0.5207452
+     }
+    }
+   ]
+  },
+  {
+   "language": "clojure",
+   "candidate": "Claude Haiku 5.5@low",
+   "stack": "Claude Haiku 5.5",
+   "kind": "cloud",
+   "effort": "low",
+   "agent": "claude-code",
+   "model": "claude-haiku-5-5",
+   "preset": "none",
+   "predicted_quality": 1,
+   "met_bar": true,
+   "router_cost": 0.27755414733333333,
+   "evidence": {
+    "n": 3,
+    "pass": 1.0,
+    "cost": 0.28030160666666676
+   },
+   "considered": [
+    {
+     "id": "Claude Haiku 5.5@low",
+     "cost": 0.27755414733333333,
+     "predictedQuality": 1,
+     "evidence": {
+      "n": 3,
+      "pass": 1.0,
+      "cost": 0.28030160666666676
+     }
+    },
+    {
+     "id": "GPT-5.6 Terra (codex)@low",
+     "cost": 0.387374,
+     "predictedQuality": 0,
+     "evidence": null
+    },
+    {
+     "id": "GPT-6.2 Sol (codex, low)@low",
+     "cost": 0.4929422,
+     "predictedQuality": 0,
+     "evidence": null
+    }
+   ]
+  },
+  {
+   "language": "cpp",
+   "candidate": "Claude Haiku 5.5@low",
+   "stack": "Claude Haiku 5.5",
+   "kind": "cloud",
+   "effort": "low",
+   "agent": "claude-code",
+   "model": "claude-haiku-5-5",
+   "preset": "none",
+   "predicted_quality": 1,
+   "met_bar": true,
+   "router_cost": 0.27755414733333333,
+   "evidence": {
+    "n": 3,
+    "pass": 1.0,
+    "cost": 0.3849957366666667
+   },
+   "considered": [
+    {
+     "id": "Claude Haiku 5.5@low",
+     "cost": 0.27755414733333333,
+     "predictedQuality": 1,
+     "evidence": {
+      "n": 3,
+      "pass": 1.0,
+      "cost": 0.3849957366666667
+     }
+    },
+    {
+     "id": "GPT-5.6 Terra (codex)@low",
+     "cost": 0.387374,
+     "predictedQuality": 0,
+     "evidence": null
+    },
+    {
+     "id": "GPT-6.2 Sol (codex, low)@low",
+     "cost": 0.4929422,
+     "predictedQuality": 0,
+     "evidence": null
+    }
+   ]
+  },
+  {
+   "language": "csharp",
+   "candidate": "Claude Haiku 5.5@low",
+   "stack": "Claude Haiku 5.5",
+   "kind": "cloud",
+   "effort": "low",
+   "agent": "claude-code",
+   "model": "claude-haiku-5-5",
+   "preset": "none",
+   "predicted_quality": 1,
+   "met_bar": true,
+   "router_cost": 0.27755414733333333,
+   "evidence": {
+    "n": 3,
+    "pass": 1.0,
+    "cost": 0.24042533333333327
+   },
+   "considered": [
+    {
+     "id": "Claude Haiku 5.5@low",
+     "cost": 0.27755414733333333,
+     "predictedQuality": 1,
+     "evidence": {
+      "n": 3,
+      "pass": 1.0,
+      "cost": 0.24042533333333327
+     }
+    },
+    {
+     "id": "GPT-5.6 Terra (codex)@low",
+     "cost": 0.387374,
+     "predictedQuality": 0,
+     "evidence": null
+    },
+    {
+     "id": "GPT-6.2 Sol (codex, low)@low",
+     "cost": 0.4929422,
+     "predictedQuality": 0,
+     "evidence": null
+    }
+   ]
+  },
+  {
+   "language": "elixir",
+   "candidate": "GPT-6.2 Sol (codex, low)@low",
+   "stack": "GPT-6.2 Sol (codex, low)",
+   "kind": "cloud",
+   "effort": "low",
+   "agent": "codex",
+   "model": "gpt-6.2-sol",
+   "preset": "none",
+   "predicted_quality": 1,
+   "met_bar": true,
+   "router_cost": 0.4929422,
+   "evidence": {
+    "n": 1,
+    "pass": 1.0,
+    "cost": 0.4651392
+   },
+   "considered": [
+    {
+     "id": "Claude Haiku 5.5@low",
+     "cost": 0.27755414733333333,
+     "predictedQuality": 0,
+     "evidence": null
+    },
+    {
+     "id": "GPT-5.6 Terra (codex)@low",
+     "cost": 0.387374,
+     "predictedQuality": 0,
+     "evidence": null
+    },
+    {
+     "id": "GPT-6.2 Sol (codex, low)@low",
+     "cost": 0.4929422,
+     "predictedQuality": 1,
+     "evidence": {
+      "n": 1,
+      "pass": 1.0,
+      "cost": 0.4651392
+     }
+    }
+   ]
+  },
+  {
+   "language": "erlang",
+   "candidate": "Claude Haiku 5.5@low",
+   "stack": "Claude Haiku 5.5",
+   "kind": "cloud",
+   "effort": "low",
+   "agent": "claude-code",
+   "model": "claude-haiku-5-5",
+   "preset": "none",
+   "predicted_quality": 1,
+   "met_bar": true,
+   "router_cost": 0.27755414733333333,
+   "evidence": {
+    "n": 3,
+    "pass": 1.0,
+    "cost": 0.54144022
+   },
+   "considered": [
+    {
+     "id": "Claude Haiku 5.5@low",
+     "cost": 0.27755414733333333,
+     "predictedQuality": 1,
+     "evidence": {
+      "n": 3,
+      "pass": 1.0,
+      "cost": 0.54144022
+     }
+    },
+    {
+     "id": "GPT-5.6 Terra (codex)@low",
+     "cost": 0.387374,
+     "predictedQuality": 0,
+     "evidence": null
+    },
+    {
+     "id": "GPT-6.2 Sol (codex, low)@low",
+     "cost": 0.4929422,
+     "predictedQuality": 0,
+     "evidence": null
+    }
+   ]
+  },
+  {
+   "language": "go",
+   "candidate": "GPT-5.6 Terra (codex)@low",
+   "stack": "GPT-5.6 Terra (codex)",
+   "kind": "cloud",
+   "effort": "low",
+   "agent": "codex",
+   "model": "gpt-5.6-terra",
+   "preset": "none",
+   "predicted_quality": 1,
+   "met_bar": true,
+   "router_cost": 0.387374,
+   "evidence": {
+    "n": 1,
+    "pass": 1.0,
+    "cost": 0.387374
+   },
+   "considered": [
+    {
+     "id": "Claude Haiku 5.5@low",
+     "cost": 0.27755414733333333,
+     "predictedQuality": 0,
+     "evidence": null
+    },
+    {
+     "id": "GPT-5.6 Terra (codex)@low",
+     "cost": 0.387374,
+     "predictedQuality": 1,
+     "evidence": {
+      "n": 1,
+      "pass": 1.0,
+      "cost": 0.387374
+     }
+    },
+    {
+     "id": "GPT-6.2 Sol (codex, low)@low",
+     "cost": 0.4929422,
+     "predictedQuality": 0,
+     "evidence": null
+    }
+   ]
+  },
+  {
+   "language": "java",
+   "candidate": "Claude Haiku 5.5@low",
+   "stack": "Claude Haiku 5.5",
+   "kind": "cloud",
+   "effort": "low",
+   "agent": "claude-code",
+   "model": "claude-haiku-5-5",
+   "preset": "none",
+   "predicted_quality": 1,
+   "met_bar": true,
+   "router_cost": 0.27755414733333333,
+   "evidence": {
+    "n": 3,
+    "pass": 1.0,
+    "cost": 0.3379637166666667
+   },
+   "considered": [
+    {
+     "id": "Claude Haiku 5.5@low",
+     "cost": 0.27755414733333333,
+     "predictedQuality": 1,
+     "evidence": {
+      "n": 3,
+      "pass": 1.0,
+      "cost": 0.3379637166666667
+     }
+    },
+    {
+     "id": "GPT-5.6 Terra (codex)@low",
+     "cost": 0.387374,
+     "predictedQuality": 0,
+     "evidence": null
+    },
+    {
+     "id": "GPT-6.2 Sol (codex, low)@low",
+     "cost": 0.4929422,
+     "predictedQuality": 0,
+     "evidence": null
+    }
+   ]
+  },
+  {
+   "language": "objc",
+   "candidate": "Claude Haiku 5.5@low",
+   "stack": "Claude Haiku 5.5",
+   "kind": "cloud",
+   "effort": "low",
+   "agent": "claude-code",
+   "model": "claude-haiku-5-5",
+   "preset": "none",
+   "predicted_quality": 1,
+   "met_bar": true,
+   "router_cost": 0.27755414733333333,
+   "evidence": {
+    "n": 3,
+    "pass": 1.0,
+    "cost": 0.27591365333333334
+   },
+   "considered": [
+    {
+     "id": "Claude Haiku 5.5@low",
+     "cost": 0.27755414733333333,
+     "predictedQuality": 1,
+     "evidence": {
+      "n": 3,
+      "pass": 1.0,
+      "cost": 0.27591365333333334
+     }
+    },
+    {
+     "id": "GPT-5.6 Terra (codex)@low",
+     "cost": 0.387374,
+     "predictedQuality": 0,
+     "evidence": null
+    },
+    {
+     "id": "GPT-6.2 Sol (codex, low)@low",
+     "cost": 0.4929422,
+     "predictedQuality": 0,
+     "evidence": null
+    }
+   ]
+  },
+  {
+   "language": "python",
+   "candidate": "Claude Haiku 5.5@low",
+   "stack": "Claude Haiku 5.5",
+   "kind": "cloud",
+   "effort": "low",
+   "agent": "claude-code",
+   "model": "claude-haiku-5-5",
+   "preset": "none",
+   "predicted_quality": 1,
+   "met_bar": true,
+   "router_cost": 0.27755414733333333,
+   "evidence": {
+    "n": 3,
+    "pass": 1.0,
+    "cost": 0.1742913633333333
+   },
+   "considered": [
+    {
+     "id": "Claude Haiku 5.5@low",
+     "cost": 0.27755414733333333,
+     "predictedQuality": 1,
+     "evidence": {
+      "n": 3,
+      "pass": 1.0,
+      "cost": 0.1742913633333333
+     }
+    },
+    {
+     "id": "GPT-5.6 Terra (codex)@low",
+     "cost": 0.387374,
+     "predictedQuality": 0,
+     "evidence": null
+    },
+    {
+     "id": "GPT-6.2 Sol (codex, low)@low",
+     "cost": 0.4929422,
+     "predictedQuality": 0,
+     "evidence": null
+    }
+   ]
+  },
+  {
+   "language": "rust",
+   "candidate": "Claude Haiku 5.5@low",
+   "stack": "Claude Haiku 5.5",
+   "kind": "cloud",
+   "effort": "low",
+   "agent": "claude-code",
+   "model": "claude-haiku-5-5",
+   "preset": "none",
+   "predicted_quality": 1,
+   "met_bar": true,
+   "router_cost": 0.27755414733333333,
+   "evidence": {
+    "n": 3,
+    "pass": 1.0,
+    "cost": 0.13705886
+   },
+   "considered": [
+    {
+     "id": "Claude Haiku 5.5@low",
+     "cost": 0.27755414733333333,
+     "predictedQuality": 1,
+     "evidence": {
+      "n": 3,
+      "pass": 1.0,
+      "cost": 0.13705886
+     }
+    },
+    {
+     "id": "GPT-5.6 Terra (codex)@low",
+     "cost": 0.387374,
+     "predictedQuality": 0,
+     "evidence": null
+    },
+    {
+     "id": "GPT-6.2 Sol (codex, low)@low",
+     "cost": 0.4929422,
+     "predictedQuality": 0,
+     "evidence": null
+    }
+   ]
+  },
+  {
+   "language": "swift",
+   "candidate": "Claude Haiku 5.5@low",
+   "stack": "Claude Haiku 5.5",
+   "kind": "cloud",
+   "effort": "low",
+   "agent": "claude-code",
+   "model": "claude-haiku-5-5",
+   "preset": "none",
+   "predicted_quality": 1,
+   "met_bar": true,
+   "router_cost": 0.27755414733333333,
+   "evidence": {
+    "n": 3,
+    "pass": 1.0,
+    "cost": 0.24504352333333335
+   },
+   "considered": [
+    {
+     "id": "Claude Haiku 5.5@low",
+     "cost": 0.27755414733333333,
+     "predictedQuality": 1,
+     "evidence": {
+      "n": 3,
+      "pass": 1.0,
+      "cost": 0.24504352333333335
+     }
+    },
+    {
+     "id": "GPT-5.6 Terra (codex)@low",
+     "cost": 0.387374,
+     "predictedQuality": 0,
+     "evidence": null
+    },
+    {
+     "id": "GPT-6.2 Sol (codex, low)@low",
+     "cost": 0.4929422,
+     "predictedQuality": 0,
+     "evidence": null
+    }
+   ]
+  },
+  {
+   "language": "typescript",
+   "candidate": "Claude Haiku 5.5@low",
+   "stack": "Claude Haiku 5.5",
+   "kind": "cloud",
+   "effort": "low",
+   "agent": "claude-code",
+   "model": "claude-haiku-5-5",
+   "preset": "none",
+   "predicted_quality": 1,
+   "met_bar": true,
+   "router_cost": 0.27755414733333333,
+   "evidence": {
+    "n": 3,
+    "pass": 1.0,
+    "cost": 0.15810746
+   },
+   "considered": [
+    {
+     "id": "Claude Haiku 5.5@low",
+     "cost": 0.27755414733333333,
+     "predictedQuality": 1,
+     "evidence": {
+      "n": 3,
+      "pass": 1.0,
+      "cost": 0.15810746
+     }
+    },
+    {
+     "id": "GPT-5.6 Terra (codex)@low",
+     "cost": 0.387374,
+     "predictedQuality": 0,
+     "evidence": null
+    },
+    {
+     "id": "GPT-6.2 Sol (codex, low)@low",
+     "cost": 0.4929422,
+     "predictedQuality": 0,
+     "evidence": null
+    }
+   ]
+  }
+ ],
+ "differs_from_feed": []
+}

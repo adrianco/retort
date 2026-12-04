@@ -1,0 +1,14 @@
+run,language,agent,prompt,model,effort,stack
+0,c,codex,neutral,gpt-6.2-sol,low,none
+1,clojure,claude-code,neutral,claude-haiku-5-5,low,none
+2,cpp,claude-code,neutral,claude-haiku-5-5,low,none
+3,csharp,claude-code,neutral,claude-haiku-5-5,low,none
+4,elixir,codex,neutral,gpt-6.2-sol,low,none
+5,erlang,claude-code,neutral,claude-haiku-5-5,low,none
+6,go,codex,neutral,gpt-5.6-terra,low,none
+7,java,claude-code,neutral,claude-haiku-5-5,low,none
+8,objc,claude-code,neutral,claude-haiku-5-5,low,none
+9,python,claude-code,neutral,claude-haiku-5-5,low,none
+10,rust,claude-code,neutral,claude-haiku-5-5,low,none
+11,swift,claude-code,neutral,claude-haiku-5-5,low,none
+12,typescript,claude-code,neutral,claude-haiku-5-5,low,none

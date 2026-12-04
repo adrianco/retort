@@ -1,0 +1,9 @@
+{
+  "name": "retort-metaharness-router-bridge",
+  "private": true,
+  "description": "Bridge from retort (Python) to @metaharness/router: reads a routing problem as JSON on stdin, writes the routes as JSON on stdout.",
+  "type": "module",
+  "dependencies": {
+    "@metaharness/router": "0.4.1"
+  }
+}

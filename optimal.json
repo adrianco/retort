@@ -1,6 +1,6 @@
 {
   "source": "retort report optimal (master.db)",
-  "generated_at": "2026-11-23T05:06:49Z",
+  "generated_at": "2026-12-04T17:47:37Z",
   "master_db_runs": 1819,
   "objective": "cheapest featured stack per language/task that clears its pass-bar",
   "notes": {
@@ -312,7 +312,9 @@
         },
         "local": {
           "stack": "Qwen3-Coder-Next 80B (local, $0, ctx 0.9)",
-          "models": [],
+          "models": [
+            "mlxlocal/mlx-community--Qwen3-Coder-Next-4bit"
+          ],
           "effort": "default",
           "cost": 0.0,
           "pass": 1.0,
@@ -367,7 +369,9 @@
         },
         "local": {
           "stack": "Qwen3-Coder-Next 80B (local, $0, ctx 0.9)",
-          "models": [],
+          "models": [
+            "mlxlocal/mlx-community--Qwen3-Coder-Next-4bit"
+          ],
           "effort": "default",
           "cost": 0.0,
           "pass": 1.0,

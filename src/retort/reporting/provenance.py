@@ -366,6 +366,16 @@ def capture(
     except Exception as exc:  # recorded, never silently dropped
         metaharness = {"error": str(exc)}
 
+    # A metaharness-ROUTED experiment: the router's receipt (which stack each cell
+    # was routed to, every candidate's predicted quality and cost, router version)
+    # is part of the stack definition, so it goes into provenance verbatim.
+    routes_file = config_dir / "metaharness-routes.json"
+    if routes_file.exists():
+        try:
+            metaharness = {**metaharness, "routing": json.loads(routes_file.read_text())}
+        except (OSError, ValueError) as exc:
+            metaharness = {**metaharness, "routing": {"error": str(exc)}}
+
     return {
         "metaharness": metaharness,
         "retort": _git(repo),

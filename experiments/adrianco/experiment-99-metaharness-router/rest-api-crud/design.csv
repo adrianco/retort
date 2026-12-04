@@ -1,0 +1,14 @@
+run,language,agent,prompt,model,effort,stack
+0,c,codex,neutral,gpt-6.1-terra,low,none
+1,clojure,claude-code,neutral,claude-haiku-5-5,low,none
+2,cpp,claude-code,neutral,claude-haiku-5-5,low,none
+3,csharp,codex,neutral,gpt-5.6-terra,default,none
+4,elixir,claude-code,neutral,claude-haiku-5-5,low,none
+5,erlang,claude-code,neutral,claude-haiku-5-5,low,none
+6,go,hermes-local,neutral,mlxlocal/mlx-community--Qwen3-Coder-Next-4bit,default,m80
+7,java,hermes-local,neutral,mlxlocal/bottlecapai--ThinkingCap-Qwen3.8-27B-MLX-4bit-DWQ,default,tcap
+8,objc,codex,neutral,gpt-6.1-terra,low,none
+9,python,hermes-local,neutral,mlxlocal/mlx-community--Qwen3-Coder-Next-4bit,default,m80
+10,rust,claude-code,neutral,claude-haiku-5-5,low,none
+11,swift,claude-code,neutral,claude-haiku-5-5,low,none
+12,typescript,claude-code,neutral,claude-haiku-5-5,low,none

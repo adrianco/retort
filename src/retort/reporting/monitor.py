@@ -745,7 +745,7 @@ def render_text(
 
     lines.append(
         f"  {'cell':<{width}}  {'done':>5}  {'fail':>4}  {'crash':>5}  {'2nd':>4}  "
-        f"{'cq':>4}  {'cov':>4}  {'~dur':>6}  {'pk ctx':>7}  {'$tot':>6}"
+        f"{'cq':>4}  {'cov':>4}  {'~dur':>6}  {'pk ctx':>7}  {'$tot':>7}"
     )
     for c in snap.cells:
         lab = labels[id(c)]
@@ -766,7 +766,10 @@ def render_text(
         snd_s = f"↻{c.second_try}" if c.second_try else "·"
         lines.append(
             f"  {lab:<{width}}  {done:>5}  {fail_s:>4}  {crash_s:>5}  {snd_s:>4}  "
-            f"{cq_s:>4}  {cov_s:>4}  {dur_s:>6}  {ctx_s:>7}  ${c.cost_usd:>5.1f}"
+            # Two decimals: at one, every routine cell of a cheap stack (Haiku 5.5,
+            # GPT-6.1 Terra at ~$0.01-0.05 a run) printed as "$0.0" and read as an
+            # unrecorded cost, while the stored value was correct.
+            f"{cq_s:>4}  {cov_s:>4}  {dur_s:>6}  {ctx_s:>7}  ${c.cost_usd:>6.2f}"
         )
     lines.append("")
 

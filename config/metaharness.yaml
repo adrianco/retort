@@ -60,3 +60,29 @@ tiers:
 # Per-tier USD per MTok (in+out blended) for the cost-aware router.
 # $/run measured on routine coding tasks (relative ordering is what the router uses).
 prices: {cheap: 0.023, mid: 0.151, top: 0.48}
+
+# ---------------------------------------------------------------------------
+# METAHARNESS AS THE ROUTING AGENT FOR AN EXPERIMENT (src/retort/metaharness_router.py)
+#
+# `retort metaharness route` trains @metaharness/router (scripts/metaharness-router,
+# pinned 0.4.1) on optimal.json -- the routing feed `retort report optimal
+# --routing-json optimal.json` publishes -- and writes the routed design. Candidates,
+# efforts, pass-proportions, n and costs ALL come from optimal.json; nothing measured
+# lives here. Regenerate optimal.json and the routes follow.
+#
+# This section holds only router settings and EXECUTION mapping: which retort agent
+# runs a model id, and which serving preset (in the experiment's stacks.yaml) a local
+# model id loads.
+routing_agent:
+  k: 1               # one-hot(language) embedding: the nearest example IS the language's own cell
+  quality_bar: 1.0   # the optimal-blog bar: one unattended run must fully pass
+  agents:            # first matching model-id prefix wins
+    - {prefix: "claude-",   agent: claude-code}
+    - {prefix: "sonnet-",   agent: claude-code}
+    - {prefix: "opus-",     agent: claude-code}
+    - {prefix: "gpt-",      agent: codex}
+    - {prefix: "mlxlocal/", agent: hermes-local}
+  local_presets:     # local model id -> stacks.yaml preset (sampling/context AS FEATURED)
+    mlxlocal/mlx-community--Qwen3-Coder-Next-4bit: m80
+    mlxlocal/bottlecapai--ThinkingCap-Qwen3.8-27B-MLX-4bit-DWQ: tcap
+    mlxlocal/Qwen3.6-35B-A3B: m35

@@ -207,6 +207,8 @@ FEATURED_STACKS = [
         # over-counting by exclusion.
         "name": "Qwen3.6-35B-A3B (local, $0)",
         "short": "Qwen 35B local",
+        # Identification only (see the 80B entry); `where` selects the rows.
+        "models": ["mlxlocal/Qwen3.6-35B-A3B"],
         "where": (
             "( experiment LIKE '%sampling%' "
             "OR model LIKE '%Qwen3.6-35B%' "
@@ -264,6 +266,9 @@ FEATURED_STACKS = [
         # baseline. See docs/past-experiments.md exp-38/39.
         "name": "Qwen3-Coder-Next 80B (local, $0, ctx 0.9)",
         "short": "Qwen 80B local",
+        # `models` IDENTIFIES the stack for consumers of optimal.json (the metaharness
+        # router executes a route by its model id); `where` still selects the rows.
+        "models": ["mlxlocal/mlx-community--Qwen3-Coder-Next-4bit"],
         "where": (
             "( experiment LIKE '%experiment-38%' OR experiment LIKE '%experiment-39%' )"
         ),
@@ -1036,6 +1041,9 @@ def splice(path: Path, conn) -> tuple[int, list[str]]:
         "model-board": model_board_table(conn),
         "prompt-method": prompt_method_table(conn),
     }
+    if "<!-- GEN:metaharness-cost START -->" in path.read_text():
+        from retort.reporting.metaharness_cost import metaharness_cost_table
+        blocks["metaharness-cost"] = metaharness_cost_table(conn)
     text = path.read_text()
     changed = 0
     skipped: list[str] = []

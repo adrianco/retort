@@ -8,7 +8,45 @@ implemented versus planned, and specifies the interface between Retort and the m
 |---|---|---|---|
 | 1 | **The `metaharness` playpen runner** | `src/retort/playpen/metaharness_runner.py` | Implemented; **shells out to an external solver that is not in this repo** |
 | 2 | **The `retort_metaharness` package** | `retort_metaharness/` (console script `retort-metaharness`) | Implemented as a separate DoE layer; 3 backends, one of which runs on our own local stack |
-| 3 | **The routing feed** | `src/retort/reporting/optimal.py` + `retort report optimal --routing-json` | **Producer implemented and tested; nothing in this repo consumes it yet** |
+| 3 | **The routing feed** | `src/retort/reporting/optimal.py` + `retort report optimal --routing-json` | Implemented; **consumed by #5** |
+| 5 | **Metaharness as the routing agent** | `src/retort/metaharness_router.py` + `retort metaharness route` | Implemented (2026-12-04); first used by exp-99 |
+
+---
+
+## 5. Metaharness as the routing agent (`retort metaharness route`)
+
+This is the closed loop: **retort measures → `optimal.json` → `@metaharness/router` routes →
+retort runs the routed design → the runs land in master.db → `optimal.json` again.**
+
+```bash
+(cd scripts/metaharness-router && npm ci)          # pins @metaharness/router 0.4.1
+retort report optimal --routing-json optimal.json  # refresh the feed first
+retort metaharness route --task rest-api-crud --out experiments/<you>/experiment-NN-x/rest-api-crud
+retort run --config workspace.yaml --design design.csv --phase screening
+```
+
+- **The decision is metaharness's, not ours.** `scripts/metaharness-router/route.mjs` builds
+  `@metaharness/router`'s `Router` (k-NN, cheapest candidate predicted to clear the bar) and
+  returns its pick plus every candidate's prediction. Python never re-implements it.
+- **Trained only on `optimal.json`.** Candidates = every (stack, effort) the feed routes the task
+  to; one labelled example per (candidate, language): quality = the cell's `pass` where the
+  candidate is that cell's route, else an explicit `0`. Not listed means not shown to qualify,
+  and the explicit zero stops k-NN from borrowing a neighbouring language and routing an untried
+  model there. Cost = the candidate's mean `cost` over its routed cells (local = $0); embedding =
+  one-hot(language); `k=1`; bar 1.00. All in `config/metaharness.yaml` → `routing_agent`, which
+  holds **settings and execution mapping only** (model-id prefix → agent, local model id →
+  stacks.yaml preset). No measured value is hard-wired.
+- **Output:** `design.csv` (language, agent, model, effort, stack) plus `metaharness-routes.json`.
+  The receipt records the router version, the sha256/generation time of the optimal.json it was
+  trained on, each cell's pick and predicted quality, and every candidate considered.
+  `provenance.json` embeds it under `metaharness.routing`.
+- **Known API limit:** `Router` takes ONE cost per candidate, so a candidate that is cheap on
+  average can beat one that is cheaper in a particular cell. `differs_from_feed` in the receipt
+  lists any such cell. A cell where nothing clears the bar gets `met_bar: false`, never a silent
+  pick.
+- **Reporting:** `<!-- GEN:metaharness-cost -->` (`src/retort/reporting/metaharness_cost.py`)
+  prices "run the whole benchmark once per language" for every fixed frontier stack against the
+  routed stack's measured runs.
 
 ---
 
@@ -212,7 +250,9 @@ which buys $0 at a reviewed lower bar).
    result-driven routing lower cost at equal pass-proportion?* That is the question the whole
    integration exists to answer, and it is unanswered.
 
-Until (1)–(3) land, the routing feed is a **producer with no consumer**: correct, tested, and unused.
+**Update 2026-12-04:** the feed now has a consumer: §5, `retort metaharness route`. It routes per
+cell *before* the run rather than as a `tooling` level inside it. (1)–(2) above remain open for
+the in-playpen form; (3) is exp-99.
 
 ---
 

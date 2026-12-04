@@ -1,0 +1,33 @@
+# Experiment 99 (brazil) — METAHARNESS AS THE ROUTING AGENT on the hard task, 13 languages.
+#
+# design.csv is the router's output, not hand-written: `retort metaharness route --task
+# brazil-soccer-mcp --out .` trained @metaharness/router 0.4.1 (k=1, one-hot(language),
+# bar 1.00) on optimal.json (generated 2026-12-04T17:47:37Z, 1819 master.db runs). No local
+# stack clears the hard task in any language, so every route is cloud: Haiku 5.5 @ low x10,
+# GPT-6.2 Sol @ low for c/elixir, GPT-5.6 Terra @ low for go. Receipt: metaharness-routes.json.
+# Plan + hypothesis: docs/future-experiments.md (exp-99). n=1 screen (hard cells are slow).
+experiment:
+  name: experiment-99-metaharness-router-brazil
+  visibility: public
+factors:
+  language: { levels: [c, clojure, cpp, csharp, elixir, erlang, go, java, objc, python, rust, swift, typescript] }
+  agent: { levels: [claude-code, codex] }
+  prompt: { levels: [neutral, none] }
+  model: { levels: [claude-haiku-5-5, gpt-6.2-sol, gpt-5.6-terra] }
+  effort: { levels: [low, default] }
+  stack: { levels: [none, unused] }
+responses: [code_quality, token_efficiency, test_coverage, defect_rate, maintainability, idiomatic]
+tasks:
+  - source: github://brazil-bench/benchmark-template/brazilian-soccer-mcp-guide.md
+playpen:
+  runner: local
+  replicates: 1
+  timeout_minutes: 150
+  stall_minutes: 40
+  max_turns: 200
+  prompts_dir: prompts
+  local_agents:
+    codex: { harness: codex }
+design: { screening_resolution: 3, significance_threshold: 0.10 }
+promotion: { screening_to_trial: { p_value: 0.10 }, trial_to_production: { posterior_confidence: 0.80 } }
+evaluation: { enabled: true, model: opus-4.8 }
