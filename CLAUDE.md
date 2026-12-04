@@ -144,6 +144,7 @@ confirm it still holds:
 | `tasks-blog.md` | task difficulty claims — a model clearing a task changes what that task measures |
 | `harness-blog.md` | harness behaviour: gates, stall guard, judge, scoring |
 | `experiments-blog.md` | the experiment narrative and any counts |
+| `metaharness-blog.md` | routed-vs-fixed cost (GEN block), the routes the router chose, "what's next" — any new measurement can move a route |
 
 **Three failure modes this exists to catch, all of which have happened:**
 
@@ -161,6 +162,7 @@ Mechanical aids, which check form and not content — they do **not** discharge 
     python scripts/reflow_blogs.py --check          # wrapping + "edited today must say today"
     retort report optimal --write optimal-blog.md   # regenerate every GEN table
     retort report optimal --write model-blog.md
+    retort report optimal --write metaharness-blog.md
     retort report optimal --routing-json optimal.json
     retort report optimal --health                  # unmapped models, contaminated stacks
 
