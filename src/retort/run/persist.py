@@ -29,6 +29,9 @@ import click
 
 _REP_DIR_RE = re.compile(r"rep\d+$")
 
+#: cost_basis values that mean "priced at list" (#57).
+VERIFIED_COST_BASES = frozenset({"list", "list-price-per-token"})
+
 
 def _factor_match_sql(run_config: dict, col: str = "run_config_json") -> tuple[str, list]:
     """Build a WHERE fragment matching EVERY factor in a run_config.
@@ -613,6 +616,7 @@ def _store_run_result(
                     "upstream_provider",
                     "omp_cost_sum_all_turns",
                     "omp_assistant_turns",
+                    "cost_basis",
                 )
                 if artifacts.metadata and k in artifacts.metadata
             }
@@ -624,6 +628,30 @@ def _store_run_result(
             ))
         except (TypeError, ValueError):
             pass
+    # #56: the stall / hard-wall guard's verdict, for this attempt and for a first
+    # attempt the self-repair second chance superseded — so stall rate is queryable.
+    md = artifacts.metadata or {}
+    for reason in (md.get("kill_reason"), md.get("first_attempt_kill_reason")):
+        if reason in ("stall", "hard_wall"):
+            session.add(RunResult(
+                run_id=run.id,
+                metric_name="_killed_by_stall" if reason == "stall" else "_killed_by_wall",
+                value=1.0,
+            ))
+    # #47: a brokered model id (OpenRouter fans one id out across upstreams at
+    # different quantizations) is an uncontrolled serving factor unless the harness
+    # reported which upstream served the run. omp reports it; when nothing did, say
+    # so explicitly rather than leave the row silently ambiguous.
+    model_id = str(run_config.get("model") or "")
+    if model_id.startswith("openrouter/") and not md.get("upstream_provider"):
+        session.add(RunResult(run_id=run.id, metric_name="_upstream_unrecorded", value=1.0))
+    # #57: a cost the CLI did not price at list is flagged, not silently pooled.
+    # "list" is the Claude CLI's own basis; "list-price-per-token" is retort pricing a
+    # codex run from pricing.py's list table. Both are list price. (exp-92 flagged
+    # every codex row before this was spelled out.)
+    basis = (artifacts.metadata or {}).get("cost_basis")
+    if basis and basis not in VERIFIED_COST_BASES:
+        session.add(RunResult(run_id=run.id, metric_name="_cost_unverified", value=1.0))
     turns_str = artifacts.metadata.get("num_turns") if artifacts.metadata else None
     if turns_str:
         try:

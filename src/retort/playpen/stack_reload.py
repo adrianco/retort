@@ -106,6 +106,15 @@ _LLAMA_SAMPLING_FLAG = {
     "repetition_penalty": "--repeat-penalty",
 }
 
+# Command-line fragments of the servers a stack manager launches. _kill_port only
+# ever kills a process matching one of these.
+_SERVING_SIGNATURES = ("llama-server", "omlx", "swiftlet", "mlx_lm", "mlx-lm")
+
+
+def _is_serving_process(command: str) -> bool:
+    c = command.lower()
+    return any(sig in c for sig in _SERVING_SIGNATURES)
+
 
 def _sig(preset: dict[str, Any]) -> tuple:
     """A hashable signature: reload iff the served stack changes.
@@ -218,6 +227,8 @@ class _BaseStackManager:
     ``_apply`` (the backend-specific restart)."""
 
     _prompt_re: re.Pattern = _OMLX_PROMPT_RE
+    #: Hermes provider entries kept pointed at this stack's server.
+    _hermes_providers: tuple[str, ...] = ("mlxlocal",)
 
     def __init__(self, registry_path: str | Path) -> None:
         data = yaml.safe_load(Path(registry_path).read_text()) or {}
@@ -307,12 +318,35 @@ class _BaseStackManager:
         raise NotImplementedError
 
     def _kill_port(self, port: int | None = None) -> None:
+        """Free ``port`` for our server — but only by killing OUR kind of server.
+
+        This used to ``kill -9`` whatever held the port. On 2026-11-12 port 8080
+        belonged to an unrelated user app (WirePod), which the next llama.cpp
+        reload would have killed. A port held by anything that is not a serving
+        process is a configuration error to report, not something to destroy.
+        """
         port = int(self.serving.get("port", 8080)) if port is None else int(port)
         pids = subprocess.run(
-            ["lsof", "-ti", f"tcp:{port}"], capture_output=True, text=True
+            # LISTEN only: plain `tcp:<port>` also lists every CLIENT connected to
+            # it (exp-96: a Hermes gateway with a closed connection to the server),
+            # and those were being kill -9'd too.
+            ["lsof", "-ti", f"tcp:{port}", "-sTCP:LISTEN"], capture_output=True, text=True
         ).stdout.split()
+        foreign = []
         for pid in pids:
+            command = subprocess.run(
+                ["ps", "-o", "command=", "-p", pid], capture_output=True, text=True
+            ).stdout.strip()
+            if not _is_serving_process(command):
+                foreign.append(f"pid {pid}: {command or '?'}")
+                continue
             subprocess.run(["kill", "-9", pid], capture_output=True)
+        if foreign:
+            raise RuntimeError(
+                f"port {port} is held by a process that is not a model server "
+                f"({'; '.join(foreign)}). Refusing to kill it -- set serving.port "
+                "to a free port instead."
+            )
         time.sleep(3)
 
     def _launch(self, cmd: list[str]) -> None:
@@ -348,19 +382,56 @@ class _BaseStackManager:
             return
         cfg_path = Path(cfg_path)
         cfg = yaml.safe_load(cfg_path.read_text()) or {}
-        prov = (cfg.get("providers") or {}).get("mlxlocal")
-
         changed = False
-        if cfg.get("model") != model:
-            cfg["model"] = model
-            changed = True
-        if max_turns and cfg.get("max_turns") != max_turns:
-            cfg["max_turns"] = max_turns
-            changed = True
-        if context_length and cfg.get("context_length") != context_length:
-            cfg["context_length"] = context_length
-            changed = True
-        if prov is not None:
+        if isinstance(cfg.get("model"), dict):
+            # Hermes >= v0.23.0 (config v52) keeps `model: {default, context_length}`
+            # and migrates the legacy root `context_length` / `max_turns` keys ONLY
+            # when the new location is empty -- so a root write is silently ignored
+            # once the config has been migrated. Write the canonical locations.
+            msec = cfg["model"]
+            if msec.get("default") != model:
+                msec["default"] = model
+                changed = True
+            if context_length and msec.get("context_length") != context_length:
+                msec["context_length"] = context_length
+                changed = True
+        else:
+            if cfg.get("model") != model:
+                cfg["model"] = model
+                changed = True
+            if context_length and cfg.get("context_length") != context_length:
+                cfg["context_length"] = context_length
+                changed = True
+            if max_turns and cfg.get("max_turns") != max_turns:
+                cfg["max_turns"] = max_turns
+                changed = True
+        if max_turns and (isinstance(cfg.get("model"), dict) or isinstance(cfg.get("agent"), dict)):
+            # `agent.max_turns` wins over the root key in every Hermes that has it.
+            agent_sec = cfg.setdefault("agent", {})
+            if agent_sec.get("max_turns") != max_turns:
+                agent_sec["max_turns"] = max_turns
+                changed = True
+        providers = cfg.get("providers") or {}
+        base = providers.get("mlxlocal")
+        for name in self._hermes_providers:
+            prov = providers.get(name)
+            if prov is None:
+                if base is None:
+                    continue
+                # Created from mlxlocal's shape (api_mode, api_key, name) -- see
+                # _hermes_providers on LlamaCppStackManager for why it must exist.
+                prov = {k: v for k, v in base.items() if k not in ("models", "default_model")}
+                providers[name] = prov
+                cfg["providers"] = providers
+                changed = True
+            # Hermes reaches the server through this URL, so it must follow
+            # serving.host/port. It was never written here: a stack moved off 8080
+            # would have left Hermes talking to whatever else held 8080 (#66).
+            api = (f"http://{self.serving.get('host', '127.0.0.1')}:"
+                   f"{int(self.serving.get('port', 8080))}/v1")
+            if prov.get("api") != api:
+                prov["api"] = api
+                changed = True
             if prov.get("default_model") != model:
                 prov["default_model"] = model
                 changed = True
@@ -482,6 +553,13 @@ class LlamaCppStackManager(_BaseStackManager):
     """
 
     _prompt_re = _LLAMA_PROMPT_RE
+
+    #: retort runs llama.cpp stacks as ``--provider llamacpp``. Hermes v0.23.0 made
+    #: ``llamacpp`` an alias for ITS OWN managed local server, and with no config
+    #: entry of that name it refuses ("The local model server is turned off")
+    #: without contacting ours -- every run a 10 s crash (exp-96 smoke, #67). A
+    #: ``providers.llamacpp`` entry pointing at our server takes precedence.
+    _hermes_providers = ("mlxlocal", "llamacpp")
 
     def _apply(self, preset: dict) -> None:
         # llama-server takes sampling as launch-time defaults, so there is no

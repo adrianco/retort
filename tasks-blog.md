@@ -1,6 +1,6 @@
 # The Tasks: What Gets Built, and How Differently a Run Can Pass
 
-*Published 2026-07-30 · updated 2026-08-07 — Adrian Cockcroft*
+*Published 2026-07-30 · updated 2026-11-22 — Adrian Cockcroft*
 
 What retort actually asks an agent to build, and — for each task — the fastest and the slowest run that fully passed. Both mean shortest/longest `duration_seconds` among runs scoring `requirement_coverage == 1.0`, restricted to runs whose **agent log was archived**, since a record with no log can't be shown.
 
@@ -14,11 +14,13 @@ Task definitions live in [`tasks/`](tasks/) and are indexed by [`tasks/registry.
 
 ## 1. `rest-api-crud` — the routine task
 
-**Source:** [`tasks/rest-api-crud/`](tasks/rest-api-crud/) · 712 runs · the "easy" task
+**Source:** [`tasks/rest-api-crud/`](tasks/rest-api-crud/) · 1,110 runs · the "easy" task
 
 Build a CRUD REST API for a books collection: `POST /books`, `GET /books` (with `?author=` filter), `GET/PUT/DELETE /books/{id}`, plus `GET /health`. Data in SQLite or the language's embedded equivalent, JSON responses with correct status codes, input validation, a README, and at least 3 tests. Scored in all 13 languages.
 
 This is the workhorse. It's deliberately unremarkable — the point is that a competent stack should score 1.00 on it every time, so it measures *reliability*, not capability.
+
+> **New records, 2026-10-04 — both set by Sonnet 5.5, at opposite ends of its effort dial.** Fastest pass: **23.1 s**, Sonnet 5.5 at `effort=low`, python (exp-78 rep1, isolated agent): 6 turns, \$0.098, 103 K tokens, 12/12 requirements, coverage 0.98. Slowest pass: **63.4 min**, Sonnet 5.5 at `effort=max`, go (exp-77 rep3): 162 turns, \$14.18, 31.4 M tokens, for the same 12/12 — a 165× spread in wall-clock between two runs of one model on one task. The write-ups below are the previous records, kept for what they show.
 
 ### Fastest logged pass — 44.5s
 
@@ -62,11 +64,25 @@ It is not slop — it scores *better* on maintainability (0.85 vs 0.27) and idio
 
 ## 2. `brazil-bench` — the hard task
 
-**Source:** [`github://brazil-bench/benchmark-template`](https://github.com/brazil-bench/benchmark-template) · 284 runs
+**Source:** [`github://brazil-bench/benchmark-template`](https://github.com/brazil-bench/benchmark-template) · 407 runs (including its methodology-neutral variant)
 
 Build an MCP server over six real Kaggle CSVs of Brazilian football (23,954 matches across five files with three *different* schemas, plus 18,207 FIFA players). Twelve pinned requirements in [`REQUIREMENTS.json`](tasks/brazil-bench/REQUIREMENTS.json): match queries by team / date-range / competition / season, team W-D-L records, player search and filtering, season standings computed from results, aggregate statistics, head-to-head, and automated tests.
 
 It is hard for reasons that have nothing to do with algorithms: team names carry state suffixes and accents (`São Paulo-SP` vs `Sao Paulo`), one file uses Portuguese column names and `DD/MM/YYYY` dates, and **the datasets overlap** — the same real-world match appears in two or three files.
+
+> ### ⚠️ Update 2026-09-24: this task no longer separates frontier models — and that is a finding about the task
+>
+> Measured at low effort, **GPT-6 Astra, Opus 5, Opus 5.5 and GPT-5.6 Terra all score 1.00 here.** They differ only in money and clock: Terra ~\$0.39 a run, Opus 5.5 \$1.33–\$2.73, Astra ~\$2.37, Opus 5 ~\$7.59. Opus 5.5 clears **all thirteen languages** on it.
+>
+> **Update 2026-10-18: the saturation now reaches down to the cheapest Claude.** Haiku 5.5 at `low` cleared **38 of 39** brazil runs across all thirteen languages (exp-86), at about \$0.33 a run. On the cloud side this task now separates almost nothing but price and clock — which makes a harder task more urgent, not less. Fable 5.2 at `low` added another 13 of 13 on 2026-11-14 (exp-97, all first attempts), at \$4.10–6.88 a run. On 2026-11-22 GPT-6.2 Sol and GPT-6.2 Astra each cleared 12 of 13 (exp-98), at \$0.49 and \$0.83 a run. Both missed only C#, for the same reason: they wrote their tests without a test framework, so the coverage tool had nothing to run (#74). Astra averaged 4.3 minutes a run, the fastest mean across all thirteen languages so far, though not a single-run record.
+>
+> **The task has not become easy — it has become unable to discriminate at the top of the market.** It still floors every local stack: the 80B scores **0.00** (verified config-invariant — it reaches 11 of 12 capabilities and never the twelfth), and the 35B **0.25**. So it remains a live measurement for local models and a saturated one for frontier cloud models.
+>
+> **What that costs us:** every new frontier model measured here now returns another 1.00, and the only thing left to compare is price. Designing a task harder than this one is the binding constraint on this project's cloud-model work. When you read a 1.00 in a frontier row below, read it as "cleared the bar", not as "this model is at the ceiling of what we can measure".
+>
+> **Confirmed again 2026-10-04 (exp-83):** 24 more Opus 5.5 runs on the methodology-neutral variant of this task — Python, Go and TypeScript, `low` and `high` effort, with and without Dave Farley's ATDD skill — all 24 at 1.00. That experiment could only measure *how* the tests were built, not whether the method helps the model pass, because nothing here fails it.
+
+> **New record, 2026-10-04: 2 min 49 s.** Opus 5.5 at `effort=low`, python, with Dave Farley's ATDD skill (exp-83 rep2): 14 turns, \$0.86, 462 K tokens, 12/12 requirements, coverage 0.96 — on the methodology-neutral variant of this task (same spec, the BDD section stripped). Even with the four-layer acceptance scaffolding, it beat the previous record below by half a minute.
 
 ### Fastest logged pass — 3 min 19 s
 
@@ -216,27 +232,27 @@ One pattern worth flagging inside this experiment: the three slowest passing run
 
 ## Cheapest passing configuration, per language, per task
 
-Every row below scores `requirement_coverage = 1.00`. This is the cheapest stack *measured so far* that fully implements the spec in that language — not the only one that passes, and at n=1 for most codex cells.
+Every row below scores `requirement_coverage = 1.00`. This is the cheapest stack *measured so far* that fully implements the spec in that language — not the only one that passes. **Rebuilt 2026-11-22 from the same routing data as [`optimal.json`](optimal.json)**, rather than maintained by hand: the hand version had drifted to recommend stacks the generated routing no longer chose.
 
 | language | bookshop — stack | $ | min | brazil — stack | $ | min |
 |---|---|---:|---:|---|---:|---:|
-| typescript | Terra `default` | 0.22 | 1.8 | Terra `default` | **0.15** | 1.2 |
-| rust | Terra `default` | 0.14 | 1.6 | Terra `default` | 0.37 | 3.3 |
-| python | Luna `default` | **0.06** | 3.8 | Terra `high` | 0.31 | 4.1 |
-| go | Luna `default` | 0.08 | 2.0 | Terra `low` | 0.39 | 3.5 |
-| c | Terra `default` | 0.26 | 2.9 | Terra `default` | 0.40 | 4.5 |
-| cpp | Terra `default` | 0.26 | 2.7 | Terra `default` | 0.33 | 5.4 |
-| csharp | Terra `default` | 0.26 | 4.3 | Terra `default` | 1.36 | 11.6 |
-| java | Terra `default` | 0.38 | 3.5 | Terra `default` | 0.49 | 5.0 |
-| clojure | Terra `default` | 0.33 | 2.7 | Terra `default` | 0.57 | 6.9 |
-| erlang | Terra `default` | 0.34 | 3.3 | Terra `default` | 0.49 | 4.6 |
-| elixir | Terra `default` | 0.42 | 4.5 | Terra `default` | 0.67 | 6.1 |
-| swift | Opus 4.8 `default` | 1.25 | 5.2 | Fable 5 `default` | 9.24 | 15.9 |
-| objc | Opus 4.8 `default` | 1.52 | 5.5 | Fable 5 `default` | **13.30** | 23.5 |
+| typescript | Haiku 5.5 `low` | 0.01 | 0.9 | Haiku 5.5 `low` | 0.16 | 6.0 |
+| rust | Haiku 5.5 `low` | 0.01 | 1.0 | Haiku 5.5 `low` | 0.14 | 5.1 |
+| python | Haiku 5.5 `low` | 0.01 | 1.0 | Haiku 5.5 `low` | 0.17 | 5.8 |
+| go | Haiku 5.5 `low` | 0.01 | 1.2 | Terra `low` | 0.39 | 3.5 |
+| c | GPT-6.1 Terra `low` | 0.04 | 2.1 | GPT-6.2 Sol `low` | 0.52 | 10.1 |
+| cpp | Haiku 5.5 `low` | 0.03 | 2.2 | Haiku 5.5 `low` | 0.38 | 8.4 |
+| csharp | Terra `default` | 0.26 | 4.3 | Haiku 5.5 `low` | 0.24 | 6.4 |
+| java | Haiku 5.5 `low` | 0.02 | 1.5 | Haiku 5.5 `low` | 0.34 | 7.4 |
+| clojure | Haiku 5.5 `low` | 0.01 | 1.6 | Haiku 5.5 `low` | 0.28 | 8.2 |
+| erlang | Haiku 5.5 `low` | 0.04 | 3.8 | Haiku 5.5 `low` | 0.54 | 12.0 |
+| elixir | Haiku 5.5 `low` | 0.01 | 1.4 | GPT-6.2 Sol `low` | 0.47 | 8.8 |
+| swift | Haiku 5.5 `low` | 0.02 | 2.2 | Haiku 5.5 `low` | 0.25 | 7.1 |
+| objc | GPT-6.1 Terra `low` | 0.04 | 1.9 | Haiku 5.5 `low` | 0.28 | 7.4 |
 
-Two things stand out. **A codex tier is cheapest in 11 of 13 languages on both tasks** — the Claude entries survive only for Swift and Objective-C, and only because Terra has never been run on them (their toolchain was broken on this host until 2026-08-01, so those two cells are a gap, not a verdict). And **the hard task costs remarkably little more than the easy one** on the cheap stacks: TypeScript is *cheaper* on brazil (\$0.15) than on bookshop (\$0.22), because the routine task's floor is dominated by fixed overhead rather than by the work.
+Two things stand out. **Haiku 5.5 at `low` is cheapest in 10 of 13 languages on the routine task and 10 of 13 on the hard one** (exp-84/86). **GPT-6.1 Terra at `low` (exp-92/93, via Codex) took routine C and Objective-C** on 2026-11-08, at \$0.04 a run. Haiku ties it on objc but costs \$0.09 on C. Terra 5.6 keeps C# routine (Haiku is 0.83 there, one pass needing the second attempt; it was 2 of 3 until the C# scorer fix, #65, recovered a passing suite that had been scored "tests did not run"), and Go on the hard task; **GPT-6.2 Sol at `low` (exp-98, via Codex) took hard-task C and Elixir** on 2026-11-22. In C that replaced Opus 5.5 at \$3.00, since Haiku is 0.67 there and Terra's two C runs no longer clear the bar once a second-attempt pass counts half. In Elixir it undercut Haiku's \$0.71. Both are one run each. **Cheapest is not fastest:** on brazil Haiku takes 5–13 minutes a cell, where the cloud record is under 3, and its long sessions cross a 100K-token prompt tier that bills at 5×.
 
-The Apple pair is the outlier by two orders of magnitude — \$13.30 for Objective-C on brazil against \$0.15 for TypeScript. That gap is a language-and-model artifact, not a difficulty one: the same spec, the same judge.
+The Apple pair stopped being an outlier. Objective-C on brazil used to cost \$13.30 because only Fable 5 had been run on it; Haiku 5.5 clears it for \$0.28. That gap was a which-model-got-measured artifact, not a difficulty one.
 
 ## Runtime: what the produced programs actually cost to *run*
 

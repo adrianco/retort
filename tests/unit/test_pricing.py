@@ -123,3 +123,37 @@ def test_real_terra_cell_reproduces_the_recorded_cost():
         cache_write_input_tokens=0, output_tokens=6_770,
     )
     assert cost == pytest.approx(0.1956, abs=0.001)
+
+
+def test_gpt61_sol_is_priced_with_its_own_halved_cache_rate():
+    # Unpriced, every exp-85 cell would report $0. Reusing gpt-6-sol's row would
+    # double the cached rate ($0.20 vs $0.10) — and cache reads dominate agentic runs.
+    from retort.pricing import estimate_openai_cost_usd
+    cost = estimate_openai_cost_usd(
+        "gpt-6.1-sol", input_tokens=1_000_000, cached_input_tokens=900_000,
+        output_tokens=10_000)
+    # 100K uncached @ $2 + 900K cached @ $0.10 + 10K out @ $10
+    assert cost == pytest.approx(0.20 + 0.09 + 0.10)
+
+
+def test_gpt61_terra_is_priced_and_charges_cache_writes():
+    from retort.pricing import charges_for_cache_writes, estimate_openai_cost_usd
+    assert charges_for_cache_writes("gpt-6.1-terra")
+    cost = estimate_openai_cost_usd(
+        "gpt-6.1-terra", input_tokens=1_000_000, cached_input_tokens=900_000,
+        output_tokens=10_000)
+    # 100K uncached @ $1 + 900K cached @ $0.05 + 10K out @ $5
+    assert cost == pytest.approx(0.10 + 0.045 + 0.05)
+
+
+@pytest.mark.parametrize("model,uncached,cached,out", [
+    ("gpt-6.2-sol", 2.00, 0.10, 10.00),
+    ("gpt-6.2-astra", 8.00, 0.40, 40.00),
+])
+def test_gpt62_is_priced_at_its_own_rates_and_charges_cache_writes(model, uncached, cached, out):
+    # Without these rows normalize_model returns None and a run reports $0 (scan, 2026-11-18).
+    from retort.pricing import charges_for_cache_writes, estimate_openai_cost_usd
+    assert charges_for_cache_writes(model)
+    cost = estimate_openai_cost_usd(
+        model, input_tokens=1_000_000, cached_input_tokens=900_000, output_tokens=10_000)
+    assert cost == pytest.approx(0.1 * uncached + 0.9 * cached + 0.01 * out)

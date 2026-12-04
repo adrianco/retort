@@ -105,8 +105,17 @@ def _hermes_config() -> dict[str, Any] | None:
         cfg = yaml.safe_load(p.read_text()) or {}
     except Exception:  # noqa: BLE001
         return None
-    prov = (cfg.get("providers") or {}).get("mlxlocal") or {}
+    providers = cfg.get("providers") or {}
+    prov = providers.get("mlxlocal") or {}
     model = cfg.get("model")
+    # Hermes >= v0.23.0 (config v52): `model: {default, context_length}`, and the
+    # turn cap lives under `agent.max_turns`. Its own `model.context_length` is the
+    # first thing it honours for the default model; per-provider entries are the
+    # fallback (see LlamaCppStackManager._hermes_providers).
+    model_ctx = None
+    if isinstance(model, dict):
+        model_ctx = model.get("context_length")
+        model = model.get("default")
     # The PER-MODEL context_length is the one Hermes actually honours. A top-level
     # `context_length:` can read 262144 while the model entry is empty, in which case
     # Hermes silently probes down to its 128K fallback tier — and lcm then compacts at
@@ -114,15 +123,22 @@ def _hermes_config() -> dict[str, Any] | None:
     # Report both, and flag the disagreement, so provenance can never lie about it.
     per_model = (prov.get("models") or {}).get(model, {}).get("context_length")
     top_level = cfg.get("context_length")
+    llamacpp = providers.get("llamacpp") or {}
     return {
         "model": model,
-        "context_length": per_model,          # effective
+        "context_length": model_ctx or per_model,          # effective
+        "context_length_model_section": model_ctx,
         "context_length_top_level": top_level,
         "context_length_unset_per_model": per_model is None,
-        "max_turns": cfg.get("max_turns"),
+        "context_length_llamacpp_provider":
+            (llamacpp.get("models") or {}).get(model, {}).get("context_length"),
+        "max_turns": (cfg.get("agent") or {}).get("max_turns") or cfg.get("max_turns"),
         "plugins": (cfg.get("plugins") or {}).get("enabled"),
         "context_engine": (cfg.get("context") or {}).get("engine"),
         "provider_api": prov.get("api"),
+        "provider_api_llamacpp": llamacpp.get("api"),
+        # #71: retort pins the agent terminal's PATH via this init file.
+        "terminal_shell_init_files": (cfg.get("terminal") or {}).get("shell_init_files"),
         "_config_version": cfg.get("_config_version"),
     }
 
@@ -157,15 +173,28 @@ def _codex_config() -> dict[str, Any] | None:
         # run's: a hosted model's temperature/top_p are set server-side and are
         # not observable from here. Saying so beats implying a value we made up.
         "sampling": "provider-side (not observable from the client)",
+        # Codex runs WITHOUT the owner's config.toml / AGENTS.md / MCP servers /
+        # memories (added 2026-09-30; earlier runs inherited them).
+        "isolation_args": list(_codex_isolation()),
     }
+
+
+def _codex_isolation() -> tuple[str, ...]:
+    from retort.playpen.local_runner import CODEX_AGENT_ISOLATION
+    return CODEX_AGENT_ISOLATION
 
 
 def _claude_code_config() -> dict[str, Any] | None:
     ver = _sh(["claude", "--version"])
     if ver is None:
         return None
+    from retort.playpen.local_runner import CLAUDE_AGENT_ISOLATION_ARGS
+
     return {"cli_version": ver,
-            "sampling": "provider-side (not observable from the client)"}
+            "sampling": "provider-side (not observable from the client)",
+            # The agent runs WITHOUT the host's MCP servers, user plugins, hooks
+            # and user CLAUDE.md (added 2026-09-29; earlier runs inherited them).
+            "isolation_args": list(CLAUDE_AGENT_ISOLATION_ARGS)}
 
 
 def _agent_harnesses(playpen_config: Any, agents: list[str] | None) -> dict[str, str]:
@@ -244,10 +273,15 @@ def capture(
     config_dir: Path,
     playpen_config: Any = None,
     stack_presets: dict[str, Any] | None = None,
+    serving_backend: str | None = None,
     model_ids: list[str] | None = None,
     agents: list[str] | None = None,
+    prompt_levels: list[str] | None = None,
 ) -> dict[str, Any]:
     """Collect the stack manifest for an experiment run.
+
+    `prompt_levels` is the set of prompt levels the design runs; a plugin level
+    (atdd-skill) adds back a plugin + MCP server, which is recorded here.
 
     `agents` is the set of agent levels the design actually runs. It matters
     because provenance used to record the LOCAL stack unconditionally: a Codex
@@ -297,13 +331,43 @@ def capture(
     serving: dict[str, Any] = {}
     if {"hermes", "omp", "lcm"} & kinds:
         agent_config["hermes"] = _hermes_config()
-        serving["omlx"] = _omlx_sampling()
+        backend = serving_backend or "omlx"
+        serving["backend"] = backend
+        if backend == "omlx":
+            serving["omlx"] = _omlx_sampling()
+        if stack_presets and agent_config["hermes"] is not None:
+            # #54: this snapshot is taken BEFORE any cell's stack reload writes its
+            # preset into Hermes's config, so it shows whatever the previous
+            # experiment left there (exp-90 recorded ctx=262144; the preset — and the
+            # run — used 98304). The reload applies each preset's own values, so THOSE
+            # are the effective ones; per-run truth is in each run's
+            # _effective_stack.json.
+            agent_config["hermes"]["pre_reload_snapshot"] = True
+            agent_config["hermes"]["context_length_by_preset"] = {
+                k: (v or {}).get("context_length") for k, v in stack_presets.items()}
+            agent_config["hermes"]["context_threshold_by_preset"] = {
+                k: (v or {}).get("context_threshold") for k, v in stack_presets.items()}
+            serving["sampling_by_preset"] = {
+                k: (v or {}).get("sampling") for k, v in stack_presets.items()}
     if "codex" in kinds:
         agent_config["codex"] = _codex_config()
     if "claude-code" in kinds:
         agent_config["claude_code"] = _claude_code_config()
+        if agent_config["claude_code"] is not None:
+            from retort.playpen.prompt_plugins import provenance as _plugin_prov
+            plugins = _plugin_prov(list(prompt_levels or []))
+            if plugins:
+                # The ONLY host config a plugin level adds back, per level.
+                agent_config["claude_code"]["prompt_plugins"] = plugins
+
+    try:
+        from retort.metaharness_config import snapshot as _mh_snapshot
+        metaharness = _mh_snapshot()
+    except Exception as exc:  # recorded, never silently dropped
+        metaharness = {"error": str(exc)}
 
     return {
+        "metaharness": metaharness,
         "retort": _git(repo),
         "host": _host(),
         "tools": _tool_versions(_hermes_bin_from(pp)),
@@ -341,10 +405,14 @@ def summarize(manifest: dict[str, Any]) -> list[str]:
     # block for a hosted run stated sampling values that were never applied.
     hc = ac.get("hermes")
     if hc:
-        lines.append(f"  agent    : hermes {t.get('hermes')}  ctx={hc.get('context_length')} "
+        sv = manifest.get("serving", {}) or {}
+        ctx = hc.get("context_length_by_preset") or hc.get("context_length")
+        lines.append(f"  agent    : hermes {t.get('hermes')}  ctx={ctx} "
                      f"max_turns={hc.get('max_turns')} engine={hc.get('context_engine')}")
-        lines.append(f"  serving  : oMLX {t.get('omlx')}")
-        lines.append(f"  sampling : {(manifest.get('serving', {}).get('omlx') or {}).get('sampling')}")
+        backend = sv.get("backend", "omlx")
+        version = t.get("omlx") if backend == "omlx" else t.get("llama_server") if backend == "llamacpp" else None
+        lines.append(f"  serving  : {backend} {version}")
+        lines.append(f"  sampling : {sv.get('sampling_by_preset') or (sv.get('omlx') or {}).get('sampling')}")
     for key, label in (("codex", "codex"), ("claude_code", "claude")):
         cfg = ac.get(key)
         if cfg:

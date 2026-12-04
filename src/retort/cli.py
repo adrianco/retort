@@ -16,6 +16,8 @@ from retort.design.generator import DesignMatrix, generate_design
 # Split out of this file by concern (see retort/run/). Re-exported so the
 # `cli._name` references in commands/ and tests -- and monkeypatching through
 # this module -- keep resolving. Same pattern as the commands/ imports below.
+from retort.analysis.anova import run_all_responses  # noqa: F401
+from retort.analysis.residuals import check_residuals  # noqa: F401
 from retort.run.liveness import (  # noqa: F401
     _etime_to_seconds,
     _retort_run_pids_for,
@@ -761,6 +763,30 @@ def run_experiments(
                     f"Remove or replace unsupported agent levels in your workspace config."
                 )
 
+        # PLUGIN-PROMPT PRECHECK. A plugin prompt level (atdd-skill) is only the
+        # treatment if the isolated agent can reach the plugin's MCP server at the
+        # right tier. Unreached, every such cell quietly measures the prompt text
+        # alone — the 2026-10-01 probe showed it fails silently. One billed call.
+        from retort.playpen import prompt_plugins as _pp
+        from retort.playpen.local_runner import CLAUDE_AGENT_ISOLATION_ARGS as _iso
+        _plugin_levels = sorted({
+            str(rc.get("prompt")) for rc in design.run_configs()
+            if rc.get("prompt") in _pp.PROMPT_PLUGINS
+            and (rc.get("agent") or "claude-code") == "claude-code"
+        })
+        for _lvl in _plugin_levels:
+            try:
+                _ok, _msg = _pp.preflight(_lvl, _iso)
+            except FileNotFoundError as _exc:
+                _ok, _msg = False, str(_exc)
+            if not _ok:
+                raise click.ClickException(
+                    f"PLUGIN PREFLIGHT FAILED for prompt level {_lvl!r} — {_msg}\n"
+                    "  If the MCP server needs sign-in, run /mcp in an interactive "
+                    "claude session and authenticate, then retry."
+                )
+            click.echo(f"Plugin preflight ({_lvl}): {_msg}")
+
     # Capture the FULL stack this experiment runs on — versions, model revisions,
     # sampling params, agent config, harness settings — and write it beside the
     # data. A pass-proportion is meaningless without the stack it was measured on:
@@ -770,16 +796,20 @@ def run_experiments(
     try:
         from retort.reporting import provenance as _prov
         _presets = None
+        _backend = None
         if workspace_config.playpen.stack_presets:
             import yaml as _yaml
-            _presets = (_yaml.safe_load(
+            _registry = _yaml.safe_load(
                 (config_dir / workspace_config.playpen.stack_presets).read_text()
-            ) or {}).get("presets")
+            ) or {}
+            _presets = _registry.get("presets")
+            _backend = ((_registry.get("serving") or {}).get("backend") or "omlx")
         _manifest = _prov.capture(
             repo=Path(__file__).resolve().parents[2],
             config_dir=config_dir,
             playpen_config=workspace_config.playpen,
             stack_presets=_presets,
+            serving_backend=_backend,
             model_ids=[
                 str(rc.get("model")) for rc in design.run_configs() if rc.get("model")
             ],
@@ -787,6 +817,8 @@ def run_experiments(
             # stack that ran rather than every stack installed on the box.
             agents=sorted({str(rc.get("agent") or "claude-code")
                            for rc in design.run_configs()}),
+            prompt_levels=sorted({str(rc["prompt"]) for rc in design.run_configs()
+                                  if rc.get("prompt")}),
         )
         _path = _prov.write(_manifest, config_dir)
         click.echo("\nStack provenance (recorded to %s):" % _path.name)
@@ -1039,7 +1071,13 @@ def run_experiments(
                                         sf2 = v2 is False
                                     except Exception as exc:
                                         click.echo(f"  (2nd-chance gate crashed: {exc})", err=True)
-                                # adopt the second attempt as the recorded result
+                                # adopt the second attempt as the recorded result —
+                                # but keep attempt 1's guard kill (stall/wall) on
+                                # record, or it is lost with its artifacts (#56).
+                                first_kill = (artifacts.metadata or {}).get("kill_reason")
+                                if first_kill:
+                                    a2.metadata = dict(a2.metadata or {})
+                                    a2.metadata["first_attempt_kill_reason"] = first_kill
                                 artifacts, scores = a2, s2
                                 tests_failed, spec_failed, req_cov, archived = tf2, sf2, rc2, arch2
                                 # Reassign factual_failed too — it is stored, and
@@ -1154,6 +1192,14 @@ def run_experiments(
     finally:
         session.close()
         engine.dispose()
+        # Post-experiment orphan sweep: anything an agent left running in the work
+        # dir (a backgrounded server) would otherwise outlive this run and contend
+        # with the next one's timings. See _reap_orphans_under.
+        reap = getattr(runner, "reap_orphans", None)
+        if reap is not None:
+            reaped = reap()
+            if reaped:
+                click.echo(f"Reaped {len(reaped)} orphaned process(es) left by agents: {reaped}")
 
     summary = f"\nDone: {completed} completed, {failed} failed out of {total_runs}"
     if crashed:

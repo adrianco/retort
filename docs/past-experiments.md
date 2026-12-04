@@ -1817,44 +1817,919 @@ warns of exactly this. Only the python path is affected (go/rust/typescript reso
 own toolchains). It is recoverable by a free `retort rescore`, but it is a live instance of the one
 thing this project exists to prevent — a non-result recorded as a zero — and is fixed separately.
 
-## exp-73 — GPT-6 Astra on the HARD task at low effort  — PARTIAL (codex rate limit), 2026-09-10
+## exp-73 — GPT-6 Astra on the HARD task at low effort  — COMPLETE, 2026-09-11
 
-**Astra clears the hard task at low effort, cheaper and faster than Opus 5 — but the grid is n=1 per
-language and cannot support a claim.** Codex hit a usage/rate limit after 2 of 6 cells, the second
-consecutive day it has done so.
+**Astra clears the hard task at low effort in every cell, at roughly a third of Opus 5's cost and
+six times Terra's.** Run over two days: 2 cells landed 2026-09-10 before codex rate-limited, the
+remaining 4 on 2026-09-11 after the limit reset (`--resume` correctly skipped the completed pair).
 
 **Design:** `gpt-6-astra × codex × effort=low × language{python, go} × n=3` on `brazil-soccer-mcp`,
 using the same `github://brazil-bench` guide as exp-55 so the task is identical to the comparators.
-**Delivered: 2 of 6 cells, $5.89** (plus a $3.32 smoke cell = **$9.21** total).
+**6/6 cells, $14.20 grid + $3.32 smoke = $17.52.** Judge opus-4.8.
 
 | model (low effort, brazil) | python | go |
 |---|---|---|
-| **gpt-6-astra** | **1.00 · $3.21 · 811 s** | **1.00 · $2.68 · 641 s** |
-| claude-opus-5 | 1.00 · $8.14 · 1121 s | 1.00 · $7.03 · 971 s |
-| gpt-5.6-terra | 1.00 · $0.38 · 262 s | 1.00 · $0.39 · 210 s |
+| **gpt-6-astra** (n=3) | **1.00 · $2.01 · 517 s** | **1.00 · $2.72 · 650 s** |
+| claude-opus-5 (n=1) | 1.00 · $8.14 · 1121 s | 1.00 · $7.03 · 971 s |
+| gpt-5.6-terra (n=1) | 1.00 · $0.38 · 262 s | 1.00 · $0.39 · 210 s |
 
-Every cell is 1.00, so — as on the routine task — this is a **cost/time** comparison, not a
-reliability one. The hard task did not lift the ceiling for frontier models at low effort, which was
-the hypothesis worth testing and is itself the answer: **`brazil-soccer-mcp` no longer discriminates
-between frontier cloud models**, at least at the cheap end of the dial.
+Pooled: Astra **$2.37 / 584 s**, Opus 5 **$7.59 / 1046 s**, Terra **$0.39 / 236 s** — so Astra is
+**~3.2× cheaper and ~1.8× faster than Opus 5**, and **~6.2× dearer and ~2.5× slower than Terra**.
 
-**Direction (not a claim, n=1):** Astra costs ~2.5× less than Opus 5 and finishes ~25–35% faster,
-while costing ~7–8× Terra and running ~3× slower. That reproduces exp-72's routine-task pattern on a
-task with 10× the token volume — a $50/M output price still does not produce Opus-class bills,
-because codex stays terse.
+### Why the comparison holds despite n=1 comparators
 
-**One piece of corroboration worth keeping:** the smoke cell (excluded from aggregation by design) is
-an *independent third* Astra observation on python — 1.00, $3.32, 960 s — against the grid's $3.21 /
-811 s. Two independent python runs agreeing to within ~4% on cost is weak but real evidence the
-per-cell number is stable, which is what the smoke was for.
+The comparators have one replicate each, so no significance test is available and none is claimed.
+What *is* available is a range argument: Astra's own spread is wide (python $1.36–$3.21, a 2.4×
+within-arm range; go $2.06–$3.43), yet **its most expensive cell of six is still 2.0× below Opus 5's
+single observation, and its cheapest is 3.6× above Terra's.** The separation is much larger than
+Astra's own variance, which is the strongest statement this comparison set supports. Replicating
+Opus 5 and Terra at low effort would be needed to test it properly — and is cheap for Terra (~$0.39
+a cell), expensive for Opus 5 (~$7.60).
 
-### The blocker: codex rate limits are now a structural constraint
+### The finding that outlasts the run: brazil no longer discriminates
 
-Two days running, a codex grid has been truncated by a usage/rate limit — exp-72 at 11/12 ($8.49),
-exp-73 at 2/6 ($5.89). Neither was a budget decision; both were hard external stops. Any future codex
-experiment must be **sized to survive truncation**: put the languages in the *replicate-major* order
-the runner already uses (python-rep1, go-rep1, python-rep2, …) so a truncated run still leaves
-balanced pairs rather than a complete arm and an empty one. That ordering is why exp-73's partial
-data is usable at all.
+Every cell of every model here is **1.00**. `brazil-soccer-mcp` was built as the hard task and it
+still floors local models (the 80B manages 0.17), but at the cheap end of the effort dial it no
+longer separates *frontier cloud* models at all — Astra, Opus 5 and Terra are indistinguishable on
+reliability and differ only in price and clock. **A task that separates today's frontier models must
+be harder than brazil.** That is now the binding constraint on this project's cloud-model work and
+deserves its own design effort; measuring more frontier models on brazil will keep returning 1.00.
 
-**To finish:** resume with `--resume` once the limit resets; the 4 remaining cells are ~$12.
+### Consistency with the routine task
+
+exp-72 found the same shape on `rest-api-crud`: Astra 1.64× cheaper than Fable 5.1, slower, and
+~3.6× Terra. exp-73 reproduces it on a task with roughly 10× the token volume. The mechanism is the
+one exp-55 identified — **codex stays terse**, so a $50/M output price still yields a cheap run. The
+smoke cell is an independent third python observation (1.00, $3.32, 960 s); it sits at the top of the
+grid's python range, which is consistent rather than contradictory.
+
+### Operational note
+
+Codex rate-limited on two consecutive days (exp-72 at 11/12, exp-73 at 2/6). Both runs were saved
+and resumable because the runner orders cells **replicate-major** (python-rep1, go-rep1,
+python-rep2, …), so a truncation leaves balanced pairs rather than one complete arm and one empty.
+Size future codex grids to survive truncation.
+
+## exp-74 — Opus 5.5 across the effort ladder  — COMPLETE, 2026-09-23
+
+**36/36 runs completed, 0 failed, and `requirement_coverage` = 1.00 in every single one.** Opus 5.5
+(`claude-opus-5-5`, released 2026-09-22) measured on `rest-api-crud` at all six effort levels in
+python and go, n=3 per cell, prompt `neutral`, judge opus-4.8. Only 5.5 ran; Opus 5 is its existing
+master.db baseline (incremental principle).
+
+**This is an efficiency result, and the design said so in advance.** Every `claude-opus-5` row on
+this task already scored 1.00 at every effort level, so a reliability contrast was a guaranteed
+structural null — the same one that made exp-62 unanswerable. The pre-registered response was wall
+time, cost and tokens. 5.5 scoring 1.00 in all 36 runs confirms the premise rather than adding to it.
+
+### The ladder, matched against Opus 5
+
+Exact two-sided permutation tests on the difference of means. `floor` is the smallest p this design
+*can* report — with n=3 vs n=5 that is 1/C(8,3) = 0.018, so **the python low/medium/high results sit
+exactly at the floor: as significant as the data can express, not marginally significant.**
+
+**python**
+
+| effort | n (5.5 v 5.0) | wall 5.5 | wall 5.0 | speedup | p | cost 5.5 | cost 5.0 | cheaper by | p | floor |
+|---|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|
+| low | 3v5 | **35 s** | 117 s | **3.33×** | 0.018 | **$0.381** | $0.750 | **1.97×** | 0.018 | 0.018 |
+| medium | 3v5 | 84 s | 159 s | 1.89× | 0.036 | $0.590 | $0.929 | 1.58× | 0.018 | 0.018 |
+| default | 3v3 | 83 s | 270 s | 3.27× | 0.100 | $0.587 | $1.381 | 2.35× | 0.100 | 0.100 |
+| high | 3v5 | 132 s | 380 s | 2.88× | 0.018 | $0.788 | $1.736 | 2.20× | 0.018 | 0.018 |
+| xhigh | 3v2 | 675 s | 716 s | 1.06× | 0.900 | $3.040 | $2.547 | **0.84×** | 0.200 | 0.100 |
+| max | 3v5 | 2017 s | 1508 s | **0.75×** | 0.482 | $10.256 | $11.732 | 1.14× | 0.804 | 0.018 |
+
+**go**
+
+| effort | n (5.5 v 5.0) | wall 5.5 | wall 5.0 | speedup | cost 5.5 | cost 5.0 | cheaper by | p (both) | floor |
+|---|---|---:|---:|---:|---:|---:|---:|---:|---:|
+| low | 3v2 | 54 s | 149 s | 2.78× | $0.441 | $0.866 | 1.96× | 0.100 | 0.100 |
+| medium | 3v2 | 135 s | 261 s | 1.93× | $0.707 | $1.253 | 1.77× | 0.100–0.200 | 0.100 |
+| default | 3v0 | 91 s | — | — | $0.650 | — | — | — | — |
+| high | 3v2 | 138 s | 449 s | 3.25× | $0.861 | $1.995 | 2.32× | 0.100 | 0.100 |
+| xhigh | 3v2 | 371 s | 1101 s | 2.97× | $1.833 | $6.705 | 3.66× | 0.100 | 0.100 |
+| max | 3v1 | 1534 s | 795 s | **0.52×** | $6.747 | $4.206 | **0.62×** | 0.500 | 0.250 |
+
+Go's baseline is n=1–2, so every go contrast sits at its own floor and is **directional
+corroboration, not an independent test.** It agrees with python on all five matched levels.
+
+### The finding: the gain is at the bottom of the dial, and it reverses at the top
+
+**Use `low`.** python low is 35 s and $0.38 at coverage 1.00. `high` buys nothing on this task for
+2.1× the price; `max` costs **27× the money and 58× the wall-clock for identical coverage**.
+
+**The pre-registered hypothesis was that 5.5 would NARROW Opus 5's 15.6× cost ladder. It is wrong,
+and in the opposite direction — 5.5 STEEPENED it:**
+
+| | wall low→max | cost low→max |
+|---|---:|---:|
+| Opus 5 python | 12.9× | 15.6× |
+| **Opus 5.5 python** | **57.4×** | **26.9×** |
+| Opus 5 go | 5.3× | 4.9× |
+| **Opus 5.5 go** | **28.6×** | **15.3×** |
+
+The ladder steepened because the **bottom** fell, not because the top rose. That is the useful
+shape: the cheap operating points got much cheaper while `max` did not, so the penalty for leaving
+the dial high has roughly doubled.
+
+**`max` is also unpredictable, not merely expensive.** Per-run wall seconds at max: python
+[1030, 1688, 3333], go [1099, 1298, 2205] — a 3.2× within-cell range, against low's [34, 34, 38].
+The non-significant `max` contrasts are non-significant *because of that variance*, and the variance
+is itself the operational point: a max-effort run's completion time cannot be predicted within a
+factor of three.
+
+**`default` moved.** For Opus 5, `default` (270 s) sat near `high` (380 s). For 5.5 it lands on
+`medium` (83 s vs 84 s). Anyone who never passes `--effort` therefore got a much cheaper model than
+the version bump alone suggests — and a different point on the curve than before.
+
+### The confound, recorded at launch rather than discovered afterwards
+
+The Claude Code CLI moved **2.1.197** (exp-55, the Opus 5 baseline) → **2.1.280** (this run). `claude`
+IS the agent in this stack, so **agent version is confounded with model version.** It cancels within
+exp-74 — all 36 runs share one CLI — but not against the baseline. So "5.5 is 2–3× cheaper at low
+effort" is a **stack** claim, model plus harness, not a model claim.
+
+One piece of evidence against it being pure harness overhead: a fixed per-run saving would appear at
+every level, and it does not. python savings by level are −82 s (low), −75 s (medium), −248 s (high),
+−41 s (xhigh), **+509 s (max)**. The effect changes sign. That is not the signature of a constant
+overhead, though it does not rule out a version-dependent one. Settling it costs a ~$106, ~5 h re-run
+of Opus 5's ladder on 2.1.280 — worth it only if the gap needs to be defensible rather than
+indicative.
+
+### Smoke test (run BEFORE the design, per CLAUDE.md)
+
+The false-null guarded against: an `--effort` flag the new model silently ignores, making all six
+arms identical and returning a confident null. Probe — Frobenius number of {17, 23, 41},
+`--output-format json`, reading `usage.output_tokens_details.thinking_tokens`:
+
+| effort | thinking | output | api time | cost |
+|---|---:|---:|---:|---:|
+| low | 606 | 1,894 | 17.8 s | $0.285 |
+| medium | 1,172 | 2,484 | 21.5 s | $0.286 |
+| high | 1,716 | 2,864 | 25.0 s | $0.303 |
+| xhigh | 2,739 | 3,935 | 35.0 s | $0.334 |
+| max | **15,258** | 16,656 | 129.3 s | $0.629 |
+
+Monotone, a 25× thinking span, with xhigh→max alone 5.6× of it. The non-uniform spacing the probe
+showed is exactly what the full grid then reproduced under load.
+
+### Operational note
+
+An orphaned `jest` process (ppid 1, 0% CPU) was found resident in a retort playpen for **18 days**
+and killed before launch — it had been present through exp-64 to exp-73. This is the second instance
+of the pathology CLAUDE.md documents. It held memory rather than CPU, so its effect on those runs'
+timings is unknown and unrecoverable; the orphan check in CLAUDE.md caught it only because it is run
+before every launch.
+
+## exp-76 — GPT-6 Luna: the 10× price cut clears the cell its predecessor failed  — COMPLETE, 2026-09-23
+
+**15/15 runs pass. GPT-6 Luna (`gpt-6-luna`, released 2026-09-22) scores 1.00 on python, go AND
+typescript — the cell `gpt-5.6-luna` fails 0/3 — at roughly one-ninth the cost.** Routine task,
+prompt `neutral`, effort `default`, n=5, judge opus-4.8, codex-cli 0.156.1.
+
+### Why Luna and not Sol
+
+Both shipped on 2026-09-22. Sol is the Terra-class tier, and **Terra already scores 1.00 on
+everything this project measures** — testing it first would have produced another saturated grid, the
+condition exp-73 named as the binding constraint on cloud work here. Luna was the one featured cloud
+stack that did **not** saturate, at 0.67 on the routine task. A non-saturated baseline is rare enough
+here that it decided the choice.
+
+### The design was built around the single cell that could move
+
+Broken out of master.db, `gpt-5.6-luna` on `rest-api-crud` is not uniformly mediocre — it is
+**bimodal**:
+
+| gpt-5.6-luna | pass | coverage | cost | wall |
+|---|---|---|---|---|
+| python | 3/3 | 1.00 | $0.062 | 145 s |
+| go | 3/3 | 1.00 | $0.084 | 127 s |
+| **typescript** | **0/3** | **NULL** | $0.116 | 186 s |
+
+The whole of the 0.67 is TypeScript. So "is Luna 6 better" was really "**does it clear TypeScript**",
+and python and go were carried as **controls** — without them, a TypeScript change could equally be
+something that moved in the harness between exp-53 and today.
+
+### Result
+
+| gpt-6-luna, n=5 | pass | cost | vs 5.6-luna cost | wall | tokens |
+|---|---|---:|---:|---:|---:|
+| python | **5/5** | $0.0069 | **9.0× cheaper** | 87 s | 258 K |
+| go | **5/5** | $0.0115 | **7.3× cheaper** | 147 s | 505 K |
+| **typescript** | **5/5** | $0.0167 | **6.9× cheaper** | 244 s | 860 K |
+
+**TypeScript: 5/5 against 0/3. Fisher exact two-sided p = 0.0179** — perfect separation, and
+significant rather than merely suggestive because the design was sized for it. n=3 vs n=3 admits only
+20 splits and could not have reported below 0.10 *even on perfect separation*; n=5 against the
+baseline's n=3 gives C(8,5) = 56 and a floor of 0.018. This is the exp-63 power floor applied in
+advance rather than discovered afterwards.
+
+The controls did what controls are for: python and go stayed at 5/5, so nothing in the harness got
+easier. **A cheaper model got strictly better**, which is not the usual shape of a price cut.
+
+### How it passes TypeScript: it spends more, on a cell that costs less
+
+The mechanism is visible in the token counts. Luna 6 is **cheaper everywhere but slower on the two
+harder languages** — go 147 s vs 127 s, typescript 244 s vs 186 s. It is not a faster model; it is a
+model that does *more work per task* at a price low enough that the extra work is nearly free.
+TypeScript takes it 860 K tokens and 244 s — more than triple python's token count — and that is
+apparently what the cell needs. Its predecessor failed the same cell in less time.
+
+At **$0.0069–$0.0167 a run, the entire 15-run grid cost about $0.17.**
+
+### Plumbing verified before the run, not assumed
+
+- **Codex CLI 0.153.4 → 0.156.1.** The scan recorded that `gpt-6-sol` enters the model picker in
+  0.156.x; exp-72 had already been bitten once when 0.148.0 rejected `gpt-6-astra` outright.
+- **The id resolves**, confirmed with a live `codex exec -m gpt-6-luna` probe reporting
+  `reasoning effort: medium` — matching the vendor's documented default.
+- **Prices added to `src/retort/pricing.py` BEFORE the run**, verified against
+  `developers.openai.com`'s own model pages rather than the release coverage: $0.10 in / $0.01 cached
+  / $0.50 out, cache writes $0.125 = 1.25× input, so the existing `gpt-6` prefix rule carries.
+  **An unpriced codex model reports $0 and silently corrupts the cost columns** — the daily scan
+  flagged exactly this risk, and every cost figure above depends on having fixed it first.
+
+### Harness defect found, and it nearly cost a data point
+
+`retort recover` completed the mechanical rescore of one python run and then failed its
+re-evaluation with **`Eval tooling preflight FAILED: evaluate-run skill not found`** — while the
+skill was present at `skills/evaluate-run/SKILL.md` the whole time. `_find_skill` walks upward from
+the **current working directory**, and recover's evaluation step does not run from inside the repo,
+so the upward walk never reaches the repo root.
+
+The consequence is worse than the error: the run kept its metrics but got **NULL
+`requirement_coverage`**, which reads downstream as *not a pass*. Left alone it would have published
+python as **4/5** — a fabricated failure in a grid that is actually perfect. Re-running
+`retort reevaluate` from the repo root graded it **1.00 PASS** immediately. Filed as a to-do: the
+skill lookup should resolve from the package root unconditionally, which `_find_skill` already knows
+how to do as a fallback but only reaches after the cwd walk.
+
+## exp-75 — Opus 5.5 across all thirteen languages, both tasks  — COMPLETE, 2026-09-23
+
+**46/46 runs, 0 failed, coverage 1.00 in every cell. Opus 5.5 completes the 13 × 2 grid in a day and
+is now a FEATURED stack.** Routine half n=3 across the 11 languages exp-74 had not run; hard half
+n=1 across all 13. Effort `low` throughout (fixed by exp-74), prompt `neutral`, judge opus-4.8.
+
+### Routine task — `rest-api-crud`, n=3, all 1.00
+
+| language | cost | wall | | language | cost | wall |
+|---|---:|---:|---|---|---:|---:|
+| clojure | $0.41 | 46 s | | objc | $0.54 | 74 s |
+| typescript | $0.42 | 48 s | | swift | $0.65 | 340 s |
+| rust | $0.43 | 54 s | | cpp | $0.65 | 95 s |
+| csharp | $0.43 | 51 s | | c | $0.67 | 99 s |
+| elixir | $0.44 | 58 s | | python (exp-74) | $0.38 | 35 s |
+| java | $0.46 | 58 s | | go (exp-74) | $0.44 | 54 s |
+| erlang | $0.50 | 65 s | | | | |
+
+**The whole thirteen-language routine grid cost about $16** — roughly what a single `max`-effort
+python cell cost in exp-74.
+
+**Rust has stopped being the hard language.** $0.43 and 54 s, indistinguishable from TypeScript. It
+is the language that historically separated models here — the 80B local stack manages 0.33 on it and
+Opus 4.7 scored 0.40 on the hard task largely on cells like it.
+
+**Swift is a time outlier that is NOT a difficulty signal:** 340 s but only $0.65. It is waiting on
+the Apple toolchain, not thinking harder — the token count is ordinary. Read wall-clock on swift as
+build time, not as model effort.
+
+### Hard task — `brazil-soccer-mcp`, n=1 per language, all 1.00
+
+| language | cost | wall | | language | cost | wall |
+|---|---:|---:|---|---|---:|---:|
+| swift | $1.33 | 266 s | | elixir | $1.97 | 339 s |
+| python | $1.40 | 210 s | | go | $1.99 | 331 s |
+| clojure | $1.46 | 287 s | | c | $2.29 | 416 s |
+| java | $1.48 | 251 s | | cpp | $2.30 | 429 s |
+| typescript | $1.81 | 310 s | | objc | $2.46 | 499 s |
+| rust | $1.84 | 308 s | | erlang | $2.73 | 741 s |
+| csharp | $1.93 | 382 s | | | | |
+
+**13/13 on the task that floors every local stack** (the 80B scores 0.00, the 35B 0.25). Opus 5 is
+the only other model that has cleared all 13 hard cells.
+
+**n=1 PER LANGUAGE IS A SCREEN, NOT A PASS-PROPORTION**, and the workspace file said so before the
+run. A 1/1 is "did not fail once", not 1.00 with the weight of an n=3 cell. Thirteen hard-task
+observations is in line with what the other featured cloud stacks carry in total, which is why this
+is featurable — but deepen before quoting any single language's hard number as an estimate.
+
+### The headline: same reliability as Opus 5, at about a fifth of the hard-task cost
+
+Like-for-like, **same task, same language, same `low` effort**:
+
+| brazil, low effort | Opus 5 | Opus 5.5 | |
+|---|---:|---:|---|
+| python | $8.14 · 1121 s | **$1.40 · 210 s** | 5.8× cheaper, 5.3× faster |
+| go | $7.03 · 971 s | **$1.99 · 331 s** | 3.5× cheaper, 2.9× faster |
+
+**A caution about the generated board's `Hard: $` column, which reads $26.48 for Opus 5 against
+$1.92 for Opus 5.5 — that is NOT a 13.8× result.** Opus 5's mean pools its whole effort ladder from
+exp-55, including `max` cells that cost $85; Opus 5.5's pools only `low`. The honest comparison is
+the like-for-like table above: **3.5–5.8×.** The same caveat applies to the Easy column in the other
+direction — Opus 5.5's $1.41 is inflated by exp-74's `max` cells, when its actual low-effort routine
+cost is $0.38–0.67.
+
+### Pre-flight verification that earned its keep
+
+**The Apple languages are in this grid because the toolchain was checked before the design was
+written**, not assumed. exp-56 had to exclude swift and objc: `xcode-select -p` pointed at
+CommandLineTools, so `xcodebuild` and XCTest failed and either language would have scored a
+**harness false zero indistinguishable from a model capability wall**. Verified 2026-09-23:
+`xcode-select -p` → `/Applications/Xcode.app/Contents/Developer`, Xcode 26.6, Swift 6.3.3. Both
+languages then passed 3/3 routine and 1/1 hard — results that would have read as capability walls on
+the old host configuration.
+
+### Operational note — an avoidable self-inflicted risk
+
+Mid-run, a `brew upgrade --cask codex` (for exp-76) triggered a Homebrew auto-update that **removed
+`python@3.14` entirely**, breaking the venv interpreter retort runs from. The in-flight experiment
+survived only because a running process keeps its unlinked binary mapped; any new `retort`
+invocation, or a scoring subprocess needing the interpreter, would have failed — and a scoring
+failure is indistinguishable from a model failure in the numbers. Reinstalled to the identical
+3.14.7, so no package rebuild was needed, and the run's log shows no errors. **The lesson is the
+CLAUDE.md one restated for toolchains: do not upgrade the machine while an experiment is running.**
+
+## exp-77 — Sonnet 5.5 across the effort ladder  — COMPLETE, 2026-09-29
+
+**Design:** exp-74 cell for cell — `claude-sonnet-5-5 × effort{low, medium, default, high, xhigh,
+max} × language{python, go}` on `rest-api-crud`, neutral prompt, n=3 → 36 runs, judge opus-4.8, CLI
+2.1.284 (2.1.282 did not know the model id and mis-priced it ~1.9× high). Ran **un-isolated** (the host
+MCP config was still inherited — see exp-78).
+
+**Result: 35/36 pass;** the one miss is a go/`max` run killed at the 90-min timeout (`crashed`), not a
+wrong answer. Against Opus 5.5 (exp-74), same cell:
+
+| effort | python $ · s (Sonnet 5.5) | python $ · s (Opus 5.5) | go $ · s (Sonnet 5.5) | go $ · s (Opus 5.5) |
+|---|---|---|---|---|
+| low | $0.18 · 34 s | $0.38 · 35 s | $0.20 · 45 s | $0.44 · 53 s |
+| medium | $0.19 · 34 s | $0.59 · 83 s | $0.21 · 62 s | $0.71 · 135 s |
+| default | $0.19 · 37 s | $0.59 · 82 s | $0.21 · 80 s | $0.65 · 91 s |
+| high | $0.27 · 69 s | $0.79 · 131 s | $0.29 · 106 s | $0.86 · 138 s |
+| xhigh | $0.74 · 254 s | $3.04 · 675 s | $0.77 · 245 s | $1.83 · 371 s |
+| max | $12.11 · 3100 s | $10.26 · 2016 s | $9.56 · 3581 s | $6.75 · 1533 s |
+
+* **low → high: 2.1-3.4× cheaper than Opus 5.5** — at or beyond the 2× list-price ratio, so the
+  hypothesis that a smaller model would spend enough extra tokens to erode the price gap is NOT
+  supported there.
+* **`default` sits on `medium`** in cost and time (python $0.19 / 37 s), despite `high` being its
+  documented default.
+* **`max` is the exception: dearer AND slower than Opus 5.5 `max`** (126-165 turns), and one go run
+  did not finish in 90 min. Never run Sonnet 5.5 at `max`.
+* Not featured: 2 languages on 1 task (`KNOWN_NONFEATURED` in `reporting/optimal.py`). **Next if
+  pursued:** the 13×2 grid at `low`.
+
+## exp-78 — does isolating the claude agent from the host's config change results?  — COMPLETE, 2026-09-29
+
+**Design:** exp-77's low/medium/default/high × {python, go} cells (n=3, 24 runs) re-run with ONLY the
+isolation changed (`--strict-mcp-config`, empty `--mcp-config`, `--setting-sources project,local`;
+commit `1e6c8437`). Same CLI (2.1.284), same model, judge un-isolated so coverage pools.
+
+| arm | n | pass | coverage | tokens | cost | wall | turns | first-turn prompt | MCP tools |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|
+| inherited (exp-77) | 24 | 24 | 0.86 | 0.180 M | $0.217 | 58 s | 5.6 | 33.9 K | 416 |
+| isolated (exp-78) | 24 | 24 | 0.85 | 0.104 M | $0.132 | 37 s | 5.3 | 18.8 K | 0 |
+
+**The inherited host config cost Sonnet 5.5 +43% tokens, +39% cost and +36% wall-clock, with no
+effect on pass or coverage.** Every isolated run's init event lists 0 MCP tools; the inherited arm
+was not even stable (446 tools in 32 of exp-77's runs, 438 in two). This is what motivated
+`agent_context` as a derived factor (`c09d7f95`) and the exp-79..82 re-runs.
+
+## exp-79..82 — isolated re-runs of the experiments that inherited the host config  — COMPLETE, 2026-10-18 (exp-81 rescoped)
+
+**Design:** new directories, originals untouched; each copies its original's workspace and changes
+only the isolation (Claude: as exp-78; Codex: a fresh per-run `CODEX_HOME` holding only `auth.json`).
+Queued by a driver on 2026-09-30. **exp-79 (Opus 5.5) and exp-80 (Fable 5.1) completed; exp-82
+completed its two routine sub-dirs and 1 of 6 brazil-73 runs; all of exp-81 (Codex GPT-5.6 brazil-57
+to -60) and the rest of brazil-73 stopped cleanly on the Codex usage limit** with 0 runs recorded —
+resumable with `--resume`. Isolation verified in every completed run: 0 MCP tools / 0 MCP calls; Claude
+first-turn prompt ~19.6 K (originals 48-52 K).
+
+| re-run (matched cells) | n orig → iso | pass orig → iso | coverage | tokens | cost | wall |
+|---|---|---|---|---:|---:|---:|
+| exp-79 Opus 5.5 · rest-api-crud | 57 → 57 | 57/57 → 57/57 | 0.94 → 0.94 | -55% | -8% | +39% |
+| exp-79 Opus 5.5 · brazil | 13 → 13 | 13/13 → 13/13 | 0.99 → 0.99 | -11% | +49% | +94% |
+| exp-80 Fable 5.1 · rest-api-crud | 24 → 24 | 24/24 → 24/24 | 0.93 → 0.92 | -79% | -49% | -48% |
+| exp-82 GPT-6 Astra · rest-api-crud | 11 → 12 | 11/11 → 12/12 | 0.92 → 0.92 | -23% | -20% | -1% |
+| exp-82 GPT-6 Luna · rest-api-crud | 15 → 15 | 15/15 → 15/15 | 0.81 → 0.80 | -57% | -44% | -22% |
+| exp-82 GPT-6 Astra · brazil | 3 → 1 | 3/3 → 1/1 | 0.94 → 0.96 | -28% | -17% | -1% |
+
+* **Pass and coverage unchanged everywhere** — as hypothesised.
+* **Fable 5.1 and the Codex GPT-6 models got cheaper**, by 17-49%, consistent with exp-78.
+* **Opus 5.5 did NOT, and that is not isolation.** Its isolated runs wrote a median **77% more output
+  tokens on brazil and 59% more on the routine task** at the same `low` effort and the same turn count,
+  doubling API time. They ran on CLI **2.1.284** (originals: 2.1.280). exp-83's isolated Opus 5.5
+  runs on CLI 2.1.287 two days later produced the *original* volume (brazil low python ~28 K output vs
+  exp-75's 26 K and exp-79's 63 K; go 41 K vs 42 K vs 93 K). So exp-79's cost/time reflect that CLI
+  release or that day, not the isolation; its pass/coverage stand. **The hypothesis that Opus 5.5's
+  true advantage over Opus 5 is larger than published is untested** by this run.
+* exp-82 rest-api-crud-72 python rep2 first recorded as a gate failure (test_coverage 0); `retort
+  diagnose` classified it TOOLING (tests run, 98% coverage) and `retort recover` restored it;
+  re-judged with the workspace's own judge (opus-4.8) after `recover`'s default second opinion used
+  the CLI-default model.
+* master.db pools these with the originals (each row keeps its `agent_context` label), so Opus 5.5's
+  hard-task board cells now average exp-75 with exp-79's inflated CLI-2.1.284 costs.
+
+**Finished 2026-10-17/18 under a narrower Codex scope.** The user restricted Codex to `low` effort and
+Luna/Terra models (Codex bills the ChatGPT subscription; one brazil run used a whole ~5 h window), so
+exp-81 was cut to **brazil-60 = Terra at `low`, 11 languages** — no longer like-for-like with exp-60,
+which ran at the owner's configured effort; brazil-57/58/59 (5.6 Luna, Sol, Terra-ultra) were removed
+before any run. **brazil-60: 3/11 after recovery** — 8 complete the spec (coverage ≈1.0) but fail the
+factual gate (answers wrong), the same failure mode as the original exp-60, so isolation did not
+change it. **exp-82 brazil-73 (Astra): 5/5 completed** of 6 (stopped there under the new scope).
+
+## exp-83 — Dave Farley's own ATDD skill vs the neutral prompt on brazil  — COMPLETE, 2026-10-04
+
+**The gap:** every ATDD result before this (exp-13/16/18/19/20/32) used `ATDD`, *our* paraphrase of
+Farley's CD guide — it tested our summary of the method, not the method. Dave Farley's CD.Training ATDD
+course ships as a Claude Code plugin (`msec@cd-training` 0.6.0, commit `83e4dacc`), a thin client that
+pulls the course lessons from an OAuth-protected MCP server (`msec-mcp-production.fly.dev`), signed in
+on the **paid** tier (`disclosure: full`).
+
+**Design:** task `github://adrianco/brazil-bench-neutral` (BDD stripped, so the methodology comes only
+from the prompt, as exp-13). `language[python, go, typescript] × effort[low, high] ×
+prompt[neutral, atdd-skill]`, `claude-opus-5-5`, n=2 → **24 runs, all completed**. Prompt level
+`atdd-skill` ([`prompts/atdd-skill.md`](../prompts/atdd-skill.md)) tells the agent to invoke
+`msec:atdd-build` and follow its 4-layer workflow (spec → DSL → protocol driver → implementation),
+headless. Workspace: `experiments/adrianco/experiment-83-atdd-skill/brazil/`.
+
+**Harness (new for this run):** the claude agent runs isolated (no host plugins/MCP servers). A
+plugin prompt level adds back EXACTLY its plugin (`--plugin-dir`) and the MCP servers its own
+manifest declares (`playpen/prompt_plugins.py`) — probed 2026-10-01: `--plugin-dir` alone loads the
+skills but `--strict-mcp-config` drops the server, so the skill silently cannot reach the course.
+`retort run` preflights `list_catalog` at the paid tier before any cell; provenance records the
+plugin version, install commit and server URL.
+
+**New response `atdd_review`** (`scorers/atdd_review.py`): Dave's own `msec:atdd-review` skill grades
+each finished workspace — both arms — isolated, on a copy, with criteria it fetches from the course.
+Categories A-G (spec quality, 4-layer architecture, isolation, DSL, protocol drivers, intermittency,
+releasability) rated 0-4; score = sum/28. Reviewer `claude-opus-4-8`, fixed, never the model under
+test. NULL (never a guess) if the review did not invoke the skill or fetch course content: all 24
+reviews invoked it, fetched ~20 course items each, and saw `disclosure: full`.
+
+**Hypothesis (recorded before running):** pass-proportion flat (brazil near-saturated for a frontier
+model — the owner's expectation too), so this is a **baseline**; the skill costs more tokens/turns,
+scores far higher on ATDD conformance, and leaves lower unit coverage.
+
+### Result — reliability flat, conformance transformed, about +33% cost
+
+| cell (n=2) | atdd_review | test_coverage | cost | wall | tokens | turns |
+|---|---:|---:|---:|---:|---:|---:|
+| python · low · neutral | 0.43 | 0.92 | $1.11 | 245 s | 0.67 M | 15 |
+| python · low · **atdd-skill** | **0.77** | 0.96 | $1.13 | 218 s | 0.89 M | 20 |
+| python · high · neutral | 0.50 | 0.94 | $4.23 | 904 s | 4.27 M | 40 |
+| python · high · **atdd-skill** | **0.96** | 0.97 | $5.89 | 1239 s | 7.90 M | 73 |
+| go · low · neutral | 0.52 | 0.86 | $1.55 | 366 s | 1.18 M | 23 |
+| go · low · **atdd-skill** | **0.80** | 0.89 | $0.76 † | 144 s † | 0.53 M † | 15 |
+| go · high · neutral | 0.59 | 0.87 | $5.49 | 1117 s | 6.58 M | 51 |
+| go · high · **atdd-skill** | **0.96** | 0.88 | $7.47 | 1473 s | 10.01 M | 70 |
+| typescript · low · neutral | 0.50 | 1.00 | $1.24 | 276 s | 0.85 M | 19 |
+| typescript · low · **atdd-skill** | **0.75** | 1.00 | $1.28 | 265 s | 1.22 M | 26 |
+| typescript · high · neutral | 0.59 | 1.00 | $4.15 | 858 s | 4.27 M | 40 |
+| typescript · high · **atdd-skill** | **0.96** | 1.00 | $6.33 | 1271 s | 8.22 M | 73 |
+
+† One go/low/atdd-skill run passed only on its repair attempt; the harness records only the repair's
+cost and time. Its first attempt ($1.60, 349 s) was a harness false-fail — see below.
+
+* **Reliability: flat, as predicted.** requirement_coverage 1.00 in all 24 runs; every run passed.
+  brazil does not discriminate the arms on Opus 5.5 — a harder task is needed for that question.
+* **ATDD conformance: 0.52 → 0.87 mean.** At high effort the skill scores **0.96 in all six runs**
+  (every language, both replicates); neutral never exceeds 0.61. The gain is concentrated where
+  Dave's method is most specific — per-category means, neutral → skill:
+
+  | A spec | B 4-layer | C isolation | D DSL | E protocol driver | F intermittency | G releasability |
+  |---:|---:|---:|---:|---:|---:|---:|
+  | 2.00 → 3.58 | **1.42 → 3.75** | 2.50 → 3.08 | **0.92 → 3.58** | 1.67 → 3.58 | 2.42 → 2.83 | 3.67 → 3.92 |
+
+  Neutral Opus 5.5 writes acceptance tests unprompted (12/12) and keeps them honest (G 3.67), but
+  without a DSL or protocol-driver layer. The one category the skill barely moves is F: its suites
+  assert wall-clock budgets on the real dataset, which the reviewer flags as an intermittency risk.
+* **Effort matters only with the skill:** atdd-skill 0.77 (low) → 0.96 (high); neutral 0.48 → 0.56.
+* **Cost: +33% for the arm** ($35.54 neutral vs $45.75 + $1.60 first attempt = $47.35 skill). At low
+  effort it is a wash ($1.13-1.28 vs $1.11-1.55); at high effort +36-53% cost, 1.5-1.9× tokens,
+  1.4-1.8× turns, 1.3-1.5× wall-clock — the 4-layer scaffolding is real work.
+* **Coverage: level** (0.95 skill vs 0.93 neutral) once the scorers count the server process the
+  tests start — both Go and Python originally under-counted the skill arm; see below.
+
+### Harness false-fail found and fixed: Go and Python coverage were blind to ATDD protocol drivers
+
+go/low/atdd-skill rep 1 completed with a passing suite (`go test ./...` → `ok brsoccer/acceptance`)
+yet scored **test_coverage 0.0%**, which the gate reads as "tests did not run" — so it was failed and
+sent to repair, recording a half-credit second-try pass. Its only tests `go build` the server and
+drive it over stdio as a subprocess (Dave's protocol-driver pattern), and in-process coverage counts
+none of that. **The coverage scorer was biased against exactly the method under test.**
+
+Fixed in `scorers/test_coverage.py` (`_go_integration_profile`): when a module starts a subprocess
+anywhere, each test package is compiled with `go test -c` and run directly with `GOFLAGS=-cover` and a
+private `GOCOVERDIR`, so the tests' own `go build` emits an instrumented binary that writes its
+counters on exit; the result is merged block-wise with the normal `-coverpkg=./...` profile. (Both
+obvious routes fail, probed on go 1.26: `go test` overrides `GOCOVERDIR` whenever coverage is on, and
+puts `GOROOT/bin` first on the tests' PATH so a `go` shim is bypassed.) The false-failed attempt now
+scores 86.9%; go/high/atdd-skill went 0.38/0.47 → 0.87/0.88. All 8 go runs were rescored
+(`retort rescore --languages go --metrics test_coverage`). The second-try flag on that cell is left as
+recorded — retort has no supported way to promote a superseded first attempt, and the DB is not
+hand-edited — so read go/low/atdd-skill as **2/2 genuine passes, one recorded as a repair**.
+
+**Python had the same blind spot** (fixed 2026-10-04): the skill's suites launch the server with
+`sys.executable -m <pkg>` and drive it over stdio, so pytest-cov saw only the test process — a suite
+measured 67% in-process, 97% with the server counted. When a test-side file starts a subprocess the
+scorer now passes pytest-cov an rc with coverage's `[run] patch = subprocess` (coverage ≥ 7.10),
+carrying the project's own `.coveragerc` settings. All 8 python runs rescored: skill 0.41-0.67 →
+0.96-0.97; neutral moved a little too (0.86-0.95 → 0.91-0.95), since some neutral suites also start
+the server. Python wasn't failed by the gate — its in-process coverage was never 0 — so only the
+numbers changed.
+
+Also fixed: `retort aggregate` silently dropped `atdd_review` (fixed column list); it is now a
+master.db column.
+
+### What this does and doesn't say
+
+* It replaces the old reading "ATDD is the worst prompt": that was *our paraphrase* on *weak* models
+  near their edge (exp-19: the 35B, ATDD 0.00). Dave's actual method, on a frontier model, costs
+  nothing in reliability and buys a test architecture the course's own reviewer rates 0.96.
+* It does not show the skill improves *reliability* — brazil is saturated. The next step is the same
+  design on a task Opus 5.5 does not clear, or on a weaker model where exp-19 saw ATDD hurt.
+* One reviewer, from the course itself, grading against the course's criteria: `atdd_review`
+  measures conformance to Dave's method, by design — not general test quality.
+
+## exp-84 — Haiku 5.5 across the effort ladder  — COMPLETE, 2026-10-17
+
+`claude-haiku-5-5` (released 2026-10-07) × effort{low, medium, high, xhigh, max, default} × {python, go}
+on `rest-api-crud`, n=3, isolated — exp-77's cells exactly. **36/36 at coverage 1.00.** The
+pre-registered hypothesis — that a small model would make pass-proportion a live response — was
+**wrong**: the routine task saturates even Haiku.
+
+| effort | python $ / s | go $ / s |
+|---|---:|---:|
+| **low** | **$0.011 / 54 s** | **$0.013 / 98 s** |
+| medium | $0.020 / 102 s | $0.021 / 98 s |
+| default (= medium) | $0.022 / 122 s | $0.022 / 99 s |
+| high | $0.029 / 146 s | $0.035 / 160 s |
+| xhigh | $0.056 / 307 s | $0.058 / 255 s |
+| max | $0.288 / 445 s | $0.472 / 596 s |
+
+**`low` is the operating point** — ~9× below Sonnet 5.5 and ~28× below Opus 5.5 (both isolated) at 2–3×
+Sonnet's wall-clock. Max is tame next to the large models ($0.29–0.47, 7–10 min vs Sonnet 5.5's $5–18,
+26–63 min). **Harness trap caught first:** CLI 2.1.287 did not know the id and priced it at
+`costBasis: unknown`, ~40× list; 2.1.302 matches list to 5 decimals.
+
+## exp-85 — GPT-6 Luna at low across all thirteen languages (routine)  — COMPLETE, 2026-10-18
+
+Codex, isolated (fresh per-run `CODEX_HOME`), codex-cli 0.163.0. Replaced a planned GPT-6.1 Sol ladder
+after the user restricted Codex to low effort + Luna/Terra (and codex-cli 0.156.1 rejected
+`gpt-6.1-sol` on a ChatGPT account). **33/39 after `retort recover`** — `diagnose` classified all 7
+original failures GENUINE (one then passed on rescore). Misses are the language tail: **csharp 1,
+elixir 1, erlang 1, objc 2, swift 2**; every pass at coverage 1.00. **$0.34 for all 39 runs** (~$0.009
+a run, 71 s). Two observed causes: Apple-language agents wrote their own test scripts that pass when run
+directly but not through the language's standard test command; and Codex's `workspace-write` sandbox
+refused to bind a local port, so HTTP integration tests could not run.
+
+## exp-86 — Haiku 5.5 at low across all thirteen languages, both tasks  — COMPLETE, 2026-10-18
+
+Copied cell for cell from exp-79 (Opus 5.5's isolated grid), model swapped; n=3 on both halves.
+**76/78** — routine 38/39 (csharp 2/3), brazil 38/39 (c 2/3). Opus 5.5 (exp-79) was 39/39 + 13/13.
+
+| | Haiku 5.5 low | Opus 5.5 low (exp-75 / exp-79) |
+|---|---:|---:|
+| routine, per run | **$0.025**, 118 s | $0.51 / $0.47, 90 / 118 s |
+| brazil, per run | **$0.33**, 472 s | $1.92 / $2.86, 367 / 711 s |
+| total | $13.81 for 78 runs | |
+
+* **Routine 8–30× cheaper than Opus 5.5 by language** ($0.011 rust/go … $0.085 c), similar wall-clock in
+  the mainstream languages, ~1.5× slower in erlang/c.
+* **Brazil 6–9× cheaper** but no faster. Its peak context reached **226 K**, so long sessions cross Haiku's
+  **100 K-prompt tier (5×)** — as pre-registered; elixir ($0.71) and erlang ($0.54) are the dearest cells.
+* **Hypothesis wrong again in Haiku's favour:** the niche languages did not floor; the two misses are
+  in csharp and c.
+* Makes Haiku 5.5 the leading candidate for the **cheapest featured stack** on both tasks.
+
+## exp-71 — does 4bit-DWQ's stall-elimination survive the HARD task?  — SCREEN COMPLETE, 2026-10-18
+
+Qwen3-Coder-30B-A3B, plain `4bit` vs `4bit-DWQ` × {python, go} on brazil-soccer-mcp, oMLX + **Hermes
+v0.22.2** (upgraded from 0.20.5 that day), exp-69's presets. Planned at n=5; **cut to an n=1 screen**
+mid-run (user: never high reps on a slow run of a new stack) after a cell took ~40–60 min. 4 runs, each
+with its self-repair second chance. **Pass 0/4, as pre-registered** — the response was the stall rate.
+
+| cell | agent time (both attempts) | outcome |
+|---|---:|---|
+| 4bit · python | 12 s | exited at once: emitted its tool call as **text** (`<function=read_file>`), which Hermes takes as a final answer — the same mode seen on 0.20.5 in exp-69 |
+| 4bit · go | 3847 s | tests never ran; one attempt ≥ 32 min — **probably a stall-guard kill** |
+| DWQ · python | 600 s | **req-coverage 0.83**, tests ran (coverage 0.49) — no stall possible (< 25 min) |
+| DWQ · go | 1474 s | tests never ran — **no stall possible** (both attempts < 25 min combined) |
+
+**Reading, as a screen:** DWQ stalled **0 of 2** on the hard task, consistent with exp-68/69's 0/20 on
+routine; plain 4-bit failed by two pathologies (instant text-tool-call exit, and a likely stall). n=1
+cannot confirm the effect transfers; deepen only if the hard-task stall rate becomes decision-relevant.
+**Harness gap found:** the stall guard's kill reason lives only in the in-memory `RunArtifacts.stderr` and
+is overwritten when the self-repair second chance runs, so the first attempt's stall/timeout cause is
+not persisted anywhere — stalls here had to be inferred from durations. Queued as a harness to-do.
+**Hermes v0.22.2 smoke** first caught a missing `snowballstemmer` on Python 3.11 (every tool call failed);
+fixed before the screen ran.
+**Addendum 2026-10-19 — what the plain-4-bit go "stall" actually was.** oMLX's log for that run shows three
+gaps of 18–19 min, and each is ONE completion that ran to the **32,768-token cap** (`32768 tokens in
+1110 s`), then the agent continued: **runaway degenerate generation**, the plain-4-bit pathology. That is
+genuinely unproductive, unlike exp-89's ThinkingCap (a real tool-calling turn every 2–4 min, killed as a
+false stall). So this cell's failure stands, and the exp-64–69 stall counts very likely do too — a runaway
+generation writes neither output nor a per-turn session record, so even the fixed guard (exp-89) still
+correctly sees no progress.
+
+## exp-87 — Qwen3.8-27B (dense, 4-bit MLX) routine screen  — STOPPED AFTER ONE CELL, 2026-10-18
+
+`mlx-community/Qwen3.8-27B-4bit` (16 GB, `qwen3_5`, native 262,144 context, thinking ON by default in
+its chat template) on oMLX + Hermes v0.22.2, exp-71's presets, n=1 screen planned for python/go/ts.
+**Python hit the 60-min hard wall** (3602 s, recorded crashed). It wrote a complete app + tests by ~20
+min in — scored as killed: test coverage 0.98, defect 0.95, maintainability 1.00, idiomatic 0.88 —
+and then **never declared itself done**. The model can do the work; it does not stop, consistent with
+Qwen3.8's long reasoning traces (the Junie note: "with reasoning on, tasks run ~4× slower"). Stopped by
+hand rather than spend ~3 more hours confirming it on go/typescript (screen rule). Follow-up: exp-88,
+**ThinkingCap-Qwen3.8-27B** (same model, fine-tuned for ~37% shorter traces, first-party DWQ build).
+
+**Disk trap hit mid-run:** oMLX's paged-SSD cache was uncapped (`ssd_cache_max_size: "auto"`), had
+reached **93 GB** and pushed free disk to 33 GB (retort warns under 40). Cleared between cells (→ 95 GB
+free) and capped with `--paged-ssd-cache-max-size 10GB` in the stack presets — the setting
+optimal-blog already recommends but this host had never applied.
+
+## exp-88 — ThinkingCap-Qwen3.8-27B (DWQ): the shorter-trace fine-tune terminates  — COMPLETE, 2026-10-19
+
+`bottlecapai/ThinkingCap-Qwen3.8-27B-MLX-4bit-DWQ` (21 GB, first-party) on oMLX + Hermes v0.22.2, exp-87's
+stack with the model swapped, `rest-api-crud`. Ran as an n=1 python screen (it terminated and passed in
+20 min, 22 turns, where its base model exp-87 hit the 60-min wall), widened to go/typescript at n=1
+(both passed), then **deepened to n=3**. **9/9 completed at requirement coverage 1.00**, after one
+typescript run was restored by `retort recover` (diagnose: TOOLING — a scoring artefact on code whose
+tests pass); that run passed only on the self-repair second chance.
+
+| language | n | pass | mean / range s | 80B (exp-38, ctx 0.9) mean s |
+|---|---:|---:|---:|---:|
+| python | 3 | 3/3 | 1361 (1191–1482) | 333 |
+| go | 3 | 3/3 | 2185 (1648–2859) | 619 |
+| typescript | 3 | 3/3 (1 on 2nd try) | 1518 (796–2313) | 973 |
+
+**Featured** as the free local stack for a 32 GB machine: 21 GB vs the 80B's ~45 GB, and 1.00 vs the
+35B's 0.72/0.75 at the same ~20 GB footprint — but **1.5–3.6× slower than the 80B**, so it is listed after
+the 80B and routing ties go to the 80B. Not measured on the hard task or the niche languages.
+**Reporting gap surfaced:** `report optimal`'s pass rule counts a second-chance pass as a full pass,
+while `aggregate` documents it as half credit — queued as a harness decision.
+
+## exp-89 — ThinkingCap's reach: rust, java and the hard task  — COMPLETE, 2026-10-19
+
+Same stack as exp-88 (ThinkingCap-Qwen3.8-27B DWQ, 21 GB, oMLX + Hermes v0.22.2). Screened at n=1, the two
+passing routine cells deepened to n=3.
+
+| cell | result | 80B on the same cell |
+|---|---|---|
+| routine **java** | **3/3**, ~38 min a run | near-miss — **first local stack to clear java** |
+| routine **rust** | **2/3**, ~33 min; the miss was a genuine runaway generation (one request generating 24 min, aborted) | 0.33 |
+| hard **python** | **too slow** — first attempt a FALSE STALL (killed at exactly 25 min while making a tool-calling turn every 2–4 min); re-run on the fixed guard reached the **90-min wall still building** (1,654 lines across data/normalize/engine/mcp_server, no tests yet) | 0.00 |
+
+**Two harness fixes / findings.** (1) **Stall guard false positive, fixed** (`6348a1c9`): it watched only agent
+stdout and workspace files, both silent for a slow Hermes agent; it now also watches Hermes's per-turn
+`state.db-wal`. Checked against exp-71: that experiment's plain-4-bit "stall" was three runaway generations
+to the 32K-token cap, so earlier stall counts stand. (2) **A crashed resume does not refresh the archive:**
+the re-run's 1,654 lines exist only in its playpen, because `rep1-failed` from the earlier attempt is kept
+and its all-zero scores still stand — queued as a harness to-do.
+
+## exp-91 — Holo4-35B-A3B (official Q4_K_M GGUF, llama.cpp): fastest local stack, unsettled  — COMPLETE, 2026-10-19
+
+H Company's agentic post-train of exactly our 35B's base, the first real run of retort's llama.cpp backend
+(exp-90's Nemotron never got past the kernel gap). Probe: 1,334 tok/s prefill, 80.6 tok/s generation,
+structured `tool_calls` via `--jinja`. Screened n=1 (3/3 first-try passes), deepened to n=3.
+
+| language | pass | mean s | notes |
+|---|---|---:|---|
+| python | **3/3** | 141 | ~⅓ of the 80B's 333 s — fastest local result measured |
+| go | 1/3 | 423 | rep1 passed (1.00) then was **re-judged 0.92** by `recover` (#60); rep3 crashed when **llama-server exited mid-session** (log: `cleaning up before exit…` at 36,954 tokens) and was recorded with an empty error (#59) |
+| typescript | 2/3 (one on the 2nd attempt) | 383 | rep3 genuine: tests did not run |
+
+**Not featured.** Python alone is clean; the Go/TypeScript cells mix a serving death and a re-judgement flip,
+so they need re-measuring on a stable server before Holo4 can be compared fairly with the 35B (0.72/0.75)
+or the 80B. Its speed alone makes that worth doing. A session restart also killed the server once (go rep1's
+first attempt), which `--resume` re-ran.
+
+## exp-92 — GPT-6.1 Terra at low effort: 13/13 languages at n=1  — SCREEN COMPLETE, 2026-11-08
+
+The scan found this model on 2026-11-06. Run via Codex (codex-cli 0.167.0) at **low** effort, isolated
+(fresh CODEX_HOME), on the routine task across all 13 languages at n=1. It is priced in `pricing.py` at
+$1 / $0.05 cached / $5 out, from OpenAI's model page, before any cell ran.
+
+**Result: 13/13 pass.** Median **$0.045** and about **2 min** a run. The range is $0.034 (python) to
+**$0.161 (csharp, 1.84M tokens, 7 min)**, the one outlier. Against the same task:
+
+| | pass (cells at 1.0 of 13) | typical cost/run |
+|---|---|---|
+| **GPT-6.1 Terra, low** (exp-92, n=1) | **13/13** | $0.04–0.06 |
+| GPT-5.6 Terra, default | 12/13 (swift 0) | $0.14–0.42 |
+| GPT-6 Luna, low (exp-85, n=3) | 8/13 (erlang 0.00; elixir, objc, swift 0.33; csharp 0.67) | ~$0.01 |
+| Haiku 5.5, low (exp-86, n=3) | 12/13 (csharp 0.67) | $0.01–0.09 |
+
+That is about 5× cheaper than 5.6 Terra for at least the same reliability. The hypothesis held, except
+that the predicted niche-language misses did not happen. **Not yet on the board** at n=1: exp-93 deepens
+csharp and the four Luna-failure languages to n=3.
+
+**Two harness bugs found and fixed.**
+1. **#63:** #57's cost check flagged every Codex run `cost_unverified`. It accepted only the Claude CLI's
+   `list` basis, and Codex records `list-price-per-token`. The 13 wrong flags were removed.
+2. **#64:** the python cell scored test_coverage 0 live on both attempts. The archive rescored at 0.98 and
+   was recovered by `retort recover`, which makes it a TOOLING failure. The likely cause is a reused agent
+   venv that got pytest but not `requirements.txt`. That path now gets the project deps; the root cause is
+   unconfirmed.
+
+
+## exp-93 — GPT-6.1 Terra deepen: csharp + four niche languages to n=3  — COMPLETE, 2026-11-08
+
+Same stack as exp-92, 2 more runs each in csharp, erlang, elixir, objc and swift. **Erlang, elixir, objc and
+swift: 3/3 each** at \$0.04–0.06 and ~2 min, where Luna 6 at low scores 0.00–0.33. **csharp: 3/3 pass, credit
+2.0/3.** Both exp-93 csharp first attempts were zeroed live as "tests did not run" and passed on the second
+chance. The cause was a scorer bug, not the model: with the app's `Books.csproj` at the root and the suite in
+`tests/Books.Tests.csproj`, the C# scorer ran `dotnet test` on the app project, which has no tests (#65,
+fixed). An archive scan found the same layout in **exp-86 Haiku 5.5 csharp rep1**, which was rescored and
+judged a pass (Haiku routine csharp 0.67 → 0.83), and in exp-60 brazil csharp rep1, which still fails on
+rescore (genuine).
+
+**Hypothesis:** held on all five (3/3). The csharp token spike did not repeat cleanly: 1.84M, 1.43M and
+0.79M tokens.
+
+**Board change (featured 2026-11-08):** GPT-6.1 Terra (codex, low) is the cheapest qualifying stack for routine
+**c** (n=1, \$0.04 vs Haiku's \$0.09) and **objc** (n=3, ties Haiku at \$0.04). GPT-5.6 Terra keeps routine
+csharp (1.00 at n=1, \$0.26). 6.1 Terra's csharp (0.67) and python (0.50) credit is understated by the
+half-credit rule applied to scorer-caused retries.
+
+
+## exp-94 — Fable 5.2 screen on exp-65's matched cells  — COMPLETE, 2026-11-12
+
+`claude-fable-5-2`, low effort, rest-api-crud, n=1, on the four cells exp-65/exp-80 ran Fable 5.1 at low (python/neutral,
+rust/neutral, go/none, typescript/none). Claude Code 2.1.322, isolated (empty MCP config, project settings only). Smoke test
+first: the id is accepted with `costBasis: list`, the reported cost matches list exactly, and `--effort` reaches the model
+(0 vs 4,998 thinking tokens, low vs max).
+
+**4/4 pass.** Against 5.1 at low from **exp-80** (isolated, Claude Code 2.1.284, n=3 per cell):
+
+| cell | cost 5.1 → 5.2 | seconds 5.1 → 5.2 | K tokens 5.1 → 5.2 | test coverage 5.2 |
+|---|---|---|---|---|
+| python | \$0.65 → \$0.62 (−5%) | 56 → 67 | 89 → 160 | 0.92 |
+| go | \$0.69 → \$0.67 (−2%) | 55 → 72 | 74 → 125 | 0.73 |
+| rust | \$0.75 → \$0.67 (−11%) | 71 → 71 | 76 → 125 | 1.00 |
+| typescript | \$0.63 → \$0.52 (−17%) | 53 → 49 | 99 → 120 | 1.00 |
+
+**Hypothesis:** half held. 5.2 passed 4/4, but per-run cost fell only 2–17%, less than the 20% per-token price cut,
+because 5.2 used 1.2–1.8× the tokens. It was no faster (three cells slower or equal). n=1 per cell, so these are screen
+numbers.
+
+**Correction, same day.** The first version of this write-up compared against *all* 5.1 low rows, which pooled exp-65's
+contaminated runs (host MCP servers and plugins leaked into the agent; withdrawn 2026-10-04) with exp-80's isolated
+re-run, and reported 5.2 as 31–49% cheaper and faster on every cell. Against the isolated rows alone that does not hold.
+The pooling was the mistake: `model + effort` is not enough to pick a baseline when an experiment has been superseded.
+
+**Contention note:** the daily candidate scan (a scheduled Claude session) started at 16:05:41Z, about 13 s before the
+typescript agent finished. Contention can only slow a run, so typescript's 49 s is an upper bound; tokens and cost are
+unaffected.
+
+
+## exp-95 — Fable 5.2 on the other nine languages  — COMPLETE, 2026-11-12
+
+Same stack as exp-94, neutral prompt, n=1, on java, clojure, erlang, elixir, csharp, c, cpp, swift and objc. **9/9 pass**,
+first attempt each, test coverage 1.00 on all nine. With exp-94, **Fable 5.2 at low is 13/13 on the routine task, mean
+\$0.94 and 108 s a run.** The mainstream and BEAM languages cost \$0.67–0.85 (erlang \$1.21, 699K tokens); c, cpp,
+swift and objc cost \$1.18–1.57 and 2.4–3.1 min.
+
+**Hypothesis:** held (9/9). The predicted expensive cells were c, cpp, swift and objc, not csharp (\$0.74).
+
+**Board:** not featured, and it changes no recommendation. On the routine task it is never the cheapest qualifier:
+Haiku 5.5 and the GPT Terras clear the same cells at \$0.04–0.26. It has no hard-task data, which is where a frontier
+model could earn a place. Its 5.0 comparison is not clean either: Fable 5.0's routine rows ran at default effort and before
+agent isolation.
+
+**Contention note:** the daily scan session was alive throughout but idle (0.1% CPU, apparently waiting on a prompt).
+
+**Next:** exp-70 (the 13×2 grid on 5.1) is superseded by 5.2. The open question is the hard task: brazil-soccer-mcp on 5.2
+at low, where Opus 5.5 at low costs \$1.33–2.73 a cell and Fable 5 about \$10.47.
+
+## exp-96 — Holo4-35B-A3B re-measure on llama.cpp 0.9.0 + Hermes v0.23.0  — COMPLETE, 2026-11-13
+
+**Intent:** settle exp-91's go (1/3) and typescript (2/3) cells, which were muddied by a server exit (#59)
+and a re-judgement flip (#60), on a stable server. Stack as exp-91 except port 8081 (#66) and two version
+bumps: llama.cpp 0.7.0 → 0.9.0 and Hermes v0.22.2 → v0.23.0. Settings verified on the server: temp 0.6,
+top_p 0.95, top_k 20, repeat 1.0, n_ctx 262144. Hermes' resolver confirmed 262144.
+
+| cell | result | notes |
+|---|---|---|
+| python (smoke, n=1) | pass, 140 s | exp-91: 3/3 at 106–208 s |
+| go (n=3) | **3/3, credit 2.0/3 (0.67)** | rep1 first try, 376 s. rep2 and rep3 scored coverage 0.92 on the first attempt (one spec requirement missed, as in exp-91's go rep1) and passed on the second. rep2's wall-clock is void (#69) |
+| typescript (n=3, clean batch) | **0/3, GENUINE** | two runs tested with hand-written `ts-node` scripts that no recognised runner parses (one also had 2 real failures on re-test); one declared `jest` as its test script without depending on it |
+
+**Not featured.** Go is a repeatable one-requirement near-miss. TypeScript under Hermes v0.23.0 fails on
+test-harness choices, not on the API code. exp-91's 2/3 ran on Hermes v0.22.2 with a different Node, so the
+drop cannot be pinned on the model.
+
+**It took three typescript batches and four harness fixes to get one clean measurement.** This is the
+experiment's real finding.
+1. **#69:** `hermes gateway stop` refuses without `--yes` while the just-finished turn is listed live (5 of 6
+   stops failed). Killing a timed-out run kills only the client, so the turn ran on in the gateway for 66
+   min, through the next run. Fixed: `--yes`, and the gateway is stopped on the kill path too.
+2. **#70:** `/usr/local/bin/python3` hung at startup. A stale `.pth` pointed into a `~/Documents` that macOS
+   was blocking. node-gyp runs it, so every native `npm install` hung, and typescript took 35–60 min instead
+   of 3–9. llama-server was busy only ~2,600 s of a ~3 h grid. Fixed on the host (the `.pth` was deleted);
+   retort now probes every `python3` on the agent's PATH before each run and fails fast as HARNESS.
+3. **#71:** Hermes v0.23.0 builds its terminal env from a login-shell snapshot, so the agent got
+   `/usr/local/bin/node` (Node 22) while the scorer runs Homebrew's Node 26. The agent's better-sqlite3 build
+   passed 13/13 in its own terminal, but the scorer could neither load nor rebuild it, giving three
+   "tests did not run" zeros that `retort diagnose` misread as GENUINE. On re-test under Node 22 all three
+   archives pass. Fixed: retort writes its PATH to a file Hermes sources (`terminal.shell_init_files`),
+   checked with a probe (the agent now resolves Node 26.7.0).
+4. `recover`'s re-evaluate preflight could not find the `evaluate-run` skill when given a relative
+   `--experiment-dir`. Fixed by resolving the path first.
+
+Archive: `smoke-crash-67/`, `grid-crash-68/` (crashes), `rest-api-crud/` (go valid; typescript void, #70),
+`ts-node-mismatch-71/` (void, #71), `rest-api-crud-ts/` (the clean typescript batch).
+
+
+## exp-97 — Fable 5.2 on the hard task, 13 languages at low  — COMPLETE, 2026-11-14
+
+**Design:** `claude-fable-5-2 × effort=low × prompt=neutral × language{13} × brazil-soccer-mcp`, n=1,
+copied cell for cell from exp-79 (Opus 5.5, low, isolated). Claude Code 2.1.325 (smoke: id accepted,
+`--effort` reaches the model, 4 vs 414 output tokens low vs max). 21:07 → 00:29, one run at a time.
+
+**Hypothesis (recorded before the run):** 13/13 at ~\$3–5 a cell, ~\$40–70 total, no undercut of Opus 5.5.
+**Result: confirmed, at the top of the cost range.** 13/13, every run on the first attempt, coverage 1.00
+everywhere. \$70.59 total, mean \$5.43 and 761 s a run (Opus 5.5 exp-79: \$2.86, 711 s).
+
+| language | Fable 5.2 cost | time | Opus 5.5 (exp-79) | ratio |
+|---|---:|---:|---:|---:|
+| python | $4.10 | 511 s | $2.31 | 1.78× |
+| typescript | $4.42 | 559 s | $2.64 | 1.67× |
+| cpp | $4.83 | 639 s | $3.66 | 1.32× |
+| objc | $5.00 | 640 s | $3.21 | 1.56× |
+| java | $5.19 | 650 s | $2.29 | 2.27× |
+| go | $5.32 | 669 s | $3.39 | 1.57× |
+| clojure | $5.54 | 698 s | $2.62 | 2.12× |
+| rust | $5.57 | 808 s | $2.35 | 2.37× |
+| elixir | $5.64 | 783 s | $2.25 | 2.51× |
+| csharp | $5.77 | 746 s | $3.40 | 1.70× |
+| c | $6.10 | 808 s | $3.72 | 1.64× |
+| swift | $6.24 | 986 s | $2.35 | 2.65× |
+| erlang | $6.88 | 1388 s | $3.04 | 2.27× |
+
+- **Not featured.** Fable 5.2 now has the full 13×2 grid at 26/26, but Opus 5.5 clears every hard cell
+  for less (1.3–2.7× against the isolated exp-79; 2.0–4.7× against exp-75), and Haiku 5.5 / the GPT Terras
+  are cheaper on routine. A dominated stack is not added.
+- **Tokens are about the same** (1.79M vs 1.70M a run, 17.9 vs 20.8 turns): the higher bill is the per-token
+  price, not extra work.
+- **About half Fable 5's \$10.47 hard cost**, but Fable 5 ran at default effort, so most of that is the dial.
+- Fable 5 keeps its featured slot as the better-replicated (n=21) hard-task alternative; 5.2 is n=1 a cell.
+- No harness problems: recover found nothing to re-score.
+
+## 0. exp-98 — GPT-6.2 Sol and GPT-6.2 Astra, 13 languages × both tasks at low  — COMPLETE, 2026-11-22
+
+**Intent:** screen both OpenAI point releases (2026-11-17) on the full 13×2 grid at `low`, n=1, via Codex
+0.171.0 with a clean per-run `CODEX_HOME`. Three phases run one at a time by a driver that never starts a
+phase that would cross the ~08:06 daily scan: rest-api-crud (both models, 26 runs), brazil Sol (13), brazil
+Astra (13). Comparators from master.db: `gpt-6-astra` low (exp-72/73: routine \$0.69, brazil \$2.25, 1.00),
+`gpt-6.1-terra` low (exp-92/93). Sol has never been measured here.
+
+**Smoke (2026-11-22):** both ids resolve; effort reaches the model (reasoning tokens Sol 30→157, Astra 10→55
+low→high, same correct answer); usage incl. cached input is reported. `pricing.py` had no row for either
+(a run would have reported \$0) — added from OpenAI's model pages: Sol \$2/\$0.10/\$10, Astra \$8/\$0.40/\$40.
+
+**Hypothesis, recorded before the run:** both pass ~all 26 cells (routine and brazil are saturated for
+frontier models). Astra 6.2 is cheaper per run than 6 Astra (20% lower list, 60% lower cached input). Sol
+lands between Terra 6.1 and Astra on cost. Neither undercuts Haiku 5.5 / Terra 6.1 on routine, so the
+interesting cells are brazil cost vs Haiku 5.5 (\$0.33) and Opus 5.5 — and any language below 1.00.
+
+**Run:** 10:27 → 21:04, one phase at a time. The ChatGPT-plan Codex quota ran out twice (brazil-sol at
+cell 9, brazil-astra at cell 1 and again at cell 10); retort stopped cleanly each time, left the interrupted
+cell unrecorded, and `--resume` continued after the reset (15:30, 20:35). Total \$22.94.
+
+**Result: hypothesis mostly confirmed — 25/26 each, and Astra 6.2 far cheaper than 6 Astra — but Sol was
+not dominated.**
+
+| language | Sol routine | Astra routine | Sol brazil | time | Astra brazil | time |
+|---|---:|---:|---:|---:|---:|---:|
+| c | $0.14 | $0.39 | $0.52 | 604 s | $0.71 | 229 s |
+| clojure | $0.11 | $0.30 | $0.39 | 369 s | $0.92 | 221 s |
+| cpp | $0.16 | $0.34 | $0.52 | 522 s | $0.72 | 240 s |
+| csharp | $0.15 ² | $0.54 | **FAIL** | — | **FAIL** | — |
+| elixir | $0.16 | $0.32 | $0.47 | 528 s | $0.90 | 321 s |
+| erlang | $0.12 | $0.35 | $0.56 | 712 s | $1.26 | 353 s |
+| go | $0.11 | $0.27 | $0.64 | 588 s | $0.75 | 214 s |
+| java | $0.15 | $0.35 | $0.52 | 525 s | $1.03 | 325 s |
+| objc | $0.11 | $0.26 | $0.46 | 528 s | $0.68 | 233 s |
+| python | $0.08 | $0.17 | $0.36 | 380 s | $0.70 | 217 s |
+| rust | $0.10 | $0.25 | $0.46 | 481 s | $0.73 | 230 s |
+| swift | $0.14 | $0.22 ² | $0.73 | 714 s | $0.71 | 223 s |
+| typescript | $0.16 | $0.34 | $0.50 | 541 s | $0.94 | 251 s |
+
+² passed on the second attempt (half credit).
+
+- **Both brazil C# misses are the same model choice:** hand-rolled tests inside the app behind `--test`, no
+  xUnit/NUnit/MSTest, so `dotnet test` has nothing to instrument (coverage 0, R12 unmet). Sol even hooked
+  its checker into `BeforeTargets="VSTest"`. `retort diagnose` mislabelled both TOOLING and `rescore` could
+  not recover them — filed #74. Scored as genuine failures.
+- **Sol FEATURED for two hard cells** (`FEATURED_STACKS`, n=1, the GPT-6.1 Terra precedent): cheapest 1.00
+  in brazil **c** (\$0.52 vs Opus 5.5's \$3.00; Haiku 5.5 is 0.67 there) and **elixir** (\$0.47 vs Haiku's
+  \$0.71). Elsewhere it costs more than Haiku 5.5 / Terra 6.1.
+- **Astra not featured, but the fastest hard-task mean measured** at ≥0.9 across 13 languages: 255 s
+  (Opus 5.5 low pooled 448 s, Haiku 5.5 472 s). On all 16 cells shared with isolated Opus 5.5 low (exp-79,
+  exp-83) it was faster and cheaper: 1.1–4.1× on time, 1.3–5.2× on cost. Below 1.00 because of C#; Sol and
+  Haiku are cheaper in every hard cell.
+- **6.2 Astra vs isolated 6 Astra (exp-82), six matched cells:** 2.2–3.3× cheaper, 1.6–2.6× faster, 18–47%
+  fewer tokens — on a 20% list-price cut. The opposite of Fable 5.2's per-token cut that became 2–17%.
+- **Also fixed while writing up:** optimal-blog had GPT-5.6 Terra "kept for c on the hard task" — it scores
+  0.75/0.00 there; it actually keeps go-hard and csharp-routine.

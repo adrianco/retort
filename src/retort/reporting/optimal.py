@@ -30,6 +30,7 @@ Usage:
 """
 from __future__ import annotations
 
+import datetime as _dt
 import sqlite3
 from pathlib import Path
 
@@ -42,7 +43,11 @@ HARD_TASK = "brazil-soccer-mcp"
 
 # Rows we never count toward a headline number: the self-repair second-attempt runs
 # (experiment-21) are a different question than "does one unattended run pass".
-BASE_FILTER = "coalesce(prompt,'') != 'repair'"
+#
+# Nor do plugin prompt levels (exp-83 `atdd-skill`): they add a Claude Code plugin
+# AND its MCP server to the agent, so they are a different stack than the bare model
+# a board row names — and they ran 1.3-1.5x the clock for the same reliability.
+BASE_FILTER = "coalesce(prompt,'') NOT IN ('repair', 'atdd-skill')"
 
 # ---------------------------------------------------------------------------
 # CURATION. Each featured stack declares a SQL predicate selecting the rows that
@@ -53,6 +58,41 @@ BASE_FILTER = "coalesce(prompt,'') != 'repair'"
 # the standard it is measured against.
 # ---------------------------------------------------------------------------
 FEATURED_STACKS = [
+    {
+        # exp-74/75: 26/26 — all 13 languages on BOTH tasks, every cell 1.00, and
+        # it earned the slot in one day. Listed first because it dominates Opus 5
+        # on both axes that separate them: same perfect coverage, at roughly a
+        # fifth of the hard-task cost and clock (python brazil $1.40/210 s against
+        # Opus 5's $8.14/1121 s at the same low effort).
+        #
+        # THE HARD HALF IS n=1 PER LANGUAGE — a screen, not a pass-proportion.
+        # It is featured on that basis deliberately: 13 hard-task observations is
+        # in line with what the other featured cloud stacks carry in total, and
+        # the routine half is n=3. Deepen before quoting a per-language hard
+        # number as an estimate.
+        #
+        # OPERATING POINT: effort=low. exp-74 measured the full ladder and found
+        # `max` costs 27x the money and 58x the clock for identical coverage.
+        "name": "Claude Opus 5.5",
+        "short": "Opus 5.5",
+        "models": ["claude-opus-5-5"],
+        "kind": "cloud",
+        "pass_bar": 1.00,
+    },
+    {
+        # exp-84/86: the cheapest Claude, featured 2026-10-18. 76/78 on the 13x2 grid at
+        # effort=low, n=3 on BOTH halves (routine 38/39 — csharp 2/3; brazil 38/39 —
+        # c 2/3), isolated, CLI 2.1.302. Routine $0.011-0.085 a run (8-30x below Opus
+        # 5.5); brazil ~$0.33 a run (6-9x below), but long sessions cross Haiku's
+        # 100K-prompt tier (5x), so its hard-task cost is not the routine price x 20.
+        # OPERATING POINT: effort=low — exp-84 measured all six levels at 1.00; low is
+        # the cheapest and among the fastest.
+        "name": "Claude Haiku 5.5",
+        "short": "Haiku 5.5",
+        "models": ["claude-haiku-5-5"],
+        "kind": "cloud",
+        "pass_bar": 1.00,
+    },
     {
         # exp-46: 26/26 — every one of the 13 languages on BOTH tasks, the only
         # model that clears the hard task everywhere. Listed first because it is
@@ -80,6 +120,30 @@ FEATURED_STACKS = [
         "name": "GPT-5.6 Terra (codex)",
         "short": "Terra",
         "models": ["gpt-5.6-terra"],
+        "kind": "cloud",
+        "pass_bar": 1.00,
+    },
+    {
+        # exp-92/93 (2026-11-08): at LOW effort it passed all 13 routine languages
+        # (n=1, deepened to n=3 on csharp/erlang/elixir/objc/swift) at ~$0.04-0.06 a
+        # run, about 1/5 of 5.6 Terra. Two of its csharp passes and its python pass
+        # came on the 2nd attempt because the first was zeroed by scorer bugs (#64,
+        # #65), so they carry half credit under #53.
+        "name": "GPT-6.1 Terra (codex, low)",
+        "short": "Terra 6.1",
+        "models": ["gpt-6.1-terra"],
+        "kind": "cloud",
+        "pass_bar": 1.00,
+    },
+    {
+        # exp-98 (2026-11-22): at LOW effort via codex 0.171.0, 25/26 on the 13x2 grid
+        # (n=1; routine csharp passed on the 2nd try, hard csharp failed -- no test
+        # framework, #74). Featured because it is the cheapest 1.00 on the HARD task in
+        # c ($0.52 vs Opus 5.5's $3.00) and elixir ($0.47 vs Haiku 5.5's $0.71), the same
+        # n=1 footing GPT-6.1 Terra was featured on for routine c.
+        "name": "GPT-6.2 Sol (codex, low)",
+        "short": "Sol 6.2",
+        "models": ["gpt-6.2-sol"],
         "kind": "cloud",
         "pass_bar": 1.00,
     },
@@ -147,7 +211,18 @@ FEATURED_STACKS = [
             "( experiment LIKE '%sampling%' "
             "OR model LIKE '%Qwen3.6-35B%' "
             "OR experiment LIKE '%brazil-35b%' ) "
-            "AND experiment NOT LIKE '%experiment-35%'"
+            "AND experiment NOT LIKE '%experiment-35%' "
+            # exp-66 is "sampling-rescues-4bit": it matches '%sampling%' but is
+            # Qwen3-Coder-30B 4-bit, the arm that scores 0.10 and stalls in 80% of
+            # runs. Left in, its 20 cells counted as the 35B and dragged the published
+            # go column 0.75 -> 0.59 and python 0.70 -> 0.61 while inflating n.
+            #
+            # Exclude rows that NAME A DIFFERENT MODEL -- do not require the 35B name.
+            # Older local rows carry a BLANK model and are attributed to this stack by
+            # the experiment slug (see the module docstring and _local_row in the
+            # tests); requiring model LIKE '%Qwen3.6-35B%' silently dropped all of
+            # them and emptied the column. Blank/NULL stays in, a named non-35B is out.
+            "AND (model LIKE '%Qwen3.6-35B%' OR model IS NULL OR model = '')"
         ),
         "kind": "local",
         # ONE BAR FOR EVERYONE. This was 0.50 for local stacks on the reasoning
@@ -213,6 +288,26 @@ FEATURED_STACKS = [
         # 0.00s in full.
         "routine_scope": ["python", "go", "typescript"],
     },
+    {
+        # exp-88, featured 2026-10-19: the free stack for a 32 GB machine. ThinkingCap is
+        # Qwen3.8-27B fine-tuned for ~37% shorter reasoning; the base model (exp-87) wrote
+        # good code and never terminated. 4-bit DWQ, 21 GB, oMLX + Hermes v0.22.2 at
+        # context_threshold 0.9. Routine n=3: python 3/3, go 3/3, typescript 3/3 -- one typescript
+        # pass only on the self-repair second chance (half credit by aggregate's rule; this
+        # report counts it as a pass). exp-89 added JAVA 3/3 (the 80B misses it -- first free
+        # local stack to clear java) and rust 2/3 (one genuine runaway generation); the hard task
+        # is out of reach at ~11 tok/s (still building at the 90-min wall).
+        # report counts it as a pass). Listed AFTER the 80B so a $0 tie routes to the 80B,
+        # the faster stack where it fits; this is the pick when the 80B (~45 GB) does not. 1.5-3.6x slower than the 80B, but the
+        # 80B needs ~45 GB; against the 35B (same ~20 GB class) it is 1.00 vs 0.72/0.75.
+        "name": "ThinkingCap-Qwen3.8-27B DWQ (local, $0, 21 GB)",
+        "short": "ThinkingCap 27B local",
+        "models": ["mlxlocal/bottlecapai--ThinkingCap-Qwen3.8-27B-MLX-4bit-DWQ"],
+        "kind": "local",
+        "pass_bar": 1.00,
+        "cost_override": 0.0,
+        "routine_scope": ["python", "go"],
+    },
 ]
 
 # Raw model strings we knowingly do NOT feature, so --health can tell "expected legacy"
@@ -236,6 +331,42 @@ KNOWN_NONFEATURED = {
         "mlxlocal/mlx-community--Qwen3-Coder-Next-4bit; kept distinct because "
         "the id is what the run actually wrote, and silently merging two "
         "spellings is how a stack's n gets inflated",
+    "gpt-6-luna": "GPT-6 Luna (exp-76/85): measured, not featured. Routine task now covers all 13 "
+        "languages (exp-85, effort=low, isolated): 33/39, under a cent a run -- misses only in csharp, "
+        "elixir, erlang, objc and swift. Not featured because it has no hard-task grid; Haiku 5.5 "
+        "(featured) has the same base list price and clears 38/39 on the same routine grid. Do not "
+        "merge with gpt-5.6-luna: the cheaper successor passes cells the predecessor fails.",
+    "gpt-6-astra": "GPT-6 Astra (exp-72/73, released 2026-09-03): measured, not featured. "
+        "Clears both tasks at low effort -- routine 1.00 on 4 languages, hard task 1.00 on "
+        "python+go -- at ~3.2x less than Opus 5 but ~6x Terra. Not featured because coverage is "
+        "thin against the 13x2 grid every featured stack carries, and because Terra already "
+        "occupies the cheap-and-reliable cloud slot it would compete for. Revisit if it gets the "
+        "full grid.",
+    "gpt-6.2-astra": "GPT-6.2 Astra (exp-98, released 2026-11-17, $8/$40): measured at LOW effort "
+        "via codex on the full 13x2 grid, n=1, not featured. Routine 13/13 (swift on the 2nd try), "
+        "mean $0.32 and 98 s; hard task 12/13, mean $0.83 and 255 s -- the FASTEST hard-task stack "
+        "measured at >=0.9 across all 13 languages (Opus 5.5 low 448 s, Haiku 5.5 472 s); "
+        "1.1-4.1x faster and 1.3-5.2x cheaper than isolated Opus 5.5 low on all 16 matched cells (exp-79/83); 2.2-3.3x cheaper than GPT-6 Astra's isolated exp-82 runs on matched cells. Not featured: its one miss (csharp, no "
+        "test framework, #74) keeps it below the 1.00 bar Opus 5.5 holds, and Haiku 5.5 is ~2.5x "
+        "cheaper on the hard task. Feature it as the speed pick if a csharp re-run clears.",
+    # The exp-64/67/68/69 quant ladder: four builds of ONE model, deliberately kept as
+    # four distinct strings. Merging them would destroy the entire point of that work --
+    # the whole finding is that plain 4-bit stalls in 80% of agent runs while 4bit-DWQ
+    # stalls in 0% at identical bits and size. None is featured: the 30B tops out at 0.80
+    # on routine python/go, below the 1.00 bar.
+    "mlxlocal/mlx-community--Qwen3-Coder-30B-A3B-Instruct-4bit":
+        "Qwen3-Coder-30B 4-bit (exp-64/66/69): the stall-pathology arm -- 0.10 pass, 80% of "
+        "runs killed by the stall guard. Measured as a baseline, never a recommendation.",
+    "mlxlocal/mlx-community--Qwen3-Coder-30B-A3B-Instruct-4bit-DWQ":
+        "Qwen3-Coder-30B 4-bit DWQ (exp-68/69): same 4 bits and 16 GB as the above, 0 stalls "
+        "in 20 runs, 0.80 pass. The recommended build FOR THIS MODEL (see the config note in "
+        "optimal-blog), but the 30B itself is below the featured bar.",
+    "mlxlocal/mlx-community--Qwen3-Coder-30B-A3B-Instruct-6bit":
+        "Qwen3-Coder-30B 6-bit (exp-67): the middle rung, 0.40 pass, 1 stall in 10 -- "
+        "superseded as advice by 4bit-DWQ, which is cheaper in memory and better.",
+    "mlxlocal/mlx-community--Qwen3-Coder-30B-A3B-Instruct-8bit":
+        "Qwen3-Coder-30B 8-bit (exp-64/67): 0.70 pass, 30 GB. Indistinguishable from 4bit-DWQ "
+        "on pass rate at twice the memory, and shows prefill throttling on a 64 GB machine.",
     "claude-fable-5-1": "Fable 5.1 (exp-65, released 2026-09-01): measured, not yet "
         "featured. Deliberately NOT merged into claude-fable-5 — exp-65 measured 5.1 at "
         "1.74x the wall-clock and 2.19x the tokens of 5.0 on the one shared cell, so "
@@ -243,6 +374,27 @@ KNOWN_NONFEATURED = {
         "(same reasoning as the Qwen3-Coder-Next spellings below). Not featured yet "
         "because coverage is thin: 4 languages on rest-api-crud only, against the 13x2 "
         "grid every featured stack carries. Feature it once it has that coverage.",
+    "claude-fable-5-2": "Fable 5.2 (exp-94/95/97, released 2026-11-09, $8/$40): measured at LOW "
+        "effort on the full 13x2 grid, n=1, 26/26 first-try passes, not featured. Routine mean "
+        "$0.94 and 108 s a run; brazil (exp-97) $4.10-6.88, mean $5.43 and 761 s a run -- about "
+        "half Fable 5's $10.47 (which ran at default effort), but 1.3-2.7x Opus 5.5's isolated "
+        "low-effort cost on every matched hard cell (exp-79, mean $2.86) for the same 1.00. "
+        "Not featured because it is dominated: Opus 5.5 clears every hard cell cheaper, and "
+        "Haiku 5.5 and the GPT Terras clear the routine cells for $0.04-0.26.",
+    "claude-sonnet-5-5": "Sonnet 5.5 (exp-77/78, released 2026-09-28): measured, not featured. "
+        "35/36 on the routine task across the effort ladder in python and go; isolated (exp-78) "
+        "low is ~$0.10 a run. Not featured: 2 languages on 1 task, and Haiku 5.5 (featured) clears "
+        "the same cells at 1.00 for ~9x less.",
+    "mlxlocal/mlx-community--Qwen3.8-27B-4bit": "Qwen3.8-27B dense 4-bit (exp-87): screened, not "
+        "featured -- wrote complete, well-tested code then never declared itself done (60-min wall on "
+        "python). Its shorter-trace fine-tune ThinkingCap (exp-88) is the build that terminates.",
+    "llamacpp/Holo4-35B-A3B": "Holo4-35B-A3B (exp-91, H Company's agentic post-train of our 35B's base, "
+        "official Q4_K_M GGUF on llama.cpp): fastest local stack measured (python 106-141 s, 1/3 "
+        "the 80B's time) and python 3/3. exp-96 re-measure (llama.cpp 0.9.0, Hermes v0.23.0): go "
+        "3/3 but two on the 2nd try (credit 0.67) -- first attempts miss one spec requirement "
+        "(coverage 0.92), as exp-91's did, so go is a genuine near-miss. typescript 0/3 on the clean "
+        "batch: hand-rolled test scripts no runner parses, and a jest script with no jest dependency "
+        "(two earlier batches were voided by host and Node-mismatch faults, #70/#71).",
     "mlxlocal/devstral": "Devstral (exp-23): evaluated, not featured",
     "gpt-5.6-sol": "GPT-5.6 Sol (exp-58/59): evaluated, not featured",
     "opus": "legacy bare 'opus' (exp-1/2)",
@@ -292,6 +444,26 @@ def pass_sql(conn) -> str:
     return PASS_SQL if "factual_accuracy" in cols else PASS_SQL_NO_FACTUAL
 
 
+def pass_credit_sql(conn) -> str:
+    """Per-run pass CREDIT for averaging into a pass-proportion: 1.0, 0.5 or 0.0.
+
+    A pass that only arrived on the self-repair SECOND attempt counts HALF — the
+    rule `aggregate` has always documented for `second_try`. Until 2026-10-19 this
+    report averaged a plain 1/0 pass flag, so every board and routing cell holding
+    a second-try pass overstated reliability (issue #53; found in exp-88, where
+    ThinkingCap's typescript cell read 1.00 against the documented 0.83). The
+    metric is "the probability a single UNATTENDED run is completely correct", and
+    a run that needed the evaluator's critique to get there was not unattended.
+    """
+    try:
+        cols = {r[1] for r in conn.execute("PRAGMA table_info(runs)")}
+    except Exception:                                    # noqa: BLE001
+        cols = set()
+    half = ("CASE WHEN coalesce(second_try, 0) >= 1 THEN 0.5 ELSE 1.0 END"
+            if "second_try" in cols else "1.0")
+    return f"CASE WHEN {pass_sql(conn)} THEN {half} ELSE 0.0 END"
+
+
 def q(conn, sql, params=()):
     return conn.execute(sql, params).fetchall()
 
@@ -325,13 +497,21 @@ def metrics(conn, where, task, language=None, languages=None):
         placeholders = ",".join("?" for _ in languages)
         clause += f" AND language IN ({placeholders})"
         params.extend(languages)
-    _PASS = pass_sql(conn)
+    _CREDIT = pass_credit_sql(conn)
+    # #57: a run the agent CLI priced at a non-list costBasis carries a fallback-rate
+    # cost; leave it out of the cost average rather than let a wrong price in.
+    try:
+        _cols = {r[1] for r in conn.execute("PRAGMA table_info(runs)")}
+    except Exception:                                    # noqa: BLE001
+        _cols = set()
+    _COST = ("CASE WHEN coalesce(cost_unverified, 0) = 0 THEN cost_usd END"
+             if "cost_unverified" in _cols else "cost_usd")
     row = q(
         conn,
         f"""
         SELECT COUNT(*) AS n,
-               AVG(CASE WHEN {_PASS} THEN 1.0 ELSE 0.0 END) AS pass,
-               AVG(cost_usd) AS cost,
+               AVG({_CREDIT}) AS pass,
+               AVG({_COST}) AS cost,
                AVG(duration_seconds) AS sec
         FROM runs WHERE {clause}
         """,
@@ -441,7 +621,11 @@ def per_language_routing(conn, task=ROUTINE_TASK):
             for eff in efforts_for(conn, s, task, lang):
                 where = stack_where(s)
                 if eff is not None:
-                    where = f"({where}) AND effort = '{eff}'"
+                    # COALESCE, not `effort = 'default'`: "default" is this
+                    # project's name for "no flag passed", which most of the
+                    # corpus records as NULL. A bare equality would match none
+                    # of those rows and silently empty the cell.
+                    where = f"({where}) AND COALESCE(effort,'default') = '{eff}'"
                 m = metrics(conn, where, task, language=lang)
                 if m["n"] and m["pass"] >= s["pass_bar"]:
                     cost = s.get(
@@ -503,10 +687,21 @@ def _best(rec, kind="cloud"):
 def efforts_for(conn, stack, task, language):
     """Thinking levels this stack has actually been MEASURED at for this cell.
 
-    Returns ``[None]`` (meaning "don't filter on effort") when the cell has only
-    ever run at one level — which is true for almost everything, since `effort`
-    only became a factor in exp-49. Reporting a level we never varied would imply
-    a comparison that was never made.
+    Returns every level the cell has runs at, INCLUDING when there is only one.
+
+    It used to collapse a single-level cell to ``[None]``, on the reasoning that
+    naming a level we never varied implies a comparison nobody made. That
+    conflated two different things and published a wrong instruction: the
+    *comparison* was not made, but the *operating point* is known, and the
+    renderer turned ``None`` into the literal string "default" — which tells the
+    reader to pass no ``--effort`` flag. For Opus 5.5 on the hard task every one
+    of the 13 runs was ``low``, and the table said ``default``; exp-74 measured
+    that stack's ``default`` at ~1.5x the cost of its ``low`` on the routine
+    task, so the published cell was not merely imprecise, it routed readers to a
+    dearer operating point than the one the numbers describe.
+
+    A cell whose runs genuinely carry no effort value still reads "default",
+    because that is what those runs did: pass no flag.
     """
     try:
         rows = q(
@@ -521,7 +716,7 @@ def efforts_for(conn, stack, task, language):
         return [None]
     # Index rather than key: callers may or may not have set a row_factory.
     levels = sorted({r[0] for r in rows if r[0]})
-    return levels if len(levels) > 1 else [None]
+    return levels or [None]
 
 
 def model_board(conn):
@@ -653,17 +848,38 @@ def routing_config(conn):
     routes = {}
     for task in (ROUTINE_TASK, HARD_TASK):
         routes[task] = per_language_routing(conn, task=task)
+    # STALENESS IS THE FAILURE MODE FOR THIS FILE, not wrongness. It is committed
+    # to the repo for other tools to consume, so nothing errors when it goes out
+    # of date -- it was found 7 weeks stale on 2026-09-24, still routing to a
+    # board that predated Opus 5.5, Sonnet 5's hard number and two 35B
+    # corrections. A consumer had no way to tell. These two fields give it one.
+    generated_at = _dt.datetime.now(_dt.timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
+    try:
+        total_runs = q(conn, f"SELECT COUNT(*) FROM runs WHERE {BASE_FILTER}")[0][0]
+    except sqlite3.OperationalError:
+        total_runs = None
     return {
         "source": "retort report optimal (master.db)",
+        "generated_at": generated_at,
+        "master_db_runs": total_runs,
         "objective": "cheapest featured stack per language/task that clears its pass-bar",
         "notes": {
+            "generated_at": (
+                "UTC timestamp of this file's last regeneration, and the master.db "
+                "run count behind it. Regenerate with `retort report optimal "
+                "--routing-json optimal.json`. If this is old, the routes are too: "
+                "nothing recomputes them automatically."
+            ),
             "effort": (
-                "The thinking level of the CHOSEN cell. 'default' means that stack "
-                "ran with no effort flag — it is the level those runs used, not a "
-                "recommendation, and for most stacks it is the only level ever "
-                "measured. Where a stack HAS been swept (GPT-5.6 Terra, Opus 5) "
-                "each level competes separately and the cheapest qualifying one "
-                "is picked."
+                "The thinking level of the CHOSEN cell, and it is the level to "
+                "actually pass. 'default' means those runs passed no effort flag. "
+                "A cell measured at exactly one level now reports THAT level; it "
+                "used to be flattened to 'default', which told the reader to pass "
+                "no flag when the runs behind the number had used, say, 'low'. "
+                "Where a stack HAS been swept across levels, each competes "
+                "separately and the cheapest qualifying one is picked -- but a "
+                "single level means 'this is what was measured', not 'this was "
+                "compared and won'."
             ),
             "cheapest_cloud/cheapest_local": (
                 "The best option of each kind, because 'cheapest overall' alone is "
@@ -695,7 +911,7 @@ def prompt_method_table(conn):
             for p, n, pa in q(
                 conn,
                 f"SELECT prompt, COUNT(*), "
-                f"AVG(CASE WHEN {pass_sql(conn)} THEN 1.0 ELSE 0.0 END) "
+                f"AVG({pass_credit_sql(conn)}) "
                 f"FROM runs WHERE {where} GROUP BY prompt",
             )
         }

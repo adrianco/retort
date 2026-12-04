@@ -1,8 +1,11 @@
 {
   "source": "retort report optimal (master.db)",
+  "generated_at": "2026-11-23T05:06:49Z",
+  "master_db_runs": 1819,
   "objective": "cheapest featured stack per language/task that clears its pass-bar",
   "notes": {
-    "effort": "The thinking level of the CHOSEN cell. 'default' means that stack ran with no effort flag \u2014 it is the level those runs used, not a recommendation, and for most stacks it is the only level ever measured. Where a stack HAS been swept (GPT-5.6 Terra, Opus 5) each level competes separately and the cheapest qualifying one is picked.",
+    "generated_at": "UTC timestamp of this file's last regeneration, and the master.db run count behind it. Regenerate with `retort report optimal --routing-json optimal.json`. If this is old, the routes are too: nothing recomputes them automatically.",
+    "effort": "The thinking level of the CHOSEN cell, and it is the level to actually pass. 'default' means those runs passed no effort flag. A cell measured at exactly one level now reports THAT level; it used to be flattened to 'default', which told the reader to pass no flag when the runs behind the number had used, say, 'low'. Where a stack HAS been swept across levels, each competes separately and the cheapest qualifying one is picked -- but a single level means 'this is what was measured', not 'this was compared and won'.",
     "cheapest_cloud/cheapest_local": "The best option of each kind, because 'cheapest overall' alone is not actionable: a local stack at $0 wins every cell it qualifies for, hiding the best answer for anyone who cannot run models locally. Either may be null if nothing of that kind clears the bar.",
     "null": "No measured stack clears the bar for that cell. NOT 'untested'.",
     "n": "Replicates behind pass and cost. Several cells are n=1; cost is a point estimate with no error bar and the selection does not weight by n.",
@@ -10,16 +13,46 @@
   },
   "models": [
     {
+      "stack": "Claude Opus 5.5",
+      "short": "Opus 5.5",
+      "kind": "cloud",
+      "routine": {
+        "pass": 1.0,
+        "n": 126,
+        "cost": 1.0
+      },
+      "hard": {
+        "pass": 1.0,
+        "n": 38,
+        "cost": 2.57
+      }
+    },
+    {
+      "stack": "Claude Haiku 5.5",
+      "short": "Haiku 5.5",
+      "kind": "cloud",
+      "routine": {
+        "pass": 0.99,
+        "n": 75,
+        "cost": 0.05
+      },
+      "hard": {
+        "pass": 0.97,
+        "n": 39,
+        "cost": 0.33
+      }
+    },
+    {
       "stack": "Claude Opus 5",
       "short": "Opus 5",
       "kind": "cloud",
       "routine": {
-        "pass": 1.0,
+        "pass": 0.99,
         "n": 47,
         "cost": 3.23
       },
       "hard": {
-        "pass": 1.0,
+        "pass": 0.96,
         "n": 23,
         "cost": 26.48
       }
@@ -44,14 +77,40 @@
       "short": "Terra",
       "kind": "cloud",
       "routine": {
-        "pass": 1.0,
-        "n": 29,
+        "pass": 0.98,
+        "n": 31,
         "cost": 0.24
       },
       "hard": {
-        "pass": 1.0,
-        "n": 19,
-        "cost": 0.81
+        "pass": 0.55,
+        "n": 49,
+        "cost": 1.0
+      }
+    },
+    {
+      "stack": "GPT-6.1 Terra (codex, low)",
+      "short": "Terra 6.1",
+      "kind": "cloud",
+      "routine": {
+        "pass": 0.93,
+        "n": 23,
+        "cost": 0.06
+      },
+      "hard": null
+    },
+    {
+      "stack": "GPT-6.2 Sol (codex, low)",
+      "short": "Sol 6.2",
+      "kind": "cloud",
+      "routine": {
+        "pass": 0.96,
+        "n": 13,
+        "cost": 0.13
+      },
+      "hard": {
+        "pass": 0.92,
+        "n": 13,
+        "cost": 0.49
       }
     },
     {
@@ -63,7 +122,11 @@
         "n": 9,
         "cost": 0.09
       },
-      "hard": null
+      "hard": {
+        "pass": 0.17,
+        "n": 6,
+        "cost": 0.17
+      }
     },
     {
       "stack": "Claude Sonnet 5",
@@ -115,8 +178,8 @@
       "short": "Qwen 35B local",
       "kind": "local",
       "routine": {
-        "pass": 0.86,
-        "n": 57,
+        "pass": 0.73,
+        "n": 90,
         "cost": 0.0
       },
       "hard": {
@@ -130,7 +193,7 @@
       "short": "Qwen 80B local",
       "kind": "local",
       "routine": {
-        "pass": 1.0,
+        "pass": 0.94,
         "n": 9,
         "cost": 0.0
       },
@@ -139,18 +202,33 @@
         "n": 6,
         "cost": 0.0
       }
+    },
+    {
+      "stack": "ThinkingCap-Qwen3.8-27B DWQ (local, $0, 21 GB)",
+      "short": "ThinkingCap 27B local",
+      "kind": "local",
+      "routine": {
+        "pass": 1.0,
+        "n": 6,
+        "cost": 0.0
+      },
+      "hard": {
+        "pass": 0.0,
+        "n": 1,
+        "cost": 0.0
+      }
     }
   ],
   "routes": {
     "rest-api-crud": {
       "c": {
         "cloud": {
-          "stack": "GPT-5.6 Terra (codex)",
+          "stack": "GPT-6.1 Terra (codex, low)",
           "models": [
-            "gpt-5.6-terra"
+            "gpt-6.1-terra"
           ],
-          "effort": "default",
-          "cost": 0.25985100000000005,
+          "effort": "low",
+          "cost": 0.0439278,
           "pass": 1.0,
           "n": 1
         },
@@ -158,27 +236,27 @@
       },
       "clojure": {
         "cloud": {
-          "stack": "GPT-5.6 Terra (codex)",
+          "stack": "Claude Haiku 5.5",
           "models": [
-            "gpt-5.6-terra"
+            "claude-haiku-5-5"
           ],
-          "effort": "default",
-          "cost": 0.3288275,
+          "effort": "low",
+          "cost": 0.014411003333333334,
           "pass": 1.0,
-          "n": 1
+          "n": 3
         },
         "local": null
       },
       "cpp": {
         "cloud": {
-          "stack": "GPT-5.6 Terra (codex)",
+          "stack": "Claude Haiku 5.5",
           "models": [
-            "gpt-5.6-terra"
+            "claude-haiku-5-5"
           ],
-          "effort": "default",
-          "cost": 0.2640765,
+          "effort": "low",
+          "cost": 0.028552789999999998,
           "pass": 1.0,
-          "n": 1
+          "n": 3
         },
         "local": null
       },
@@ -197,40 +275,40 @@
       },
       "elixir": {
         "cloud": {
-          "stack": "GPT-5.6 Terra (codex)",
+          "stack": "Claude Haiku 5.5",
           "models": [
-            "gpt-5.6-terra"
+            "claude-haiku-5-5"
           ],
-          "effort": "default",
-          "cost": 0.42447599999999996,
+          "effort": "low",
+          "cost": 0.01493846,
           "pass": 1.0,
-          "n": 1
+          "n": 3
         },
         "local": null
       },
       "erlang": {
         "cloud": {
-          "stack": "GPT-5.6 Terra (codex)",
+          "stack": "Claude Haiku 5.5",
           "models": [
-            "gpt-5.6-terra"
+            "claude-haiku-5-5"
           ],
-          "effort": "default",
-          "cost": 0.3419185,
+          "effort": "low",
+          "cost": 0.04215773666666667,
           "pass": 1.0,
-          "n": 1
+          "n": 3
         },
         "local": null
       },
       "go": {
         "cloud": {
-          "stack": "GPT-5.6 Luna (codex)",
+          "stack": "Claude Haiku 5.5",
           "models": [
-            "gpt-5.6-luna"
+            "claude-haiku-5-5"
           ],
-          "effort": "default",
-          "cost": 0.08434506666666668,
+          "effort": "low",
+          "cost": 0.012083433333333332,
           "pass": 1.0,
-          "n": 3
+          "n": 6
         },
         "local": {
           "stack": "Qwen3-Coder-Next 80B (local, $0, ctx 0.9)",
@@ -243,41 +321,49 @@
       },
       "java": {
         "cloud": {
-          "stack": "GPT-5.6 Terra (codex)",
+          "stack": "Claude Haiku 5.5",
           "models": [
-            "gpt-5.6-terra"
+            "claude-haiku-5-5"
+          ],
+          "effort": "low",
+          "cost": 0.018034193333333334,
+          "pass": 1.0,
+          "n": 3
+        },
+        "local": {
+          "stack": "ThinkingCap-Qwen3.8-27B DWQ (local, $0, 21 GB)",
+          "models": [
+            "mlxlocal/bottlecapai--ThinkingCap-Qwen3.8-27B-MLX-4bit-DWQ"
           ],
           "effort": "default",
-          "cost": 0.3795,
+          "cost": 0.0,
           "pass": 1.0,
-          "n": 1
-        },
-        "local": null
+          "n": 3
+        }
       },
       "objc": {
         "cloud": {
-          "stack": "Claude Opus 4.8",
+          "stack": "GPT-6.1 Terra (codex, low)",
           "models": [
-            "claude-opus-4-8",
-            "opus-4.8"
+            "gpt-6.1-terra"
           ],
-          "effort": "default",
-          "cost": 1.5154185000000004,
+          "effort": "low",
+          "cost": 0.0404612,
           "pass": 1.0,
-          "n": 1
+          "n": 3
         },
         "local": null
       },
       "python": {
         "cloud": {
-          "stack": "GPT-5.6 Luna (codex)",
+          "stack": "Claude Haiku 5.5",
           "models": [
-            "gpt-5.6-luna"
+            "claude-haiku-5-5"
           ],
-          "effort": "default",
-          "cost": 0.06169993333333334,
+          "effort": "low",
+          "cost": 0.011522381666666666,
           "pass": 1.0,
-          "n": 3
+          "n": 6
         },
         "local": {
           "stack": "Qwen3-Coder-Next 80B (local, $0, ctx 0.9)",
@@ -290,61 +376,53 @@
       },
       "rust": {
         "cloud": {
-          "stack": "GPT-5.6 Terra (codex)",
+          "stack": "Claude Haiku 5.5",
           "models": [
-            "gpt-5.6-terra"
+            "claude-haiku-5-5"
           ],
-          "effort": "default",
-          "cost": 0.1419695,
+          "effort": "low",
+          "cost": 0.011231173333333332,
           "pass": 1.0,
-          "n": 1
+          "n": 3
         },
         "local": null
       },
       "swift": {
         "cloud": {
-          "stack": "Claude Opus 4.8",
+          "stack": "Claude Haiku 5.5",
           "models": [
-            "claude-opus-4-8",
-            "opus-4.8"
+            "claude-haiku-5-5"
           ],
-          "effort": "default",
-          "cost": 1.2517565000000002,
+          "effort": "low",
+          "cost": 0.018462403333333332,
           "pass": 1.0,
-          "n": 1
+          "n": 3
         },
         "local": null
       },
       "typescript": {
         "cloud": {
-          "stack": "GPT-5.6 Terra (codex)",
+          "stack": "Claude Haiku 5.5",
           "models": [
-            "gpt-5.6-terra"
+            "claude-haiku-5-5"
           ],
-          "effort": "default",
-          "cost": 0.21962150000000003,
-          "pass": 1.0,
-          "n": 1
-        },
-        "local": {
-          "stack": "Qwen3-Coder-Next 80B (local, $0, ctx 0.9)",
-          "models": [],
-          "effort": "default",
-          "cost": 0.0,
+          "effort": "low",
+          "cost": 0.012172726666666666,
           "pass": 1.0,
           "n": 3
-        }
+        },
+        "local": null
       }
     },
     "brazil-soccer-mcp": {
       "c": {
         "cloud": {
-          "stack": "GPT-5.6 Terra (codex)",
+          "stack": "GPT-6.2 Sol (codex, low)",
           "models": [
-            "gpt-5.6-terra"
+            "gpt-6.2-sol"
           ],
-          "effort": "default",
-          "cost": 0.4026885,
+          "effort": "low",
+          "cost": 0.5207452,
           "pass": 1.0,
           "n": 1
         },
@@ -352,51 +430,51 @@
       },
       "clojure": {
         "cloud": {
-          "stack": "GPT-5.6 Terra (codex)",
+          "stack": "Claude Haiku 5.5",
           "models": [
-            "gpt-5.6-terra"
+            "claude-haiku-5-5"
           ],
-          "effort": "default",
-          "cost": 0.571795,
+          "effort": "low",
+          "cost": 0.28030160666666676,
           "pass": 1.0,
-          "n": 1
+          "n": 3
         },
         "local": null
       },
       "cpp": {
         "cloud": {
-          "stack": "GPT-5.6 Terra (codex)",
+          "stack": "Claude Haiku 5.5",
           "models": [
-            "gpt-5.6-terra"
+            "claude-haiku-5-5"
           ],
-          "effort": "default",
-          "cost": 0.33093,
+          "effort": "low",
+          "cost": 0.3849957366666667,
           "pass": 1.0,
-          "n": 1
+          "n": 3
         },
         "local": null
       },
       "csharp": {
         "cloud": {
-          "stack": "GPT-5.6 Terra (codex)",
+          "stack": "Claude Haiku 5.5",
           "models": [
-            "gpt-5.6-terra"
+            "claude-haiku-5-5"
           ],
-          "effort": "default",
-          "cost": 1.356327,
+          "effort": "low",
+          "cost": 0.24042533333333327,
           "pass": 1.0,
-          "n": 1
+          "n": 3
         },
         "local": null
       },
       "elixir": {
         "cloud": {
-          "stack": "GPT-5.6 Terra (codex)",
+          "stack": "GPT-6.2 Sol (codex, low)",
           "models": [
-            "gpt-5.6-terra"
+            "gpt-6.2-sol"
           ],
-          "effort": "default",
-          "cost": 0.6673595,
+          "effort": "low",
+          "cost": 0.4651392,
           "pass": 1.0,
           "n": 1
         },
@@ -404,14 +482,14 @@
       },
       "erlang": {
         "cloud": {
-          "stack": "GPT-5.6 Terra (codex)",
+          "stack": "Claude Haiku 5.5",
           "models": [
-            "gpt-5.6-terra"
+            "claude-haiku-5-5"
           ],
-          "effort": "default",
-          "cost": 0.485014,
+          "effort": "low",
+          "cost": 0.54144022,
           "pass": 1.0,
-          "n": 1
+          "n": 3
         },
         "local": null
       },
@@ -430,79 +508,79 @@
       },
       "java": {
         "cloud": {
-          "stack": "GPT-5.6 Terra (codex)",
+          "stack": "Claude Haiku 5.5",
           "models": [
-            "gpt-5.6-terra"
+            "claude-haiku-5-5"
           ],
-          "effort": "default",
-          "cost": 0.4851135,
+          "effort": "low",
+          "cost": 0.3379637166666667,
           "pass": 1.0,
-          "n": 1
+          "n": 3
         },
         "local": null
       },
       "objc": {
         "cloud": {
-          "stack": "Claude Fable 5",
+          "stack": "Claude Haiku 5.5",
           "models": [
-            "claude-fable-5"
+            "claude-haiku-5-5"
           ],
-          "effort": "default",
-          "cost": 13.297392999999994,
+          "effort": "low",
+          "cost": 0.27591365333333334,
           "pass": 1.0,
-          "n": 1
+          "n": 3
         },
         "local": null
       },
       "python": {
         "cloud": {
-          "stack": "GPT-5.6 Terra (codex)",
+          "stack": "Claude Haiku 5.5",
           "models": [
-            "gpt-5.6-terra"
+            "claude-haiku-5-5"
           ],
-          "effort": "high",
-          "cost": 0.305717,
+          "effort": "low",
+          "cost": 0.1742913633333333,
           "pass": 1.0,
-          "n": 1
+          "n": 3
         },
         "local": null
       },
       "rust": {
         "cloud": {
-          "stack": "GPT-5.6 Terra (codex)",
+          "stack": "Claude Haiku 5.5",
           "models": [
-            "gpt-5.6-terra"
+            "claude-haiku-5-5"
           ],
-          "effort": "default",
-          "cost": 0.3711285,
+          "effort": "low",
+          "cost": 0.13705886,
           "pass": 1.0,
-          "n": 1
+          "n": 3
         },
         "local": null
       },
       "swift": {
         "cloud": {
-          "stack": "Claude Fable 5",
+          "stack": "Claude Haiku 5.5",
           "models": [
-            "claude-fable-5"
+            "claude-haiku-5-5"
           ],
-          "effort": "default",
-          "cost": 9.243886,
+          "effort": "low",
+          "cost": 0.24504352333333335,
           "pass": 1.0,
-          "n": 1
+          "n": 3
         },
         "local": null
       },
       "typescript": {
         "cloud": {
-          "stack": "GPT-5.6 Terra (codex)",
+          "stack": "Claude Haiku 5.5",
           "models": [
-            "gpt-5.6-terra"
+            "claude-haiku-5-5"
           ],
-          "effort": "default",
-          "cost": 0.1500645,
+          "effort": "low",
+          "cost": 0.15810746,
           "pass": 1.0,
-          "n": 1
+          "n": 3
         },
         "local": null
       }

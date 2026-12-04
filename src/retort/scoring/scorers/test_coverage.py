@@ -188,6 +188,129 @@ def _run_reaped(cmd, *, cwd, timeout, env=None, stdin=None) -> _Reaped:
     return _Reaped(out, err, proc.returncode)
 
 
+_SUBPROCESS_TEST_RE = re.compile(r'exec\.Command(?:Context)?\(')
+
+
+def _go_integration_profile(out: Path) -> str | None:
+    """Coverage of binaries the TESTS build and run as subprocesses, as a text profile.
+
+    Neither obvious route works under `go test` (both probed, go 1.26): it
+    overrides GOCOVERDIR for everything it starts whenever coverage is on (and
+    GOFLAGS=-cover turns it on), and it puts GOROOT/bin first on the tests'
+    PATH, so a `go` shim is bypassed. So when the module starts a subprocess
+    anywhere, each test package is compiled with `go test -c` and its test
+    binary run DIRECTLY, with GOFLAGS=-cover (the tests' own `go build`/`go run`
+    then emit an instrumented binary) and our GOCOVERDIR (where that binary
+    writes its counters on exit). A module that never starts a subprocess is not
+    run twice. None when nothing was captured.
+    """
+    import tempfile
+
+    # The exec.Command often lives in a driver package, not a *_test.go file
+    # (exp-83: acceptance/drivers/connection.go), so gate on the whole module
+    # and then run every package that has tests.
+    go_files = [p for p in out.rglob("*.go") if "vendor" not in p.parts]
+    if not any(_SUBPROCESS_TEST_RE.search(p.read_text(errors="replace")) for p in go_files):
+        return None
+    dirs = sorted({p.parent for p in go_files if p.name.endswith("_test.go")})
+    go = shutil.which("go")
+    if not dirs or go is None:
+        return None
+    base_env = {k: v for k, v in os.environ.items() if k != "GOFLAGS"}
+    with tempfile.TemporaryDirectory(prefix="retort-gocov-") as tmp:
+        covdir = Path(tmp) / "covdata"
+        covdir.mkdir()
+        for i, d in enumerate(dirs):
+            test_bin = Path(tmp) / f"pkg{i}.test"
+            try:
+                subprocess.run([go, "test", "-c", "-o", str(test_bin), "."], cwd=d,
+                               env=base_env, capture_output=True, timeout=300)
+                if test_bin.exists():
+                    _run_reaped([str(test_bin), "-test.count=1"], cwd=d, timeout=300,
+                                env={**base_env, "GOFLAGS": "-cover",
+                                     "GOCOVERDIR": str(covdir)})
+            except (subprocess.TimeoutExpired, OSError):
+                continue
+        if not any(covdir.iterdir()):
+            return None
+        text_profile = Path(tmp) / "integ.out"
+        try:
+            subprocess.run([go, "tool", "covdata", "textfmt", f"-i={covdir}",
+                            f"-o={text_profile}"], cwd=out, capture_output=True,
+                           timeout=60, check=True)
+        except (subprocess.SubprocessError, OSError):
+            return None
+        return text_profile.read_text(errors="replace") if text_profile.exists() else None
+
+
+_PY_SUBPROCESS_RE = re.compile(r"\bsubprocess\.(?:Popen|run|call|check_call|check_output)\(|\bcreate_subprocess_exec\(")
+
+
+def _python_subprocess_coverage_rc(out: Path) -> Path | None:
+    """A coverage rc that also measures Python subprocesses the TESTS start.
+
+    The Python twin of `_go_integration_profile`: an ATDD protocol driver that
+    launches the server with `sys.executable -m <pkg>` and talks to it over stdio
+    runs all the server code in another process, which pytest-cov alone never
+    sees (exp-83: a suite measured 67% in-process, 97% with the server counted).
+    coverage >= 7.10 `[run] patch = subprocess` starts measurement in child
+    Python processes and pytest-cov combines their data. Only used when some
+    test-side file starts a subprocess, so other suites keep their own config;
+    when used, it carries the project's `.coveragerc` [run]/[report] settings
+    across. Returns the rc path (in a temp dir the caller removes) or None.
+    """
+    import configparser
+    import tempfile
+
+    test_files = [p for p in out.rglob("*.py")
+                  if not ({".venv", "venv", "site-packages", "node_modules"} & set(p.parts))
+                  and ("tests" in p.parts or "test" in p.parts
+                       or p.name.startswith("test_") or p.name == "conftest.py")]
+    if not any(_PY_SUBPROCESS_RE.search(p.read_text(errors="replace")) for p in test_files):
+        return None
+    cfg = configparser.ConfigParser()
+    own = out / ".coveragerc"
+    if own.exists():
+        try:
+            cfg.read(own)
+        except configparser.Error:
+            cfg = configparser.ConfigParser()
+    if not cfg.has_section("run"):
+        cfg.add_section("run")
+    cfg.set("run", "patch", "subprocess")
+    cfg.set("run", "source", cfg.get("run", "source", fallback="."))
+    rc = Path(tempfile.mkdtemp(prefix="retort-pycov-")) / "coveragerc"
+    with rc.open("w") as fh:
+        cfg.write(fh)
+    return rc
+
+
+def _merge_go_profiles(*profiles: str) -> float | None:
+    """Statement coverage % over the UNION of Go text profiles.
+
+    A block (``file:start,end``) counts as covered if ANY profile executed it;
+    its statement count is taken once. The in-process `-coverpkg=./...` profile
+    lists every module block, so it fixes the denominator.
+    """
+    blocks: dict[str, tuple[int, bool]] = {}
+    for text in profiles:
+        for line in text.splitlines():
+            parts = line.split()
+            if len(parts) != 3 or line.startswith("mode:"):
+                continue
+            key, nstmt, count = parts
+            try:
+                n, hit = int(nstmt), int(count) > 0
+            except ValueError:
+                continue
+            prev = blocks.get(key)
+            blocks[key] = (n, hit or (prev[1] if prev else False))
+    total = sum(n for n, _ in blocks.values())
+    if not total:
+        return None
+    return 100.0 * sum(n for n, hit in blocks.values() if hit) / total
+
+
 # Apple languages need XCTest/Foundation, which ship with a FULL Xcode — not the
 # Command Line Tools.
 _APPLE_LANGUAGES = frozenset({"swift", "objc"})
@@ -311,11 +434,15 @@ class TestCoverageScorer:
         # need DEVELOPER_DIR pointed at a full Xcode so XCTest resolves.
         env = _apple_env(language)
         cleanup: Path | None = None
+        subproc_rc: Path | None = None
         if language == "python":
             # Find an existing venv or create one with the project's deps, so a
             # passing suite isn't scored 0 because no venv was shipped (the deps
             # would be missing and pytest would ModuleNotFoundError at collection).
             env, cleanup = ensure_python_env(output_dir)
+            subproc_rc = _python_subprocess_coverage_rc(output_dir)
+            if subproc_rc is not None:
+                cmd = [*cmd[:4], "--cov-config", str(subproc_rc), *cmd[4:]]
 
         try:
             try:
@@ -356,6 +483,8 @@ class TestCoverageScorer:
             rate2 = self._tests_pass_rate(output_dir, language, env=env)
             return rate2 * 100.0 if rate2 is not None else None
         finally:
+            if subproc_rc is not None:
+                shutil.rmtree(subproc_rc.parent, ignore_errors=True)
             if cleanup is not None:
                 shutil.rmtree(cleanup, ignore_errors=True)
 
@@ -397,6 +526,15 @@ class TestCoverageScorer:
             return None
         try:
             if profile.exists():
+                # A fourth gotcha: tests that `go build` the server and drive it as
+                # a SUBPROCESS (the ATDD protocol-driver pattern) run code no
+                # in-process profile can see — exp-83's first Go cell scored 0.0%
+                # on a passing suite and was failed as "tests did not run".
+                integ = _go_integration_profile(out)
+                if integ:
+                    merged = _merge_go_profiles(profile.read_text(errors="replace"), integ)
+                    if merged is not None:
+                        return merged
                 func = subprocess.run(
                     ["go", "tool", "cover", "-func", str(profile)],
                     cwd=out, capture_output=True, text=True, timeout=60,
@@ -636,25 +774,36 @@ class TestCoverageScorer:
             next(out.glob(pat), None) is not None for pat in ("*.sln", "*.slnx")
         )
         root_projects = list(out.glob("*.csproj"))
-        unambiguous_root = has_solution or len(root_projects) == 1
+
+        def _is_test_project(p: Path) -> bool:
+            return ("test" in p.stem.lower()
+                    or "Microsoft.NET.Test.Sdk" in p.read_text(errors="replace"))
+
+        # A single root project is only a safe entry point when it IS the test
+        # project. exp-93: the app's Books.csproj at the root and the suite in
+        # tests/Books.Tests.csproj -> `dotnet test` ran the app project, found no
+        # tests, and a fully passing suite scored 0 (#64's csharp face).
+        unambiguous_root = has_solution or (
+            len(root_projects) == 1 and _is_test_project(root_projects[0]))
         if not unambiguous_root:
             test_projects = sorted(
                 p for p in out.rglob("*.csproj")
                 if ".retort-coverage" not in p.parts
-                and ("test" in p.stem.lower()
-                     or "Microsoft.NET.Test.Sdk" in p.read_text(errors="replace"))
+                and not {"bin", "obj"} & set(p.relative_to(out).parts)
+                and _is_test_project(p)
             )
             if test_projects:
                 cmds = [base[:2] + [str(p)] + base[2:] for p in test_projects]
-        res = None
+        outputs: list[str] = []
         for cmd in cmds:
             try:
-                res = _run_reaped(
+                r = _run_reaped(
                     cmd, cwd=out, timeout=300,
                 )
             except (subprocess.TimeoutExpired, FileNotFoundError):
                 return None
-        if res is None:
+            outputs.append((r.stdout or "") + "\n" + (r.stderr or ""))
+        if not outputs:
             return None
         try:
             xmls = sorted(
@@ -668,7 +817,7 @@ class TestCoverageScorer:
         finally:
             shutil.rmtree(results, ignore_errors=True)
         # Fallback: pass rate from the dotnet test summary.
-        combined = _strip_ansi((res.stdout or "") + "\n" + (res.stderr or ""))
+        combined = _strip_ansi("\n".join(outputs))
         rate = _parse_test_pass_rate(combined, "csharp")
         return rate * 100.0 if rate is not None else None
 

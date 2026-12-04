@@ -1,8 +1,16 @@
 # The Optimal Stack
 
-*Living document — last updated 2026-09-07 (first published 2026-07-14). This records **what to run today**: the leading stacks, and the exact configuration each one needs. It is not a history. Superseded stacks and rejected configurations are not discussed here; they are retired, and retirement is the point.*
+*Living document — last updated 2026-11-22 (first published 2026-07-14). This records **what to run today**: the leading stacks, and the exact configuration each one needs. It is not a history. Superseded stacks and rejected configurations are not discussed here; they are retired, and retirement is the point.*
 
 ---
+
+> **Restated 2026-10-19 — a second-chance pass now counts half.** The metric is the probability a single *unattended* run is completely correct, and `aggregate` has always defined a pass that needed the self-repair second attempt as **half credit**. This page's generator counted it as a full pass, so every cell holding one overstated reliability (issue #53, fixed). The tables below are regenerated under the documented rule. The headline casualty: **the Qwen 80B's TypeScript cell is 0.83, not 1.00** (3 passes in 3 runs, one only on the second attempt), so no local stack now clears TypeScript unattended. Opus 5, Terra and GPT-5.6 Luna also dip by a point or two, and Terra's hard-task figure drops to 0.55.
+
+> **Updated 2026-11-22 — GPT-6.2 Sol joins at `low` for two hard-task cells; GPT-6.2 Astra is the fastest hard-task stack but not yet featured.** Both ran through Codex at `low` on all thirteen languages and both tasks (exp-98; one run per cell). **Sol** (\$2/\$10) passed 13/13 routine at \$0.13 and 12/13 hard at \$0.49. On routine work it costs more than Haiku 5.5 and Terra 6.1. On the hard task, though, it is now the cheapest stack at 1.00 in **c** (\$0.52, against Opus 5.5's \$3.00, because Haiku 5.5 is 0.67 there) and **elixir** (\$0.47, against Haiku's \$0.71). It is featured for those two cells, on the same one-run footing as GPT-6.1 Terra's routine c. **Astra** (\$8/\$40) passed 13/13 routine at \$0.32 and 12/13 hard at \$0.83 and **255 s a run**. That is the fastest hard-task mean of any stack measured at ≥0.9 across all thirteen languages (Opus 5.5 at `low` averages 448 s and Haiku 5.5 472 s). On all sixteen cells it shares with isolated Opus 5.5 `low` runs, Astra was both faster and cheaper: **1.1–4.1× faster and 1.3–5.2× cheaper**. The range is wide because the two Opus baselines differ: the gap is large against exp-79 and narrow against exp-83's three languages. Both models missed only C# on the hard task, and for the same reason: they wrote hand-rolled tests with no test framework, so `dotnet test` found nothing to measure (#74). That one miss keeps Astra below Opus 5.5's 1.00, and Sol or Haiku 5.5 is cheaper in every hard cell. Astra is the speed pick to watch.
+
+> **Updated 2026-11-14 — Fable 5.2 measured on both tasks, not featured.** Fable 5.2 at `low` passed all thirteen languages on both tasks, every run on the first attempt (exp-94/95 routine, exp-97 hard; n=1 per cell). On the hard task it cost \$4.10–6.88 a run, about half of Fable 5 (which ran at default effort), but **1.3–2.7× Opus 5.5** on every matched cell for the same 1.00 (against the isolated exp-79 runs; 2.0–4.7× against exp-75). Opus 5.5 clears every hard cell more cheaply, and Haiku 5.5 and the GPT Terras clear the routine cells for less, so nothing below changes.
+
+> **Updated 2026-11-08 — GPT-6.1 Terra joins at `low`, and a C# scorer bug is fixed.** GPT-6.1 Terra via Codex at `low` passed all thirteen routine languages (exp-92/93) at about \$0.04–0.06 a run. It is now the cheapest qualifying stack for **c** and **objc**. Separately, the C# coverage scorer had been running the *app* project instead of the tests whenever the app's `.csproj` sat at the root (#65). That turned passing suites into "tests did not run". Rescoring recovered Haiku 5.5's one routine csharp miss as a second-attempt pass, so Haiku's csharp cell is **0.83**, up from 0.67.
 
 ## What this document is
 
@@ -46,35 +54,37 @@ Configurations that reliably degrade a stack are eliminated outright and recorde
 
 ## Start here: the cheapest (model × thinking level) that clears each cell
 
-**A stack is a model *and* a thinking level.** Measured on one cell across four Claude versions × five effort levels, every one of the 21 combinations passed — and the bill spanned **16×**, from \$0.42 to \$6.75, for identical output. The dial moves cost more than the version does, and it moves the result not at all. So the recommendation is a pair, never a model alone.
+**A stack is a model *and* a thinking level, and the dial costs far more than the model choice does.** The cleanest measurement is Opus 5.5's full ladder (exp-74, six levels × two languages, n=3 a cell): **every one of the 36 runs scored 1.00, and the bill spanned 27× — \$0.38 at `low` against \$10.26 at `max`, with wall-clock spanning 58×.** Identical output, 27× the money. An earlier sweep across four Claude versions on one cell found the same shape at 16×, so this is a property of the dial rather than of one release. **Turning the dial up buys nothing the gate can see; it is the single most expensive mistake available in this document.** So the recommendation is always a pair, never a model alone.
 
 The machine-readable form of the table below is committed at **[`optimal.json`](optimal.json)** (regenerate with `retort report optimal --routing-json optimal.json`) so other tools — the metaharness router, CI, your own scripts — can consume the routing decision directly rather than scraping prose.
 
 <!-- GEN:per-language-routing START -->
 | Language | Routine → cloud | pass | $ | Routine → local | Hard → cloud | pass | $ |
 |---|---|---:|---:|---|---|---:|---:|
-| **c** | GPT-5.6 Terra @ `default` <sub>n=1</sub> | 1.00 | $0.26 | — | GPT-5.6 Terra @ `default` <sub>n=2</sub> | 1.00 | $0.57 |
-| **clojure** | GPT-5.6 Terra @ `default` <sub>n=1</sub> | 1.00 | $0.33 | — | Opus 5 @ `default` <sub>n=1</sub> | 1.00 | $2.55 |
-| **cpp** | GPT-5.6 Terra @ `default` <sub>n=1</sub> | 1.00 | $0.26 | — | Opus 5 @ `default` <sub>n=1</sub> | 1.00 | $17.50 |
-| **csharp** | GPT-5.6 Terra @ `default` <sub>n=1</sub> | 1.00 | $0.26 | — | Sonnet 5 @ `default` <sub>n=3</sub> | 1.00 | $9.96 |
-| **elixir** | GPT-5.6 Terra @ `default` <sub>n=1</sub> | 1.00 | $0.42 | — | Fable 5 @ `default` <sub>n=1</sub> | 1.00 | $13.21 |
-| **erlang** | GPT-5.6 Terra @ `default` <sub>n=1</sub> | 1.00 | $0.34 | — | Fable 5 @ `default` <sub>n=1</sub> | 1.00 | $12.06 |
-| **go** | GPT-5.6 Luna @ `default` <sub>n=3</sub> | 1.00 | $0.08 | Qwen3-Coder-Next 80B @ `default` <sub>n=3</sub> | GPT-5.6 Terra @ `low` <sub>n=1</sub> | 1.00 | $0.39 |
-| **java** | GPT-5.6 Terra @ `default` <sub>n=1</sub> | 1.00 | $0.38 | — | GPT-5.6 Terra @ `default` <sub>n=2</sub> | 1.00 | $0.69 |
-| **objc** | GPT-5.6 Terra @ `default` <sub>n=1</sub> | 1.00 | $0.24 | — | Fable 5 @ `default` <sub>n=1</sub> | 1.00 | $13.30 |
-| **python** | GPT-5.6 Luna @ `default` <sub>n=3</sub> | 1.00 | $0.06 | Qwen3-Coder-Next 80B @ `default` <sub>n=3</sub> | GPT-5.6 Terra @ `high` <sub>n=1</sub> | 1.00 | $0.31 |
-| **rust** | GPT-5.6 Terra @ `default` <sub>n=1</sub> | 1.00 | $0.14 | — | GPT-5.6 Terra @ `default` <sub>n=2</sub> | 1.00 | $0.36 |
-| **swift** | GPT-5.6 Terra @ `default` <sub>n=1</sub> | 1.00 | $0.22 | — | Fable 5 @ `default` <sub>n=1</sub> | 1.00 | $9.24 |
-| **typescript** | GPT-5.6 Terra @ `default` <sub>n=1</sub> | 1.00 | $0.22 | Qwen3-Coder-Next 80B @ `default` <sub>n=3</sub> | GPT-5.6 Terra @ `default` <sub>n=2</sub> | 1.00 | $0.44 |
+| **c** | GPT-6.1 Terra (codex, low) @ `low` <sub>n=1</sub> | 1.00 | $0.04 | — | GPT-6.2 Sol (codex, low) @ `low` <sub>n=1</sub> | 1.00 | $0.52 |
+| **clojure** | Haiku 5.5 @ `low` <sub>n=3</sub> | 1.00 | $0.01 | — | Haiku 5.5 @ `low` <sub>n=3</sub> | 1.00 | $0.28 |
+| **cpp** | Haiku 5.5 @ `low` <sub>n=3</sub> | 1.00 | $0.03 | — | Haiku 5.5 @ `low` <sub>n=3</sub> | 1.00 | $0.38 |
+| **csharp** | GPT-5.6 Terra @ `default` <sub>n=1</sub> | 1.00 | $0.26 | — | Haiku 5.5 @ `low` <sub>n=3</sub> | 1.00 | $0.24 |
+| **elixir** | Haiku 5.5 @ `low` <sub>n=3</sub> | 1.00 | $0.01 | — | GPT-6.2 Sol (codex, low) @ `low` <sub>n=1</sub> | 1.00 | $0.47 |
+| **erlang** | Haiku 5.5 @ `low` <sub>n=3</sub> | 1.00 | $0.04 | — | Haiku 5.5 @ `low` <sub>n=3</sub> | 1.00 | $0.54 |
+| **go** | Haiku 5.5 @ `low` <sub>n=6</sub> | 1.00 | $0.01 | Qwen3-Coder-Next 80B @ `default` <sub>n=3</sub> | GPT-5.6 Terra @ `low` <sub>n=1</sub> | 1.00 | $0.39 |
+| **java** | Haiku 5.5 @ `low` <sub>n=3</sub> | 1.00 | $0.02 | ThinkingCap-Qwen3.8-27B DWQ (local, $0, 21 GB) @ `default` <sub>n=3</sub> | Haiku 5.5 @ `low` <sub>n=3</sub> | 1.00 | $0.34 |
+| **objc** | GPT-6.1 Terra (codex, low) @ `low` <sub>n=3</sub> | 1.00 | $0.04 | — | Haiku 5.5 @ `low` <sub>n=3</sub> | 1.00 | $0.28 |
+| **python** | Haiku 5.5 @ `low` <sub>n=6</sub> | 1.00 | $0.01 | Qwen3-Coder-Next 80B @ `default` <sub>n=3</sub> | Haiku 5.5 @ `low` <sub>n=3</sub> | 1.00 | $0.17 |
+| **rust** | Haiku 5.5 @ `low` <sub>n=3</sub> | 1.00 | $0.01 | — | Haiku 5.5 @ `low` <sub>n=3</sub> | 1.00 | $0.14 |
+| **swift** | Haiku 5.5 @ `low` <sub>n=3</sub> | 1.00 | $0.02 | — | Haiku 5.5 @ `low` <sub>n=3</sub> | 1.00 | $0.25 |
+| **typescript** | Haiku 5.5 @ `low` <sub>n=3</sub> | 1.00 | $0.01 | — | Haiku 5.5 @ `low` <sub>n=3</sub> | 1.00 | $0.16 |
 <!-- GEN:per-language-routing END -->
 
-> **Reading the `effort` column.** Almost every cell says `default`, and that is an honest statement rather than a recommendation: **thinking level has only ever been *varied* on one cell** (python × bookshop, exp-49). Everywhere else the corpus has exactly one measured level, so the router reports the level those runs actually used and does not imply a comparison nobody made. Where the dial *was* swept, the finding was consistent — `low` cost ~1.6× less than the CLI default at identical reliability, and the default is not the cheap end. Expect these to shift toward `low` as the sweep widens.
+> **Reading the `effort` column — it is the level to actually pass.** Each cell names the thinking level the winning runs used: `default` means they passed no `--effort` flag, and a named level means they used it. A cell measured at exactly one level used to be flattened to `default`, which told you to pass no flag when the runs behind the number had used, say, `low` — Opus 5.5's hard-task cells were mislabelled that way until 2026-09-24. Where a stack has been swept across levels, each level competes separately and the cheapest qualifying one wins; where it has not, a single level means *"this is what was measured"*, not *"this was compared and won"*.
+>
+> **The dial has now been swept six times, and the answer has not changed once:** exp-49 (four Claude versions, one cell), exp-55 (Terra and Opus 5, five levels, python and go), exp-65 (Fable 5.1, four languages), exp-74 (Opus 5.5, six levels), exp-77 (Sonnet 5.5, six levels) and exp-84 (Haiku 5.5, six levels — all 36 runs 1.00, `max` 25–36× the cost of `low`). Every sweep found the top of the dial buying nothing measurable and costing multiples. **Default to `low` on any model whose `low` clears your cell.**
 >
 > **A `null` means nothing measured clears the bar for that cell** — not "untested". And read the `n`: several cells are n=1, where a 1.00 is much weaker evidence than a 1.00 at n=9.
 >
 > ✅ **One bar for every stack: 1.00.** Local stacks used to qualify at **0.50**, on the view that a \$0 stack is worth a lower bar if you are watching it. That contradicted the metric's own definition — *the probability a single **unattended** run comes out completely correct*, where a single sub-1.0 run is a fail — and it let a coin flip outrank a perfect stack purely on price (python-on-hard-task recommended the local 35B at **0.50**). Being free is already expressed in the cost column; it should not also lower the standard.
 >
-> Raising local to 1.00 did **not** push local out of the recommendations — it picked a *better* local stack: routine python and go moved from the 35B (0.87 / 0.85) to the **80B at 1.00, still \$0**. The double standard had been hiding the more reliable free option. Hard-task python moved from the 35B at 0.50 to **Opus 4.7 at 1.00**, which is the honest answer.
+> Raising local to 1.00 did **not** push local out of the recommendations — it picked a *better* local stack: routine python and go moved from the 35B (now measured at 0.72 / 0.75 over a much larger n) to the **80B at 1.00, still \$0**. The double standard had been hiding the more reliable free option. Hard-task python moved off the local 35B at 0.50 to a cloud stack at 1.00, which is the honest answer.
 
 ## The leading stacks
 
@@ -83,16 +93,23 @@ Reliability, cost and time are all reported **per task size** — routine and ha
 <!-- GEN:leading-stacks START -->
 | Stack | Reliability (routine · hard) | Cost (routine · hard) | Time (routine · hard) |
 |---|---:|---:|---:|
-| **Claude Opus 5** | 1.00 · 1.00 | $3.23 · $26.48 | 546 s · 2669 s |
+| **Claude Opus 5.5** | 1.00 · 1.00 | $1.00 · $2.57 | 208 s · 567 s |
+| **Claude Haiku 5.5** | 0.99 · 0.97 | $0.05 · $0.33 | 161 s · 472 s |
+| **Claude Opus 5** | 0.99 · 0.96 | $3.23 · $26.48 | 546 s · 2669 s |
 | **Claude Fable 5** | 1.00 · 1.00 | $1.58 · $10.47 | 166 s · 1090 s |
-| **GPT-5.6 Terra (codex)** | 1.00 · 0.79 | $0.24 · $1.18 | 163 s · 615 s |
-| **GPT-5.6 Luna (codex)** | 0.67 · 0.33 | $0.09 · $0.17 | 153 s · 170 s |
+| **GPT-5.6 Terra (codex)** | 0.98 · 0.55 | $0.24 · $1.00 | 163 s · 522 s |
+| **GPT-6.1 Terra (codex, low)** | 0.93 · — | $0.06 · — | 137 s · — |
+| **GPT-6.2 Sol (codex, low)** | 0.96 · 0.92 | $0.13 · $0.49 | 143 s · 509 s |
+| **GPT-5.6 Luna (codex)** | 0.67 · 0.17 | $0.09 · $0.17 | 153 s · 170 s |
 | **Claude Sonnet 5** | 1.00 · 0.93 | $1.10 · $7.64 | 237 s · 1252 s |
 | **Claude Opus 4.8** | 0.98 · 0.59 | $0.93 · $3.27 | 258 s · 608 s |
 | **Claude Opus 4.7** | 1.00 · 0.40 | $0.92 · $2.95 | 165 s · 500 s |
-| **Qwen3.6-35B-A3B (local, $0)** | 0.72 · 0.25 | $0.00 · $0.00 | 388 s · 1542 s |
-| **Qwen3-Coder-Next 80B (local, $0, ctx 0.9)** | 1.00 · 0.00 | $0.00 · $0.00 | 604 s · 2014 s |
+| **Qwen3.6-35B-A3B (local, $0)** | 0.73 · 0.25 | $0.00 · $0.00 | 386 s · 1542 s |
+| **Qwen3-Coder-Next 80B (local, $0, ctx 0.9)** | 0.94 · 0.00 | $0.00 · $0.00 | 604 s · 2014 s |
+| **ThinkingCap-Qwen3.8-27B DWQ (local, $0, 21 GB)** | 1.00 · 0.00 | $0.00 · $0.00 | 1773 s · 5403 s |
 <!-- GEN:leading-stacks END -->
+
+> ⚠️ **The cost and time columns pool whatever effort levels each stack was measured at, and those differ between stacks — so do not read them against each other as like-for-like.** Opus 5's `$26.48` hard figure averages its entire exp-55 effort ladder including `max` cells that cost \$85; Opus 5.5's `$2.57` pools exp-75's `low` runs with exp-83's `low` and `high` neutral-prompt runs and with exp-79's isolated re-run, which ran on Claude Code 2.1.284 and wrote 59–77% more output for the same work (a CLI-release or day effect, not isolation — exp-83's later isolated runs match exp-75). Compared properly — same task, same language, same `low` effort — Opus 5.5 is **3.5–5.8×** cheaper than Opus 5 on the hard task (python \$1.40 vs \$8.14, go \$1.99 vs \$7.03), not 13.8×. The same distortion inflates Opus 5.5's own routine figure to \$1.00 (it was \$1.41 before the isolated `low`-effort re-runs pooled in) when its actual `low`-effort routine cost is **\$0.38–0.67**. The per-cell routing table above is filtered by effort and does not have this problem; this summary table is a sort key, not a quote.
 
 *(Table generated from `master.db` by `retort report optimal` — do not hand-edit between the markers.)* Each local stack's routine number is scoped to the languages it is **recommended** for (35B: Python/Go; 80B: Python/Go/TypeScript) — the full per-language truth, including the languages they fail, is in the matrix below. **On the hard task local models are now measured and both do poorly** — 35B **0.25**, 80B **0.00** (see the per-stack bullets). Rust local is unqualified (80B 0.33, near-misses).
 
@@ -108,18 +125,25 @@ Reliability, cost and time are all reported **per task size** — routine and ha
 
 **Pick by task size — the two columns tell different stories:**
 
-* **Fable 5** clears the hard task **every time (1.00), in all thirteen languages**. When a hard, multi-capability job has to be right unattended, this is the one — ~$10.47 and ~18 min a run, and the certainty is what you're buying.
-* **Opus 5** also clears the hard task 1.00 in all thirteen, at **~$21.67 and ~44 min** — twice the money and 2.4× the time for the same outcome. It held this slot briefly on the strength of being the only stack measured across all 13 languages; once Fable 5 was actually run on the nine it had been missing, that distinction vanished. **There is no language here where Opus 5 is the necessary choice.**
-* **Sonnet 5** lands **0.93 on hard** at ~15% less than Fable and comparable time — the cost-aware hard-task pick when roughly 1-in-14 misses is acceptable.
-* **Opus 4.8** is the cheapest *hard-capable* cloud stack, but hard reliability is only **~0.59 — a coin flip**, so budget for review-and-retry. On **routine** work it is ~1.00 and cheap; that's its real niche.
-* **Opus 4.7** is a fine, cheap **routine** stack (1.00, ~$0.97) but **weak on hard (0.40)** — don't send hard work to it.
-* **Qwen 35B local** does **routine** Python / Go for **$0** at **0.85 each** — its real niche. Its leading number (0.78) is *lower* than either language because the blend now includes its Rust and TypeScript runs, which score **0.00** — the clearest example in this doc of why you must read the per-language matrix, not the average. On the **hard task it scores 0.25** (3/12) — occasionally nails all 12 capabilities, but not reliably. Rust and TypeScript unqualified.
-* **Qwen 80B local (`Qwen3-Coder-Next`) — the best local stack for *Python, Go and TypeScript* (`context_threshold: 0.9`, "full context").** The featured numbers above are now at 0.9, the clean full-9-language baseline (exp-38, n=3/language): **Python 1.00, Go 1.00, TypeScript 1.00** — all three reliable, all $0. **TypeScript is the unlock**: it was 0.33 at ctx 0.35/0.7, and raising compaction to full context makes it pass 3/3. It's slower than the 35B (~600 s routine). **Rust is 0.33 (1/3) → cloud** — but note its 2 failures are *near-misses* (req-coverage 0.92/0.92; the code compiles and its tests pass 100%, it just misses 1–2 spec requirements), **not** the thrash-to-the-wall stalls of the old story (confirmed via `retort diagnose`+`rescore`+`reevaluate`, which caught them as scorer tooling false-failures and recovered their true near-miss scores). The other five languages → cloud: java/erlang are near-misses (0/3), and **clojure/csharp/elixir score a genuine 0.00** — they can't produce working code at all (diagnosed GENUINE, not harness). On the **hard task it scores 0.00, and that is now *verified* config-invariant** — re-run at full context (exp-39, brazil at 0.9) it is still **0/6**, same as 0.7 (exp-31): Python gets as close as **11/12** but never all 12, and Go actually *regresses* (a stall — the same late-compaction downside that bites any run that can't finish). So full context is strictly for the easy languages; it does not raise the hard-task ceiling. Rule: **80B for local Python, Go and TypeScript (at `context_threshold: 0.9`); Rust, the niche languages, and hard tasks → cloud.**
+* **Haiku 5.5 at `low` — the new default for nearly everything, featured 2026-10-18.** 76/78 on the full 13×2 grid at n=3 (routine 38/39, hard 38/39; the misses were one csharp routine run, since recovered as a second-attempt pass after the #65 scorer fix, and one c hard run), at **\$0.01–0.09 a routine cell and \$0.14–0.71 a hard cell** — 8–30× below Opus 5.5 on routine and 6–9× below on hard. It is now the cheapest qualifying stack in 12 of 13 routine cells and 10 of 13 hard cells. Two cautions: it is **no faster** than Opus 5.5 on the hard task (~8 min a cell), and long hard sessions cross Haiku's **100K-prompt price tier (5×)**, so its hard cost is not its routine price scaled up. Needs **Claude Code ≥ 2.1.302** — 2.1.287 mispriced the model ~40× (exp-84).
+* **Opus 5.5 — the hard-task pick when it must be right every time.** 1.00 in all thirteen languages on both tasks, at **\$1.33–\$2.73 and 3.5–12 min** a hard cell, run at `effort: low` (exp-75; the isolated re-run exp-79 cost \$2.25–\$3.72 on Claude Code 2.1.284 — see the caveat above). Against Opus 5 on the identical cell it is **3.5–5.8× cheaper and 2.9–5.3× faster** for the same 1.00. **Read the hard number as a screen:** it is n=2 per language (exp-75 plus its isolated re-run exp-79, all 26 at 1.00), where Fable 5 has 21 hard observations. It is the recommendation because nothing measured beats it on cost at 1.00, not because it is the most-replicated.
+* **Fable 5 — the better-replicated hard-task alternative** at 1.00 across thirteen languages, n=21, but **~\$10.47 and ~18 min** a cell. Choose it over Opus 5.5 when you want the deeper evidence behind the 1.00 more than you want the 5× saving. Fable 5.2 at `low` also scored 1.00 in all thirteen languages at about half Fable 5's price (\$5.43 a cell, exp-97), but only once per cell, so it does not inherit Fable 5's depth, and it still costs about twice what Opus 5.5 does.
+* **GPT-6.2 Sol at `low` — the cheapest hard-task stack in c and elixir, featured 2026-11-22.** It passed 25 of 26 cells through Codex (exp-98, n=1). The miss was hard-task C#, with no test framework (#74), and its routine C# pass came on the second attempt. On the hard task it costs **\$0.36–0.73 a run and ~8.5 min**, about 1.5× Haiku 5.5's price. It is featured only where Haiku falls short: **c**, where Haiku is 0.67 and the next 1.00 is Opus 5.5 at \$3.00, and **elixir**, where it undercuts Haiku's \$0.71. Both picks rest on one run each.
+* **GPT-6.2 Astra at `low` — the fastest hard-task stack, not yet featured (exp-98).** 12/13 on the hard task at **\$0.68–1.26 and ~4 min** a cell, faster and cheaper than isolated Opus 5.5 `low` on every matched cell (1.1–4.1× on time, 1.3–5.2× on cost). Against GPT-6 Astra's isolated runs (exp-82) on the six cells both have run, it is **2.2–3.3× cheaper and 1.6–2.6× faster**, using 18–47% fewer tokens. Its one miss was C#, where it shipped tests with no test framework. It would be the pick when wall-clock matters more than the last cell, but it needs a clean C# re-run before it is featured.
+* **GPT-5.6 Terra — kept for two cells.** Haiku 5.5 now dominates it on the hard task (0.97 at \$0.33 against Terra's **0.55** at \$1.00 — Terra fell from 0.79 when exp-81's isolated `low`-effort runs pooled in, 8 of 11 failing the factual gate). It survives because it is still the cheapest 1.00 for **go on the hard task** (\$0.39, n=1) and it still clears **csharp routine** at 1.00 (n=1), where Haiku is 0.83, GPT-6.1 Terra 0.67 and GPT-6.2 Sol 0.50. (It used to be listed for c on the hard task too, but it scores 0.75 there at default effort and 0.00 at `low`, and GPT-6.2 Sol now takes that cell.)
+* **GPT-6.1 Terra at `low` — the cheapest cloud stack in c and objc, featured 2026-11-08.** It passed all thirteen routine languages through Codex (exp-92 at n=1, then n=3 in csharp, erlang, elixir, objc and swift), at **\$0.034–0.16 a run, median \$0.045, about 2 minutes**. That is about a fifth of 5.6 Terra's price, and it passed where 5.6 Terra missed (swift). Every run passed the spec. Its csharp (0.67) and python (0.50) cells are below 1.00 only because three passes came on the second attempt, after the first was zeroed by scorer bugs since fixed (#64, #65). Read those cells as understated. Not measured on the hard task.
+* **Routine work is now a solved, near-free problem.** Every cloud stack here reaches ~1.00 on routine, so the only live question is price: **Haiku 5.5 at \$0.01–0.09** in most languages, **GPT-6.1 Terra at `low`** for c and objc (\$0.04), **Terra** for csharp, or **\$0 locally** on the 80B for Python, Go and TypeScript. Paying Opus prices for routine work buys nothing.
+* **Qwen 80B local (`Qwen3-Coder-Next`, `context_threshold: 0.9`) — the best free stack**, and the only one that clears **Python 1.00 and Go 1.00** (exp-38, n=3 each). Its **TypeScript is 0.83**: three passes in three runs, but one needed the self-repair second chance, which counts half. TypeScript is the unlock: 0.33 below full context, 3/3 at 0.9. Slower than the 35B (~600 s routine). **Rust is 0.33 — near-misses, not stalls** (req-coverage 0.92; the code compiles and its tests pass, it misses 1–2 spec requirements). The other five languages → cloud: java/erlang near-miss, and **clojure/csharp/elixir score a genuine 0.00** — they cannot produce working code at all (diagnosed GENUINE, not harness). **On the hard task it is 0.00, verified config-invariant** (exp-39 at full context = 0/6, same as 0.7): Python reaches 11/12 capabilities but never 12.
+* **ThinkingCap-Qwen3.8-27B local — the free stack for a 32 GB machine** (featured 2026-10-19, exp-88). A 4-bit DWQ build at **21 GB**, against the 80B's ~45 GB. On routine work it passed **every run in Python, Go, TypeScript and Java** — 1.00 in Python, Go and Java, and 0.83 in TypeScript, where one pass needed the self-repair second chance. **Java is a first for a local stack** (the 80B near-misses it), and Rust is 2/3, against the 80B's 0.33 (its miss was a genuine runaway generation). It is **1.5–3.6× slower than the 80B** (20–36 min a run), so pick it only when the 80B does not fit. It is the shorter-reasoning fine-tune of **Qwen3.8-27B**: the base model (exp-87) wrote equally good code and never declared itself done, so it ran into the 60-minute wall. Same oMLX + Hermes settings as below, plus `context_threshold: 0.9`. **The hard task is out of reach at its speed:** at ~11 tok/s it was still building (1,654 lines, no tests yet) when the 90-minute wall hit (exp-89).
+* **Holo4-35B-A3B (screened, not featured, exp-91/96)** — H Company's agentic post-train of the 35B's own base, run from the official GGUF on llama.cpp. It is the **fastest local stack measured** (Python 106–141 s, a third of the 80B's time) and passed Python 3/3. The exp-96 re-measure settled the rest. Go is 3/3 but two passes came on the second try (credit 0.67), because the first attempt misses one spec requirement. TypeScript is 0/3 under Hermes v0.23.0, which writes hand-rolled test scripts no standard runner reads. Both are below the 1.00 bar, so for TypeScript use the 80B or a cloud stack.
+* **Qwen 35B local — the faster free option for Python and Go only**, at **0.72 / 0.75**. Rust **0.18** and TypeScript **0.28** are unqualified, and on the hard task it scores **0.25**. Its blended routine figure (0.73) sits *below* both of its good languages because the blend includes the languages it fails — the clearest reason in this document to read the matrix rather than an average.
+
+**Retired — dominated on every axis, and this document removes rather than demotes.** **Sonnet 5** (1.00/0.93 at \$1.10/\$7.64 against Haiku 5.5's 0.99/0.97 at \$0.05/\$0.33) and **GPT-5.6 Luna** (0.67/0.33; Haiku 5.5 clears every cell Luna clears, for less) were retired on 2026-10-18 by Haiku 5.5. **Opus 5** (1.00/1.00 but 3.5–5.8× Opus 5.5's hard cost), **Opus 4.8** (routine 0.98, hard **0.59** — a coin flip) and **Opus 4.7** (routine 1.00, hard **0.40**) are each beaten outright by a cheaper stack at equal or better reliability. They remain in the generated tables below because those are the measured record, but **none of them is the right answer to any question this page asks.**
 
 > **The 80B's stall was a fixable config artifact, not a capability wall — and raising the compaction threshold is a graded lever, not a switch.** The intermittent hang was lcm compaction firing too early: at the default `context_threshold: 0.35` it compacts live context at ~92K, truncating the agent's working history mid-build so it loses the thread and thrashes to the wall. Raising it walks the results up:
 >
 > * **0.35 → 0.7** kills the Go stalls: over **9 Go runs** (exp-34/36) **0 stalls, Go = 8/9 = 0.89** (up from 0.67-with-2-stalls), and Python holds at **1.00** (exp-37). But TypeScript was still only 0.33 here.
-> * **0.7 → 0.9 ("full context", compact at ~236K) unlocks TypeScript.** The full-9-language re-baseline at 0.9 (exp-38, n=3) gives **Python 1.00, Go 1.00, TypeScript 1.00** — TS goes from 0.33 to 3/3 because at full context the agent keeps its whole working history through the longer TS build instead of being compacted mid-stream. **So `lcm.context_threshold: 0.9` is now the recommended config for the 80B**, and the featured table reflects it (the 0.7 runs remain the larger-n Go evidence and the proof that the fix is graded).
+> * **0.7 → 0.9 ("full context", compact at ~236K) unlocks TypeScript.** The full-9-language re-baseline at 0.9 (exp-38, n=3) gives **Python 1.00, Go 1.00, TypeScript 0.83** (3/3 passes, one on the second attempt) — TS goes from 0.33 to 3/3 because at full context the agent keeps its whole working history through the longer TS build instead of being compacted mid-stream. **So `lcm.context_threshold: 0.9` is now the recommended config for the 80B**, and the featured table reflects it (the 0.7 runs remain the larger-n Go evidence and the proof that the fix is graded).
 >
 > The cost of going to 0.9: a run that *can't* finish thrashes longer before failing (6 M tokens on a failed Rust/niche cell) — but those languages go to cloud anyway, so it doesn't touch the recommended Python/Go/TS path. (The same lever only *partly* rescues the 35B on Rust — exp-35: first-ever Rust pass at 0.7, but 2/3 still stall. And it doesn't help the hard task: exp-39 re-ran brazil at 0.9 and got the same 0/6 as 0.7, with Go now hitting the late-compaction stall — full context helps the easy languages, not the hard ceiling.)
 >
@@ -136,63 +160,47 @@ Reliability, cost and time are all reported **per task size** — routine and ha
 * **Routine** — CRUD, glue, well-trodden patterns, a few interacting requirements.
 * **Hard** — a novel domain, many interacting capabilities, real data, a protocol to implement correctly (our reference: an MCP server over six datasets, twelve required capabilities).
 
-**Start from the per-language success rate, not a single headline number.** This is the matrix that matters — routine pass-proportion for each language × stack, `pass (n)`, generated from `master.db`. A blank cell means we have no qualified runs there. Read *down* a column to see where a model is weak (Opus 4.8 on Java; the 35B local passes Python/Go but scores 0.00 on Rust/TypeScript; the 80B local is strong on Python but drops on Go/TS), and *across* a row to pick the cheapest stack that actually passes *that* language:
+**Start from the per-language success rate, not a single headline number.** This is the matrix that matters — routine pass-proportion for each language × stack, `pass (n)`, generated from `master.db`. A blank cell means we have no qualified runs there. Read *down* a column to see where a model is weak (Opus 4.8 dips on Java; the 35B is weak on Rust and TypeScript; the 80B is 1.00 on Python/Go/TypeScript and 0.33 on Rust), and *across* a row to pick the cheapest stack that actually passes *that* language:
 
 <!-- GEN:per-language-matrix START -->
-| Language | Opus 5 | Fable 5 | Terra | Luna | Sonnet 5 | Opus 4.8 | Opus 4.7 | Qwen 35B local | Qwen 80B local |
-|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|
-| **c** | 1.00 (1) | 1.00 (1) | 1.00 (1) | — | — | 1.00 (1) | — | — | — |
-| **clojure** | 1.00 (1) | 1.00 (3) | 1.00 (1) | — | — | 1.00 (6) | 1.00 (6) | 0.00 (3) | 0.00 (3) |
-| **cpp** | 1.00 (1) | 1.00 (1) | 1.00 (1) | — | — | 1.00 (1) | — | — | — |
-| **csharp** | 1.00 (1) | 1.00 (1) | 1.00 (1) | — | 1.00 (3) | 1.00 (1) | — | 0.00 (3) | 0.00 (3) |
-| **elixir** | 1.00 (1) | 1.00 (1) | 1.00 (1) | — | — | 1.00 (3) | 1.00 (3) | 0.00 (3) | 0.00 (3) |
-| **erlang** | 1.00 (1) | 1.00 (1) | 1.00 (1) | — | — | 1.00 (3) | 1.00 (3) | 0.00 (3) | 0.00 (3) |
-| **go** | 1.00 (10) | 1.00 (3) | 1.00 (10) | 1.00 (3) | 1.00 (3) | 1.00 (7) | 1.00 (6) | 0.75 (36) | 1.00 (3) |
-| **java** | 1.00 (1) | 1.00 (1) | 1.00 (1) | — | — | 0.83 (6) | 1.00 (6) | 0.00 (3) | 0.00 (3) |
-| **objc** | 1.00 (1) | 1.00 (1) | 1.00 (1) | — | — | 1.00 (1) | — | — | — |
-| **python** | 1.00 (26) | 1.00 (18) | 1.00 (10) | 1.00 (3) | 1.00 (3) | 1.00 (22) | 1.00 (21) | 0.70 (56) | 1.00 (3) |
-| **rust** | 1.00 (1) | 1.00 (3) | 1.00 (1) | — | 1.00 (3) | 1.00 (6) | 1.00 (6) | 0.16 (19) | 0.33 (3) |
-| **swift** | 1.00 (1) | 1.00 (1) | 1.00 (1) | — | — | 1.00 (1) | — | — | — |
-| **typescript** | 1.00 (1) | 1.00 (1) | 1.00 (1) | 0.00 (3) | 1.00 (3) | 1.00 (7) | 1.00 (6) | 0.28 (18) | 1.00 (3) |
+| Language | Opus 5.5 | Haiku 5.5 | Opus 5 | Fable 5 | Terra | Terra 6.1 | Sol 6.2 | Luna | Sonnet 5 | Opus 4.8 | Opus 4.7 | Qwen 35B local | Qwen 80B local | ThinkingCap 27B local |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|
+| **c** | 1.00 (6) | 1.00 (3) | 1.00 (1) | 1.00 (1) | 1.00 (1) | 1.00 (1) | 1.00 (1) | — | — | 1.00 (1) | — | — | — | — |
+| **clojure** | 1.00 (6) | 1.00 (3) | 0.50 (1) | 1.00 (3) | 1.00 (1) | 1.00 (1) | 1.00 (1) | — | — | 1.00 (6) | 1.00 (6) | 0.00 (3) | 0.00 (3) | — |
+| **cpp** | 1.00 (6) | 1.00 (3) | 1.00 (1) | 1.00 (1) | 1.00 (1) | 1.00 (1) | 1.00 (1) | — | — | 1.00 (1) | — | — | — | — |
+| **csharp** | 1.00 (6) | 0.83 (3) | 1.00 (1) | 1.00 (1) | 1.00 (1) | 0.67 (3) | 0.50 (1) | — | 1.00 (3) | 1.00 (1) | — | 0.00 (3) | 0.00 (3) | — |
+| **elixir** | 1.00 (6) | 1.00 (3) | 1.00 (1) | 1.00 (1) | 1.00 (1) | 1.00 (3) | 1.00 (1) | — | — | 1.00 (3) | 1.00 (3) | 0.00 (3) | 0.00 (3) | — |
+| **erlang** | 1.00 (6) | 1.00 (3) | 1.00 (1) | 1.00 (1) | 1.00 (1) | 1.00 (3) | 1.00 (1) | — | — | 1.00 (3) | 1.00 (3) | 0.00 (3) | 0.00 (3) | — |
+| **go** | 1.00 (30) | 1.00 (21) | 1.00 (10) | 1.00 (3) | 1.00 (10) | 1.00 (1) | 1.00 (1) | 1.00 (3) | 1.00 (3) | 1.00 (7) | 1.00 (6) | 0.75 (36) | 1.00 (3) | 1.00 (3) |
+| **java** | 1.00 (6) | 1.00 (3) | 1.00 (1) | 1.00 (1) | 1.00 (1) | 1.00 (1) | 1.00 (1) | — | — | 0.83 (6) | 1.00 (6) | 0.00 (3) | 0.00 (3) | 1.00 (3) |
+| **objc** | 1.00 (6) | 1.00 (3) | 1.00 (1) | 1.00 (1) | 1.00 (1) | 1.00 (3) | 1.00 (1) | — | — | 1.00 (1) | — | — | — | — |
+| **python** | 1.00 (30) | 1.00 (21) | 1.00 (26) | 1.00 (18) | 1.00 (10) | 0.50 (1) | 1.00 (1) | 1.00 (3) | 1.00 (3) | 1.00 (22) | 1.00 (21) | 0.72 (54) | 1.00 (3) | 1.00 (3) |
+| **rust** | 1.00 (6) | 1.00 (3) | 1.00 (1) | 1.00 (3) | 1.00 (1) | 1.00 (1) | 1.00 (1) | — | 1.00 (3) | 1.00 (6) | 1.00 (6) | 0.15 (17) | 0.33 (3) | 0.67 (3) |
+| **swift** | 1.00 (6) | 1.00 (3) | 1.00 (1) | 1.00 (1) | 1.00 (1) | 1.00 (3) | 1.00 (1) | — | — | 1.00 (1) | — | — | — | — |
+| **typescript** | 1.00 (6) | 1.00 (3) | 1.00 (1) | 1.00 (1) | 0.50 (1) | 1.00 (1) | 1.00 (1) | 0.00 (3) | 1.00 (3) | 1.00 (7) | 1.00 (6) | 0.28 (18) | 0.83 (3) | 0.83 (3) |
 <!-- GEN:per-language-matrix END -->
 
-**The language split: Python, Go and TypeScript run locally for free (on the 80B at full context); every other language means Claude.** The 80B (`Qwen3-Coder-Next`, at `context_threshold: 0.9`) is reliable on all three — **Python 1.00, Go 1.00, TypeScript 1.00** (exp-38, n=3 each) — the last only after raising compaction to full context (it was 0.33 below that). The 35B is the faster alternative but only on **Python and Go (0.85 each)**; it scores **0.00** on TypeScript and Rust even at its tuned config, so its cross-language average (0.85 when scoped to Python/Go; lower if you blend in the languages it can't do) is exactly why this document leads with the matrix, not an average. **Rust and the five niche languages (clojure/csharp/elixir/java/erlang) still go to cloud** — the 80B either near-misses (Rust 0.33, java/erlang) or can't produce working code at all (clojure/csharp/elixir score a genuine 0.00). So local has two stacks for Python/Go and one (the 80B at 0.9) that adds TypeScript.
+**The language split: Python and Go run locally for free (on the 80B at full context; TypeScript reaches 0.83 there, one pass short of unattended), Java does on ThinkingCap-Qwen3.8-27B (3/3, exp-89); every other language means cloud.** The 80B (`Qwen3-Coder-Next`, at `context_threshold: 0.9`) is reliable on all three — **Python 1.00, Go 1.00, TypeScript 1.00** (exp-38, n=3 each) — the last only after raising compaction to full context (it was 0.33 below that). The 35B is the faster alternative but only on **Python 0.72 and Go 0.75**; it manages just **0.28** on TypeScript and **0.18** on Rust even at its tuned config, so its blended figure sits below both of its good languages — exactly why this document leads with the matrix, not an average. **Rust and the five niche languages (clojure/csharp/elixir/java/erlang) still go to cloud** — the 80B either near-misses (Rust 0.33, java/erlang) or can't produce working code at all (clojure/csharp/elixir score a genuine 0.00). So local has two stacks for Python/Go and one (the 80B at 0.9) that adds TypeScript.
 
-The recommendation table distills the matrix into, per language, the **cheapest model that clears routine work**, the **hard-task** pick, and the **prompt / testing method** (the last is qualitative, from the prompt experiments):
+**The hand-maintained per-language recommendation table that used to sit here has been deleted, not updated.** It recommended Opus 4.7 / 4.8 for routine work in ten languages and Fable 5 for every hard cell, while the generated routing table two screens above — built from the same database — said Terra, Luna and Opus 5.5. **Two tables in one document giving different answers is worse than one stale table**, because a reader cannot tell which is current. The generated table is the answer; it is regenerated from `master.db` on every experiment and cannot drift.
 
-| Language | Routine → cheapest qualifying | Hard task | Prompt / testing method |
-|---|---|---|---|
-| **Python** | **Qwen 80B local ($0)** 1.00 for reliability, or **35B** 0.85 for more speed | **Fable 5** (1.00); Opus 4.8 cheaper but ~0.59 | **80B:** *neutral* (prompt is a no-op — all pass). **35B:** *neutral*/BDD, never ATDD. Cloud: *neutral* |
-| **Go** | **Qwen 35B ($0)** 0.85, or **80B @ ctx 0.9 ($0)** 1.00 — both local-viable | **Fable 5**; Opus 4.8 cheaper / riskier | **35B:** *neutral* or BDD, never ATDD. **80B:** *neutral*. Cloud: *neutral* |
-| **TypeScript** | **Qwen 80B @ ctx 0.9 ($0)** 1.00 (n=3) — newly local-viable, or **Opus 4.8 (~$0.65)** | **Fable 5** | **80B:** *neutral* (needs `context_threshold: 0.9`). Cloud: *neutral* |
-| **Rust** | **Opus 4.8 (~$0.71)** — local 0.33 (near-misses, → cloud) | **Fable 5** | Cloud: *neutral* |
-| **Clojure** | **Opus 4.7 (~$1.06)** | **Fable 5** | Cloud: *neutral* |
-| **Java** | **Opus 4.7 (~$0.92)**† | **Fable 5** | Cloud: *neutral* |
-| **C#** | **Opus 4.8 (~$0.65)**‡ | **Fable 5** | Cloud: *neutral* |
-| **Elixir** | **Opus 4.8 (~$0.85)** | **Fable 5** | Cloud: *neutral* |
-| **Erlang** | **Opus 4.8 (~$1.35)** | **Fable 5** | Cloud: *neutral* |
-| **C** ᴱ | **Opus 4.8 (~$1.28, n=1)** | **Fable 5** | Cloud: *neutral* |
-| **C++** ᴱ | **Opus 4.8 (~$1.08, n=1)** | **Fable 5** | Cloud: *neutral* |
-| **Objective-C** ᴱ | **Opus 4.8 (~$1.52, n=1)** | **Fable 5** | Cloud: *neutral* |
-| **Swift** ᴱ | **Opus 4.8 (n=1)** | **Fable 5** | Cloud: *neutral* |
+What the hand table carried that the generated one does not is the **prompt / testing method**, which is qualitative and comes from the prompt sweeps rather than the routing query. It collapses to one rule:
 
-† On our routine Java runs Opus 4.8 dipped to 0.83 while 4.7 held 1.00 — small n; review Java output whichever you use. ‡ C# Opus 4.8 is n=1; Sonnet 5 (~$1.57, n=3) is the better-sampled fallback. ᴱ C / C++ / Objective-C / Swift are the newer exploratory languages (exp-43); their routine picks are n=1, so treat them as "known to work once," not as reliability estimates.
+**Prompt / testing method — it matters only in proportion to how weak the model is.** **The prompt is a lever on a weak model and a no-op on a strong one.**
 
-**Why Fable 5 in every hard-task cell, and not Opus 5?** Both clear all thirteen languages at 1.00. Fable 5 does it for **$10.47 / 18.2 min** per cell against Opus 5's **$21.67 / 43.8 min** — 2.1× cheaper and 2.7× faster on the identical nine-language subset, using 2.3× fewer agentic turns. **There is no language in this dataset where Opus 5 is the necessary choice.** (Opus 5 briefly held this column on the strength of being the only model measured across all 13; that was a gap in *coverage of the comparison*, not a capability difference — see [exp-48](docs/past-experiments.md).)
+* **Strong models (all cloud, and the local 80B): flat line.** Every methodology passes — the 80B passes **every run under all four**, ATDD included, though one BDD and one ATDD pass came on the second attempt (0.83 each at half credit). Pick **neutral** and spend nothing on methodology ceremony; it's the cheapest and loses nothing.
+* **Weak models (the local 35B): the prompt bites.** neutral/BDD 0.67, TDD 0.33, and **ATDD 0.00** — a weak model can't carry ATDD's front-loaded discipline and burns the run. So on the 35B: neutral (cheapest) or BDD, and **never ATDD**. (That ATDD was our one-paragraph paraphrase of the method.)
+* **Dave Farley's own ATDD skill on Opus 5.5 (exp-83): reliability flat, test architecture transformed.** With his `msec:atdd-build` plugin skill, 12/12 pass — the same as neutral — while his course's own reviewer rates the tests **0.87 against 0.52** (0.96 at `high` effort, in every language). It costs about the same at `low` effort and +36–53% at `high`. It is a choice about *what tests you get*, not about reliability; see the [prompt blog](prompt-blog.md).
 
-**Prompt / testing method — it matters only in proportion to how weak the model is.** The table above (Python routine) makes the rule concrete: **the prompt is a lever on a weak model and a no-op on a strong one.**
-
-* **Strong models (all cloud, and the local 80B): flat line.** Every methodology passes — the 80B goes **1.00 on all four**, ATDD included. Pick **neutral** and spend nothing on methodology ceremony; it's the cheapest and loses nothing.
-* **Weak models (the local 35B): the prompt bites.** neutral/BDD 0.67, TDD 0.33, and **ATDD 0.00** — a weak model can't carry ATDD's front-loaded discipline and burns the run. So on the 35B: neutral (cheapest) or BDD, and **never ATDD**.
-
-The takeaway: reach for a disciplined methodology only when you're near a model's capability edge; on a model that clears the task comfortably, the prompt is ritual.
+The takeaway: for *reliability*, reach for a disciplined methodology only when you're near a model's capability edge; on a model that clears the task comfortably, the prompt is ritual. If you want an acceptance-test architecture as a deliverable, use the real method (Dave's skill, at `high` effort), not a paraphrase in the prompt.
 
 **The decision procedure:**
 
-1. **Hard task, must be right the first time, unattended?** → **Fable 5** (1.00). Costliest and slowest; certainty is what the premium buys.
-2. **Hard task, but cost matters and ~1-in-14 misses is tolerable?** → **Sonnet 5** (0.93), ~15% under Fable. Opus 4.8 is cheaper again but only ~0.59 — budget a review-and-retry loop if you use it.
-3. **Routine, local & free?** (run the 80B at `context_threshold: 0.9`) → **Python: 80B (1.00)** for reliability or the **35B (0.85)** for more speed. **Go: 80B (1.00) or 35B (0.85)** — both viable. **TypeScript: 80B (1.00)** — newly local-viable at full context (below 0.9 it's a coin-flip). Review the output; you'll still see a miss every few runs. (Rust, the niche languages, everything else → cloud.)
-4. **Routine, any other language?** → cheapest current cloud (Opus 4.7 / 4.8, ~$1); they all reach ~1.00, so paying more buys nothing. Use the **neutral** prompt.
+1. **Hard task, must be right unattended?** → **Opus 5.5 at `effort: low`** (1.00 across all thirteen languages, \$1.33–\$2.73 a cell). Want the deeper evidence behind the 1.00 instead of the 5× saving? → **Fable 5** (1.00, n=21, ~\$10.47).
+2. **Hard task, cost matters?** → **Haiku 5.5 at `low`** (38/39 across thirteen languages, ~\$0.33 a cell — 6–9× below Opus 5.5). Its one miss was c; route c to **GPT-6.2 Sol at `low`** (\$0.52, n=1), which also undercuts Haiku on elixir (\$0.47).
+3. **Routine, and you have the hardware?** → **Qwen 80B local at `context_threshold: 0.9`, \$0** for **Python and Go** (1.00 each; TypeScript 0.83). **Only 32 GB?** → **ThinkingCap-Qwen3.8-27B DWQ** (21 GB, 3/3 on all three, 1.5–3.6× slower). **Java, locally?** → ThinkingCap too (3/3; no other local stack clears it). The **35B** is faster but only Python/Go, at 0.72/0.75. Everything else → cloud.
+4. **Routine, cloud?** → **Haiku 5.5 at `low`**, ~\$0.01–0.09 a cell in most languages; **GPT-6.1 Terra at `low`** for c and objc; **Terra** for csharp. Everything reaches ~1.00, so paying more buys nothing. Use the **neutral** prompt.
+5. **Whatever you picked, pass `effort: low` unless its `low` fails your cell.** Six independent sweeps agree the top of the dial buys nothing measurable; on Opus 5.5 it costs 27× and takes 58× as long for an identical result.
 
 ---
 
@@ -206,7 +214,7 @@ Reliability is a property of the *stack*, not the model. A leading model on a ba
 |---|---|
 | **Model** | `unsloth/Qwen3.6-35B-A3B-UD-MLX-4bit` (4-bit MLX, ~20 GB) |
 | **Serving** | oMLX 0.5.0 · served from `~/models/<name>` |
-| **Agent** | Hermes v0.18 with the `hermes-lcm` plugin (`context.engine: lcm`). **v0.20.5 measured equivalent** — exp-61 re-ran the featured Python cells on 0.20.5 and found the same requirement coverage (1.00) and maintainability, with duration ranges that overlap the 0.18.2 baseline almost exactly (m80: 137–300 s vs 137–284 s). The figures below stand on either version. **On ≥ 0.20 you must set `TERMINAL_CWD`** to the working directory — the oneshot agent otherwise runs in `$HOME` and writes nothing to the workspace. |
+| **Agent** | Hermes v0.18 with the `hermes-lcm` plugin (`context.engine: lcm`). **v0.20.5 measured equivalent** — exp-61 re-ran the featured Python cells on 0.20.5 and found the same requirement coverage (1.00) and maintainability, with duration ranges that overlap the 0.18.2 baseline almost exactly (m80: 137–300 s vs 137–284 s). The figures below stand on either version. **On ≥ 0.20 you must set `TERMINAL_CWD`** to the working directory — the oneshot agent otherwise runs in `$HOME` and writes nothing to the workspace. **v0.22.2 on Python < 3.14 needs `snowballstemmer` installed by hand** — it is declared only for ≥ 3.14 but imported unconditionally, so every tool call fails and the run scores a false zero (caught by a smoke run, 2026-10-18). |
 | **Context** | `context_length: 262144` — set it explicitly; the default fallback is far lower |
 | **Compaction** | `lcm.context_threshold: 0.9` **for the 80B** ("full context" — default 0.35 compacts at ~92K and causes intermittent stalls; 0.7 kills the stalls and 0.9 additionally unlocks TypeScript — see exp-34/38; env override: `LCM_CONTEXT_THRESHOLD=0.9`). The 35B is fine at 0.35. |
 | **Hardware** | Apple Silicon, 64 GB. Raise the GPU wired limit: `sudo sysctl iogpu.wired_limit_mb=57344` |
@@ -245,15 +253,27 @@ stall_minutes:   25             # kill unproductive loops, not slow-but-producti
   ```
   Also drop the snapshot cadence from **hourly to daily** (e.g. TimeMachineEditor) so cache churn between runs can't pile up dozens of space-pinning snapshots. Exclusions shrink the backup and per-snapshot delta; the daily cadence caps how many pin space at once; thinning clears what's already stuck.
 
+### Local: ThinkingCap-Qwen3.8-27B — for a 32 GB machine
+
+Use **`bottlecapai/ThinkingCap-Qwen3.8-27B-MLX-4bit-DWQ`** (21 GB, first-party), not the base `Qwen3.8-27B`, which never terminated in exp-87. Serving, agent, context and sampling are as for the 35B above, with `lcm.context_threshold: 0.9`. Cap oMLX's paged-SSD cache (`--paged-ssd-cache-max-size 10GB`): uncapped, it reached 93 GB during exp-87.
+
 ### Local: Qwen3-Coder-30B-A3B-Instruct — which build
 
-Not a featured stack (0.80 on routine python/go, below the 1.00 bar), but the build choice is decided and the wrong one is forbidden above. Use **`mlx-community/Qwen3-Coder-30B-A3B-Instruct-4bit-DWQ`** — 16 GB, zero stalls in 20 runs across four languages, and a pass rate statistically indistinguishable from the 30 GB 8-bit build (8/10 vs 7/10, p = 1.00). Not the 6-bit (0.40, 23 GB) and not the plain 4-bit. Same serving and agent settings as the 35B above; sampling `temperature: 0.6, top_p: 0.95, top_k: 20, repetition_penalty: 1.0`. See exp-64–69.
+Not a featured stack (0.80 on routine python/go, below the 1.00 bar), but the build choice is decided and the wrong one is forbidden above. Use **`mlx-community/Qwen3-Coder-30B-A3B-Instruct-4bit-DWQ`** — 16 GB, zero stalls in 20 runs across four languages, and a pass rate statistically indistinguishable from the 30 GB 8-bit build (8/10 vs 7/10, p = 1.00). Not the 6-bit (0.40, 23 GB) and not the plain 4-bit. Same serving and agent settings as the 35B above; sampling `temperature: 0.6, top_p: 0.95, top_k: 20, repetition_penalty: 1.0`. See exp-64–69. A hard-task screen (exp-71, n=1) found DWQ stalling **0 of 2** there too, while plain 4-bit failed by an instant text-format tool call and a likely stall; neither passes the hard task.
 
-### Cloud: Claude Fable 5, Sonnet 5, Opus 4.8 / 4.7
+### Cloud: Haiku 5.5, Opus 5.5, Fable 5, GPT-5.6 Terra, GPT-6.1 Terra, GPT-6.2 Sol
 
-There is no single cloud winner — the pick is set by task size (see the tables above): **Fable 5** for hard work that must be right, **Sonnet 5** for hard work on a budget, **Opus 4.8 / 4.7** for cheap routine work.
+There is no single cloud winner — the pick is set by task size and budget (see the tables above): **Haiku 5.5 at `low`** for routine work and for hard work on a budget, **Opus 5.5 at `low`** for hard work that must be right every time, **Fable 5** when you want the better-replicated 1.00, **GPT-6.1 Terra at `low`** for the c and objc routine cells, **GPT-6.2 Sol at `low`** for the c and elixir hard cells, and **Terra** for the csharp routine cell.
 
-Run the model as shipped. The stack that matters is the agent around it; **no sampling tuning is required or recommended, and on cloud the prompt is a flat line** — use the plain *neutral* prompt and don't pay for methodology ceremony.
+| | |
+|---|---|
+| **Effort** | **`low`**, on every cloud stack, unless its `low` fails your cell. `claude --effort low`; `codex exec -c model_reasoning_effort=low`. This is the single largest cost lever on this page — 27× on Opus 5.5. |
+| **Sampling** | Run the model as shipped. No tuning is required or recommended; unlike local, the provider's defaults are tuned for agentic use. |
+| **Agent context** | Run the coding agent **clean** — without your personal MCP servers, plugins, hooks and instruction files. exp-78 measured the inherited setup at +39% cost, +36% wall-clock and +43% tokens on Sonnet 5.5 for identical results. Claude: `--strict-mcp-config --mcp-config '{"mcpServers":{}}' --setting-sources project,local` (not `--bare`, which drops OAuth). Codex: point `CODEX_HOME` at a fresh directory holding only `auth.json` — `--ignore-user-config` still loads `AGENTS.md`, and without isolation Codex agents called ruvnet-brain/ruflo tools ~240 times across exp-57–60. Add back only what the task needs, on purpose. |
+| **CLI version** | Run the current CLI and record it — but check a new model id prices at `costBasis: list` on a smoke run first. Claude Code 2.1.282 mispriced Sonnet 5.5 ~1.9× and 2.1.287 mispriced Haiku 5.5 ~40×; codex-cli 0.156.1 rejected `gpt-6.1-sol` on a ChatGPT account. GPT-6.1 Terra ran on codex-cli 0.167.0 and Claude Code 2.1.319 (2026-11-06). GPT-6.2 Sol and Astra ran on codex-cli 0.171.0 (2026-11-22). On a ChatGPT plan, the Codex quota ran out twice during their hard-task grid. Retort stops cleanly at a usage limit and drops the interrupted cell rather than scoring it, and `--resume` continues once the quota resets. **After a macOS or Xcode update, check that `git` works before trusting any scheduled job**: macOS 27.2 left git refusing to run until the Xcode license was re-accepted, which silently stopped the daily model scan for 16 days. |
+| **Prompt** | Plain *neutral*. On cloud models the prompt methodology is a flat line for reliability — don't pay for ceremony. Exception: if you want Dave Farley's four-layer acceptance tests, run his `msec:atdd-build` skill at `high` effort (exp-83: same reliability, conformance 0.96, +36–53% cost). |
+
+The stack that matters on cloud is the agent around the model, not the model's knobs.
 
 ---
 
@@ -280,19 +300,19 @@ These tables are regenerated from `master.db` by `retort report optimal` — run
 <!-- GEN:per-language START -->
 | Language | Routine → cheapest qualifying stack | Reliability | n |
 |---|---|---:|---:|
-| **c** | GPT-5.6 Terra (codex) ($0.26) | 1.00 | 1 |
-| **clojure** | GPT-5.6 Terra (codex) ($0.33) | 1.00 | 1 |
-| **cpp** | GPT-5.6 Terra (codex) ($0.26) | 1.00 | 1 |
+| **c** | GPT-6.1 Terra (codex, low) ($0.04) | 1.00 | 1 |
+| **clojure** | Claude Haiku 5.5 ($0.01) | 1.00 | 3 |
+| **cpp** | Claude Haiku 5.5 ($0.03) | 1.00 | 3 |
 | **csharp** | GPT-5.6 Terra (codex) ($0.26) | 1.00 | 1 |
-| **elixir** | GPT-5.6 Terra (codex) ($0.42) | 1.00 | 1 |
-| **erlang** | GPT-5.6 Terra (codex) ($0.34) | 1.00 | 1 |
+| **elixir** | Claude Haiku 5.5 ($0.01) | 1.00 | 3 |
+| **erlang** | Claude Haiku 5.5 ($0.04) | 1.00 | 3 |
 | **go** | Qwen3-Coder-Next 80B (local, $0, ctx 0.9) ($0) | 1.00 | 3 |
-| **java** | GPT-5.6 Terra (codex) ($0.38) | 1.00 | 1 |
-| **objc** | GPT-5.6 Terra (codex) ($0.24) | 1.00 | 1 |
+| **java** | ThinkingCap-Qwen3.8-27B DWQ (local, $0, 21 GB) ($0) | 1.00 | 3 |
+| **objc** | GPT-6.1 Terra (codex, low) ($0.04) | 1.00 | 3 |
 | **python** | Qwen3-Coder-Next 80B (local, $0, ctx 0.9) ($0) | 1.00 | 3 |
-| **rust** | GPT-5.6 Terra (codex) ($0.14) | 1.00 | 1 |
-| **swift** | GPT-5.6 Terra (codex) ($0.22) | 1.00 | 1 |
-| **typescript** | Qwen3-Coder-Next 80B (local, $0, ctx 0.9) ($0) | 1.00 | 3 |
+| **rust** | Claude Haiku 5.5 ($0.01) | 1.00 | 3 |
+| **swift** | Claude Haiku 5.5 ($0.02) | 1.00 | 3 |
+| **typescript** | Claude Haiku 5.5 ($0.01) | 1.00 | 3 |
 <!-- GEN:per-language END -->
 
 **Prompt / testing method — the local sweep (on cloud the prompt is a flat line):**
@@ -301,9 +321,9 @@ These tables are regenerated from `master.db` by `retort report optimal` — run
 | Prompt | 35B pass | 80B pass |
 |---|---:|---:|
 | **neutral** | 0.67 (n=3) | 1.00 (n=3) |
-| **BDD** | 0.67 (n=3) | 1.00 (n=3) |
+| **BDD** | 0.67 (n=3) | 0.83 (n=3) |
 | **TDD** | 0.33 (n=3) | 1.00 (n=3) |
-| **ATDD** | 0.00 (n=3) | 1.00 (n=3) |
+| **ATDD** | 0.00 (n=3) | 0.83 (n=3) |
 <!-- GEN:prompt-method END -->
 
 ---

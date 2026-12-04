@@ -1,6 +1,6 @@
 # Thinking Level: What Opus Actually Does With the Extra Time
 
-*Published 2026-07-31 · updated 2026-09-07 — Adrian Cockcroft*
+*Published 2026-07-31 · updated 2026-10-18 — Adrian Cockcroft*
 
 `--effort low|medium|high|xhigh|max` is the newest and largest cost lever in retort, and the least understood. [versions-blog.md](versions-blog.md) established *that* it costs; this page is about *what the model does* with the time, read out of the archived agent logs rather than inferred from the totals.
 
@@ -82,7 +82,7 @@ Everything else is flat or worse. `requirement_coverage` is 1.00 at all ten cell
 
 **Fable 5.1 turns the dial the other way (exp-65).** On the routine task across four languages, with twelve runs per arm and a paired design that crosses effort against language so no language artifact can masquerade as an effort effect, *default* costs **1.68× the wall-clock and 1.45× the money** of *low* — for test coverage that is statistically identical (exact paired permutation test over all 4,096 sign-flips: p = 0.0015 for time, 0.0010 for cost, 0.75 for coverage; eleven of twelve matched pairs favour low). Where Opus 5 buys fifteen points of go coverage by turning the dial up, Fable 5.1 buys nothing and pays 45% more. So the dial is not the same instrument across *models* any more than across vendors, and the operating point has to be measured per model rather than assumed. For Fable 5.1 it is low.
 
-**A caution that is flagged rather than claimed.** On the one cell Fable 5 and 5.1 have both run, 5.1 used 1.74× the wall-clock and 2.19× the tokens of 5.0 at low effort. That is three runs a side, 5.1's spread on that cell is wide, and the Claude Code CLI moved 2.1.250 → 2.1.257 between the two, so agent version is confounded with model version. The full-grid run planned as exp-70 is designed to settle it on 26 cells instead of one.
+**A caution that turned out to be contamination (withdrawn 2026-10-04).** On the one cell Fable 5 and 5.1 have both run, 5.1 appeared to use 1.74× the wall-clock and 2.19× the tokens of 5.0 at low effort. Those 5.1 runs (exp-65) had inherited the host machine's MCP servers, plugins and personal instructions; 5.0's had not. Re-run isolated (exp-80), 5.1 uses **0.68× the tokens and 0.71× the money** of 5.0 on that cell, at 1.17× the wall-clock. The effort finding above stands — both of exp-65's arms carried the same contamination, and the isolated re-run shows `default` still costing more than `low`.
 
 ---
 
@@ -104,10 +104,49 @@ The two CLIs accept the same five words, which makes the factor look comparable.
 
 ---
 
+## Update 2026-09-23: Opus 5.5 makes the dial steeper, not flatter
+
+Opus 5.5 shipped on 2026-09-22 and was put through the same ladder — all six levels, Python and Go, three replicates a cell, 36 runs on the routine task. **Every one scored `requirement_coverage` 1.00**, which is the same saturation this page has reported since it was written, so once again the dial's effect shows up only in time and money.
+
+The expectation going in was that a point release would *narrow* the ladder — that a better model would need less of the extra thinking. It did the opposite, and the reason is worth understanding.
+
+| Python, routine task | Opus 5 | Opus 5.5 | change |
+|---|---:|---:|---|
+| low | 117 s · $0.75 | **35 s · $0.38** | 3.3× faster, 2.0× cheaper |
+| medium | 159 s · $0.93 | 84 s · $0.59 | 1.9× faster, 1.6× cheaper |
+| default | 270 s · $1.38 | 83 s · $0.59 | 3.3× faster, 2.4× cheaper |
+| high | 380 s · $1.74 | 132 s · $0.79 | 2.9× faster, 2.2× cheaper |
+| xhigh | 716 s · $2.55 | 675 s · $3.04 | no faster, slightly **dearer** |
+| max | 1508 s · $11.73 | 2017 s · $10.26 | 1.3× **slower** |
+| **low → max span** | **12.9× time, 15.6× cost** | **57.4× time, 26.9× cost** | ladder **steepened** |
+
+The three significant rows — low, medium and high — sit at p = 0.018, which is the exact floor of what three-versus-five replicates can report, so they are as strong as this design can express rather than marginal. Go agrees on all five matched levels but has an n=1–2 baseline, so it corroborates rather than tests.
+
+**The bottom of the dial fell; the top did not.** That is the whole shape of the result. The cheap operating points got roughly two to three times cheaper, `max` did not move in the same direction, and so the cost of leaving the dial turned up has about doubled. On a model where `low` already scores 1.00, the advice this page has given from the start gets stronger rather than weaker.
+
+**`max` is also erratic in a way the means hide.** Its three Python runs took 1030, 1688 and 3333 seconds — a 3.2× range inside a single cell, against low's 34, 34, 38. That variance is why the `max` comparison is not significant, and it is arguably the more useful finding: at the top of the dial you cannot predict a run's completion time within a factor of three.
+
+**`default` moved between releases.** On Opus 5 it behaved like `high` (270 s); on 5.5 it sits on `medium` (83 s). Anyone who never passes `--effort` is on a different rung than they were, without changing anything.
+
+**One confound, stated plainly.** The Claude Code CLI moved 2.1.197 → 2.1.280 between the Opus 5 baseline and this run, and the CLI is the agent here — so agent version is confounded with model version and this is a *stack* comparison. Against that: a fixed harness saving would appear at every level, and the per-level saving runs −82 s, −75 s, −248 s, −41 s, **+509 s**. It changes sign, which constant overhead cannot. Settling it properly means re-running Opus 5's ladder on the current CLI.
+
+---
+
+## Update 2026-10-04: Sonnet 5.5 has the same shape, one notch cheaper
+
+Sonnet 5.5 (exp-77) went through the identical ladder: Python and Go, six levels, three runs each, routine task. It passed 35 of 36; the miss was a `max` run killed at the 90-minute timeout. The shape matches Opus 5.5, flat and cheap at the bottom, explosive at the top, but every rung up to `high` is **2.1–3.4× cheaper than Opus 5.5's**: $0.18 → $0.27 a Python run from `low` to `high`, against $0.38 → $0.79. `default` again lands on `medium`, not on the `high` the documentation names. At `max` the advantage inverts: $9.56–$12.11 a run and 52–60 minutes, dearer and slower than Opus 5.5 `max`. The advice is unchanged and now applies to two models: run at `low`, and treat `max` as a different mode.
+
+## Update 2026-10-18: Haiku 5.5, the same shape at a tenth of Sonnet's price
+
+Haiku 5.5 (exp-84) went through the same ladder: Python and Go, six levels, three runs each. **All 36 runs scored 1.00** — the small model did not need the dial to clear routine work. At `low` it costs **\$0.011 a Python run and \$0.013 a Go run** (54 s and 98 s), about 9× below Sonnet 5.5 and 28× below Opus 5.5 on the same cells. `max` costs \$0.29–0.47 and 7–10 minutes: **25–36× the price of `low`**, for the same score. The top of Haiku's dial is far gentler in absolute terms than Sonnet's (\$5–18 and 26–63 minutes at `max`), but the ratio is the same story. That makes six models swept; none of them bought anything measurable above `low`.
+
+---
+
 ## What to actually do with the dial
 
 - **On routine work, leave it at `low`.** Ten of ten cells scored 1.00; `low` did it in 2 minutes for 76 cents. Everything above it is paying for revision of an already-correct answer.
 - **Raise it when a measured response has headroom** — the go coverage gain is real. That is a reason to go to `xhigh`, and the gain is already there at `xhigh` rather than `max`.
+- **Raise it when the deliverable is a method, not just working code.** With Dave Farley's ATDD skill (exp-83, Opus 5.5, hard task), going from `low` to `high` lifts the course reviewer's conformance score from **0.77 to 0.96** in every language; with the neutral prompt the same step moves it only 0.48 → 0.56. Reliability is 1.00 at both settings either way — the extra thinking buys the test architecture, not the pass.
 - **Treat `max` as a different mode, not one more notch.** It is where the model starts auditing itself, where cost goes super-linear, and where it does work nobody asked for.
 
 ---

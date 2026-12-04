@@ -11,9 +11,12 @@ program. It is rebuilt from scratch each run, so it always reflects current data
 from __future__ import annotations
 
 import json
+import os
 import re
 import sqlite3
 from pathlib import Path
+
+from retort.analysis.agent_context import agent_context_for
 
 # Scored response metrics, in canonical column order.
 METRICS = [
@@ -28,6 +31,9 @@ METRICS = [
     "factual_accuracy",
     # Measurement, not a gate: how fast the produced program actually runs.
     "runtime",
+    # ATDD conformance graded by Dave Farley's msec:atdd-review (exp-83+). NULL
+    # for every run not scored with it — it is opt-in and costs a review per run.
+    "atdd_review",
 ]
 # Side-channel telemetry (underscore-prefixed in run_results) -> clean column.
 TELEMETRY = {
@@ -48,6 +54,17 @@ TELEMETRY = {
     # Claude's 10-30 turns). Separate columns on purpose — they are not the same
     # quantity, and a shared column would hide that.
     "_agent_steps": "agent_steps",
+    # 1.0 when the agent CLI priced the run at a costBasis other than "list" (#57):
+    # its cost_usd is a fallback rate, not the model's price — exclude it from cost.
+    "_cost_unverified": "cost_unverified",
+    # #56: 1.0 when the stall guard / hard wall killed an attempt of this run. Also
+    # BACKFILLED for older runs from their error_message ("Killed after Ns —
+    # stalled", "Timeout after Ns (hard wall)"), which every guard kill has written.
+    "_killed_by_stall": "killed_by_stall",
+    "_killed_by_wall": "killed_by_wall",
+    # #47: 1.0 for a brokered (openrouter/...) model id whose serving upstream —
+    # and so quantization — no harness reported: the run mixes an uncontrolled factor.
+    "_upstream_unrecorded": "upstream_unrecorded",
 }
 # Design factors promoted to their own column in the master table.
 #
@@ -63,7 +80,13 @@ FACTORS = ["language", "model", "tooling", "prompt", "effort", "agent", "stack"]
 # (e.g. compare only your own runs, or audit a contributor's before merging).
 TEXT_COLS = [
     "experiment", "owner", "task", "judge", "status", "started_at", "finished_at",
-] + FACTORS
+] + FACTORS + [
+    # DERIVED factor, not a design column: what the agent had loaded besides the
+    # task (mcp-cleared / mcp-enabled / unverified). See analysis/agent_context.py.
+    "agent_context",
+]
+# Measured evidence behind `agent_context`, per run.
+CONTEXT_COLS = ["mcp_tools_loaded", "mcp_calls", "first_turn_prompt_tokens"]
 
 
 # Keys that appear in a run_config but are NOT design factors, so their absence
@@ -201,7 +224,16 @@ def judge_for(exp_dir: Path) -> str:
 
 
 def task_for(exp_dir: Path) -> str:
-    """Best-effort task name for an experiment, from its workspace.yaml source."""
+    """Best-effort task name for an experiment, from its workspace.yaml source.
+
+    Falls back to sniffing generated run artifacts when workspace.yaml didn't
+    survive archival (some local experiments only kept their retort.db). Both
+    tasks stamp their identity into every run's output — brazil-bench's guide
+    names its MCP server "BrazilianSoccerMcp"/"brazilian_soccer_mcp" and ships
+    Kaggle CSV fixtures; rest-api-crud's book-catalog spec gets built/named
+    "bookapi"/"book-api"/"bookshop" — so a filename scan is a cheap, reliable
+    second signal even without the source config.
+    """
     wf = exp_dir / "workspace.yaml"
     if wf.exists():
         m = re.search(r"source:\s*(\S+)", wf.read_text())
@@ -212,7 +244,43 @@ def task_for(exp_dir: Path) -> str:
             if "brazil" in src or "soccer" in src:
                 return "brazil-soccer-mcp"
             return m.group(1)
-    return "unknown"
+    return _sniff_task_from_runs(exp_dir) or "unknown"
+
+
+def _sniff_task_from_runs(exp_dir: Path) -> str | None:
+    """Infer the task from generated artifact names when workspace.yaml is gone.
+
+    Scans (a bounded number of) archived run paths for each task's distinctive
+    project/binary naming. Returns None — never a guess — when neither
+    signature is found, so callers still fall back to "unknown" rather than
+    silently mislabeling.
+    """
+    runs_dir = exp_dir / "runs"
+    if not runs_dir.exists():
+        return None
+    brazil_markers = ("brazil", "soccer", "kaggle")
+    crud_markers = ("bookapi", "book-api", "bookshop")
+    # os.walk with dependency-dir pruning, not rglob()+islice(): a naive
+    # bounded rglob scan is order-dependent — os.scandir doesn't guarantee
+    # any particular entry order, so on a large archive (e.g. a 95-run
+    # experiment with full node_modules/.venv trees per rep) an arbitrary
+    # index cutoff can non-deterministically miss the marker some runs and
+    # hit it on others, observed live. Pruning the bulky non-source dirs
+    # instead keeps the walk both fast AND complete/deterministic.
+    _prune = {
+        "node_modules", ".venv", "venv", "target", "obj", "bin",
+        "__pycache__", "site-packages", "dist", "build", ".git",
+        "_build", "deps", ".rebar3", ".pytest_cache",
+    }
+    for dirpath, dirnames, filenames in os.walk(runs_dir):
+        dirnames[:] = [d for d in dirnames if d not in _prune]
+        for name in (*dirnames, *filenames):
+            low = name.lower()
+            if any(m in low for m in brazil_markers):
+                return "brazil-soccer-mcp"
+            if any(m in low for m in crud_markers):
+                return "rest-api-crud"
+    return None
 
 
 def _owner_of(db: Path, root: Path) -> str:
@@ -292,12 +360,23 @@ def collect_runs(experiments_dir: Path) -> list[dict]:
         # Recover a model the design didn't name as a column (see docstring).
         fallback_model = model_from_archives(parent)
         profile_models = models_from_agent_profiles(parent)
-        con = sqlite3.connect(f"file:{db}?mode=ro", uri=True)
+        # Absolute path required: SQLite's URI opener is unreliable with a
+        # relative `file:` path in mode=ro — it can spuriously raise
+        # "unable to open database file" depending on the DB's WAL/-shm
+        # state (observed live: it silently dropped 20 of 21 local experiment
+        # DBs from the aggregate, each swallowed by the OperationalError catch
+        # below with no error surfaced). Resolving to an absolute path avoids
+        # the failure mode entirely.
+        con = sqlite3.connect(f"file:{db.resolve()}?mode=ro", uri=True)
         con.row_factory = sqlite3.Row
         try:
             runs = con.execute(
                 "SELECT id, replicate, status, started_at, finished_at, "
-                "run_config_json FROM experiment_runs"
+                "run_config_json"
+                + (", error_message" if "error_message" in {
+                    c[1] for c in con.execute("PRAGMA table_info(experiment_runs)")}
+                   else ", NULL AS error_message")
+                + " FROM experiment_runs"
             ).fetchall()
         except sqlite3.OperationalError:
             con.close()
@@ -317,6 +396,7 @@ def collect_runs(experiments_dir: Path) -> list[dict]:
                 # Archives first (the effective model the runner recorded), then
                 # the design's own agent profile keyed by THIS row's agent.
                 row["model"] = fallback_model or profile_models.get(row.get("agent")) or None
+            row.update(agent_context_for(parent, cfg, r["replicate"]))
             for m in METRICS:
                 row[m] = None
             for c in TELEMETRY.values():
@@ -329,6 +409,21 @@ def collect_runs(experiments_dir: Path) -> list[dict]:
                     row[name] = mr["value"]
                 elif name in TELEMETRY:
                     row[TELEMETRY[name]] = mr["value"]
+            if (str(row.get("model") or "").startswith("openrouter/")
+                    and row.get("upstream_unrecorded") is None):
+                # #47 backfill: omp recorded the upstream inside the cost row's
+                # metadata_json; a brokered run without it served from an unknown one.
+                meta = con.execute(
+                    "SELECT metadata_json FROM run_results WHERE run_id=? AND metric_name='_cost_usd'",
+                    (r["id"],)).fetchone() if "metadata_json" in {
+                        c[1] for c in con.execute("PRAGMA table_info(run_results)")} else None
+                if not (meta and meta[0] and "upstream_provider" in meta[0]):
+                    row["upstream_unrecorded"] = 1.0
+            err = (r["error_message"] or "")
+            if row.get("killed_by_stall") is None and "stalled (no progress" in err:
+                row["killed_by_stall"] = 1.0
+            if row.get("killed_by_wall") is None and "(hard wall)" in err:
+                row["killed_by_wall"] = 1.0
             rows.append(row)
         con.close()
     return rows
@@ -338,7 +433,7 @@ def build_master_db(experiments_dir: Path, out_path: Path,
                     allow_shrink: bool = False) -> int:
     """(Re)build the master DB from all experiment DBs. Returns the run count."""
     rows = collect_runs(experiments_dir)
-    cols = TEXT_COLS + ["replicate"] + METRICS + list(TELEMETRY.values())
+    cols = TEXT_COLS + ["replicate"] + METRICS + list(TELEMETRY.values()) + CONTEXT_COLS
 
     def coltype(c: str) -> str:
         if c == "replicate":
@@ -385,7 +480,7 @@ def write_csv(experiments_dir: Path, out_path: Path) -> int:
     """Also emit a CSV of the same wide table (handy for pandas/sharing)."""
     import csv
     rows = collect_runs(experiments_dir)
-    cols = TEXT_COLS + ["replicate"] + METRICS + list(TELEMETRY.values())
+    cols = TEXT_COLS + ["replicate"] + METRICS + list(TELEMETRY.values()) + CONTEXT_COLS
     with open(out_path, "w", newline="") as f:
         w = csv.DictWriter(f, fieldnames=cols)
         w.writeheader()

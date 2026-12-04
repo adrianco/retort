@@ -21,21 +21,188 @@ DWQ in 0%, at the same 16 GB. See [optimal-blog.md](../optimal-blog.md).
 
 ---
 
-## 0. exp-73 — Astra on the HARD task  — PARTIAL, needs resume (codex rate limit), 2026-09-10
+## Toolchain update 2026-11-06 (macOS 27.2) — what every later run is on
 
-2 of 6 cells landed before codex rate-limited ($5.89 + $3.32 smoke). Astra clears brazil at low
-effort in both languages: python 1.00 · $3.21 · 811 s, go 1.00 · $2.68 · 641 s — vs Opus 5's $8.14 /
-$7.03 and Terra's $0.38 / $0.39, all also 1.00. Written up in
-[past-experiments.md](past-experiments.md#exp-73--gpt-6-astra-on-the-hard-task-at-low-effort--partial-codex-rate-limit-2026-09-10).
+**macOS 27.2 broke git silently.** After the OS upgrade, every `git` call failed with "You have not
+agreed to the Xcode license agreements" until `sudo xcodebuild -license accept` was run (done 2026-11-06).
+The daily scan commits its candidates with git, so it **stopped from 2026-10-21 to 2026-11-06 with no
+alert**. A failed commit looked like a quiet day. **After any macOS or Xcode update, run `git status` in
+this repo before trusting the scan or launching a run.** The Claude CLI login also expired in this window.
+It now comes from `CLAUDE_CODE_OAUTH_TOKEN` (a `claude setup-token` token in `~/.zshrc`), so unattended
+judge calls do not time out. Launch runs from a shell that has read `~/.zshrc`.
 
-**n=1 per language — no claim available.** Direction only: ~2.5× cheaper and ~30% faster than Opus 5,
-~7–8× Terra's cost. **Resume the 4 remaining cells (~$12) with `--resume` once the codex limit
-resets.**
+Upgraded the same day (user rule: run the latest versions and record them):
 
-**Finding that outlasts this run:** brazil no longer discriminates between frontier cloud models at
-low effort — every one is 1.00. A hard task that separates frontier models now needs to be *harder*
-than brazil, or run at the cheap end of a weaker model. That is a task-design problem worth its own
-entry.
+| tool | was | now | verified by |
+|---|---|---|---|
+| Claude Code CLI | 2.1.325 | **2.1.330** (2026-11-22) | 2.1.325 Fable 5.2 id + `--effort` smoke (exp-97); 2.1.322 ran exp-94/95 |
+| codex-cli | 0.167.2 | **0.171.0** (2026-11-22, brew cask) | `gpt-6.2-sol` / `gpt-6.2-astra` smoke (exp-98); 0.167.x ran exp-92/93 |
+| llama.cpp (brew) | 0.7.0 (b11669) | **0.9.0 (b12110)** | Nemotron Bolt probe: no longer crashes (see exp-90) |
+| Hermes agent | v0.22.2 | **v0.23.0** | exp-96 smoke (2026-11-12): first try crashed in 10 s, because `--provider llamacpp` now means Hermes' own managed server (#67). It also migrates its config to v52 (`model: {default, context_length}`, `agent.max_turns`) and then ignores root keys. Both fixed in retort (c4275b7b). Re-smoke: python pass in 140 s, real tool calls, server `/props` temp 0.6 / top_p 0.95 / top_k 20 / repeat 1.0 / n_ctx 262144, and Hermes' resolver returns 262144 with or without the pin. **Also:** its gateway needs `stop --yes` (#69), and its terminal uses a login-shell PATH (Node 22, python.org python3), not retort's. retort now pins it via `terminal.shell_init_files` (#71) |
+
+---
+
+## PLAN 2026-10-17 — run order for the next batch (autonomous; one experiment at a time)
+
+Chosen for **information per dollar**. Every claude/codex run is isolated (`agent_context=mcp-cleared`);
+CLI **2.1.302** at the time; 2.1.319 since 2026-11-06 (2.1.287 priced `claude-haiku-5-5` at `costBasis: unknown`, ~40× list — the Sonnet 5.5
+trap again; 2.1.302 matches list to 5 decimals). Soft budget for the batch: **~$200**; anything
+bigger goes back to the user first.
+
+| # | experiment | why now | est. |
+|---|---|---|---|
+| 1 | **finish exp-81 + exp-82 brazil-73** (resume) | completes the isolated Codex re-runs; started work | ~$50 |
+| 2 | **exp-84 Haiku 5.5 effort ladder** (exp-74/77 shape, 36 runs) | new model, Luna-6 price; vendor says effort doubles its Terminal-Bench — the dial is first-order | ~$5–15 |
+| 3 | **exp-85 GPT-6 Luna at low, 13 languages** (replaces the 6.1 Sol ladder — Codex is low + Luna/Terra only) | cheapest-stack question vs Haiku 5.5 | ~$1 + allowance |
+| 4 | **exp-71 DWQ on the hard task** (local, 20 runs) | $0, long — overnight slot | $0 |
+| 5 | **Haiku 5.5 vs Luna 6 on the 13-language routine grid** | only if exp-84 shows Haiku clears routine — cheapest-stack question | ~$5 |
+| 6 | exp-70 Fable 5.1 13×2 grid | premium-tier featuring; ~$65 isolated — ask before spending | ~$65 |
+
+**Codex constraints found 2026-10-17 (block #1 and #3 for now):**
+- The Codex runs bill the **ChatGPT subscription**, not an API key: the limit message is "You've hit
+  your usage limit … try again at 11:48 PM" (≈5 h windows). One brazil run exhausted a fresh window,
+  so exp-81's 35 brazil runs need many windows unless the plan is upgraded or credits are bought —
+  the user's call. Resume opportunistically after each reset.
+- **codex-cli 0.156.1 rejects `gpt-6.1-sol`**: "not supported when using Codex with a ChatGPT
+  account" (+ "Model metadata … not found"). `npx @openai/codex@0.163.0` gets past that check and only
+  hits the usage limit, so 0.163.0 probably supports it — **unproven until a run completes**. Upgrading
+  the Homebrew cask changes the CLI for exp-81's pending resumes too, so finish or explicitly split
+  those before upgrading. exp-85's smoke recorded a 2.9 s crash for this reason, not a model result.
+
+**Hermes upgrade (user, 2026-10-17: "pull latest hermes and smoke test for changes"):** v0.20.5 →
+**v0.22.2** (latest stable; `main` is daily canary tags). Queued after the Codex runs: checkout +
+`uv pip install -e ".[all]"` into its venv, then a one-run routine smoke
+(`experiment-71-dwq-hard-task/smoke-hermes/`, python, dwq4). Check before exp-71 proceeds: the agent's
+file tools write inside the playpen (the 0.20 `$HOME` regression), provenance shows the EFFECTIVE
+context 262144 / threshold 0.9 / sampling, the new version string, coverage, and a stall-free run.
+Rollback: `git checkout 261a4efb90` + the same install. exp-71's agent label is now `hermes-0222`.
+**Upgraded 2026-10-18 06:28 → `Hermes Agent v0.22.2 (2026.9.24) · stable`. The smoke CAUGHT A HERMES BUG:**
+the run crashed in 32 s — every tool call failed with `No module named 'snowballstemmer'`. v0.22.2
+declares `snowballstemmer==3.1.1; python_version >= '3.14'`, but `tools/tool_search.py` imports it
+unconditionally, and this venv is Python 3.11, so the install skipped it. Fixed by installing that one
+pure-Python package into the venv (`tool_search` now imports). Without the smoke, exp-71 would have
+recorded 20 false zeros indistinguishable from a model that cannot do the task. Smoke re-run queued
+after exp-86; exp-71 waits for it. The provenance otherwise checked out: ctx 262144 / lcm, sampling as
+preset; oMLX's global `max_context_window: 32768` is the same as exp-68/69 and does not bind (49 of 61
+earlier hermes runs peaked above it, max 147,628).
+
+**Blocked:** Gemini 4 Argon — no Gemini CLI installed, no API key in env, no pricing entry. Local
+candidates (Nemotron 3.5 Bolt, LFM2.5-24B, Holo4-35B, …) — each needs a download + oMLX load check; one
+is picked after #4 frees the machine.
+
+
+
+
+## 0. exp-90 — Nemotron 3.5 Bolt 74B-A9B on llama.cpp  — BLOCKED 2026-10-19 (llama.cpp Metal kernel gap)
+
+**Update 2026-11-06, llama.cpp 0.9.0 (b12110):** the ne20=9 kernel crash is **gone**. The full prompt runs
+and returns structured `tool_calls`. It is still too slow: **164 tok/s prefill and 9.2 tok/s generation**,
+roughly a 90 s prefill for a 15K-token agent prompt plus minutes per reply. Unblocked but low priority;
+the text below is the 0.7.0 state.
+
+**Not runnable at a useful speed on this Mac yet.** llama.cpp 0.7.0 (build 11669) loads the 22 GB GGUF and
+answers an 18-token warm-up, then **crashes on the first real prompt**: `ggml_metal_library_compile_pipeline:
+kernel not found … kernel_mul_mm_id_map0_ne20_9` — the Metal MoE matmul kernel has no instantiation for
+**9 active experts** (Bolt's top-K is 9, cut from 22 in its parent). Forcing the mat-vec path with
+`--ubatch-size 8` avoids the crash but runs at **18.5 tok/s prefill and 8.6 tok/s generation** — a 15K-token
+agent prompt would take ~13 min, slower than ThinkingCap. 0 runs recorded, so no data was polluted.
+**Unblocks when** llama.cpp ships the ne20=9 kernel (re-check on each brew upgrade), or when oMLX's mlx-lm
+supports the `nemotron_h_puzzle` arch the community MLX ports use. **Harness to-do also found:** the run's
+`provenance.json` recorded Hermes `ctx=262144` because provenance is captured BEFORE the stack reload writes
+the preset's context (98304) into Hermes's config — the effective value was right, the record was not.
+
+
+## 0. RESOLVED — Opus 5.5 completes the 13×2 grid and is now FEATURED  — 2026-09-23
+
+**46/46, coverage 1.00 in every cell.** Routine n=3 on the 11 remaining languages, hard n=1 on all
+13. Opus 5.5 is promoted into `FEATURED_STACKS` and leads the board. Written up in
+[past-experiments.md](past-experiments.md#exp-75--opus-55-across-all-thirteen-languages-both-tasks--complete-2026-09-23).
+
+Like-for-like against Opus 5 on brazil at low effort: python **$1.40 · 210 s vs $8.14 · 1121 s**, go
+**$1.99 · 331 s vs $7.03 · 971 s** — 3.5–5.8× cheaper and 2.9–5.3× faster at identical coverage.
+Rust has stopped being the hard language ($0.43, 54 s routine). Swift's 340 s routine wall-clock is
+Apple build time, not model effort — its token count is ordinary.
+
+**Open, and it needs a decision rather than a run:**
+1. **The generated board's `$` columns mix effort levels across stacks and are not comparable.**
+   Opus 5's `Hard: $26.48` pools its whole exp-55 effort ladder including $85 `max` cells; Opus 5.5's
+   `$1.92` pools only `low`. Quoting them against each other overstates the gap as 13.8× when the
+   like-for-like figure is 3.5–5.8×. Either the column should be restricted to a stated effort or
+   the table should carry the caveat in-line.
+2. **The 35B's featured predicate contradicts its own comment, and the published figure moved
+   0.86 (57) → 0.73 (90) because of it.** The block's opening says early local experiments (16–20)
+   "ran at bad configs (temp=1.0, 64/128K, wrong playpen) and are excluded on purpose — including
+   them would report 0.28, not the tuned 0.83". Its closing says exp-18/19/20/21 "are in now",
+   treating their absence as under-counting. Both cannot hold. The rest of the file's own rule —
+   a featured stack is ONE qualified config, and distinct configs are never merged (the 4bit vs
+   4bit-DWQ entries exist precisely to preserve that) — favours **excluding** them, which restores
+   0.86. **Not changed unilaterally: it moves a published headline number.**
+
+## 0. RESOLVED — GPT-6 Luna clears TypeScript  — 2026-09-23
+
+**15/15.** `gpt-6-luna` scores 1.00 on python, go and typescript — the cell `gpt-5.6-luna` fails
+**0/3** — at **7–9× lower cost** ($0.0069–$0.0167 a run; the whole grid was ~$0.17). TypeScript 5/5
+vs 0/3, **Fisher exact two-sided p = 0.0179**, significant because the design was sized for it
+(n=3 vs n=3 could not report below 0.10 even on perfect separation). python and go held at 5/5 as
+controls, so nothing in the harness got easier. Written up in
+[past-experiments.md](past-experiments.md#exp-76--gpt-6-luna-the-10-price-cut-clears-the-cell-its-predecessor-failed--complete-2026-09-23).
+
+**Carried forward:**
+1. **Luna 6 is now a featurable candidate** — it needs the 13×2 grid, and at ~$0.01 a run that grid
+   costs well under a dollar. This is the cheapest path to a new featured stack this project has.
+   It would also be the first cloud stack to be featured on *price* rather than on being frontier.
+2. **`gpt-6-sol` is still unmeasured.** Deliberately deprioritised: it is Terra-class, and Terra
+   saturates everything here, so it would produce another 1.00 grid. Worth running only against a
+   task harder than brazil.
+3. **Harness bug: `_find_skill` resolves from the cwd, and recover does not run from the repo.**
+   `retort recover` failed re-evaluation with "evaluate-run skill not found" while the skill existed,
+   leaving one run with NULL `requirement_coverage` — which reads downstream as a FAIL and would have
+   published python as 4/5 in a perfect grid. Fix: resolve from the package root unconditionally
+   (the fallback already exists, but only after the cwd walk).
+
+## 0. RESOLVED — Opus 5.5 on the effort ladder  — 2026-09-23
+
+Complete: 36/36 runs, 0 failed, **coverage 1.00 in every one** — so it is an efficiency result, as
+pre-registered. **Use `low` with Opus 5.5**: python low is 35 s / $0.38 at coverage 1.00, where
+`high` buys nothing for 2.1× the price and `max` costs 27× the money and 58× the clock for the same
+result. Against Opus 5, 5.5 is **1.9–3.3× faster and 1.6–2.4× cheaper at low/medium/default/high**
+(python p = 0.018, the design's exact floor), with the advantage **vanishing at xhigh and reversing
+at max**. Written up in
+[past-experiments.md](past-experiments.md#exp-74--opus-55-across-the-effort-ladder--complete-2026-09-23).
+
+**The hypothesis was wrong in the opposite direction.** It predicted 5.5 would narrow Opus 5's 15.6×
+cost ladder; 5.5 *steepened* it to 26.9× — because the bottom fell, not because the top rose. The
+penalty for leaving the dial high has roughly doubled.
+
+**Carried forward:**
+1. **The CLI 2.1.197 → 2.1.280 confound** makes the cross-model gap a *stack* claim, not a model one.
+   Evidence against it being pure harness overhead: the python saving by level is −82 s, −75 s,
+   −248 s, −41 s, **+509 s** — it changes sign, which a constant overhead cannot. De-confounding is a
+   ~$106 / ~5 h re-run of Opus 5's ladder on 2.1.280; worth it only if the gap must be defensible
+   rather than indicative.
+2. **`max` is unpredictable, not just dear** — a 3.2× within-cell wall-clock range (python
+   [1030, 1688, 3333] s) against low's [34, 34, 38]. Worth its own look if anyone relies on max.
+3. **Opus 5.5 on the full 13×2 grid** would make it featurable, the same gap exp-70 fills for Fable
+   5.1. Given the low-effort numbers here (~$0.38–0.44 a routine run), that grid is now *cheap* —
+   materially cheaper than exp-70's ~$110 estimate for Fable 5.1.
+
+## 0. RESOLVED — Astra on the hard task  — 2026-09-11
+
+Complete at n=3 per language. Astra clears brazil at low effort in all 6 cells: python 1.00 · $2.01 ·
+517 s, go 1.00 · $2.72 · 650 s — **~3.2× cheaper and ~1.8× faster than Opus 5, ~6.2× dearer than
+Terra**, all at 1.00. Written up in
+[past-experiments.md](past-experiments.md#exp-73--gpt-6-astra-on-the-hard-task-at-low-effort--complete-2026-09-11).
+
+**The blocking finding for future cloud work: `brazil-soccer-mcp` no longer discriminates between
+frontier models.** Astra, Opus 5 and Terra are all 1.00 at low effort; only price and clock differ.
+Measuring further frontier models on brazil will keep returning 1.00.
+
+**Next, in priority order:**
+1. **Design a task harder than brazil.** This is now the binding constraint on all cloud-model
+   experiments here. Without it, every new frontier model produces another saturated grid.
+2. **Replicate the comparators at low effort on brazil** — Terra is cheap (~$0.39/cell, so n=3 is
+   ~$1.20) and would turn exp-73's range argument into a tested one. Opus 5 is ~$7.60/cell and is
+   only worth it if the Astra-vs-Opus-5 gap needs to be defensible rather than indicative.
 
 ## 0. RESOLVED — GPT-6 Astra at low effort  — 2026-09-09
 
@@ -47,7 +214,15 @@ Codex rate-limited at 11/12 (typescript n=2). **Follow-up: Astra on the HARD tas
 where routine saturation lifts and frontier reasoning could separate — gated on codex budget ($50/M
 output makes a hard-task grid a large spend).
 
-## 0. exp-70 — Fable 5.1 across the full grid, at LOW effort  — TOP PRIORITY, ready to run
+## 0. exp-70 — Fable 5.1 across the full grid, at LOW effort  — SUPERSEDED 2026-11-12 by Fable 5.2
+
+**Superseded:** Fable 5.2 (released 2026-11-09) cleared the routine task 13/13 at low in exp-94/95
+([write-up](past-experiments.md)). Running 5.1's grid now would measure a retired model. The remaining
+gap was the **hard task on 5.2**, run as exp-97 on 2026-11-14: 13/13 at \$5.43 a cell, 1.3–2.7× Opus
+5.5, so it does not change the board ([write-up](past-experiments.md)).
+
+*Original plan, kept for the record:*
+
 
 **The gap:** Fable 5.1 has been measured on one task and four languages (exp-65), so it cannot be
 featured in `optimal-blog.md` — every featured stack carries the 13-language × 2-task grid. And
@@ -62,17 +237,6 @@ whether 5.1 holds that); time and cost come free.
 
 **What it answers:** whether 5.1 belongs in the featured table, at what price, and — because 5.0 has
 the same grid — the cost question §2 below asks, on 26 cells instead of one.
-
-## 1. exp-71 — does DWQ's stall-elimination survive the HARD task?  — ready to run, $0
-
-exp-68/69 showed `4bit-DWQ` eliminates the 30B's agentic stall pathology on the routine task across
-four languages (0/20 stalls vs 17/20 plain, p = 2.6e-8). Untested on `brazil-soccer-mcp`, where even
-the 80B floors at 0.17. **Stalls are the pre-registered response, not passes** — a 30B will floor on
-passes there in both arms, which is exactly the situation exp-69 designed around.
-
-**Design:** `quant{4bit, 4bit-DWQ} × language{python, go} × brazil-soccer-mcp × n=5` = 20 local runs.
-Timeout 90 min (brazil is long); stall guard 25 min. If DWQ stalls 0/10 again on a task it cannot
-pass, the effect is task-independent and the "measure the stall rate" rule generalises.
 
 ## 2. Fable 5.0 vs 5.1 — is the point release MORE expensive?  — OPEN, folded into exp-70
 
@@ -95,6 +259,16 @@ numbers are ambiguous. Cheap, and it is the difference between "the new release 
 gossip and as a measurement. Note this contradicts the earlier judgement that Claude versions are not
 significant — that judgement was made about the effort experiment, where it was correct.
 
+
+## 3a. Harness to-do from exp-71 (2026-10-18)
+
+- **Provenance records the agent's context before the stack reload applies the preset (exp-90).** It said Hermes `ctx=262144` while the preset had set 98304 in Hermes's config. Capture the agent context after the reload, or re-read it per run, so provenance reports the effective value (CLAUDE.md's rule).
+
+- **A crashed `--resume` re-run does not refresh `rep<N>-failed` (exp-89).** The archive keeps the earlier attempt and its scores, so a later attempt's work (1,654 lines on brazil) is lost from the record. Archive a re-run's playpen over the previous failed one (or alongside it as `-attempt2`).
+
+- **Second-chance passes are counted inconsistently (exp-88).** `aggregate` documents a `second_try` pass as HALF credit toward pass-proportion, but `report optimal`'s `PASS_SQL` counts it as a full pass, so every board and routing cell that contains a second-try pass overstates reliability. Decide the rule once, apply it in `PASS_SQL`, and regenerate — it moves historical cells, so it needs its own commit and a blog note.
+
+- **Persist the guard's kill reason per attempt.** `kill_reason` (stall / hard wall) is only in the in-memory `RunArtifacts`, and the self-repair second chance replaces it, so a first attempt's stall is not recorded anywhere — exp-71 had to infer stalls from durations. Write it to `_meta.json` and as a `_killed_by` run_result for each attempt, so stall rate is a queryable response.
 
 ## 3. Harness to-dos surfaced by exp-63–69
 
@@ -401,7 +575,7 @@ invest in the solver dependency, master.db merge, and first-class docs.
 <!-- SCAN-HEARTBEAT: the daily scan rewrites the next line on EVERY run, including
      days it finds nothing. Do not hand-edit it. If the date is more than ~2 days
      stale, the scan is not running — see "when the heartbeat goes stale" below. -->
-**Daily scan last completed: 2026-09-08** (scanning for new 64GB-fittable coding models)
+**Daily scan last completed: 2026-12-03** (scanning for new coding models: 64GB-fittable open weights, and frontier cloud models/versions)
 
 - 2026-09-08 — **GPT-6 Astra (OpenAI) — `gpt-6-astra`** — *the "new codex model"; added by hand
   because the daily scan's scope was open-weights-only until today (widened the same day, see the
@@ -426,6 +600,232 @@ invest in the solver dependency, master.db merge, and first-class docs.
   driven through `codex exec` today. Revisit when it reaches general API availability; if it does,
   it is the cheapest possible test of whether raw tok/s converts wall-clock stalls into passes.
   Source: [OpenAI announcement](https://openai.com/index/introducing-gpt-5-3-codex-spark/).
+- 2026-09-23 — **GPT-6 Sol (OpenAI) — `gpt-6-sol`** — *released **2026-09-22**, 19 days after Astra,
+  and the first frontier-tier candidate here that is CHEAPER than a model we have already measured.*
+  Facts from OpenAI's own model page, not a news story: **$2 in / $10 out per 1M** (cached input $0.20,
+  cache writes $2.50 = 1.25× input, so `retort.pricing`'s existing `gpt-6` cache-write rule carries
+  over unchanged), **1,050,000-token context**, 922K max input, 128K max output, knowledge cutoff
+  2026-04-20, reasoning effort **none / low / medium (default) / high / xhigh / max** — the same ladder
+  as Astra plus `none`. Pitched at "complex coding and agentic workflows". **Reachable from the local
+  CLI: `codex exec -m gpt-6-sol`, added to the picker in Codex CLI 0.156.x** — check `codex --version`
+  before designing, the id is rejected on older builds.
+  **⚠ `gpt-6-sol` is NOT in `src/retort/pricing.py`** (the table has `gpt-6-astra` and the three
+  GPT-5.6 tiers only) — a run today reports **$0** and corrupts the cost columns. Add it before any
+  cell: `TokenPrice(2.00, 0.20, 10.00)`.
+  **Framing:** this is the interesting one of the pair. It is **one fifth of Astra's price** ($2/$10 vs
+  $10/$50) at the same context and the same effort ladder, and it lands at exactly Sonnet 5's list
+  price and half of Opus 5.5's. exp-72/73 established that routine work is saturated at 1.00 for every
+  frontier model, so the routine grid would measure **cost and clock only** — which is precisely the
+  axis a 5× price cut moves. The discriminating question is **Sol on the HARD task**, except that
+  exp-73's blocking finding still stands: `brazil-soccer-mcp` no longer separates frontier models
+  (Astra, Opus 5 and Terra are all 1.00 at low effort). **So Sol is a strong argument for the harder
+  task the exp-73 write-up already lists as priority 1, and a weak one for another saturated grid.**
+  As with Astra, one smoke cell first to prove the id resolves through the installed codex CLI and to
+  read a real per-run cost before sizing anything.
+  Sources: [OpenAI model page](https://developers.openai.com/api/docs/models/gpt-6-sol),
+  [The New Stack](https://thenewstack.io/openai-gpt-6-sol-luna-release/),
+  [VentureBeat](https://venturebeat.com/technology/openai-releases-gpt-6-sol-and-luna-models-slashing-api-costs-50-or-more).
+- 2026-09-23 — **GPT-6 Luna (OpenAI) — `gpt-6-luna`** — *the cheap tier of the same 2026-09-22 drop,
+  and the direct successor to the `gpt-5.6-luna` already in `master.db`.* **$0.10 in / $0.50 out per
+  1M** (cached input $0.01, cache writes $0.125) — **a 10× cut on input and 12× on output against
+  GPT-5.6 Luna's $1.00/$6.00**, and OpenAI states these are permanent, not introductory, prices.
+  **1,050,000-token context** (vs 5.6 Luna's far smaller window), 128K max output, knowledge cutoff
+  2026-05-18, same **none / low / medium / high / xhigh / max** ladder. `codex exec -m gpt-6-luna`.
+  **⚠ Also NOT in `src/retort/pricing.py`** — add `TokenPrice(0.10, 0.01, 0.50)` before any cell.
+  **Why it earns a slot on a list where the routine task is saturated:** GPT-5.6 Luna is the one
+  frontier stack in the featured table that **does not** saturate — 0.67 routine / 0.33 hard in
+  `optimal-blog.md`, the cheapest row at $0.09/$0.17 — so it is the only cloud comparator where
+  **pass-proportion is still a live response**, not just cost. A successor at a tenth the price with
+  four times the ladder and a 1M window asks a real question: does the cheap tier now pass? That makes
+  it, unusually, a *better* screening candidate than Sol despite being the lesser model — the routine
+  13-language grid would actually discriminate, and at $0.10/$0.50 a full grid is pocket change.
+  Run it before Sol.
+  Sources: [OpenAI model page](https://developers.openai.com/api/docs/models/gpt-6-luna),
+  [The New Stack](https://thenewstack.io/openai-gpt-6-sol-luna-release/).
+- 2026-09-23 — **Opus 5.5 silently reroutes to OLDER models — NOT a new candidate; a measurement-
+  validity finding about the model exp-74/exp-75 are measuring right now.** Opus 5.5 (2026-09-22,
+  $4/$20 per 1M, 20% under Opus 5) inherits Fable 5.1's safety classifiers for **cybersecurity,
+  biology and distillation**; when one fires the request is **served by a different model** —
+  cybersecurity mostly falls back to **Opus 4.8**, biology/distillation to **Opus 5**. In a multi-turn
+  agent loop that means individual turns of a "`claude-opus-5-5`" cell can be answered by two
+  generations of older model, which is exactly the kind of set-but-unverified stack parameter
+  CLAUDE.md exists for — and it would be invisible in the archive, since the run's config still says
+  5.5. **The good news is that it IS detectable and should be recorded per the tuning-parameter rule:**
+  the fallback is reported in the response's **top-level `model` field**, in a
+  `{"type": "fallback", "from": …, "to": …}` content block at each handoff, and in per-attempt
+  **`usage.iterations`** entries. Retort's tasks are benign CRUD and MCP work, so the classifiers
+  should not fire — but "should not" is the phrasing that has cost this project results before, and
+  there are open `claude-code` issues reporting the same Fable 5 → Opus 4.8 fallback on **benign**
+  deploy work. Worth a cheap check on an existing exp-74 archive before 5.5 numbers are published as a
+  model claim rather than a stack claim.
+  Sources: [The New Stack](https://thenewstack.io/claude-opus-5-5-release/) ·
+  [benign-trigger issue](https://github.com/anthropics/claude-code/issues/67246)
+- 2026-09-29 — **Claude Sonnet 5.5 (Anthropic) — `claude-sonnet-5-5`** — *released **2026-09-28**, the
+  successor to the Sonnet 5 already in `master.db` (exp-15).* Facts from Anthropic's own model page,
+  not a news story: **$2 in / $10 out per 1M**, cache read $0.20, cache writes $2.50 (5m) / $4 (1h) —
+  **exactly Sonnet 5's list price, half of Opus 5.5 ($4/$20), and identical to GPT-6 Sol**.
+  **1M-token context**, 128K max output, knowledge cutoff Jun 2026. **Adaptive thinking, default effort
+  `high`** (Opus 5.5 defaults to `medium`), plus a new lowest thinking setting **`between_tools`** that
+  turns off up-front thinking (valid at `high` or below). Reachable as `claude --model claude-sonnet-5-5`
+  (also Bedrock `anthropic.claude-sonnet-5-5`). **Pricing:** the claude CLI reports its own
+  `total_cost_usd`, so `src/retort/pricing.py` (OpenAI-only) does not need an entry — but check the
+  installed CLI version knows the id before a cell. **Three recording traps per CLAUDE.md:** (1) default
+  effort is `high`, not `low` — exp-65/74 showed the effort dial is the dominant cost lever on Claude,
+  so set it explicitly and record it; (2) text between tool calls now comes back in `thinking` blocks
+  and **forced tool use returns an error** — confirm the claude-code transcript parser still counts
+  turns/tokens correctly on a smoke cell; (3) non-default `temperature`/`top_p`/`top_k` return 400.
+  **Framing:** "near-Opus performance at half the price" (vendor claim). Routine and brazil are
+  saturated at 1.00 for frontier models, so a grid measures **cost and clock** — the axis this release
+  moves — and the natural comparison is **Sonnet 5.5 vs Opus 5.5 at `low`** and **vs GPT-6 Sol**
+  (same list price, different vendor). Like Luna 6, a 13×2 grid at low effort should be cheap enough
+  to make it featurable. The discriminating question still needs the harder-than-brazil task (exp-73).
+  Sources: [Anthropic model page](https://platform.claude.com/docs/en/models/sonnet-5-5/overview),
+  [The New Stack](https://thenewstack.io/claude-sonnet-55-launch/).
+- 2026-09-30 — **GPT-6.1 Sol (OpenAI) — `gpt-6.1-sol`** — *released **2026-09-29** at DevDay, one week
+  after the still-unmeasured `gpt-6-sol`; a point release that supersedes it as the Sol to measure.*
+  Facts from OpenAI's own model page, not a news story: **$2 in / $10 out per 1M** — unchanged from
+  GPT-6 Sol — but **cached input is $0.10, half of GPT-6 Sol's $0.20**; cache writes $2.50 = 1.25×
+  input, so `retort.pricing`'s `gpt-6` cache-write rule carries over (`"gpt-6.1-sol"` does start with
+  the `gpt-6` prefix). **1,050,000-token context**, 922K max input, 128K max output, knowledge cutoff
+  2026-04-30. Reasoning effort **low / medium (default) / high / xhigh / max — `none` is NOT
+  supported**, unlike GPT-6 Sol/Luna, so an effort ladder copied from a Sol 6 or Luna 6 workspace has
+  one invalid level. Same-day in Codex for Plus/Pro/Business/Enterprise/Edu: `codex exec -m
+  gpt-6.1-sol`. **CLI version is unverified** — a third-party guide shows it on codex-cli 0.155.0,
+  while the GPT-6 Sol entry above records 0.156.x for that id; check `codex --version` and prove the id
+  resolves on a smoke cell.
+  **⚠ `gpt-6.1-sol` is NOT in `src/retort/pricing.py`** (checked 2026-09-30: the table has
+  `gpt-6-astra`, `gpt-6-sol`, `gpt-6-luna`; `normalize_model` does not fall back to `gpt-6-sol`, so it
+  returns `None`) — a run today reports **$0** and corrupts the cost columns. Add
+  `TokenPrice(2.00, 0.10, 10.00)` before any cell; do NOT reuse the `gpt-6-sol` row, whose cached rate
+  is 2× too high, and cache reads dominate agentic runs. **Second pricing trap:** requests with
+  **>272K input tokens bill at 2× input/cache and 1.5× output**, and `pricing.py` has no long-context
+  tier — check a brazil transcript's per-request prompt size before trusting a hard-task cost.
+  **Framing:** vendor claims near-Astra agentic coding at a fifth of Astra's price — DeepSWE v1.1
+  matching Astra and +6.4 over GPT-6 Sol, OSWorld 2.0 71.4 vs Astra's 73.5. Same list price as
+  Sonnet 5.5 (exp-77, running) and GPT-6 Sol, so the natural cell is **6.1 Sol vs Sonnet 5.5 at
+  matched effort**; with cache reads halved, its cost per run should undercut both if token counts
+  hold. exp-73's caveat stands: routine and brazil are saturated, so this measures cost and clock.
+  It should run **isolated** (exp-82's per-run `CODEX_HOME`), not under the inherited host config.
+  *(A **GPT-6.1 Sol Ultrafast** tier — "up to 8× faster token generation" in Codex — is announced for
+  "the coming days" with no id or price yet; re-check, it is the §3 speed lever on a cloud stack.)*
+  Sources: [OpenAI model page](https://developers.openai.com/api/docs/models/gpt-6.1-sol),
+  [The New Stack](https://thenewstack.io/openai-gpt-6-1-sol/),
+  [Unite.AI](https://www.unite.ai/openai-unveils-gpt-6-1-sol-at-devday-with-new-codex-and-chatgpt-tools/),
+  [release guide](https://www.developersdigest.tech/blog/gpt-6-1-sol-release-guide-2026).
+- 2026-10-01 — **Gemini 4 Argon (Google DeepMind) — API id NOT YET PUBLISHED — BLOCKED, re-check.**
+  *Announced **2026-09-30**; the first new Google frontier model this list has recorded as a candidate.*
+  Facts from Google's own launch post: **introductory $2 in / $10 out per 1M** (cached input 95% off,
+  i.e. ~$0.10), rising to **$4 / $20 after the introductory period** — so a cost column computed at
+  one rate goes wrong when the other applies; record which. **Up to 1M output tokens** in a single
+  response (vs 64K on earlier Gemini); input window not stated. Coding: **DeepSWE v1.1 77.9%**,
+  AutomationBench #1 at 51.3%, CWE-bench 68% (vendor-reported). Thinking/effort levels not documented.
+  **Not runnable today:** it is rolling out only to vetted Google Cloud customers, government and
+  cyber partners via the **Fairwind Program**; paid-API and AI Ultra access is promised with no date,
+  and **no stable public API model id** exists in the launch material. Also unverified: whether it is
+  reachable through a coding-agent CLI retort drives (Gemini CLI or other) — check the installed
+  runners before designing anything, and note `src/retort/pricing.py` would need an entry (with the
+  intro/standard split) if retort computes its cost. **Framing:** same intro list price as Sonnet 5.5
+  and GPT-6.1 Sol, and DeepSWE 77.9 is in the range GPT-6.1 Sol's vendor claims put it near Astra — so
+  once an id ships, the natural cell is the same cost/clock comparison at matched effort; routine and
+  brazil are saturated, so it too argues for the harder-than-brazil task (exp-73).
+  Sources: [Google](https://blog.google/innovation-and-ai/models-and-research/gemini-models/gemini-4-argon/),
+  [The New Stack](https://thenewstack.io/google-gemini-4-argon/),
+  [MarkTechPost](https://www.marktechpost.com/2026/09/30/google-deepmind-unveils-gemini-4-argon-with-1m-output-tokens-for-coding-knowledge-work-and-cyber-defense/).
+  *(GPT-6.1 Sol **Ultrafast** — re-checked 2026-10-01: still "coming soon", no id or price.)*
+- 2026-10-08 — **Claude Haiku 5.5 (Anthropic) — `claude-haiku-5-5`** — *released **2026-10-07**; the
+  first Haiku since 4.5 and Anthropic's direct answer to GPT-6 Luna.* Facts from Anthropic's own model
+  page, not a news story: **tiered by prompt length — $0.10 in / $0.50 out per 1M for prompts ≤100K
+  tokens, $0.50 / $2.50 above 100K**; cache read $0.01 (≤100K) / $0.05; cache writes $0.125 (5m) /
+  $0.20 (1h) ≤100K, 5× that above. **1M-token context**, 128K max output, knowledge cutoff Jun 2026.
+  **Adaptive thinking, default effort `medium`**; non-default `temperature`/`top_p`/`top_k` return 400.
+  New tokenizer: the same text is **~30% more tokens than on Haiku 4.5**. Reachable as
+  `claude --model claude-haiku-5-5` (also Bedrock `anthropic.claude-haiku-5-5`); check the installed
+  CLI knows the id on a smoke cell. **Pricing:** the claude CLI reports its own `total_cost_usd`, so
+  `src/retort/pricing.py` (OpenAI-only) needs no entry — but **the 100K tier is a real trap for agentic
+  runs**: a long brazil session's later turns will cross 100K and bill at 5×, so a cost column read
+  as "$0.10/$0.50" will be wrong; trust the CLI's figure, not a list-price projection. **Effort is a
+  first-order lever here, not a detail:** vendor-reported Terminal-Bench 4.0 is **~39% at max effort
+  vs ~20% at the default `medium`** (Sonnet 5.5 70.6, GPT-6 Luna 16.4, Haiku 4.5 0.0) — set, record
+  and sweep it. **Framing:** same base list price as **GPT-6 Luna**, which exp-76 showed clears
+  python/go/typescript at ~$0.01 a run — so the natural cell is **Haiku 5.5 vs Luna 6 at matched
+  effort on the routine grid**, where pass-proportion (not just cost) is still a live response for a
+  small model. Anthropic itself recommends Sonnet/Opus for demanding coding, so expect the hard task to
+  discriminate. Cheap enough that a 13×2 grid at low/medium is pocket change.
+  Sources: [Anthropic model page](https://platform.claude.com/docs/en/models/haiku-5-5/overview),
+  [The New Stack](https://thenewstack.io/anthropic-claude-haiku-5-5/),
+  [VentureBeat](https://venturebeat.com/technology/anthropic-launches-claude-haiku-5-5-with-90-api-price-reduction-matching-gpt-6-luna).
+- 2026-10-14 — **Gemini 4 Argon is now GENERALLY AVAILABLE — `gemini-4-argon` — UNBLOCKS the 2026-10-01
+  entry above** (same model, not a second candidate). Google opened it to the paid Gemini API, AI Studio
+  and Antigravity on **2026-10-13**. Facts from Google's own docs, not a news story: the models page
+  lists **`gemini-4-argon` as Stable**, with a **unified 1M context and decodes up to 1M tokens**. Pricing
+  page, standard tier per 1M: **$2 in / $10 out (thinking billed as output), cached input $0.10 —
+  introductory through 2026-11-30; $4 / $20 / $0.20 from 2026-12-01**. Batch/Flex are half that,
+  Priority 1.8×. No long-context tier listed; **implicit caching only** (no explicit cache writes); no
+  free tier. Thinking/effort levels are still **not documented** — find them on a smoke cell and record
+  them per CLAUDE.md. **Reachability is the open gate:** retort drives the `claude` and `codex` CLIs, and
+  nothing confirms the Gemini CLI (or another runner retort has) accepts this id yet; its docs still
+  show only Gemini 3. Check the installed runners before designing anything. **`src/retort/pricing.py`
+  has no Gemini entry**, so if retort computes this cost a run reports **$0** and corrupts the cost
+  columns. Any entry also needs the **intro/standard date split**: a cell run before 12-01 and one after
+  are not cost-comparable at a single rate, so record which rate applied. **Framing unchanged from the
+  10-01 entry:** same intro price as Sonnet 5.5 and GPT-6.1 Sol. Routine and brazil are saturated for
+  frontier models, so a grid measures cost and clock. The discriminating question still needs the
+  harder-than-brazil task (exp-73). Running before 11-30 gets the intro rate.
+  Sources: [Gemini models page](https://ai.google.dev/gemini-api/docs/models),
+  [Gemini pricing](https://ai.google.dev/gemini-api/docs/pricing),
+  [The New Stack](https://thenewstack.io/category/ai/) (2026-10-13),
+  [VentureBeat](https://venturebeat.com/technology/google-makes-gemini-4-argon-broadly-available-with-limited-time-low-api-pricing-of-2-10-per-1m-token).
+- 2026-10-15 — **GPT-6.1 Sol Ultrafast is now in the API — a speed TIER of the already-listed `gpt-6.1-sol`,
+  not a new model; updates the 2026-10-03 exclusion note.** Announced **2026-10-08**: "near-Astra
+  intelligence at up to 8× faster than Sol Standard", **$12 in / $60 out per 1M** (1.2× Astra, 6× Sol
+  Standard), API in all regions; in Codex/ChatGPT Work only for Pro 500, usage-based Enterprise and
+  credit-based Edu. **Invocation is unverified** — no model id or `service_tier` value appears in the
+  release notes (Codex 0.162.0 mentions Ultrafast tiers only for Bedrock Astra), so find it in OpenAI's
+  model docs before designing. **`src/retort/pricing.py` has no tier-aware rate**: an Ultrafast run on
+  the `gpt-6.1-sol` id would be costed at Standard's $2/$10, understating cost 6×. Also context: Codex
+  0.161.0 (2026-10-08) made `gpt-6.1-sol` the CLI **default** — an unpinned codex cell now silently runs
+  6.1 Sol, so always pass `-m` explicitly. **Why it matters:** the §3 speed lever on a cloud stack —
+  same weights class, only throughput varies — so a matched Sol Standard vs Ultrafast cell measures
+  whether tok/s alone moves wall-clock and pass-proportion. Sources:
+  [Releasebot (OpenAI)](https://releasebot.io/updates/openai),
+  [LLM Gateway timeline](https://llmgateway.io/timeline).
+- 2026-10-18 — **Muse Wonder (Meta) — `muse-wonder-1.0` — BLOCKED on reachability, re-check.** *Released
+  **2026-10-12**; Meta's first frontier-tier API model and the first Meta entry in Track B.* Facts from
+  secondary trackers (Meta's own developer docs could not be fetched; the API labels it **preview**):
+  **$4 in / $20 out per 1M** — exactly Opus 5.5's list price — cached input reported at $0.20, **1,048,576-token
+  context**, text/image/video/audio in, text out. Reasoning effort sources disagree: Cursor's docs list
+  **minimal / low / medium / high (default) / xhigh / max** (`none` reportedly returns 400); the Muse Code
+  CLI's `/effort` lists `ultra` too — find the real ladder on a smoke cell and record it. **Muse Wonder Full**
+  (the stronger sibling, AA index 56 vs Wonder's 52; Opus 5.5 is 58 per Meta's own table) is **not on the API**
+  — only inside Meta's **Muse Code** terminal agent on its Power/Maximum Usage plans. **Not runnable today:**
+  it is not reachable via `claude --model` or `codex exec --model`; retort would need a Muse Code runner (or
+  a Cursor/other CLI it already drives), and `src/retort/pricing.py` has **no Meta entry**, so a run costed by
+  retort would report **$0**. **Framing:** same list price as Opus 5.5, so the natural cell is cost/clock vs
+  Opus 5.5 at matched effort; routine and brazil are saturated for frontier models, so it again argues for the
+  harder-than-brazil task (exp-73). A Muse Code runner would also be the only way to reach Wonder Full.
+  Sources: [Meta model card](https://dev.meta.ai/models/muse-wonder/),
+  [MarkTechPost](https://www.marktechpost.com/2026/10/13/meta-muse-wonder-muse-wonder-full-release/),
+  [Cursor docs](https://cursor.com/docs/models/muse-wonder),
+  [LLM Reference](https://www.llmreference.com/provider/meta-model-api/muse-wonder).
+- 2026-11-06 — **GPT-6.1 Terra (OpenAI) — `gpt-6.1-terra`** — *released **2026-10-26**; the successor to
+  the `gpt-5.6-terra` already in `master.db` and the cheapest Terra yet.* Facts from OpenAI's own model
+  page, not a news story: **$1 in / $5 out per 1M**, cached input **$0.05**, cache writes $1.25 (30-min
+  retention) / $2.50 (12-hour) — i.e. 1.25× input, so `retort.pricing`'s `gpt-6` cache-write rule carries
+  over (`"gpt-6.1-terra"` starts with `gpt-6`). **1,050,000-token context**, 922K max input, 128K max
+  output, knowledge cutoff 2026-06-01. Reasoning effort **none / low / medium (default) / high / xhigh /
+  max** (unlike 6.1 Sol, `none` IS supported). Long-context tier: prompts >272K input bill 2× input/cache
+  and 1.5× output, which `pricing.py` does not model. Reachable as `codex exec -m gpt-6.1-terra` on
+  **codex-cli ≥ 0.159.0** (per third-party guides citing the Codex models page; Plus/Pro/Business/
+  Enterprise/Edu) — prove it resolves on a smoke cell, given the 0.156.1 `gpt-6.1-sol` rejection recorded
+  in the 2026-10-17 plan. **⚠ `gpt-6.1-terra` is NOT in `src/retort/pricing.py`** (checked 2026-11-06;
+  `normalize_model` does not fall back to `gpt-5.6-terra`, so it returns `None`) — a run today reports
+  **$0** and corrupts the cost columns. Add `TokenPrice(1.00, 0.05, 5.00)` before any cell. **Framing:**
+  half 6.1 Sol's price, 10× Luna 6's. Terra 5.6 saturates routine and brazil, so a grid measures **cost
+  and clock** — the natural cell is 6.1 Terra vs 6.1 Sol and vs Sonnet 5.5 / Haiku 5.5 at matched low
+  effort; OpenAI pitches it at form-filling / computer-use agents rather than coding, so check coding
+  holds. Sources: [OpenAI model page](https://developers.openai.com/api/docs/models/gpt-6.1-terra),
+  [YourStory](https://yourstory.com/ai-story/gpt-6-1-terra-lower-api-pricing-developers),
+  [Codex access guide](https://horadecodar.com.br/gpt-6-1-terra-onde-acessar/).
 
 New open-weight coding models found by the daily scan that plausibly fit 64GB at 4-bit; promote to a
 numbered experiment when prioritised.
@@ -1247,6 +1647,767 @@ survives the toggle, restart the Claude desktop app, which clears the in-memory 
   — 36B-A4B weights: https://huggingface.co/IFM/K2-Horizon-MoVA-36B-A4B
   — GGUF (BF16 only, needs the IFM llama.cpp fork): https://huggingface.co/IFM/K2-Horizon-32B-GGUF ·
   https://huggingface.co/IFM/K2-Horizon-MoVA-36B-A4B-GGUF
+
+- 2026-09-23 — **MiMo-V2.6-Distill-Qwen-9B (Xiaomi)** — *a genuinely last-cycle drop (weights
+  **2026-09-21**), the first **Xiaomi-lineage** candidate, and the best-evidenced small entry this
+  list has: it beats every other sub-10B candidate here on agentic coding while leaving ~58 GB free.*
+  **MIT licence**, **9B dense**, **SFT-distilled from `Qwen3.5-9B`** on 77.4B tokens of MiMo-V2.6
+  output — code 29.9%, general agent 28.5%, visual 27.4%, cyber 14.2%. **~5–6 GB at 4-bit.** Reported
+  **SWE-bench Verified 61.1 (avg@3), SWE-bench Pro 44.6, Terminal-Bench 2.1 37.1, AutomationBench
+  v1.0.6 30.3** — against its own Qwen3.5-9B base at 5.0 AutomationBench, i.e. the distillation is
+  doing nearly all the work. For scale on this list: 61.1 SWE-bench Verified is level with the
+  already-listed **Granite 4.2 30B (57.0)** at a third the weights, and close behind
+  **Ornith-1.5-9B (71.8)**, the current small-entry leader.
+  **Serving is a straight load on both retort backends with no gate-probe and no convert** — the arch
+  is plain Qwen3.5 dense, `ggml-org/MiMo-V2.6-Distill-Qwen-9B-GGUF` ships (i.e. a first-class
+  llama.cpp build, not a community guess) alongside bartowski-class mirrors, and a
+  `MiMo-V2.6-Distill-Qwen-9B-MLX` community build exists. Tool-use and agentic tags are on the card;
+  thinking is controlled by `enable_thinking` with a dedicated **`mimo` reasoning parser**, and the
+  chat template is **MiMo v2.6's own, not Qwen's** — *that* is the thing to smoke-test, because our
+  Hermes loop drives on OpenAI-format `tool_calls` and a non-Qwen template is exactly where the
+  `<tool_call>` shape drifts. Record the thinking mode as for KAT-Coder / Qwen3.8-27B.
+  **Two reasons to want it, and they are the same two the Nanbeige entry has — but better founded.**
+  (1) As a **draft model** for the §3 speculative-decoding lever: unlike LFM2.5 (Liquid vocab) and
+  Mellum2 (trained from scratch), this is a **Qwen3.5-9B** derivative, so its tokenizer is Qwen-family
+  and a pairing with the 35B/80B targets is *plausible* rather than hopeless — verify vocab identity
+  before assuming it, exactly as for Ornith-1.5-9B. (2) As a subject, it is the far end of the size
+  axis with real agentic-coding numbers behind it rather than inferred capability.
+  **Two caveats, stated plainly.** (a) Xiaomi positions this as "a supervised fine-tuned checkpoint
+  intended as a starting point for agentic RL research" — **not** as a shipped small coder, so treat
+  the benchmark table as a research artifact. (b) Its 1.02T-A42B **Pro** and 309B-A15B **Flash**
+  siblings are the headline models (Pro is first of 114 open-weight models on the Artificial Analysis
+  index) and both are hopelessly oversized here — ~510 GB and ~155 GB at 4-bit — so the 9B is the only
+  variant in scope. Judge priority **alongside Ornith-1.5-9B**, below every 27B–35B coder-specialised
+  entry; the two 9Bs should be run together or neither, since they are the same question asked of two
+  lineages.
+  Source: https://www.eweek.com/news/xiaomi-mimo-v26-open-source-rl-reproduction/
+  — via: https://thenextweb.com/news/xiaomi-mimo-v2-6-open-weight-model-anthropic-distillation
+  — weights: https://huggingface.co/XiaomiMiMo/MiMo-V2.6-Distill-Qwen-9B
+  — GGUF: https://huggingface.co/ggml-org/MiMo-V2.6-Distill-Qwen-9B-GGUF
+  — MLX: https://huggingface.co/prithivMLmods/MiMo-V2.6-Distill-Qwen-9B-MLX
+
+- 2026-09-28 — **Ternary Bonsai 2 27B (PrismML)** — *published **2026-09-17**; the successor to the
+  2026-08-03 Bonsai 27B entry, and now a ternary compression of the already-listed **Qwen3.8-27B**
+  rather than of Qwen3.6-27B.* Apache 2.0, **27.36B params (24.35B backbone, same arch as the base —
+  ~75% linear-attention / 25% full-attention layers)**, 262K context, thinking mode and **tool
+  calling retained**. **5.93 GB (`PTQ1_0`, ~1.7 bits/weight) or 7.25 GB (`PQ2_0`)** — leaves ~58 GB
+  free. PrismML claims 98.2% of Qwen3.8-27B's 20-benchmark aggregate (83.9 vs 85.4), LiveCodeBench v6
+  90.07 — **but the agentic numbers are where the loss lands: SWE-bench Verified 60.8 (~75% of full
+  precision) and Terminal-Bench 2.1 retention also ~75%.** That makes it the cleanest quant-level
+  probe this list has: paired with a stock 4-bit Qwen3.8-27B it measures whether ~1.7-bit weights
+  survive a *multi-turn agent loop* — exactly the §3 finding that quantization error surfaces as
+  tool-loop stalls that single-turn benchmarks cannot see. **Measure the stall rate first.**
+  **Serving is the blocker: stock llama.cpp rejects `PTQ1_0`/`PQ2_0`** — a run needs PrismML's
+  llama.cpp fork (or their MLX build, which ships; oMLX compatibility with the ternary format is
+  unverified). Vendor decode figure on an **M5 Pro: 27.7 tok/s** with their kernels. Gate-probe the
+  fork + a real `<tool_call>` before any grid, and inherit the Qwen3.8-27B temp-1.0 / thinking-mode
+  recording caveats. Run only after the Qwen3.8-27B 4-bit baseline exists, or it has no control.
+  Source: https://prismml.com/news/bonsai-2-27b
+  — via: https://www.marktechpost.com/2026/09/18/prismml-releases-ternary-bonsai-2-27b-a-5-9-gb-apache-2-0-model-retaining-98-2-of-qwen3-8-27b-performance/
+  — docs: https://docs.prismml.com/bonsai-2-27b
+
+- 2026-09-30 — **ThinkingCap-Qwen3.8-27B (BottleCap AI)** — *published **2026-09-24**; a fine-tune of
+  the already-listed **Qwen3.8-27B** with one narrow goal — shorter reasoning traces — which is
+  exactly the cost the JetBrains Junie entry above flagged (3.8 "needs reasoning enabled to work
+  reliably, and with it on, tasks run roughly four times slower").* 28B bf16, same arch, multimodal.
+  Vendor-reported across 12 benchmarks: **37.2% fewer thinking tokens for a 0.86 pp accuracy cost** —
+  but the saving is smallest where retort works: **Terminal-Bench 2.1 −0.56 pp for only a 10.7% cut**,
+  τ²-bench −1.01 pp for 30.9%, LiveCodeBench v6 +0.07 pp for 20.3%. **First-party
+  `bottlecapai/ThinkingCap-Qwen3.8-27B-MLX-4bit-DWQ` at 21 GB** (mixed 4/8-bit — DWQ is the scheme
+  exp-68/69 found eliminates stalls on the 30B) plus first-party GGUF (16–55 GB) → fits 64GB with
+  enormous headroom, no convert. Tool calls use the Qwen3 reasoning parser + `qwen3_xml`, our parser
+  family. **Caveats:** (1) **licence is PolyForm Small Business 1.0.0 + a personal-use grant, and the
+  weights are gated** — not Apache like its base; read it before use. (2) Recommended sampling is
+  **temperature 1.0 / top_p 0.95 / top_k 20** with `xhigh` effort — the temp-1.0 trap; set, verify and
+  record both. (3) Inherits Qwen3.8-27B's llama.cpp Gated-DeltaNet build requirement and the
+  smoke-test-a-real-`<tool_call>` rule. **Why it earns a slot:** a matched-base probe where the only
+  variable is thinking length, so tokens and wall-clock — first-class retort responses — are the
+  response, not pass-proportion. Run only after the stock Qwen3.8-27B 4-bit baseline exists, or it has
+  no control. (A `ThinkingCap-Qwen3.6-27B` sibling also ships.)
+  Source: https://bottlecapai.com/post/thinkingcap-qwen3-8-27b/
+  — via: https://www.marktechpost.com/2026/09/24/bottlecap-ai-releases-thinkingcap-qwen3-8-27b-37-2-fewer-thinking-tokens-at-a-0-86pp-accuracy-cost/
+  — weights: https://huggingface.co/bottlecapai/ThinkingCap-Qwen3.8-27B
+  — MLX 4-bit DWQ: https://huggingface.co/bottlecapai/ThinkingCap-Qwen3.8-27B-MLX-4bit-DWQ
+  — GGUF: https://huggingface.co/bottlecapai/ThinkingCap-Qwen3.8-27B-GGUF
+
+- 2026-10-01 — **Holo4-35B-A3B (H Company)** — *published **2026-09-28/29**; a borderline admit in the
+  Agents-A1/Apodex class, but unlike both it is a **true matched-base probe on the exact
+  `Qwen3.6-35B-A3B` in our hermes-lcm+35B stack**.* **Apache 2.0** (the sibling **Holo4-27B**, on a
+  Qwen3.8-27B base, is **CC BY-NC 4.0** — non-commercial; the 35B is the one to use), 256K context,
+  **~20–22 GB at 4-bit → fits 64GB with enormous headroom**. Post-trained as a *generalist
+  computer-use* agent — GUI, written code, MCP and direct API calls — so it is tool-calling native,
+  but **it reports no SWE-bench, Terminal-Bench or LiveCodeBench at all** (OSWorld 2.0, AndroidWorld,
+  AutomationBench only). Weights ship in BF16 / FP8 / NVFP4 / **4-bit GGUF**, with MLX quants mentioned
+  in its deployment notes (unconfirmed which repo) — the arch is our incumbent's, so oMLX/llamacpp
+  should be a straight load with no arch gate-probe. **Why it earns a slot:** it asks the Agents-A1
+  control question — what does heavy *non-coding* agentic post-training do to coding? — on a
+  **matched** base rather than a sibling generation, so a regression or gain against our existing 35B
+  numbers is attributable to post-training alone. **Caveats:** tool-call format/parser is not
+  documented (it ships its own `hai-agents` harness) — smoke-test a real `<tool_call>` through Hermes
+  before any cell; sampling and thinking mode undocumented, so set, verify and record them. Judge
+  priority below every coder-specialised entry, alongside Agents-A1 and Apodex.
+  Source: https://huggingface.co/blog/Hcompany/holo4
+  — via: https://www.marktechpost.com/2026/09/29/h-company-releases-holo4-open-weight-computer-use-models-that-click-code-and-call-tools-across-desktop-web-android-and-apis/
+  — weights: https://huggingface.co/Hcompany/Holo4-35B-A3B
+
+- 2026-10-05 — **Qwen3.8-Flash-Next-GSQ-RCO-Coder (ISTA-DASLab) — NOT a new model; a coder-targeted
+  expert-pruned + 3.5-bpw quant of the already-listed Qwen3.8-Flash-Next, and it changes that entry's
+  memory verdict.** Half the routed experts (256 of 512 per layer) are **removed** rather than
+  quantized, the rest stored at 3.5 bpw: **29.6 GB resident shard + a 28.8 GB n-gram lookup shard that
+  can be disk-served** (58.4 GB on disk vs 354 GB BF16). The 2026-08-28 entry's blocker was AtomicChat's
+  ~45.8 GB resident build sitting over exp-62's 54 GB ceiling; **~30 GB resident leaves real room for
+  KV cache on this box.** Vendor-reported retention vs the full model: **LiveCodeBench v6 86.28 vs
+  87.43 (98.7%), SWE-bench Verified 75.60 vs 82.80 (91.3%)** — i.e. above Qwen3.8-27B-class coding
+  numbers at roughly twice its resident footprint. Card says **stock llama.cpp** (pin a build after
+  PR #27742). **Caveats:** (1) **tool-calling is not documented at all** — expert pruning is exactly
+  where a tool-call format can silently break; smoke-test a real `<tool_call>` through Hermes first.
+  (2) The card says **Apache 2.0, inherited** — but the Flash-Next entry above records the base as
+  `qwen-community-1.0`; read the base licence before use. (3) Pruning + 3.5 bpw is a quant-scheme
+  change; per §3, **measure the stall rate first**. Still ranks below Qwen3.8-27B (run that first), but
+  this is now the realistic way to run a Flash-Next cell here.
+  Source: https://huggingface.co/ISTA-DASLab/Qwen3.8-Flash-Next-GSQ-RCO-Coder-GGUF
+
+- 2026-10-05 — **Xing4.0-29B-A4B (China Telecom AI / XingChen-AGI)** — *surfaced via Hugging Face
+  trending (GGUF updated ~2026-09-28); the training report is arXiv 2512.24157 (Dec 2025), so treat it
+  as a gap entry rather than a last-cycle drop until the weights' publish date is confirmed.* **Apache
+  2.0, 29B total / 4B active MoE** (64 routed experts, 4 active; **MLA + mHC + MTP** architecture —
+  not a Qwen derivative, first China-Telecom-lineage candidate), **256K context, extensible to 512K**.
+  Explicitly targets agent frameworks **including Hermes**, plus OpenCode / Claude Code. Vendor-reported
+  **SWE-bench Verified 75.0, Terminal-Bench 2.1 57.5**, Claw-Eval 76.55. **Q4_K_M 19 GB → fits 64GB with
+  enormous headroom**; community GGUF ships (IQ2_M 9.9 GB → F16 62.5 GB) with llama.cpp instructions,
+  **no MLX build**. **Caveats:** (1) MLA + mHC is an unusual arch — confirm **mainline** llama.cpp
+  loads it (not a fork) before scheduling, a Laguna-class gate; (2) tool-call parser not documented —
+  smoke-test a real `<tool_call>`; (3) recommended sampling **temp 0.8 / top_p 0.95 /
+  repetition_penalty 1.05** for coding — repetition_penalty derailed our tool loop before (CLAUDE.md),
+  so set, verify and record it, and record the `enable_thinking` mode. Its built-in **MTP head** also
+  makes it a no-draft-model probe for §3's speculative-decoding lever.
+  Source: https://huggingface.co/XingChen-AGI/Xing4.0-29B-A4B
+  — GGUF: https://huggingface.co/Venastine-Research/Xing4.0-29B-A4B-GGUF
+
+- 2026-10-10 — **Mellum2.1-12B-A2.5B-Thinking (JetBrains)** — *published **2026-10-08**; the successor
+  to the already-listed **Mellum2** (2026-08-14 borderline entry), same architecture, with the gain
+  coming almost entirely from RL in real software environments.* **Apache 2.0**, **12B total / 2.5B
+  active MoE** (64 experts, 8 active), **131,072 context**. **GGUF builds from ~7.0 GB** (llama.cpp /
+  Ollama / LM Studio) → leaves essentially the whole 64GB free; no MLX build confirmed. Vendor-reported
+  **SWE-bench Verified 47.0 vs 2.0 for Mellum2 Thinking** under the same Pi harness, LiveCodeBench v6
+  82.0, but **Terminal-Bench 2.1 17.4** — below Qwen3.5-9B's 21.7. Serving guidance is vLLM with the
+  `qwen3` reasoning parser and **optional Hermes tool calling** (our parser family); "GGUF/MTP heads
+  coming soon" per the card. **Why it moves from borderline toward admissible:** Mellum2 was marked
+  down for having no agentic-coding numbers worth the name; 2.1 is a matched-architecture probe where
+  **RL-on-repos is the only variable**, and 47.0 SWE-bench Verified puts it near MiMo-V2.6-Distill-9B
+  (61.1) / Ornith-1.5-9B (71.8) in the small-model slot. **Caveats:** (1) verify mainline llama.cpp
+  loads the GGUF and that a real `<tool_call>` survives through Hermes; (2) record the thinking mode
+  and sampling (set/verify per CLAUDE.md); (3) as a §3 **draft model** it still needs a vocab-identity
+  check against the Qwen targets — trained from scratch, so likely its own vocab. Judge priority:
+  alongside the two 9Bs, below every 27B–35B coder.
+  Source: https://www.marktechpost.com/2026/10/08/jetbrains-releases-mellum2-1-a-12b-moe-open-model-for-coding-agents/
+  — tracker: https://www.llmreference.com/model/mellum2-1-12b-thinking
+
+- 2026-10-15 — **LFM2.5-24B-A2B (Liquid AI)** — *published **2026-10-13**; a borderline admit in the
+  LFM2.5-2.6B / Agents-A1 class: agentic and tool-calling native, explicitly benchmarked against our
+  incumbent Qwen3.6-35B-A3B, but not coding-specialised.* **24.0B total / 2.45B active MoE** (64
+  experts, top-4; 40 layers = 30 double-gated short-conv + 10 GQA — Liquid's hybrid-conv arch),
+  **131,072 context**, 128K vocab, reasoning-only (always emits a chain of thought), 36T training
+  tokens. **~13–14 GB at 4-bit → fits 64GB with enormous headroom.** **Serving is first-party on both
+  backends** — Liquid ships GGUF and **MLX-4bit** checkpoints with day-one llama.cpp/MLX support
+  (vendor: 184 tok/s on M5 Max at Q4_K_M), so no arch gate-probe beyond confirming oMLX loads the
+  LFM2 MoE. **Evidence vs our incumbent (vendor-reported):** matches Qwen3.6-35B-A3B on BFCL v4 (65.01
+  vs 65.00), ToolSandbox 80.71, leads or ties on 5 of 8 tool/agentic benchmarks — but **Qwen3.6-35B
+  leads on SWE-bench Verified (OpenCode harness)**, the one coding number reported. **Caveats:** (1)
+  tool calls are **Pythonic syntax between special tokens**, not `<tool_call>` JSON/XML — the likeliest
+  silent false zero through Hermes; smoke-test a real call first. (2) Recommended sampling is temp 0.1
+  / top_k 50 / **repetition_penalty 1.05** — repetition_penalty derailed our tool loop before
+  (CLAUDE.md); set, verify and record. (3) Licence is presumably Liquid's own `lfm1.0` (as for
+  LFM2.5-2.6B) — confirm on the card. **Why list it:** the first LFM model large enough to be a real
+  subject, with a ~1/14 active-param ratio and a direct head-to-head against the 35B already in
+  `master.db`; judge priority below every coder-specialised entry. Not a draft-model candidate
+  (Liquid vocab, see LFM2.5-2.6B).
+  Source: https://www.liquid.ai/blog/lfm2-5-24b-a2b
+  — via: https://www.unite.ai/liquid-ai-releases-open-weight-lfm2-5-24b-a2b-for-on-device-agents/
+  — weights: https://huggingface.co/LiquidAI/LFM2.5-24B-A2B
+
+- 2026-10-16 — **NVIDIA Nemotron 3.5 Bolt / `NVIDIA-Nemotron-3.5-Bolt-74B-A9B-24GB`** — *published
+  **2026-10-15**, same-day via The New Stack; the first entry on this list that is **natively 2-bit**
+  rather than a community requant, and the largest-parameter model that plausibly fits here.*
+  **OpenMDW-1.1**, **74B total / 9B active Mamba-2–Transformer hybrid "LatentMoE"** (plus a C-RADIO v4-H
+  vision encoder — dead weight for retort's text tasks), compressed via NVIDIA's Star Elastic from
+  Nemotron 3.5 Super VL 120B-A12B, **256K context**. **~24 GB packed** — routed/shared experts at
+  IQ2-XXS (~2.06 bpw) with quantization-aware training, Mamba layers NVFP4, embeddings Q8_0 → fits 64GB
+  with ~40 GB to spare. Tool calling native with the **`qwen3_coder` parser** (our parser family);
+  `enable_thinking` toggle plus a `medium_effort` mode, `ultra_v3` reasoning parser. Vendor-reported
+  **Terminal-Bench 2.1 50.98**, PinchBench 87.82, MCP-Atlas 52.20 — **no SWE-bench reported** (card
+  says SWE-style RL was used). For scale: the already-listed Nemotron 3.5 Lightning 30B-A3B reports
+  Terminal-Bench 24.58, so Bolt roughly doubles it at ~the same resident footprint.
+  **Serving is the gate, and it is real.** The card documents **vLLM (nightly + `b12x`) and SGLang on
+  NVIDIA Ampere/Hopper/Blackwell only**; a GGUF build is listed but **llama.cpp, MLX and Apple Silicon
+  are not mentioned**, and the **NVFP4 Mamba layers** are a CUDA format — confirm mainline llama.cpp
+  loads the mixed IQ2_XXS/NVFP4/Q8_0 GGUF on Metal before anything else; no `mlx-community` build exists.
+  *Side note on the hybrid-arch gate:* unsloth now ships a llama.cpp **UD-Q4_K_XL GGUF of Nemotron 3.5
+  Lightning 30B-A3B (~20 GB) with Metal instructions**, which suggests the `nemotron-h` loading blocker
+  recorded in the 2026-08-11 Lightning entry has been fixed upstream — one probe of that GGUF may unblock
+  Lightning, Nemotron-Cascade-2 and this entry's arch together. **Caveats per CLAUDE.md:** (1) sampling
+  is **temperature 1.0 / top_p 0.95** — the temp-1.0 trap; set, verify, record; (2) record thinking mode;
+  (3) a 2-bit model is exactly where §3 found quantization error surfaces as **tool-loop stalls** — measure
+  the stall rate first, and smoke-test a real `<tool_call>` through Hermes. **Why it earns a slot:** a
+  74B-class agent model at a 9B-active / 24 GB footprint is a new point on the size-vs-memory frontier
+  (cf. the 80B incumbent at ~42 GB), and its QAT 2-bit is the vendor-native answer to the quant-level
+  question Bonsai/OrcaSAQ ask with post-hoc requants. A 4 GB sibling, **Bolt E4B**, is due 2026-10-23.
+  Source: https://research.nvidia.com/labs/nemotron/Nemotron-3.5-Bolt-24GB/
+  — via: https://thenewstack.io/nvidia-nemotron-bolt-laptop/ (The New Stack, 2026-10-15)
+  — announcement: https://blogs.nvidia.com/blog/nemotron-3-5-super-vl/
+  — weights: https://huggingface.co/nvidia/NVIDIA-Nemotron-3.5-Bolt-74B-A9B-24GB
+  — Lightning GGUF (arch-gate probe): https://huggingface.co/unsloth/NVIDIA-Nemotron-3.5-Lightning-30B-A3B-GGUF
+
+- 2026-11-06 — **Flint (Recursive) — `RecursiveSI/flint`** — *published **~2026-10-19/21**; coder-specialised,
+  and the first candidate built by an "autoresearch" system (Recursive's Eureka Machine).* **Apache 2.0**,
+  **39.8B total / ~2.5B active MoE** (49 layers, 256 routed experts, 6 active + 1 shared), **262,144
+  context** — same window as our 35B/80B runs. Pitched at investigating codebases, fixing bugs,
+  implementing features and writing tests. Vendor-reported **SWE-bench Verified 74.2, Terminal-Bench 2.1
+  54.9** (SWE-bench Pro v2 89.7 — a different benchmark version, not comparable to the Pro numbers above).
+  BF16 ~80 GB → **~22–26 GB at 4-bit, fits 64GB with plenty of headroom**. OpenAI-compatible tool calls;
+  reasoning returned in `reasoning_content`. **Serving is the gate:** upstream documents SGLang only;
+  community MLX 4-bit builds exist (`mlx-community/flint-OptiQ-4bit` 25.6 GB — but **stock mlx-lm has no
+  `flint` class** and needs the `mlx-optiq` package; `nativ-community/flint-4bit` via mlx-vlm ≥ 0.7.10) and
+  only an IQ3_M community GGUF — so confirm oMLX loads it before scheduling, and treat a VLM-converted quant
+  with the Muse Glimmer suspicion (smoke-test a real `<tool_call>` through Hermes). **Caveats per CLAUDE.md:**
+  sampling is **temperature 1.0 / top_p 0.95 / top_k 20** — the temp-1.0 trap; Recursive warns of "inappropriate
+  tool calls" and community quanters report it is quant-sensitive, so **measure the stall rate first**.
+  Free on OpenRouter (`recursive/flint-v1.0:free`), and OpenHands is a launch partner. Judge priority:
+  alongside Xing4.0 among the new-lineage coders, below the zero-friction Ornith-1.5 / Qwen3.8-27B.
+  Source: https://huggingface.co/RecursiveSI/flint
+  — via: https://www.nocode.mba/ai-release-tracker/releases/recursive-flint
+  — OpenHands: https://www.openhands.dev/blog/recursive-flint-on-openhands
+  — MLX 4-bit: https://huggingface.co/mlx-community/flint-OptiQ-4bit
+
+- 2026-11-06 — **Clover-35B-A3B-Preview (DiffuSpace) — BLOCKED on serving, re-check** — *published
+  **~2026-10-29/30**; the first **diffusion** LLM on this list, and a matched-base probe on our incumbent.*
+  **Apache 2.0**, **35B total / ~3B active MoE built on the `Qwen3.6-35B-A3B` backbone** (40 layers, full
+  attention + Gated DeltaNet) with **block diffusion** decoding instead of autoregression, thinking mode,
+  **128K context** (half our 35B's 262K). Vendor claims it beats autoregressive Qwen3.6-35B-A3B on agentic
+  coding and tool use; independent hands-on testing (MindStudio) found gaps in coding. ~69 GB BF16 → would be
+  ~20 GB at 4-bit, but **no low-bit quant exists, and neither oMLX nor mainline llama.cpp serves a diffusion
+  decoder** — not runnable here today. **Why list it:** same base, same size as the 35B in `master.db`, with
+  **the decoding paradigm** as the variable — a direct test of whether parallel diffusion decoding helps a
+  generation-bound agent loop (exp-24). Re-check when an MLX/llama.cpp path or 4-bit build appears.
+  Sources: https://huggingface.co/Diffuspace/Clover-35B-A3B-Preview
+  — https://af.net/realtime/diffuspace-releases-clover-35b-a3b-open-source-diffusion-language-model-built-on-qwen-backbone/
+  — https://www.mindstudio.ai/blog/tag/diffusion-language-model
+
+- 2026-11-09 — **Ripple-65B Preview (Ricursive Intelligence) — `ricursiveAI/Ripple-65B-Preview` — a
+  BORDERLINE admit on size** — *published **2026-11-04**; first Ricursive-lineage candidate and the
+  largest *dense* model this list has admitted.* **Apache 2.0**, **65B dense Transformer** (80 layers,
+  d_model 5120; Gemma-3N-like design with SWA + global NoPE layers and gated attention), pretrained from
+  scratch on 12T tokens, **up to 1M context** (SFT/RL at 128K). Vendor-reported **Terminal-Bench 2.1 80.5
+  (OpenCode harness; lower under Terminus 2), SWE-bench Verified 76.5, SWE-bench Pro v1.0 61.42, MCP
+  Atlas 71.67, DeepSWE 1.1 44.3** — the highest Terminal-Bench number on this list, though DeepSWE is far
+  below Opus 5.5's 74.2. **Size is the question:** BF16 is ~130 GB, so a 4-bit build is **~36–38 GB
+  resident** — under the ~48 GB bar, but it is *dense*, so every token reads all 65B weights: expect
+  single-digit tok/s generation on this M5 Pro (HN commenters say the same of unified-memory machines),
+  and exp-24 showed our runs are generation-bound — budget the timeout accordingly, and check KV headroom
+  against exp-62's 54 GB ceiling before raising context. **Serving is unverified:** upstream documents
+  NVIDIA only (BF16, an experimental **NVFP4** 57 GB checkpoint — CUDA format, not usable here); HF lists
+  43 community quants including a Q4 GGUF but no confirmed `mlx-community` build, and the novel arch must
+  be gate-probed on mainline llama.cpp / oMLX. **Tool-call format and parser are not documented** — smoke-test
+  a real `<tool_call>` through Hermes; sampling is undocumented, so set, verify and record it. A **DFlash2
+  speculative-decoding draft model** ships alongside — a matched draft for §3's speed lever, which is
+  exactly what a slow dense model needs. **Why list it:** a from-scratch, non-Qwen dense coder with
+  frontier-class Terminal-Bench claims, and the far dense end of the §3 MoE-vs-dense question. Judge
+  priority below the zero-friction MoEs (Ornith-1.5, Qwen3.8-27B) because of its speed and serving risk.
+  *(Also this cycle: no new Track B model or version — `gpt-6.2-astra` and Fable/Mythos 5.5 remain leaks/rumours
+  with no announcement, id or price; The New Stack AI category still returns HTTP 403.)*
+  Source: https://huggingface.co/ricursiveAI/Ripple-65B-Preview
+  — blog: https://www.ricursive.com/ripple
+  — via: https://thursdai.news/releases/2026-11 ·
+  https://www.developersdigest.tech/blog/ripple-65b-open-weight-agentic-coding-dense-local-2026
+
+- 2026-11-10 — **Claude Fable 5.2 (Anthropic) — `claude-fable-5-2`** — *released **2026-11-09**; the point
+  release after the Fable 5.1 that exp-65/exp-70 measure, and CHEAPER than it.* Facts from Anthropic's own
+  model page, not a news story: **$8 in / $40 out per 1M** (down 20% from 5.1's $10/$50), **cache read $0.20**
+  (2.5% of input), cache writes $10 (5m) / $16 (1h); batch 50% off. **1M context**, 128K max output,
+  knowledge cutoff Jun 2026. **Adaptive thinking, always on; effort low / medium / high / xhigh / max —
+  API default `high`, but the announcement says Claude Code defaults to `medium`** — a default that
+  differs by surface, so set it explicitly and record it per CLAUDE.md (exp-65 settled `low` for 5.1).
+  Forced tool use returns 400; non-default `temperature`/`top_p`/`top_k` return 400. **Fast mode**
+  (up to 2.5× faster generation) at **$16 / $80** — a cloud §3 speed lever; available in Claude Code.
+  Reachable as `claude --model claude-fable-5-2` (Bedrock `anthropic.claude-fable-5-2`); check the
+  installed CLI (2.1.319) knows the id and prices it at list on a smoke cell — the CLI reports its own
+  `total_cost_usd`, so `src/retort/pricing.py` (OpenAI-only) needs no entry, but the Sonnet/Haiku 5.5
+  `costBasis: unknown` trap means verify the cost matches list. Vendor-reported: FrontierSWE v2 **69.9**
+  (5.1: 56.3, Opus 5.5: 62.3, Astra: 65.5), FrontierCode 2.0 49.1 at xhigh. **Framing:** exp-70 (Fable 5.1
+  13×2 grid, ~$65–110) is still unrun — **consider running it on 5.2 instead**, since 5.2 supersedes 5.1
+  at a lower price; routine and brazil are saturated for frontier models, so it measures cost and clock,
+  and 5.1 → 5.2 on matched cells answers the §2 "is the point release more expensive" question again.
+  Sources: [Anthropic model page](https://platform.claude.com/docs/en/models/fable-5-2/overview),
+  [Anthropic announcement](https://www.anthropic.com/claude-fable-and-mythos-5-2),
+  [CNBC](https://www.cnbc.com/2026/11/09/anthropic-claude-fable-5-2-mythos-5-2.html).
+  *(**Claude Mythos 5.2**, same day, same price/specs — restricted to Anthropic's verification programs; not a
+  candidate.)*
+- 2026-11-10 — **Muse Ember (Meta) — `muse-ember-1.0` — BLOCKED on reachability, same as Muse Wonder.**
+  *Released **2026-11-09**; Meta's smallest API model, pitched at high-volume agent work (tool calls, coding
+  subtasks, "run tests and make targeted code fixes") under a Muse Wonder planner.* From Meta's own docs:
+  **1,048,576 context, 524,288 max output**, reasoning effort **minimal … max, default `max`** (record it —
+  a max default is a cost trap), long-context rate above 200K input; API-hosted, **no open weights**.
+  Price per secondary coverage **$0.10 in / $0.50 out per 1M** — exactly Haiku 5.5 / GPT-6 Luna list price,
+  and Meta claims it ties Haiku 5.5 on the AA index (36) and ~3× it on AutomationBench (37.8 vs 13.9).
+  **Not runnable today:** only the Meta Model API and Meta's Muse Code CLI — not `claude` or `codex` — and
+  `src/retort/pricing.py` has no Meta entry. Would join the cheap-tier Haiku 5.5 vs Luna 6 comparison if a
+  Muse Code runner is ever built (the Muse Wonder entry needs the same runner).
+  Sources: [Meta docs](https://dev.meta.ai/docs/muse-ember),
+  [Meta blog](https://research.meta.ai/blog/muse-ember),
+  [MarkTechPost](https://www.marktechpost.com/2026/11/09/meta-muse-ember-small-agent-model/).
+- 2026-11-11 — **Gemini 4 Carbon (Google DeepMind) — `gemini-4-carbon` — now on Google's public API pages;
+  REVERSES the 2026-11-06 exclusion ("Fairwind-only, no public API id").** Trackers date the API listing
+  **2026-11-10**. Facts from Google's own docs, not a news story: the models page lists **`gemini-4-carbon`**
+  beside `gemini-4-argon` as Google's "most capable reasoning model" (complex software engineering, knowledge
+  work, cyber defense), **1M context**, max output 65K / 1M (the page lists both), no Stable/Preview badge.
+  Pricing page, standard tier per 1M: **$2 in / $10 out (thinking billed as output), cached input $0.10 through
+  2026-11-30; $4 / $20 / $0.20 from 2026-12-01**, which is Argon's price. Implicit caching only; **not on the Free
+  tier**; Batch/Flex/Priority tiers listed. Effort/thinking levels are **not documented**: find and record them on
+  a smoke cell. **Same reachability gate as Argon:** retort drives `claude` and `codex`, no Gemini runner is
+  installed, and **`src/retort/pricing.py` has no Gemini entry** (a run would report $0). Any entry also needs the
+  intro/standard date split. **Framing:** the frontier tier above Argon at the same intro price, so it is the
+  Gemini cell to run if a Gemini runner is ever built. Routine and brazil are saturated for frontier models, so it
+  measures cost and clock and argues for the harder-than-brazil task (exp-73). Running before 11-30 gets the intro
+  rate. *(Also this cycle: `gpt-6.2-astra` is still unannounced, seen only in Codex usage screenshots and absent
+  from OpenAI's model catalog. No new 64GB-fittable open-weight coder. The New Stack AI category still returns
+  HTTP 403.)*
+  Sources: [Gemini models page](https://aistudio.google.com/docs/models),
+  [Gemini pricing](https://aistudio.google.com/docs/pricing),
+  [LLM Gateway timeline](https://llmgateway.io/timeline/2026),
+  [TestingCatalog (6.2 Astra sighting)](https://testingcatalog.com/gpt-6-2-astra-appears-codex-usage).
+- 2026-11-13 — **Gemini 4 Hydrogen (Google DeepMind) — `gemini-4-hydrogen` — BLOCKED on reachability, same gate
+  as Argon/Carbon.** *Released **2026-11-12**: Google's fast, cheap Gemini 4 tier, pitched at "everyday coding
+  and agentic workflows".* Facts from Google's own launch post and pricing page, not a news story: standard
+  tier per 1M **$1.50 in / $7.50 out (thinking billed as output), cached input $0.075** (implicit caching
+  only), **flat across the whole 1M context** (no long-context tier) and **no intro/standard date split**,
+  unlike Argon/Carbon. Batch/Flex $0.75 / $3.75, Priority $2.70 / $13.50. **First Gemini 4 model with a free
+  API tier** (free-tier prompts may be used for training; do not run retort on it). **1M context, decode up
+  to 1M tokens** (secondary write-ups say synchronous output caps at 64K; check). Thinking levels
+  **low / medium / high (default) / xhigh**: the default is `high`, so set it and record it per CLAUDE.md.
+  Vendor-reported **Terminal-Bench 4.1 57%** (Gemini 3.8 Flash 18.2%), AA Intelligence Index 51 at high /
+  54 at xhigh (Argon 50); no SWE-bench or DeepSWE reported. Available in the Gemini API, AI Studio,
+  Antigravity (Pro/Ultra) and Android Studio; **Gemini CLI is not mentioned**. **Not runnable today:**
+  retort drives `claude` and `codex`, no Gemini runner is installed, and **`src/retort/pricing.py` has no
+  Gemini entry**, so a run would report $0. **Framing:** priced between Luna 6 / Haiku 5.5 ($0.10/$0.50)
+  and 6.1 Terra ($1/$5) / Sol ($2/$10), and it outscores Argon on Google's own index at a lower price. If a
+  Gemini runner is built, **Hydrogen is the cheapest Gemini cell to start with**, and on routine work it
+  joins the cheap-tier comparison where pass-proportion is still a live response. *(Also this cycle:
+  **ERNIE 5.5 Flash Preview** (Baidu, 2026-11-11) is the 280B-A14B model already excluded 2026-11-10 as
+  ERNIE-5.5-Flash-Base, about 140 GB at 4-bit. **Qwen4-Max-Preview** (Alibaba, 2026-11-11) has no
+  confirmed open weights, and Max-tier Qwen is far oversized anyway. **Gemini Decision 1** (2026-11-11) is a
+  "System One" decision model. **Praxis-1** (Runway, 27B) is a world-action model, not a coder. No new
+  64GB-fittable open-weight coder. The New Stack AI category was not reachable this run, so it was covered
+  via trackers.)*
+  Sources: [Google launch post](https://blog.google/innovation-and-ai/models-and-research/gemini-models/introducing-gemini-4-hydrogen/),
+  [Gemini pricing](https://aistudio.google.com/docs/pricing),
+  [Artificial Analysis](https://artificialanalysis.ai/models/releases/gemini-4-hydrogen),
+  [nocode.mba tracker](https://www.nocode.mba/ai-release-tracker/2026/11).
+- 2026-11-18 — **GPT-6.2 Sol (OpenAI) — `gpt-6.2-sol`** — *released **2026-11-17** with 6.2 Astra, in Codex and the
+  API ("for day-to-day coding, start with GPT-6.2 Sol"); supersedes the `gpt-6.1-sol` entry above as the Sol to
+  measure.* Facts from OpenAI's own model page, not a news story: **$2 in / $10 out per 1M, cached input $0.10,
+  cache writes $2.50 (30-min) / $5 (12-hour)** — identical to 6.1 Sol; the write is 1.25× input, so the `gpt-6`
+  cache-write rule carries over. **1,050,000 context**, 922K max input, 128K max output, knowledge cutoff
+  2026-06-01. Long-context tier: >272K input bills 2× input/cache and 1.5× output (not modelled in `pricing.py`).
+  Reasoning effort: the API **rejects `none`**; OpenAI's guide says start at `medium` and use `low` in place of
+  `none`/`minimal` — the full ladder is not listed, so find it on a smoke cell and record it. Standard / Fast /
+  Batch / Ultrafast tiers exist; Ultrafast and Fast ids/prices were not on the pages checked, so pin Standard.
+  Reachable as `codex exec --model gpt-6.2-sol -c model_reasoning_effort=…`; the minimum codex-cli version is not
+  stated — the installed 0.167.2 predates the release, so prove the id resolves on a smoke cell (cf. the 0.156.1
+  `gpt-6.1-sol` rejection). **⚠ `gpt-6.2-sol` is NOT in `src/retort/pricing.py`** (checked 2026-11-18;
+  `normalize_model` does not fall back to `gpt-6.1-sol`, so it returns `None`) — a run today reports **$0** and
+  corrupts the cost columns. Add `TokenPrice(2.00, 0.10, 10.00)` before any cell. **Framing:** same price as
+  6.1 Sol, so a matched 6.1 → 6.2 Sol cell is the clean point-release cost/clock question (§2's "is the point
+  release more expensive", asked of OpenAI); routine and brazil are saturated for frontier models, so it measures
+  cost and clock. Run isolated (per-run `CODEX_HOME`) and always pass `-m` explicitly.
+  Sources: [OpenAI model page](https://developers.openai.com/api/docs/models/gpt-6.2-sol),
+  [Using GPT-6.2 guide](https://developers.openai.com/api/docs/guides/latest-model),
+  [OpenAI announcement](https://openai.com/index/introducing-gpt-6-2-astra-sol/),
+  [Codex usage write-up](https://flaviocopes.com/gpt-6-2/).
+- 2026-11-18 — **GPT-6.2 Astra (OpenAI) — `gpt-6.2-astra`** — *released **2026-11-17**; OpenAI's new flagship and
+  the point release after the `gpt-6-astra` measured in exp-72/73 — and CHEAPER than it.* Facts from OpenAI's own
+  model page: **$8 in / $40 out per 1M** (down 20% from 6 Astra's $10/$50), **cached input $0.40** (vs $1.00),
+  cache writes $10 (30-min) / $20 (12-hour) = 1.25× input, so the `gpt-6` cache-write rule carries over.
+  **1,050,000 context**, 922K max input, 128K max output, knowledge cutoff 2026-05-18; same >272K long-context
+  tier (2× input, 1.5× output; not modelled). Effort: rejects `none`, full ladder not published — record it on a
+  smoke cell. `codex exec --model gpt-6.2-astra`; same unverified-CLI-version caveat as 6.2 Sol. **⚠ `gpt-6.2-astra`
+  is NOT in `src/retort/pricing.py`** — `normalize_model` returns `None`, so a run reports **$0**; add
+  `TokenPrice(8.00, 0.40, 40.00)` before any cell, and do not reuse the `gpt-6-astra` row (cached rate 2.5× too
+  high). **Framing:** 6 Astra was ~3.2× cheaper than Opus 5 on brazil at low (exp-73); 6.2 is 20% cheaper on
+  list and 60% cheaper on cache reads, which dominate agentic runs — a matched brazil cell vs exp-73 answers
+  whether the point release moves cost/clock. Brazil is saturated (1.00 for every frontier model), so it is
+  another argument for the harder-than-brazil task; at $40/M output, size any grid from one smoke cell's cost.
+  *(Also this cycle: **MAI Code 2 / MAI Code 2 Flash** (Microsoft, 2026-11-17) — coding-targeted but closed
+  weights and not reachable via `claude` or `codex`. **Qwen4-Max** (Alibaba, 2026-11-16) — no confirmed open
+  weights, Max-tier, far oversized. **Hy4 flash** (Tencent, 2026-11-16, 12B active of an undisclosed total) —
+  general productivity, no open-weight size published; re-check if a sub-40 GB build appears.
+  **SenseNova-Loop-9B-Preview** (SenseTime, Apache 2.0, released 2026-10-30, ~9B stored / ~14.6B effective via
+  looped layers) — a general multimodal model with coding/tool use among its uses, not coding-specialised; it
+  fits trivially, so it is a borderline gap entry alongside Nanbeige4.2-3B (also looped) if the far end of the
+  size axis is ever run. **Muse Spark Open / Beam / GLM-5.3 Prime** re-listed on trackers 2026-11-16/17 — already
+  excluded. No new 64GB-fittable open-weight coder. The New Stack AI category still returns HTTP 403; covered via
+  trackers.)*
+  Sources: [OpenAI model page](https://developers.openai.com/api/docs/models/gpt-6.2-astra),
+  [OpenAI announcement](https://openai.com/index/introducing-gpt-6-2-astra-sol/),
+  [OpenAI Devs on X](https://x.com/OpenAIDevs/status/2122752256923873753),
+  [nocode.mba tracker](https://www.nocode.mba/ai-release-tracker/2026/11),
+  [LLM Gateway timeline](https://llmgateway.io/timeline/2026),
+  [SenseNova-Loop-9B](https://technode.com/2026/11/02/sensetime-open-sources-9-billion-parameter-ai-model-that-reuses-layers-for-deeper-processing/).
+- 2026-11-19 — **Gemini 4 Neon (Google DeepMind) — `gemini-4-neon` — BLOCKED on reachability, same gate as
+  Argon/Carbon/Hydrogen.** *Released **2026-11-18**: a mid-tier Gemini 4 model between Carbon (heavy, long-horizon)
+  and Hydrogen (fast, everyday), pitched at "complex software engineering, knowledge work, and science workflows"
+  with "fast end-to-end task completion".* Facts from Google's own models and pricing pages, not a news story:
+  **`gemini-4-neon`**, **1M context**, max output listed as both 64K and 1M (same ambiguity as Carbon; check),
+  text/image/audio/video/PDF input, no Stable/Preview badge. Standard tier per 1M **$3 in / $15 out (thinking
+  billed as output), cached input $0.15**, implicit caching only; Batch/Flex $1.50 / $7.50, Priority $5.40 / $27;
+  **no free tier** and **no intro/standard date split** (unlike Argon/Carbon). Thinking levels are **not
+  documented** on either page; find them on a smoke cell and record them per CLAUDE.md. Google's coding pitch:
+  multi-file debugging and refactoring across large repos, and acting as an orchestrator for parallel Hydrogen
+  sub-agents in Antigravity. Vendor-reported: first on the Artificial Analysis Coding Agent Index (~58.6), and
+  "50–80% lower cost per task" than top competitors (Google's own comparison). Available in the Gemini API, AI
+  Studio, Gemini for business, Antigravity (paid) and the Gemini app (Pro/Ultra); **Gemini CLI is not
+  mentioned**. **Not runnable today:** retort drives `claude` and `codex`, no Gemini runner is installed, and
+  **`src/retort/pricing.py` has no Gemini entry**, so a run would report $0. **Framing:** priced 1.5× Sol/Sonnet
+  5.5 ($2/$10) and below Opus 5.5 ($4/$20). Once Carbon's intro rate ends on 2026-12-01 (rising to $4/$20), Neon
+  is the cheaper Gemini frontier option. Routine and brazil are saturated for frontier models, so a grid would
+  measure cost and clock and again argues for the harder-than-brazil task (exp-73). It is the fourth Gemini 4
+  model waiting on the same runner. *(Also this cycle: no new 64GB-fittable open-weight coder; **U2-Flash-1118**
+  (Unisound, announced 2026-11-18) has no size or weights published; **Rumble-2-Flash** is a 0.5B speech model.
+  The New Stack AI category still returns HTTP 403; covered via trackers.)*
+  Sources: [Gemini models page](https://aistudio.google.com/docs/models),
+  [Gemini pricing](https://aistudio.google.com/docs/pricing),
+  [Google for Developers on X](https://x.com/googledevs/status/2123176874818084938),
+  [InfoWorld](https://www.infoworld.com/article/4250618/google-launches-gemini-4-neon-touting-lower-costs-for-complex-ai-coding-tasks.html),
+  [nocode.mba tracker](https://www.nocode.mba/ai-release-tracker/2026/11).
+- 2026-11-21 — **Inkling 2 Mini (Thinking Machines Lab) — `thinkingmachines/Inkling-2-Mini`** — *published
+  **2026-11-20**; the first Thinking Machines model small enough for this box (Inkling 2 Small, 594B, was excluded
+  2026-11-06), and a second **looped** transformer after Nanbeige4.2-3B, this time at subject size.* **Apache 2.0**,
+  **26.4B total / 3.4B active MoE** (8 of 128 experts, pruned from 384), 24 stored layers whose middle 12 run **three
+  times with shared weights** (48 layer applications per token, ~5.4B effective active), hybrid local/global attention,
+  multimodal (ViT image input — dead weight for retort's text tasks). Context "up to 1M" per the HF card (Tinker reportedly
+  caps it at 256K). **Single ~20 GB checkpoint** (experts NVFP4, last four layers MXFP8, rest BF16) and the vendor says it
+  runs on **Apple silicon with ≥32 GB** → fits 64GB with plenty of headroom. Vendor-reported agentic coding, against
+  candidates already on this list: **SWE-bench Verified 79.2** (Qwen3.8-27B 77.8, Muse Glimmer 76.0), **Terminal-Bench
+  2.1 71.6** (Qwen3.8-27B 73.0), **DeepSWE v1.1 48.2** (Qwen3.8-27B 42.2 — the best open model under 100B on it), SWE-bench
+  Multilingual 73.7, MCP Atlas 82.7; Artificial Analysis independently scores it level with Qwen3.8-27B (index 20.1).
+  **Serving is the gate.** The card lists Ollama and Exo on Apple silicon, llama.cpp via GGUF (Unsloth; 83 community
+  quants, none official) and vLLM/SGLang; **no MLX build is mentioned**, and the card itself warns "support for looped
+  models in local runtimes is new, and speed varies". The NVFP4 experts are a CUDA format, so an oMLX path needs a convert
+  from a BF16 source, and a llama.cpp path needs a build that implements the loop — gate-probe both, and confirm the
+  runtime actually executes three passes (a runtime that silently runs one pass would score the 1-pass model: the
+  varloop card shows SWE-bench Verified **56.3 at 1 pass vs 78.7 at 3**, DeepSWE 0.7 vs 47.4 — a set-but-not-verified
+  parameter of exactly the CLAUDE.md kind). **Not documented anywhere checked:** tool-call format/parser, recommended
+  sampling, and the thinking-mode API ("minimum effort does not fully disable reasoning") — smoke-test a real
+  `<tool_call>` through Hermes, and set, verify and record sampling and effort. **Why it earns a high slot:** coding
+  numbers in the Qwen3.8-27B / Ornith-1.5 bracket at a smaller footprint, a new lineage, and loop count is a new
+  compute-per-token axis on fixed weights. The research sibling **`thinkingmachines/TML-d24-varloop-research`** (same
+  weights class, trained at 1–5 passes, "not intended for production") would make **pass count a DoE factor** — a
+  test-time-compute dial for local models — if a runtime exposes it. Judge priority: alongside Qwen3.8-27B and
+  Ornith-1.5, behind them only on serving risk. *(Also this cycle: **bison-1 / groundhog-1** (Baseten, 2026-11-20,
+  Gemma 4 31B / 26B-A4B post-trains, MIT) are decision/classification models, same class as Strands Decider — not
+  coders. **Ayb-0.5** (Metric AI, 2026-11-20, 0.8B–9B on Qwen3.5) has no card found. "Kimi K3.1 Pro Prime" (one tracker,
+  2026-11-20) is unconfirmed and 3T-class like the K3.1 Pro excluded 2026-11-06. No new Track B model or version. The
+  New Stack AI category still returns HTTP 403; covered via trackers.)*
+  Sources: [Thinking Machines announcement](https://thinkingmachines.ai/news/inkling-2-mini/),
+  [HF card](https://huggingface.co/thinkingmachines/Inkling-2-Mini),
+  [varloop variant](https://huggingface.co/thinkingmachines/TML-d24-varloop-research),
+  [The Next Web](https://thenextweb.com/news/inkling-2-mini-thinking-machines-looped-open-weights-laptop),
+  [Artificial Analysis](https://artificialanalysis.ai/models/inkling-2-mini),
+  [nocode.mba tracker](https://www.nocode.mba/ai-release-tracker/2026/11),
+  [Baseten bison-1/groundhog-1](https://www.baseten.co/blog/meet-bison-1-and-groundhog-1/).
+- 2026-11-23 — **Qwen3.8-27B-hermes-adapted (Hugging Face harness-hub) — `harness-hub/Qwen3.8-27B-hermes-adapted`** —
+  *published **~2026-11-19/20** (the pi adapter came first on 2026-11-17, OpenCode and Hermes days later); a LoRA trained
+  by RL specifically to be the model behind **Hermes Agent**, retort's own local agent, on the already-listed
+  **Qwen3.8-27B**.* **Apache 2.0**, **rank-32 LoRA on all linear layers (~300 MB)**, so merged and 4-bit it is just the
+  27B base (**~17–19 GB → fits 64GB with enormous headroom**). From the card, all under Hermes Agent (one attempt,
+  100 steps, 131,072 context, thinking off, temp 0.8 / top_p 1.0), paired against the base: **Terminal-Bench 2.1 44.7 →
+  58.8** (19 newly solved / 7 lost, sign-test p = 0.029), **SWE-bench Pro hard-51 29.4 → 43.1** (p = 0.092), with
+  **under 40% of the base's turns** and about half its generated tokens on tasks both solve. With thinking off it
+  matches the base *with* thinking at xhigh (58.8 vs 58.8 TB2.1) at **3.5–4.4× fewer tokens** — the cost the JetBrains
+  Junie entry flagged (3.8 "needs reasoning … roughly four times slower"). The card also reports thinking-on Hermes
+  sessions running out of a 131K window because Hermes resends each turn's reasoning, which matters for our
+  `context_threshold` settings. Every evaluation trajectory is published (`harness-hub/harness-adapters-trajectories`).
+  **Serving:** upstream documents vLLM `--enable-lora` with `--tool-call-parser qwen3_xml` (our parser family) and a
+  merge-then-serve path; neither oMLX nor mainline llama.cpp applies a PEFT adapter usefully, so a cell needs
+  `merge_and_unload()` onto `Qwen/Qwen3.8-27B` and a fresh 4-bit convert (record the merged hash), or a community
+  GGUF (a GGUF of the merged three-harness **super-adapter** already exists). Inherits the Qwen3.8-27B caveats: Gated
+  DeltaNet needs a recent llama.cpp, and smoke-test a real `<tool_call>` through Hermes on the specific quant. **Record
+  per CLAUDE.md:** thinking **off** (as trained), sampling temp 0.8 / top_p 1.0 (the training sampling, not Qwen's
+  card default), and note the eval ran **without** compaction while retort's stack uses lcm. **Why it earns a top
+  slot:** it is the cleanest matched-base probe on the list for a harness-measuring project — same weights, same
+  context class, same serving path, with **"post-trained for our exact agent"** as the only variable — and it needs a
+  stock Qwen3.8-27B 4-bit cell beside it as the control, which that entry already calls for. A `-pi-adapted` and
+  `-opencode` sibling plus the merged super-adapter would make **harness-specialisation a factor** (adapter for Hermes
+  vs adapter for another harness, both run under Hermes). *(Also this cycle: **GLM-5.4** (Z.ai, reported 2026-11-23,
+  a Loop-Transformer flagship) is live only in Z.ai's Coding Plan/ZCode, weights promised "after safety hardening",
+  and it is flagship-class like the 753B GLM-5.2, far oversized — re-check only if a small variant appears. The New
+  Stack's 2026-11-21 Nemotron 3 Ultra / Factory Droid story is post-training news on the excluded 550B model, not a
+  release. No new Track B model or version since GPT-6.2 Astra/Sol and Gemini 4 Neon. The New Stack AI category
+  was reachable this run.)*
+  Sources: [HF card](https://huggingface.co/harness-hub/Qwen3.8-27B-hermes-adapted),
+  [harness-hub org](https://huggingface.co/harness-hub),
+  [super-adapter GGUF](https://huggingface.co/netprojects/Qwen3.8-27B-super-adapter-GGUF),
+  [MarkTechPost (pi adapter)](https://www.marktechpost.com/2026/11/18/hugging-face-qwen3-8-27b-pi-adapted-lora/),
+  [The New Stack](https://thenewstack.io/nvidia-droid-harness-nemotron/) (2026-11-21),
+  [GLM-5.4](https://thenextweb.com/news/zai-glm-5-4-loop-transformer-coding-model).
+- 2026-11-25 — **Mellum2.1 Instruct (JetBrains)** — *released **2026-11-25**; the non-reasoning sibling of the
+  already-listed **Mellum2.1-12B-A2.5B-Thinking** (2026-10-10 entry), same architecture and the same two RL stages,
+  post-trained to answer directly without chain-of-thought for coding-agent tasks.* **Apache 2.0**, **12B total /
+  2.5B active MoE** (64 experts, 8 active), **131,072 context**, **~7 GB at 4-bit** → leaves essentially the whole
+  64GB free. Ships with the **MTP head** the Thinking release promised ("up to 1.8× faster" generation, vendor
+  claim) — a no-draft-model probe for the §3 speculative-decoding lever. **Exact HF repo id not confirmed** at scan
+  time (the Thinking repo is `JetBrains/Mellum2.1-12B-A2.5B-Thinking`); GGUF/MLX availability for Instruct not
+  confirmed either. **Why list it:** paired with the Thinking variant it is a matched-weights **thinking on/off**
+  probe, where tokens and wall-clock are the response — the same question ThinkingCap and the hermes-adapted
+  Qwen3.8-27B ask at 27B, asked at the small end. **Caveats:** inherits the Thinking entry's gates — confirm mainline
+  llama.cpp/oMLX loads it, smoke-test a real `<tool_call>` through Hermes (the Thinking card documents the `hermes`
+  parser), set/verify/record sampling. Benchmarks are JetBrains' own. Judge priority: with Mellum2.1 Thinking,
+  alongside the 9Bs, below every 27B–35B coder. *(Also this cycle: **SWE-2.1** (Cognition, announced 2026-11-24, an
+  RL post-train of Kimi K3) — closed weights, not reachable via `claude` or `codex`, and its base is 3T-class.
+  **MAGI-2** (Sand AI) is video generation; **SenseNova U1.6** already excluded. No new Track B model or version.
+  The New Stack AI pages were reachable and carry no model launch through 2026-11-24.)*
+  Sources: [JetBrains blog](https://blog.jetbrains.com/ai/2026/11/mellum2-1-instruct-is-out-bringing-faster-answers-for-coding-agents/),
+  [nocode.mba tracker](https://www.nocode.mba/ai-release-tracker/2026/11),
+  [Mellum2.1 Thinking](https://blog.jetbrains.com/ai/2026/10/mellum2-1-gets-to-work-a-fast-open-model-for-coding-agents/).
+- 2026-11-27 — **IQuest-Coder-V1-40B (IQuestLab) — `IQuestLab/IQuest-Coder-V1-40B-Instruct`** — *a gap entry, not a
+  last-cycle drop: the technical report is arXiv 2603.16733 (March 2026); it surfaced because Hugging Face Transformers
+  5.23.0 (~2026-11-13) added native support for the family.* Coder-specialised **dense** family in 7B / 14B / **40B**,
+  each with Base, Instruct and Thinking variants, plus a **40B Loop** (looped-layer) variant. The 40B is 80 layers,
+  hidden 5120, 40/8 GQA heads, **128K context**. **~22–24 GB at 4-bit → fits 64GB with plenty of headroom.**
+  Reported **SWE-bench Verified 76.2** (secondary source; which 40B variant is not stated). **Licence: the HF card says
+  `other` (custom `iquestcoder` licence)**; one mirror says MIT, so read the LICENSE file before use. **Not confirmed
+  at scan time:** a GGUF or MLX build, the tool-call format/parser, and recommended sampling. Smoke-test a real
+  `<tool_call>` through Hermes, and set, verify and record sampling and thinking mode per CLAUDE.md. **Why list it:** a
+  coder-specialised dense ~40B is the dense end of the §3 MoE-vs-dense question at the top of the size bar, and the
+  **Loop** variant is a third looped model (after Nanbeige4.2-3B and Inkling 2 Mini); like Inkling, verify the runtime
+  actually executes the loop. Dense 40B means slow generation on this M5 Pro (cf. Ripple-65B), so budget the timeout.
+  Judge priority below the zero-friction MoEs (Ornith-1.5, Qwen3.8-27B) and alongside Ripple-65B. *(Also this cycle:
+  **MiMo-V2.6-Flash-MOPD** (Xiaomi) is a tool-call-repetition fix of the 309B-A15B MiMo-V2.6-Flash already excluded
+  2026-09-23, unchanged verdict. **Munin 2.0** (Danish Foundation Models, 2026-11-18, 120B-A12B) is a Danish/English
+  general model, ~60 GB at 4-bit, excluded. **Nova 2.0 Omni** (Amazon) is closed and not reachable. Community 4B coder
+  fine-tunes (Qwopus3.5-4B-Coder, CCORE-Web-Coder-4B) are too small to be subjects. No new Track B model or version
+  since GPT-6.2 Astra/Sol, Gemini 4 Neon and Fable 5.2; The New Stack's 2026-11-27 SWE-2.1 story is the closed model
+  already excluded 2026-11-25.)*
+  Sources: [HF card](https://huggingface.co/IQuestLab/IQuest-Coder-V1-40B-Instruct),
+  [technical report](https://arxiv.org/abs/2603.16733),
+  [IDS lab write-up](https://ids-lab-asia.github.io/blog/2026/post-iquest-coder),
+  [Transformers 5.23.0](https://freedom.tech/posts/2026-11-13-hugging-face-transformers-5-23-0/),
+  [The New Stack](https://thenewstack.io/cognition-swe21-coding-model/).
+- 2026-11-30 — **DaisyRose-27B (RadixArk) — `RadixArk/DaisyRose-27B`** — *published **2026-11-18**; missed by the
+  scans in between. An RL-only post-train of the already-listed **Qwen3.8-27B** on ~1,200 long-horizon agent tasks
+  (sessions up to 1M tokens, >100 tool calls each), with no SFT or distillation.* **Apache 2.0.** It keeps the base's
+  architecture, tokenizer, chat template and **262,144 context**, and the card calls it "a drop-in replacement for
+  Qwen3.8-27B": 27.8B total (0.46B vision encoder, 0.42B MTP head), Gated DeltaNet 3:1 hybrid. **~17–19 GB at 4-bit
+  → fits 64GB with enormous headroom.** Vendor-reported against its own base: **Terminal-Bench 4.1 12.0 vs 5.6**,
+  Terminal-Bench 2.1 75.5 vs 73.0, DeepSWE v1.1 46.2 vs 42.2, SWE-bench Pro v2 94.7 vs 91.3, IFBench 82.4 vs 79.5.
+  Tool calls use **`--tool-call-parser qwen3_coder`** with the `qwen3` reasoning parser, which is our parser family.
+  **Serving:** first-party BF16 / FP8 / NVFP4 (NVFP4 is CUDA-only), and the card links a GGUF plus a matched
+  **`RadixArk/Qwen3.8-27B-DSpark`** speculative draft. No MLX build was found. Because the arch is unchanged, the
+  Qwen3.8-27B gates are the only ones: Gated DeltaNet needs a recent llama.cpp, an `mlx_lm` convert should be
+  routine, and you should smoke-test a real `<tool_call>` through Hermes on the specific quant. **Record per
+  CLAUDE.md:** thinking is **on by default**. Recommended sampling is **temperature 1.0 / top_p 0.95 / top_k 20 /
+  min_p 0**, which is the temp-1.0 trap, so set, verify and record it. The card also says to send `reasoning_content`
+  back each turn, which the hermes-adapted entry above found can exhaust a 131K window. **Why it earns a slot:** it is
+  a fourth matched-base probe on Qwen3.8-27B, beside ThinkingCap (shorter thinking), the hermes-adapted LoRA
+  (harness-specific RL) and Ternary Bonsai 2 (quant). Here the variable is **generic long-horizon agentic RL**, so
+  it pairs with the hermes-adapted LoRA: generic agent RL vs RL for our exact harness, on the same base. It needs the
+  stock Qwen3.8-27B 4-bit cell as its control. *(Also this cycle: **Xing4.1-Preview** (China Telecom, 2026-11-25) is
+  a 285B-A17B MoE, ~143 GB at 4-bit, so it is oversized; the listed Xing4.0-29B-A4B stays the in-scope Xing entry.
+  **FoxBrain v2.1** (Hon Hai, 2026-11-27, 31B) is a Traditional-Chinese enterprise model, not a coder. **Mistral
+  Multimodal Embed** (2026-11-30) is an embedding model. **GLM-5.4** still has no published weights, and The New
+  Stack's 2026-11-30 GLM-5.4 vs Sonnet 5.5 piece is a comparison, not a release. No new Track B model or version
+  since GPT-6.2 Astra/Sol, Gemini 4 Neon and Fable 5.2. The New Stack was read via its RSS feed this run.)*
+  Sources: [HF card](https://huggingface.co/RadixArk/DaisyRose-27B),
+  [RadixArk blog](https://www.radixark.com/blog/daisyrose-27b),
+  [nocode.mba tracker](https://www.nocode.mba/ai-release-tracker/2026/11),
+  [Xing4.1-Preview](https://huggingface.co/XingChen-AGI/Xing4.1-Preview),
+  [The New Stack](https://thenewstack.io/glm54-vs-sonnet55-coding/) (2026-11-30).
+
+*Excluded 2026-12-02, recorded so they are not re-investigated:* **Amazon Ergo** (AWS re:Invent, 2026-12-01,
+open weights under the Amazon Ergo Open-Weights License, coding/agent-targeted) — 1.1T-total / 55B-active MoE,
+626 GB even in the default MXFP4 repo, far oversized; also on Bedrock at $1 / $3 per 1M but not reachable via
+`claude` or `codex`. **Nemotron 4** (NVIDIA, announced 2026-12-01) — no card or sizes published yet; earlier
+reporting puts the flagship at ≥1T, re-check only if a sub-40 GB variant appears. **CellGemma** (Google) — a
+cell-biology model, not a coder. No new Track B model or version since GPT-6.2 Astra/Sol, Gemini 4 Neon and Fable
+5.2. Sources: https://thenewstack.io/aws-ergo-model/ · https://www.aboutamazon.com/amazon-ergo ·
+https://www.cnbc.com/2026/12/01/nvidia-nemotron-4-open-models.html
+
+*Excluded 2026-11-24, recorded so they are not re-investigated:* **Sarvam-105B-1711** (Sarvam AI, 2026-11-22,
+open weights, a tool-calling/agentic post-train of Sarvam-105B) — 105B-A10.3B MoE, ~53–55 GB at 4-bit, over the
+~48 GB bar and at the exp-62 ceiling; Indian-language focus, not a coder. **Strands Decider v2** (AWS, 2026-11-23,
+five Gemma 4-based models) — "System One" decision models, same class as Strands Decider / Clef. **Macaron-V1.1-Venti-Pro**
+(Mind Lab, 2026-11-20) — the GLM-5.2-scale Venti line, far oversized. **SenseNova U1.6** (2026-11-24, 8B) — image
+model. No new Track B model or version since GPT-6.2 Astra/Sol, Gemini 4 Neon and Fable 5.2; GLM-5.4 still has no
+weights. The New Stack AI pages were reachable this run and carry no new model launch. Sources:
+https://www.nocode.mba/ai-release-tracker/2026/11 · https://www.llmreference.com/model/sarvam-105b-1711 ·
+https://thenewstack.io/aws-strands-decider-v2/
+
+*Excluded 2026-11-10, recorded so they are not re-investigated:* **Hy4 preview weights** (Tencent, now on
+Hugging Face as `tencent/Hy4-preview`, Apache 2.0) — 770B-A49B, ~1.4 TiB BF16, far oversized (the 2026-11-06
+re-check is closed). **ERNIE-5.5-Flash-Base** (Baidu, 2026-11-05, 280B-A14B pretraining checkpoint) — ~140 GB
+at 4-bit and a base model, not a coder. **DeepSeek V4.1 Flash uncensored** (2026-11-09) — a variant of the
+excluded 552B MoE. The New Stack AI category still returns HTTP 403; covered via trackers. Sources:
+https://www.nocode.mba/ai-release-tracker/2026/11 · https://llmgateway.io/timeline/2026 ·
+https://www.eesel.ai/blog/tencent-hy4
+
+*Excluded 2026-11-08, recorded so they are not re-investigated:* **Arete-27B** (Nous Research, ~2026-11-06,
+Apache 2.0) — an SFT of the already-listed Qwen3.8-27B aimed at removing state-propaganda framing, not at coding
+(Hermes Bench unchanged vs base); nothing a Qwen3.8-27B cell would not already measure. **TwIL-8B** (webAI,
+2026-11-04, Granite 4.2 8B base, ~5 GB Q4) — a contest math/code *reasoning* model, no agentic tool-calling
+claims, and a **non-commercial** licence. **SWE-2 Flash** (Cognition, 2026-11-04) — coding-targeted but closed
+weights and not reachable via `claude` or `codex`. No new Track B model or version (The New Stack AI category
+still returns HTTP 403; covered via trackers). Sources: https://www.marktechpost.com/2026/11/07/nous-research-arete-27b-qwen3-8-27b-propaganda-fine-tune/ ·
+https://www.marktechpost.com/2026/11/04/webai-twil-8b-reasoning-model/ · https://www.nocode.mba/ai-release-tracker/2026/11 ·
+https://www.llm-releases.com/
+
+*Excluded 2026-11-07, recorded so they are not re-investigated:* **Ling-3.2-flash** (Ant Group, 2026-11-05)
+— no card or size published yet; its 3.1 predecessor is 560B-A25B (~280 GB at 4-bit), so expect the same
+oversized verdict, re-check only if a sub-40 GB variant appears. **Gemini Omni 1.2 Flash** (Google, 2026-11-05)
+— video generation, not coding. **Claude Mythos 5.5** — only a website string (2026-11-01) and rumoured Fable 5.5
+A/B checkpoints; no release, id or price, re-check. No other new Track A or Track B model (The New Stack AI
+category still returns HTTP 403; covered via trackers). Sources: https://www.nocode.mba/ai-release-tracker/2026/11 ·
+https://llmgateway.io/timeline/2026 · https://www.testingcatalog.com/anthropic-prepares-to-release-claude-mythos-5-5-model/
+
+*Excluded 2026-11-06, recorded so they are not re-investigated:* **Kimi K3.1 Pro / Highspeed** (Moonshot,
+2026-10-23, open weights, "3T-class") and **Inkling 2 Small** (Thinking Machines, 2026-11-05, 594B MoE,
+weights pending) — far oversized. **Hy4** (Tencent, 2026-11-04, weights "in the coming days"; its preview was
+770B-A49B) — re-check size when weights land. **Nemotron 3.5 Bolt E4B** (NVIDIA, 2026-10-23, 4 GB) — aimed at
+conversational agents, not coding. **LFM3** (Liquid, 2026-10-27, 2B-class) — not coding. **Ling-3.1-flash**
+weights (2026-10-29) — already excluded 2026-10-03 at ~280 GB. **DeepSeek V4.1 Flash Cyber** (2026-10-29) —
+a variant of the excluded 552B MoE. Track B, not candidates: **Gemini 4 Carbon** (Google, 2026-10-28) —
+Fairwind-only, no public API id (only `gemini-4-argon` is listed); **GPT-6 Cyber** and **GPT-6 Rosalind
+Research** (OpenAI) — limited-access security / life-science models; **Claude Duet** (Anthropic, 2026-10-21)
+— a proactive-agent product running on Opus 5.5, not a new model. Note: The New Stack's AI category returned
+HTTP 403 to this scan, so it was covered via trackers instead. Sources:
+https://www.nocode.mba/ai-release-tracker/2026/10 · https://www.nocode.mba/ai-release-tracker/2026/11 ·
+https://llmgateway.io/timeline/2026 · https://smartscope.blog/en/blog/gemini-4-carbon-availability-release-date-differences-argon-2026/
+
+*Excluded 2026-10-21, recorded so it is not re-investigated:* **Mercury 3** (Inception Labs, listed
+2026-10-16/19) — a diffusion LLM served only through Inception's own API (trackers: ~$0.10 in / $0.35 out
+per 1M, 1M context; no official card verified), **no open weights** and not reachable via `claude` or
+`codex`, so it fits neither track. No new Track B model or version (The New Stack AI headlines through
+2026-10-20 carry no model launch; DeepSeek's open-sourced inference engine is serving software, not a
+model); Nemotron 3.5 Bolt E4B still due 2026-10-23. Sources: https://www.nocode.mba/ai-release-tracker/2026/10 ·
+https://lmmarketcap.com/model/inception-mercury-3 · https://thenewstack.io/category/ai/
+
+*Excluded 2026-10-20, recorded so it is not re-investigated:* **MiniMax M3.1 Flash**
+(`minimax-m3.1-flash`, listed 2026-10-19) — the GA of the M3.1-Flash-Preview already excluded 2026-10-01;
+trackers still report **no open weights** and an undisclosed size (its M3 parent is 428B-A23B, ~214 GB at
+4-bit), and it is not reachable via `claude` or `codex`. No new Track B model or version (The New Stack AI
+headlines through 2026-10-19 carry no model launch); Nemotron 3.5 Bolt E4B still due 2026-10-23.
+Sources: https://llmgateway.io/timeline · https://thenewstack.io/category/ai/
+
+*Excluded 2026-10-19, recorded so it is not re-investigated:* **DeepSeek V4.1 Flash 1017**
+(`deepseek-v4.1-flash-1017`, listed 2026-10-17) — a dated checkpoint refresh of the 552B MoE already
+excluded 2026-09-23 (~276 GB at 4-bit); unchanged verdict. No new Track B model or version (The New
+Stack AI headlines through 2026-10-17 carry no model launch); Nemotron 3.5 Bolt E4B still due 2026-10-23.
+Sources: https://llmgateway.io/timeline · https://thenewstack.io/category/ai/
+
+*Excluded 2026-10-18, recorded so they are not re-investigated:* **Jais 3** (IFM / Inception42,
+2026-10-15, open weights, six models 0.9B–375B) — an Arabic/English general family, not coding-targeted.
+**Beam** (Reflection, weights now published 2026-10-16, Apache 2.0, 501B-A23B) — the 2026-10-07 oversized
+verdict stands (~250 GB at 4-bit). **Nemotron 3.5 Bolt E4B** is still due 2026-10-23, not yet out. Track B:
+**Muse Wonder** added above; no new Anthropic/OpenAI/Google model or version (codex-cli 0.163.0, 2026-10-16,
+is a CLI release). Sources: https://www.nocode.mba/ai-release-tracker/2026/10 ·
+https://thenewstack.io/category/ai/
+
+*Excluded 2026-10-16, oversized — recorded because it **closes the standing Muse Spark re-check note**
+(2026-08-17 / 2026-09-03 entries below):* **Muse Spark Open** (Meta, weights **2026-10-15** on Hugging
+Face as `meta-models/Muse-Spark-Open-816B-A42B`) — the open release of Muse Spark 1.2, the frontier
+sibling Muse Glimmer was distilled from; coding/agent-targeted, 1M context, multimodal input, **Muse
+Model License** (not open source; attribution and commercial-threshold terms). **816B total / ~42B
+active → ~410 GB at 4-bit** (Meta's own local target is two M5 Ultra Mac Studios), so it fails the size
+bar; **Muse Glimmer 30B remains the way Meta lineage enters the local leaderboard.** Its companion
+**Nemotron 3.5 Super VL** (NVIDIA, 120B-A12B, same day) is ~60 GB at 4-bit — the exp-62 ceiling verdict;
+Bolt above is its 64GB-fittable compression. No new Track B model or version since Haiku 5.5 /
+GPT-6.1 Sol Ultrafast (already listed). Sources: https://huggingface.co/blog/meta-muse-spark-open ·
+https://thenewstack.io/meta-muse-spark-open/
+
+*Excluded 2026-10-11, recorded so they are not re-investigated:* **Underdog Saluki 27B 1.0**
+(ConwayResearch, HF trending ~2026-10-10, Apache 2.0) — not a new model: an IQ2-mix 7.89 GB GGUF requant
+of the already-listed Qwen3.8-27B, "tuned to keep tool calling intact" (vendor: SWE-bench Verified 30 vs
+33 on a 50-issue subset). Same quant-level-probe class as Ternary Bonsai 2 / OrcaSAQ-2; only worth a
+cell after the stock Qwen3.8-27B 4-bit baseline exists, and measure the stall rate first. **Rho-1**
+(Reka, 2026-10-05, 19B) — an omni text/image/video/robot-action model, not a coder, weights not
+confirmed. **Clef-omni** (Cloudflare, 2026-10-09) — another "System One" decision model. No new Track B
+model or version (Haiku 5.5 and GPT-6.1 Sol already listed); still blocked: **Gemini 4 Argon** (no
+public API id). Sources: https://huggingface.co/ConwayResearch/Underdog-Saluki-27B-1.0 ·
+https://www.nocode.mba/ai-release-tracker/2026/10 · https://thenewstack.io/category/ai/
+
+*Excluded 2026-10-07, oversized — recorded so they are not re-investigated:* **Mistral Large 4**
+(Mistral, announced 2026-10-06, 1.05T total / 52B active, weights promised end of October) and
+**Beam** (Reflection AI, 2026-10-05, 501B-A23B MoE, weights promised October) — ~525 GB and ~250 GB
+at 4-bit. No new Track B model or version; still blocked: **Gemini 4 Argon** (no public API id).
+Sources: https://www.llm-releases.com/ · https://thenewstack.io/category/ai/
+
+*Excluded 2026-10-05, recorded so it is not re-investigated:* **Kolibri-1** (Aleph Alpha, 2026-10-03,
+78B dense, open weights) — a bilingual German/English general model, not coding-targeted, and ~44 GB at
+4-bit puts it at the exp-62 memory ceiling. No new Track B model or version (Claude Haiku 5.5 is
+rumoured, not released); still blocked: **Gemini 4 Argon** (no public API id). Sources:
+https://www.llm-releases.com/ · https://huggingface.co/Aleph-Alpha/Kolibri-1
+
+*Excluded 2026-10-04, recorded so it is not re-investigated:* **Index-Translate-35B-A3B** (Bilibili,
+2026-09-30, open weights, 35B-A3B) — fits at 4-bit but is a **translation** model, not a coder (same
+class as Hy-MT2-30B-A3B). No new Track B model or version; still blocked: **Gemini 4 Argon** (no public
+API id, Fairwind-only). Sources: https://www.llm-releases.com/ · https://llm-stats.com/llm-updates
+
+*Excluded 2026-10-03, recorded so they are not re-investigated:* **Ling-3.1-flash** (Ant Group /
+inclusionAI, 2026-09-29, 560B total / ~25B active, weights announced but rolling out after a trial) —
+~280 GB at 4-bit, same verdict as Ling-3.0-flash. **Strands Decider 2B** (AWS Strands Labs,
+2026-10-02) — another "System One" decision model, same class as Jev / Clef. **GPT-6.1 Sol
+Ultrafast** — reported as a `service_tier=ultrafast` on the existing `gpt-6.1-sol` id, not a new model
+(unconfirmed reports: ~$12 in / $60 out per 1M, Codex Pro 500 / Enterprise / Edu only); if it ships to
+the API it is a speed-tier factor on the already-listed 6.1 Sol entry, and `pricing.py` would need a
+tier-aware rate. Still blocked: **Gemini 4 Argon** (no public API id). Sources:
+https://www.llm-releases.com/ · https://www.marktechpost.com/ ·
+https://aicatchup.com/news/openai-gpt-6-1-sol
+
+*Excluded 2026-10-02, recorded so they are not re-investigated:* **Clef / Clef-flash** (Cloudflare,
+2026-10-01, Apache 2.0, 27B on Qwen3.8-27B / 9B on Qwen3.5-9B) — open weights and would fit, but they
+are "System One" **decision models** that return probabilities over typed options in one forward
+pass (64K context), not code generators — same class as Jev / GLiNER2.5-Decide. Re-checked and still
+blocked: **Gemini 4 Argon** (no public API id) and **GPT-6.1 Sol Ultrafast** ("coming days", no id).
+Sources: https://blog.cloudflare.com/clef-decision-models/ ·
+https://huggingface.co/Cloudflare/clef
+
+*Excluded 2026-10-01, recorded so they are not re-investigated:* **OrcaSAQ-2 27B** (OrcaRouter,
+2026-09-28, Apache 2.0) — a 3.21-bpw 12.3 GB mixed-precision quant of the already-listed Qwen3.8-27B
+(vendor: SWE-bench Verified 70.0, Terminal-Bench 2.1 58.4), but the format **requires OrcaRouter's
+custom vLLM kernel and is explicitly not compatible with llama.cpp or MLX**, so it cannot be served on
+this box. **MiniMax-M3.1-Flash-Preview** (2026-09-27) — no open weights. **Cohere Embed Pro Fast** and
+**NVIDIA Kumo Tabular** (2026-09-30) — not coding models. Sources:
+https://huggingface.co/orcarouter/OrcaSAQ-2-27B · https://www.llm-releases.com/
+
+*Excluded 2026-09-30, recorded so they are not re-investigated:* **Ember-1** (Fireworks, 2026-09-28) —
+a post-trained Kimi K3 using ~40% fewer tokens, but **closed weights, Fireworks serverless API only**,
+and its base is the 2.8T K3. **Altar-1** (Aikido Security, 2026-09-25) — open weights, but a
+*security* model pruned from GLM-5.3 to 328 GB. **Liquid d1** (2026-09-29) — another "System One"
+decision model; no code generation. **ZDTaichu5.0-9B** (2026-09-24) — a spatial vision-language model.
+OpenAI's DevDay **Decisions API** is an API on Luna, not a new model. Sources:
+https://www.marktechpost.com/2026/09/28/fireworks-ai-releases-ember-1-a-post-trained-kimi-k3-that-uses-about-40-fewer-tokens/
+· https://www.llm-releases.com/
+
+*Excluded 2026-09-28, recorded so they are not re-investigated:* **Step 5 Preview** (StepFun,
+2026-09-20, 600B-A27B, agentic coding) — ~300 GB at 4-bit, and weights not due until 2026-10-15.
+**GLM-5.3-FlashX / GLM-5.3 Prime** (Z.ai, 2026-09-18/23) — serving tiers of the already-excluded
+320B-A18B GLM-5.3-Flash. **Jev 1.13** (TypeSafe, 2026-09-18), **CLM-8B** (Contrastive-LM,
+2026-09-23), **GLiNER2.5-Decide** (Fastino, 2026-09-24) and **Julia 1** (Supersonic Labs,
+2026-09-26) — "System One" decision/scoring models that do not generate code. No new Track B frontier
+model or version since the 2026-09-22 Sol/Luna/Opus 5.5 drop. Sources:
+https://www.marktechpost.com/2026/09/20/stepfun-launches-step-5-preview/ · https://llm-stats.com/llm-updates
+
+*Excluded 2026-09-23, oversized — recorded so they are not re-investigated:* **DeepSeek-V4.1-Flash**
+(2026-09-10, **MIT**, 552B total / 8–16B active multimodal MoE, coding- and long-agent-targeted, with
+a claimed 4× KV-cache reduction for long agent sessions) — **~276 GB at 4-bit**, roughly four times
+what this box holds; same verdict as the DeepSeek-V4-Flash entries above, and DeepSeek still has no
+sub-40 GB open coder. **MiMo-V2.6-Pro** (1.02T-A42B, ~510 GB) and **MiMo-V2.6-Flash** (309B-A15B,
+~155 GB) — see the 9B entry above; an `mlx-community/MiMo-V2.6-Flash-RL-mxfp4-q8` build exists but the
+footprint is the blocker, not the format. **Qwen3.8-Max-0902** (Alibaba) — the same 2.4T-A95B open
+weights already excluded 2026-08-15 at ~1.2 TB, re-dated by a September checkpoint refresh; unchanged
+verdict. *(Also seen this cycle and out of scope as closed-weight AND not reachable through the
+`claude` or `codex` CLIs retort drives: **Grok 4.7** (xAI, 2026-09-21), **MiMo V2.6 Pro/Flash** hosted
+API tiers, **Fugu Ultra v2.0 / Fugu Max** (Sakana, 2026-09-11), **Atria Dawn Preview** (2026-09-12).)*
+Sources: https://llmgateway.io/timeline ·
+https://local-ai-zone.github.io/blog/September_2026_AI_Model_Updates.html
 
 *Excluded 2026-09-05, oversized — recorded so it is not re-investigated:* **Solar Open2-250B**
 (Upstage, 2026-08-12, Upstage Solar Licence — an Apache-2.0 derivative permitting commercial use)

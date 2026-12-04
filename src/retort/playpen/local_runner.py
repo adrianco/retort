@@ -13,6 +13,7 @@ import os
 import re
 import shutil
 import signal
+import shlex
 import subprocess
 import sys
 import tempfile
@@ -21,6 +22,7 @@ import uuid
 from pathlib import Path
 
 from retort.config.schema import LocalAgentConfig, LocalInferenceCost
+from retort.playpen.prompt_plugins import claude_isolation_args
 from retort.playpen.runner import (
     RunArtifacts,
     StackConfig,
@@ -157,6 +159,96 @@ def _kill_proc_tree(proc: subprocess.Popen) -> None:
             continue
 
 
+def _pids_with_cwd_under(root: Path) -> list[int]:
+    """PIDs (this user's, not ours) whose working directory is inside ``root``.
+
+    Best-effort via ``lsof``: returns [] if it is missing or fails, so a cleanup
+    never breaks a run.
+    """
+    try:
+        out = subprocess.run(
+            ["lsof", "-a", "-u", str(os.getuid()), "-d", "cwd", "-Fpn"],
+            capture_output=True, text=True, timeout=20,
+        ).stdout
+    except (OSError, subprocess.SubprocessError):
+        return []
+    try:
+        root_s = str(root.resolve())
+    except OSError:
+        return []
+    pids: list[int] = []
+    pid: int | None = None
+    for line in out.splitlines():
+        if line.startswith("p"):
+            pid = int(line[1:]) if line[1:].isdigit() else None
+        elif line.startswith("n") and pid is not None:
+            path = line[1:]
+            if (path == root_s or path.startswith(root_s + os.sep)) and pid != os.getpid():
+                pids.append(pid)
+    return pids
+
+
+def _reap_orphans_under(root: Path, grace_secs: float = 3.0) -> list[int]:
+    """Kill every process still running inside ``root`` — a finished playpen.
+
+    WHY. An agent that starts a server in the background (``uvicorn --reload &``,
+    ``./bookserver &``, ``nohup``/``setsid``) leaves it running after the agent
+    exits. ``_kill_proc_tree`` only fires when a guard kills the run, and a
+    daemonised server has left the process group anyway. On 2026-09-29 ten such
+    orphans were found, aged 2 hours to 68 days: one ``uvicorn --reload`` had used
+    ~9% CPU through 26 days of experiments (contaminating wall-clock, which retort
+    measures), and others held ports 8000/3000 that a later run's server would
+    collide with — a failure indistinguishable from the model's. Matching on the
+    working directory catches the daemonised ones a process-group kill misses.
+
+    Returns the PIDs signalled. SIGTERM, then SIGKILL for anything left after
+    ``grace_secs``.
+    """
+    pids = _pids_with_cwd_under(root)
+    if not pids:
+        return []
+    for p in pids:
+        try:
+            os.kill(p, signal.SIGTERM)
+        except (ProcessLookupError, PermissionError):
+            pass
+    deadline = time.monotonic() + grace_secs
+    alive = list(pids)
+    while alive and time.monotonic() < deadline:
+        time.sleep(0.2)
+        alive = [p for p in alive if _pid_alive(p)]
+    for p in alive:
+        try:
+            os.kill(p, signal.SIGKILL)
+        except (ProcessLookupError, PermissionError):
+            pass
+    logger.warning("Reaped %d orphaned process(es) left in %s: %s", len(pids), root, pids)
+    return pids
+
+
+def _pid_alive(pid: int) -> bool:
+    try:
+        os.kill(pid, 0)
+    except ProcessLookupError:
+        return False
+    except PermissionError:
+        return True
+    return True
+
+
+def _agent_activity_paths(harness: str, env: dict[str, str]) -> tuple[Path, ...]:
+    """Files an agent writes once per turn, used by the stall guard as progress.
+
+    Only Hermes needs it today (oneshot mode prints nothing until the end). Safe
+    because only one experiment runs at a time on this machine (CLAUDE.md), so the
+    session store's activity is this run's.
+    """
+    if harness == "hermes":
+        home = Path(env.get("HERMES_HOME") or Path.home() / ".hermes")
+        return (home / "state.db-wal", home / "lcm.db-wal")
+    return ()
+
+
 def _run_with_progress_guard(
     cmd: list[str],
     *,
@@ -165,6 +257,7 @@ def _run_with_progress_guard(
     hard_wall_secs: int,
     stall_secs: int,
     poll_secs: int = 15,
+    activity_paths: tuple[Path, ...] = (),
 ) -> tuple[int, str, str, float, str | None]:
     """Run ``cmd`` under two independent limits, returning
     ``(returncode, stdout, stderr, elapsed, kill_reason)``.
@@ -179,6 +272,15 @@ def _run_with_progress_guard(
 
     A run that streams output or keeps writing files resets the stall clock every
     poll, so long single-turn generation is never mistaken for a stall.
+
+    ``activity_paths`` are extra files whose modification counts as progress. They
+    exist because some agents show NEITHER signal while working: Hermes in oneshot
+    mode prints nothing until it finishes, and a turn that only reads files changes
+    no workspace file. On 2026-10-19 ThinkingCap-Qwen3.8-27B (~12 tok/s, 2-4 min of
+    thinking a turn) completed a tool-calling turn every 2-4 minutes on the hard task
+    — visible in oMLX's log, prompt growing 22K -> 33K — and was killed at exactly 25
+    minutes as "stalled". Hermes writes its session store (``state.db-wal``) once per
+    turn, so watching it tells a slow-but-working agent from a hung one.
     """
     out_path = cwd / "_agent_stdout.log"
     err_path = cwd / "_agent_stderr.log"
@@ -190,7 +292,7 @@ def _run_with_progress_guard(
         )
         start = time.monotonic()
         last_progress = start
-        last_signal: tuple[int, int, int, int] = (0, 0, 0, 0)
+        last_signal: tuple[int, ...] = ()
         while True:
             try:
                 proc.wait(timeout=poll_secs)
@@ -203,7 +305,13 @@ def _run_with_progress_guard(
             except OSError:
                 out_sz = 0
             fp = _progress_fingerprint(cwd)
-            cur = (out_sz, *fp)
+            act = 0
+            for ap in activity_paths:
+                try:
+                    act = max(act, ap.stat().st_mtime_ns)
+                except OSError:
+                    pass
+            cur = (out_sz, *fp, act)
             if cur != last_signal:
                 last_progress = now
                 last_signal = cur
@@ -226,6 +334,60 @@ def _run_with_progress_guard(
         stderr_text = ""
     rc = proc.returncode if proc.returncode is not None else 124
     return rc, stdout_text, stderr_text, elapsed, reason
+
+#: Isolate the claude-code agent under test from the HOST's user configuration.
+#:
+#: Without these, `claude -p` in a playpen inherits everything the machine's owner
+#: has installed. Probed 2026-09-29 (CLI 2.1.284) it loaded 6 MCP servers / 418 MCP
+#: tools (ruvnet-brain, claude-flow, and the claude.ai Gmail / Docs / Drive /
+#: Calendar connectors), the ruvnet-brain plugin's skills and hooks, and the user's
+#: ~/.claude/CLAUDE.md — whose hook made the agent run a `search_ruvnet` query
+#: before answering a one-line question. None of that is part of the stack being
+#: measured, it differs per machine, and provenance.json recorded none of it.
+#:
+#: * ``--strict-mcp-config`` + an empty ``--mcp-config`` → no MCP servers at all.
+#: * ``--setting-sources project,local`` → skip USER settings, which is what drops
+#:   user-enabled plugins (skills + hooks) and the user CLAUDE.md. Auth still works
+#:   (OAuth is not a setting), and the user settings carried no model/effort, so
+#:   the `default` effort level means the same as before.
+#:
+#: NOT ``--bare``: it also stops reading OAuth/keychain credentials, which breaks
+#: subscription auth. Built-in skills and the built-in agents-md/telemetry plugins
+#: remain — they ship with the CLI, so they are part of the CLI version recorded.
+CLAUDE_AGENT_ISOLATION_ARGS = (
+    "--strict-mcp-config", "--mcp-config", '{"mcpServers":{}}',
+    "--setting-sources", "project,local",
+)
+
+def _real_codex_home() -> Path:
+    return Path(os.environ.get("CODEX_HOME") or Path.home() / ".codex")
+
+
+def _make_clean_codex_home(dest: Path, real_home: Path) -> Path:
+    """A fresh CODEX_HOME holding ONLY a link to the owner's ``auth.json``.
+
+    Codex isolation, the counterpart of CLAUDE_AGENT_ISOLATION_ARGS. The owner's
+    CODEX_HOME carries config.toml (5 MCP servers — ruvnet-brain, ruflo,
+    computer-use, node_repl, openaiDeveloperDocs — a plugin, and a default
+    model + ``model_reasoning_effort``), AGENTS.md, and memories. exp-57..60's
+    agents CALLED ruvnet-brain / ruflo ~240 times, and an effort=`default` cell ran
+    at the owner's configured effort, not the model's. ``--ignore-user-config`` is
+    NOT enough: probed 2026-09-30 (codex-cli 0.156.1), AGENTS.md still loaded under
+    it. A clean home drops all of it (verified: agent reports no such instructions;
+    `search_ruvnet` → "is not a function"; auth works). One home PER RUN, because
+    Codex writes memories/state into it and a shared one would carry them between
+    runs. Removed at teardown.
+    """
+    shutil.rmtree(dest, ignore_errors=True)
+    dest.mkdir(parents=True)
+    auth = real_home / "auth.json"
+    if auth.exists():
+        (dest / "auth.json").symlink_to(auth)
+    return dest
+
+
+#: Recorded in provenance so a reader (and `agent_context`) can see the isolation.
+CODEX_AGENT_ISOLATION = ("CODEX_HOME=<fresh per-run dir with only a link to auth.json>",)
 
 # Agent CLI commands — maps agent name to command builder
 AGENT_COMMANDS: dict[str, list[str]] = {
@@ -613,9 +775,29 @@ class LocalRunner:
         _assert_inside_playpen_root(info.workspace, self.work_dir, what="execute")
 
         env = self._build_env(stack, info.workspace)
+        if self._resolve_harness(stack) == "codex":
+            env["CODEX_HOME"] = str(_make_clean_codex_home(
+                self._codex_home_for(env_id), _real_codex_home()))
         if self._resolve_harness(stack) == "opencode":
             self._write_opencode_config(info.workspace, stack)
             env["OPENCODE_DB"] = str(self._opencode_db_path(info.workspace))
+
+        toolchain_file = None
+        if self._resolve_harness(stack) == "hermes":
+            toolchain_file = _pin_hermes_toolchain(env)
+
+        hung = _hung_interpreters(env)
+        if hung:
+            # A HARNESS fault, not the model's: fail in seconds, loudly, instead
+            # of letting the agent burn the whole wall waiting on it.
+            return RunArtifacts(
+                output_dir=info.workspace,
+                stderr=("HARNESS: python3 on the agent's PATH hangs at startup: "
+                        + ", ".join(hung) + ". Every tool that shells out to it "
+                        "(node-gyp, pip, pytest) will hang. Fix the host first."),
+                exit_code=125,
+                metadata={"kill_reason": "hung_interpreter"},
+            )
 
         hard_wall_secs = self.timeout_minutes * 60
         stall_secs = self.stall_minutes * 60  # 0 ⇒ stall guard disabled
@@ -637,6 +819,7 @@ class LocalRunner:
                     cmd,
                     cwd=info.workspace,
                     env=env,
+                    activity_paths=_agent_activity_paths(self._resolve_harness(stack), env),
                     hard_wall_secs=hard_wall_secs,
                     stall_secs=stall_secs,
                 )
@@ -653,12 +836,21 @@ class LocalRunner:
                     )
                 else:
                     msg = f"Timeout after {elapsed:.0f}s (hard wall)"
+                kill_meta = {"kill_reason": kill_reason}
+                if self._resolve_harness(stack) == "hermes":
+                    # Killing the oneshot CLIENT does not stop the agent: from
+                    # Hermes v0.23.0 the turn runs inside the gateway daemon and
+                    # keeps going. exp-96's timed-out typescript run carried on
+                    # for 66 more minutes, through the next run, holding the
+                    # single llama-server slot. Stop it here too.
+                    kill_meta["hermes_gateway_stopped"] = str(
+                        _stop_hermes_gateway(self._hermes_bin_for(stack)))
                 return RunArtifacts(
                     output_dir=info.workspace,
                     stderr=(stderr_text[-5000:] + "\n" + msg) if stderr_text else msg,
                     exit_code=124,
                     duration_seconds=elapsed,
-                    metadata={"kill_reason": kill_reason},
+                    metadata=kill_meta,
                 )
 
             # stdout/stderr already streamed to _agent_stdout.log/_agent_stderr.log
@@ -686,14 +878,11 @@ class LocalRunner:
             # Hermes logs no tool calls to stdout — export its session transcript
             # so tool-consultation IS verifiable for local runs (see agent_consulted).
             if self._resolve_harness(stack) == "hermes":
-                _hb = (self.stack_manager.serving.get("hermes_bin", "hermes")
-                       if self.stack_manager is not None else "hermes")
-                # Same precedence as the spawn site: a profile `bin` wins, so the
-                # transcript is exported by the SAME binary that produced it.
-                _hp = self.local_agents.get(stack.agent)
-                if _hp is not None and getattr(_hp, "bin", None):
-                    _hb = _hp.bin
+                _hb = self._hermes_bin_for(stack)
                 _export_hermes_session(info.workspace, _hb)
+                metadata["hermes_gateway_stopped"] = str(_stop_hermes_gateway(_hb))
+                if toolchain_file is not None:
+                    metadata["hermes_toolchain_file"] = str(toolchain_file)
 
             # Fast mode bills at 2× but the CLI reports the standard-rate cost —
             # scale it up so the recorded cost is what's actually charged.
@@ -759,11 +948,41 @@ class LocalRunner:
                 exit_code=127,
             )
 
+    def _hermes_bin_for(self, stack: StackConfig) -> str:
+        """The Hermes binary for this stack, with the spawn site's precedence:
+        a profile `bin` wins over the stack manager's `hermes_bin`, so session
+        export and gateway stop use the SAME binary that ran the agent."""
+        hb = (self.stack_manager.serving.get("hermes_bin", "hermes")
+              if self.stack_manager is not None else "hermes")
+        hp = self.local_agents.get(stack.agent)
+        if hp is not None and getattr(hp, "bin", None):
+            hb = hp.bin
+        return hb
+
     def teardown(self, env_id: str) -> None:
-        """Optionally clean up. We keep the workspace for scoring."""
+        """Reap anything the run left running; keep the workspace for scoring.
+
+        Called after scoring and archiving, so nothing retort itself needs is
+        still running in the playpen — whatever is, the agent left behind.
+        """
         info = self._envs.pop(env_id, None)
         if info is not None:
+            _reap_orphans_under(info.workspace)
+            shutil.rmtree(self._codex_home_for(env_id), ignore_errors=True)
             logger.info("Env %s torn down (workspace kept at %s)", env_id, info.workspace)
+
+    def _codex_home_for(self, env_id: str) -> Path:
+        """This run's private CODEX_HOME — beside the playpen, not inside it, so
+        the agent never sees it in its workspace."""
+        return self.work_dir / f"{env_id}.codex-home"
+
+    def reap_orphans(self) -> list[int]:
+        """End-of-experiment sweep: kill anything still running in the work dir.
+
+        Backstop for per-run teardown — catches a process that was between
+        playpens, or a run whose teardown never ran (a crash mid-cell).
+        """
+        return _reap_orphans_under(self.work_dir) if self.work_dir.exists() else []
 
     def cleanup_all(self) -> None:
         """Remove the entire work directory after all scoring is done."""
@@ -894,6 +1113,9 @@ class LocalRunner:
                 "--output-format", "stream-json", "--verbose",
                 "--max-turns", str(effective_max_turns),
                 "--dangerously-skip-permissions",
+                # A plugin prompt level (atdd-skill) adds back exactly its plugin
+                # and the MCP servers its manifest declares; others stay isolated.
+                *claude_isolation_args(prompt_level, CLAUDE_AGENT_ISOLATION_ARGS),
             ]
 
             # Resolve model alias → versioned ID (+ fast-mode setting if any).
@@ -1044,8 +1266,10 @@ class LocalRunner:
 
             # THINKING LEVEL. Codex has no --effort flag; the level is a config
             # key, so it goes through `-c`. Without this the `effort` factor was
-            # silently ignored for codex cells — they all ran at the model's
-            # DEFAULT (medium for Terra/Luna, low for Sol) while the design
+            # silently ignored for codex cells — they all ran at a default
+            # (NOT the model's: the owner's config.toml set model_reasoning_effort,
+            # so until the 2026-09-30 clean CODEX_HOME an effort=`default` cell ran
+            # at that value, e.g. medium even on Sol) while the design
             # claimed to be sweeping it, which is the set-but-unverified failure
             # this project keeps paying for. Same five names as Claude
             # (low/medium/high/xhigh/max) so the two are directly comparable;
@@ -1181,7 +1405,14 @@ class LocalRunner:
 
 
 def _find_skill_path(skill_name: str, start: Path) -> Path | None:
-    """Walk upward from start to locate skills/<name>/SKILL.md."""
+    """Walk upward from start to locate skills/<name>/SKILL.md.
+
+    ``start`` is resolved first: a RELATIVE path's ``.parents`` stop at ``.``,
+    so `retort recover --experiment-dir experiment-NN/...` run from
+    experiments/<owner>/ never reached the repo's skills/ and every
+    re-evaluation failed its preflight ("evaluate-run skill not found").
+    """
+    start = Path(start).resolve()
     for base in [start, *start.parents]:
         candidate = base / "skills" / skill_name / "SKILL.md"
         if candidate.is_file():
@@ -1227,6 +1458,107 @@ def _build_agent_prompt(stack: StackConfig, prompt_injection: str = "") -> str:
         prompt += " " + direct
 
     return prompt
+
+
+def _pin_hermes_toolchain(env: dict) -> Path:
+    """Make the Hermes agent's terminal resolve the SAME toolchain the scorer uses.
+
+    From v0.23.0 Hermes builds its terminal env from a LOGIN-shell snapshot
+    (the agent runs in a gateway daemon started via osascript, not under
+    retort's process env). On macOS a login shell's path_helper puts
+    /etc/paths first, so the agent got /usr/local/bin/node (Node 22) and the
+    python.org python3 while retort's scorer ran Homebrew's Node 26. exp-96's
+    re-run: the agent built better-sqlite3 v9 under Node 22 and saw 13/13
+    tests pass; the scorer, on Node 26, could not load or rebuild it and
+    recorded "tests did not run" -- three TOOLING zeros (#71). Hermes sources
+    ``terminal.shell_init_files`` in that snapshot shell, so retort writes the
+    agent env's PATH to a file there and registers it. Idempotent.
+    """
+    import yaml
+
+    script = _playpen_root() / "hermes-toolchain.sh"
+    script.parent.mkdir(parents=True, exist_ok=True)
+    path = env.get("PATH") or os.environ.get("PATH", "")
+    body = ("# Written by retort before each Hermes run: the agent's terminal uses\n"
+            "# the scorer's toolchain (#71). Do not edit; it is rewritten.\n"
+            f"export PATH={shlex.quote(path)}\n")
+    if not script.exists() or script.read_text() != body:
+        script.write_text(body)
+    cfg_path = Path(env.get("HERMES_HOME") or Path.home() / ".hermes") / "config.yaml"
+    try:
+        cfg = yaml.safe_load(cfg_path.read_text()) or {}
+    except (OSError, yaml.YAMLError):
+        logger.warning("Hermes config %s unreadable; toolchain not pinned", cfg_path)
+        return script
+    term = cfg.get("terminal")
+    if not isinstance(term, dict):
+        term = cfg["terminal"] = {}
+    files = list(term.get("shell_init_files") or [])
+    if str(script) not in files:
+        term["shell_init_files"] = files + [str(script)]
+        cfg_path.write_text(yaml.safe_dump(cfg, sort_keys=False))
+    return script
+
+
+def _hung_interpreters(env: dict, timeout: float = 20.0) -> list[str]:
+    """Every ``python3`` on the agent's PATH that does not start within ``timeout``.
+
+    exp-96 (2026-11-12): /usr/local/bin/python3 (python.org 3.11) hung at
+    startup because a ``.pth`` file put a ~/Documents directory on sys.path
+    and macOS had blocked access to ~/Documents. node-gyp runs ``python3``
+    to build native npm modules, so every ``npm install`` with better-sqlite3
+    hung, and TypeScript runs took 35-60 min instead of 3-9 -- a harness fault
+    that looked like a slow model. ALL candidates are checked, not just the
+    first, because tools the agent runs may resolve a different one.
+    """
+    hung: list[str] = []
+    seen: set[str] = set()
+    for d in (env.get("PATH") or os.environ.get("PATH", "")).split(os.pathsep):
+        cand = os.path.join(d, "python3") if d else ""
+        if not cand or not os.access(cand, os.X_OK):
+            continue
+        real = os.path.realpath(cand)
+        if real in seen:
+            continue
+        seen.add(real)
+        try:
+            subprocess.run([cand, "-c", "pass"], env=env, capture_output=True,
+                           timeout=timeout, stdin=subprocess.DEVNULL)
+        except subprocess.TimeoutExpired:
+            hung.append(cand)
+        except OSError:
+            continue
+    return hung
+
+
+def _stop_hermes_gateway(hermes_bin: str) -> bool:
+    """Stop the gateway daemon a Hermes >= v0.23.0 run started.
+
+    From v0.23.0 a oneshot client does not run the agent in its own process: it
+    starts (via ``osascript``, reparented to init) a detached ``gateway run
+    --idle-exit`` daemon and the agent loop runs THERE. That daemon outlives the
+    run and the next run attaches to it, so runs would share one agent process,
+    its caches and the language servers it spawned (pyright, seen in exp-96's
+    smoke), and it sits resident through later timing measurements. Its cwd is not
+    the playpen, so the cwd-based orphan reaper never sees it. Stopping it after
+    every run restores one fresh agent process per run. Older Hermes has no
+    daemon; the stop is then a harmless no-op. Returns True if the command ran
+    cleanly.
+    """
+    try:
+        # --yes: the gateway still lists the just-finished (or just-killed)
+        # turn as a live session, and without --yes `stop` refuses (exit 1,
+        # "would be interrupted") when there is no terminal to ask y/N on --
+        # which silently failed 5 of 6 stops in exp-96.
+        r = subprocess.run([hermes_bin, "gateway", "stop", "--yes"],
+                           capture_output=True, text=True, timeout=60)
+    except (OSError, subprocess.SubprocessError) as exc:
+        logger.warning("hermes gateway stop failed: %s", exc)
+        return False
+    if r.returncode != 0:
+        logger.warning("hermes gateway stop exited %d: %s", r.returncode,
+                       (r.stderr or r.stdout)[-300:])
+    return r.returncode == 0
 
 
 def _export_hermes_session(workspace: Path, hermes_bin: str) -> None:
@@ -1439,6 +1771,17 @@ def _parse_claude_usage(stdout_text: str) -> tuple[int, dict[str, str]]:
             "duration_api_ms": str(data.get("duration_api_ms", 0)),
             "stop_reason": data.get("stop_reason", ""),
         }
+        # costBasis: "list" when the CLI knows the model's price; "unknown" when it
+        # does not and bills a fallback rate (#57: 2.1.282 billed Sonnet 5.5 ~1.9x,
+        # 2.1.287 billed Haiku 5.5 ~40x). Recorded so a wrong cost cannot pass silently.
+        bases = sorted({str(v.get("costBasis")) for v in (data.get("modelUsage") or {}).values()
+                        if isinstance(v, dict) and v.get("costBasis")})
+        if bases:
+            metadata["cost_basis"] = ",".join(bases)
+            if bases != ["list"]:
+                logger.warning(
+                    "claude CLI priced this run at costBasis=%s, not list -- total_cost_usd "
+                    "is NOT the model's list price (CLI too old for the model id?)", bases)
         if peak:
             metadata["max_context_tokens"] = str(peak)
         return token_count, metadata

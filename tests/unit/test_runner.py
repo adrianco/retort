@@ -23,7 +23,7 @@ def _fake_guard(stdout="", stderr="", returncode=0, elapsed=60.0, kill_reason=No
     ``(returncode, stdout, stderr, elapsed, kill_reason)`` tuple. ``elapsed``
     defaults to 60s so the local-inference cost math is exercised.
     """
-    def _run(cmd, cwd, env, hard_wall_secs, stall_secs, poll_secs=15):
+    def _run(cmd, cwd, env, hard_wall_secs, stall_secs, poll_secs=15, **_ignored):
         Path(cwd).joinpath("_agent_stdout.log").write_text(stdout)
         Path(cwd).joinpath("_agent_stderr.log").write_text(stderr)
         return (returncode, stdout, stderr, elapsed, kill_reason)
@@ -1197,6 +1197,26 @@ def test_build_agent_command_includes_effort_flag():
     assert "--effort" not in runner._build_agent_command(stack, task, Path("/tmp"))
 
 
+def test_claude_agent_is_isolated_from_host_mcp_plugins_and_user_config():
+    """The agent under test must not inherit the host's MCP servers / plugins / CLAUDE.md.
+
+    Before 2026-09-29 it loaded 418 MCP tools (incl. Gmail and ruvnet-brain) and the
+    owner's ~/.claude/CLAUDE.md — none of it part of the measured stack.
+    """
+    from retort.playpen.local_runner import LocalRunner
+    runner = LocalRunner()
+    task = TaskSpec(name="t", description="d", prompt="build it")
+    stack = StackConfig(
+        language="python", agent="claude-code", framework="fastapi",
+        extra={"model": "claude-sonnet-5-5", "effort": "low", "prompt": "none"},
+    )
+    cmd = runner._build_agent_command(stack, task, Path("/tmp"))
+    assert "--strict-mcp-config" in cmd
+    assert cmd[cmd.index("--mcp-config") + 1] == '{"mcpServers":{}}'
+    assert cmd[cmd.index("--setting-sources") + 1] == "project,local"
+    assert "--bare" not in cmd  # --bare also drops OAuth, breaking subscription auth
+
+
 def test_usage_limit_detection_and_artifact_flag():
     """Usage/rate-limit signatures are recognised; ordinary failures are not."""
     from retort.playpen.local_runner import _USAGE_LIMIT_RE
@@ -1810,3 +1830,78 @@ def test_the_repair_attempt_is_not_seeded_with_a_poisoned_build_tree(tmp_path):
     assert (env / "Package.swift").exists()
     assert not (env / ".build").exists(), "a path-pinned build tree was copied"
     assert not (env / "node_modules").exists()
+
+
+def test_codex_runs_get_a_fresh_codex_home_with_only_auth(tmp_path, monkeypatch):
+    """Codex must not see the owner's config.toml / AGENTS.md / MCP / memories.
+
+    exp-57..60 agents called ruvnet-brain / ruflo ~240 times via the owner's
+    config; `--ignore-user-config` still loads AGENTS.md, so the home is replaced.
+    """
+    from retort.playpen.local_runner import LocalRunner, _make_clean_codex_home
+    real = tmp_path / "real-codex"
+    real.mkdir()
+    (real / "auth.json").write_text("{}")
+    (real / "config.toml").write_text("[mcp_servers.ruflo]\n")
+    (real / "AGENTS.md").write_text("use ruflo")
+    home = _make_clean_codex_home(tmp_path / "work" / "r1.codex-home", real)
+    assert sorted(p.name for p in home.iterdir()) == ["auth.json"]
+    assert (home / "auth.json").resolve() == (real / "auth.json").resolve()
+
+    runner = LocalRunner(work_dir=tmp_path / "work")
+    assert runner._codex_home_for("r1") == home  # beside the playpen, not in it
+    assert home.parent == runner.work_dir and home.name != "r1"
+
+
+def test_stall_guard_counts_agent_activity_files_as_progress(tmp_path):
+    """A slow agent that prints nothing and writes no workspace file, but updates its
+    session store each turn (Hermes oneshot), must not be killed as stalled.
+
+    exp-89 (2026-10-19): ThinkingCap made a tool call every 2-4 min and was killed at
+    exactly the 25-min stall limit because neither stdout nor the workspace moved.
+    """
+    import sys as _sys
+    from retort.playpen.local_runner import _run_with_progress_guard
+    ws = tmp_path / "ws"; ws.mkdir()
+    store = tmp_path / "state.db-wal"
+    # Silent child that touches the "session store" every 0.3 s for ~2.5 s.
+    code = ("import time,pathlib; p=pathlib.Path(%r)\n"
+            "for _ in range(8):\n    p.write_text(str(time.time())); time.sleep(0.3)" % str(store))
+    rc, _, _, elapsed, reason = _run_with_progress_guard(
+        [_sys.executable, "-c", code], cwd=ws, env={}, hard_wall_secs=30,
+        stall_secs=1, poll_secs=0.5, activity_paths=(store,))
+    assert reason is None and rc == 0
+
+    # The same silent child WITHOUT the activity path is (correctly) killed as stalled.
+    rc, _, _, _, reason = _run_with_progress_guard(
+        [_sys.executable, "-c", code.replace("p.write_text(str(time.time()))", "pass")],
+        cwd=ws, env={}, hard_wall_secs=30, stall_secs=1, poll_secs=0.5)
+    assert reason == "stall"
+
+
+def test_hermes_activity_paths_point_at_its_session_store(tmp_path):
+    from retort.playpen.local_runner import _agent_activity_paths
+    paths = _agent_activity_paths("hermes", {"HERMES_HOME": str(tmp_path)})
+    assert tmp_path / "state.db-wal" in paths
+    assert _agent_activity_paths("claude-code", {}) == ()
+
+
+def test_claude_cost_basis_is_recorded_and_flagged():
+    """#57: a CLI that does not know a model id prices it at costBasis 'unknown'."""
+    import json as _json
+    from retort.playpen.local_runner import _parse_claude_usage
+    def result(basis):
+        return _json.dumps({"type": "result", "total_cost_usd": 0.07, "num_turns": 1,
+                            "usage": {"input_tokens": 2, "output_tokens": 4},
+                            "modelUsage": {"claude-haiku-5-5": {"costBasis": basis}}})
+    assert _parse_claude_usage(result("list"))[1]["cost_basis"] == "list"
+    assert _parse_claude_usage(result("unknown"))[1]["cost_basis"] == "unknown"
+    assert "cost_basis" not in _parse_claude_usage(_json.dumps({"type": "result", "usage": {}}))[1]
+
+
+def test_every_cost_basis_a_runner_writes_for_list_pricing_counts_as_verified():
+    # exp-92: the codex path writes "list-price-per-token", and #57's check accepted only
+    # "list", so every codex row was flagged cost_unverified and dropped from the board.
+    from retort.run.persist import VERIFIED_COST_BASES
+    assert {"list", "list-price-per-token"} <= VERIFIED_COST_BASES
+    assert "unknown" not in VERIFIED_COST_BASES
