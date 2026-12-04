@@ -1,0 +1,7 @@
+run,language,agent,prompt,stack,model
+0,python,hermes-local,neutral,q4,mlxlocal/mlx-community--Qwen4-35B-A3B-4bit-text
+1,go,hermes-local,neutral,q4,mlxlocal/mlx-community--Qwen4-35B-A3B-4bit-text
+2,typescript,hermes-local,neutral,q4,mlxlocal/mlx-community--Qwen4-35B-A3B-4bit-text
+3,python,hermes-local,neutral,m35,mlxlocal/Qwen3.6-35B-A3B
+4,go,hermes-local,neutral,m35,mlxlocal/Qwen3.6-35B-A3B
+5,typescript,hermes-local,neutral,m35,mlxlocal/Qwen3.6-35B-A3B

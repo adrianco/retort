@@ -70,9 +70,12 @@ The preset registry is a YAML file::
 
 from __future__ import annotations
 
+import atexit
 import json
 import logging
+import os
 import re
+import signal
 import subprocess
 import sys
 import time
@@ -243,6 +246,9 @@ class _BaseStackManager:
         # Left None ⇒ leave whatever the file says (and it said 30, silently
         # truncating local runs — see _ensure_hermes_model).
         self.agent_max_turns: int | None = None
+        # Serving processes this manager started (see shutdown()).
+        self._launched: list[subprocess.Popen] = []
+        self._atexit_registered = False
 
     # -- public API ---------------------------------------------------------
 
@@ -353,7 +359,42 @@ class _BaseStackManager:
         log_path = self.serving.get("log", "/tmp/serving.log")
         log_f = open(log_path, "ab")
         # Detached so it outlives this call; the port-kill above reclaims it next reload.
-        subprocess.Popen(cmd, stdout=log_f, stderr=log_f, start_new_session=True)
+        proc = subprocess.Popen(cmd, stdout=log_f, stderr=log_f, start_new_session=True)
+        self._launched.append(proc)
+        if not self._atexit_registered:
+            atexit.register(self.shutdown)
+            self._atexit_registered = True
+
+    def shutdown(self) -> list[int]:
+        """Stop every serving process THIS manager launched; return their pids.
+
+        The server is started detached so it survives from one cell to the next,
+        and nothing stopped it when the run ended. exp-99 (2026-12-04) left an oMLX
+        server orphaned to init holding 23 GB through the next, all-cloud half of the
+        experiment, the resident-process contention CLAUDE.md warns about. Registered
+        with atexit on first launch, so a normal exit, an exception or Ctrl-C all
+        clean up (SIGKILL cannot be caught). Only processes we started are touched: a
+        server someone else launched on the port is left alone. Idempotent.
+        """
+        stopped = []
+        for proc in self._launched:
+            if proc.poll() is not None:
+                continue
+            try:
+                os.killpg(proc.pid, signal.SIGTERM)
+                try:
+                    proc.wait(timeout=10)
+                except subprocess.TimeoutExpired:
+                    os.killpg(proc.pid, signal.SIGKILL)
+                    proc.wait(timeout=5)
+                stopped.append(proc.pid)
+            except (ProcessLookupError, PermissionError, subprocess.TimeoutExpired):
+                logger.warning("could not stop serving process %s", proc.pid, exc_info=True)
+        self._launched = [p for p in self._launched if p.poll() is None]
+        self._loaded_sig = None
+        if stopped:
+            logger.info("stopped serving process(es) %s at end of run", stopped)
+        return stopped
 
     def _ensure_hermes_model(
         self, model: str, context_length: int | None, max_turns: int | None = None,

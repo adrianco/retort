@@ -21,6 +21,39 @@ DWQ in 0%, at the same 16 GB. See [optimal-blog.md](../optimal-blog.md).
 
 ---
 
+## 0. exp-100 — Qwen4-35B-A3B, the next generation of our incumbent local model  — PLANNED 2026-12-04
+
+**Intent.** Qwen4-35B-A3B (Alibaba, weights 2026-12-03/04; scan entry 2026-12-04) is the
+same-size successor to the Qwen3.6-35B-A3B in the featured local stack, claiming DeepSWE 61.8 (best
+local candidate on the list). If it clears more languages at 1.00, it adds \$0 routes to optimal.json,
+and the metaharness router (exp-99) will send more cells to local automatically.
+
+**Design (user, 2026-12-04: "run Qwen4; if it looks good on the common languages, try the full set").**
+- **Phase A, common languages:** rest-api-crud × {python, go, typescript}, n=1 screen (a new model),
+  **Qwen4-35B-A3B** and a **Qwen3.6-35B-A3B control on the same new oMLX**. The control exists
+  because Qwen4 needs oMLX **0.8.5** (installed: 0.5.0rc1; 0.8.5 added `qwen4_moe` on 2026-12-04),
+  and the 35B's master.db numbers were measured on the old one. Without it, a difference would mix
+  the model with the serving layer.
+- **Phase B, only if Qwen4 passes ≥2 of 3 in Phase A:** all 13 languages, n=1. Deepen to n=3 only
+  cells that pass, or that flip the routing.
+- Stack: oMLX 0.8.5, `mlx-community/Qwen4-35B-A3B-4bit-text` (31.3 GB; the text-only build; the
+  `oQ4e` requant class is avoided after the Muse Glimmer false zero), Hermes v0.23.0, port 8081
+  (8080 is WirePod), context 262144, `context_threshold` 0.9, **sampling held at the incumbent's
+  0.6 / 0.95 / 20 / rep 1.0** for a matched comparison. Qwen's own thinking recommendation
+  (temp 1.0, presence_penalty 1.5 when not thinking) is the trap CLAUDE.md records. Thinking: on, the
+  model default; record it.
+
+**Hypothesis.** Qwen4 ≥ the 35B control on all three common languages, and it clears at least one
+language the incumbent local stacks do not (none clears typescript unattended today: 80B 0.83).
+
+**Smoke before the grid (CLAUDE.md):** load on oMLX 0.8.5; a real `<tool_call>` round trip through
+Hermes; `_effective_stack.json` shows ctx 262144 / threshold 0.9 / the preset sampling; oMLX
+settings.json carries the sampling and the server honours it; the playpen write works; the
+oMLX server is gone after `retort run` exits (the 2026-12-04 shutdown fix).
+
+**Blocked on (2026-12-04):** disk. 20 GB free; local Time Machine snapshots pin ~230 GB of deleted
+files until the external backup completes. Also the oMLX 0.8.5 install, the user's app.
+
 ## Toolchain update 2026-11-06 (macOS 27.2) — what every later run is on
 
 **macOS 27.2 broke git silently.** After the OS upgrade, every `git` call failed with "You have not

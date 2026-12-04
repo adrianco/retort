@@ -1,0 +1,31 @@
+# exp-100: Qwen4-35B-A3B vs a Qwen3.6-35B-A3B control, BOTH on oMLX 0.8.5 (Qwen4 needs it).
+# Sampling is held at the incumbent 35B's featured values for a matched comparison; Qwen's own
+# thinking recommendation (temp 1.0, presence_penalty 1.5) is the trap CLAUDE.md records.
+# Port 8081: 8080 is WirePod (#66). The server is stopped when `retort run` exits (2026-12-04 fix).
+serving:
+  omlx_bin: /Applications/oMLX.app/Contents/MacOS/omlx-cli
+  hermes_bin: /Users/adriancockcroft/code/hermes-agent/.venv/bin/hermes
+  model_dir: /Users/adriancockcroft/models
+  host: 127.0.0.1
+  port: 8081
+  settings_path: /Users/adriancockcroft/.omlx/settings.json
+  hermes_config: /Users/adriancockcroft/.hermes/config.yaml
+  serve_flags:
+  - --hf-cache
+  - --memory-guard-gb
+  - '54'
+  - --paged-ssd-cache-max-size
+  - 10GB
+  log: /Users/adriancockcroft/.retort/omlx-exp100.log
+  warm_timeout_s: 900
+presets:
+  q4:
+    model: mlx-community--Qwen4-35B-A3B-4bit-text
+    context_length: 262144
+    context_threshold: 0.9
+    sampling: {temperature: 0.6, top_p: 0.95, top_k: 20, repetition_penalty: 1.0}
+  m35:
+    model: Qwen3.6-35B-A3B
+    context_length: 262144
+    context_threshold: 0.9
+    sampling: {temperature: 0.6, top_p: 0.95, top_k: 20, repetition_penalty: 1.0}
