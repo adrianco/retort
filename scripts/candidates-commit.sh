@@ -24,7 +24,12 @@ set -euo pipefail
 
 REPO="/Users/adriancockcroft/code/retort"
 FILE="docs/future-experiments.md"
-LOG="$HOME/.retort/scan-persist.log"
+# Overridable so the unit tests write their own log. They used to append to THIS
+# one: every test run left "invoked"/"OK pushed"/"no-op ... did not edit the
+# heartbeat" lines for commits that only ever existed in a temp repo, 32 of them on
+# 2026-12-04 alone, burying the one real run a day (~16:07Z) and making a working
+# scan look broken to anyone reading the log.
+LOG="${SCAN_PERSIST_LOG:-$HOME/.retort/scan-persist.log}"
 
 cd "$REPO"
 

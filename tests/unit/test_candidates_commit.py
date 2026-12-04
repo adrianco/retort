@@ -10,6 +10,7 @@ Both scenarios here are real failures observed on 2026-08-22.
 """
 from __future__ import annotations
 
+import os
 import subprocess
 from pathlib import Path
 
@@ -52,8 +53,11 @@ def repo(tmp_path: Path) -> Path:
 
 
 def _run(repo: Path) -> subprocess.CompletedProcess:
+    # Log into the temp tree, never the real ~/.retort/scan-persist.log: that file is
+    # the only evidence of what the unattended scan did, and test runs used to flood it.
+    env = {**os.environ, "SCAN_PERSIST_LOG": str(repo.parent / "scan-persist.log")}
     return subprocess.run([str(repo / "scripts" / "candidates-commit.sh"), "0"],
-                          cwd=repo, capture_output=True, text=True)
+                          cwd=repo, capture_output=True, text=True, env=env)
 
 
 def _heartbeat_on_origin(repo: Path) -> bool:
@@ -118,3 +122,13 @@ def test_nothing_to_do_is_not_a_failure(repo):
     result = _run(repo)
     assert result.returncode == 0
     assert not _heartbeat_on_origin(repo)
+
+
+def test_tests_never_write_the_real_scan_log(repo: Path):
+    """The real log is the only record of what the unattended scan did; a test run
+    must not add to it (it used to, dozens of lines per suite run)."""
+    real = Path.home() / ".retort" / "scan-persist.log"
+    before = real.read_bytes() if real.exists() else None
+    _run(repo)
+    assert (real.read_bytes() if real.exists() else None) == before
+    assert (repo.parent / "scan-persist.log").read_text().count("invoked") == 1
