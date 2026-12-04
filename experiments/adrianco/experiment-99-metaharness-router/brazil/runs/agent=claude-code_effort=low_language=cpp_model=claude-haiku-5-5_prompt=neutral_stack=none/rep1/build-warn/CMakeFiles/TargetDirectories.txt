@@ -1,0 +1,6 @@
+/Users/adriancockcroft/.retort/work/retort-local-v5w21_dp/retort-18d9d3a3bf3d/build-warn/CMakeFiles/soccer_core.dir
+/Users/adriancockcroft/.retort/work/retort-local-v5w21_dp/retort-18d9d3a3bf3d/build-warn/CMakeFiles/brazilian-soccer-mcp.dir
+/Users/adriancockcroft/.retort/work/retort-local-v5w21_dp/retort-18d9d3a3bf3d/build-warn/CMakeFiles/soccer_tests.dir
+/Users/adriancockcroft/.retort/work/retort-local-v5w21_dp/retort-18d9d3a3bf3d/build-warn/CMakeFiles/test.dir
+/Users/adriancockcroft/.retort/work/retort-local-v5w21_dp/retort-18d9d3a3bf3d/build-warn/CMakeFiles/edit_cache.dir
+/Users/adriancockcroft/.retort/work/retort-local-v5w21_dp/retort-18d9d3a3bf3d/build-warn/CMakeFiles/rebuild_cache.dir

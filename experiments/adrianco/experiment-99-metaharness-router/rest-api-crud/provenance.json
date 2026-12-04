@@ -1,0 +1,1036 @@
+{
+  "agent_config": {
+    "claude_code": {
+      "cli_version": "2.1.330 (Claude Code)",
+      "isolation_args": [
+        "--strict-mcp-config",
+        "--mcp-config",
+        "{\"mcpServers\":{}}",
+        "--setting-sources",
+        "project,local"
+      ],
+      "sampling": "provider-side (not observable from the client)"
+    },
+    "codex": {
+      "cli_version": "codex-cli 0.172.0",
+      "isolation_args": [
+        "CODEX_HOME=<fresh per-run dir with only a link to auth.json>"
+      ],
+      "sampling": "provider-side (not observable from the client)"
+    },
+    "hermes": {
+      "_config_version": 52,
+      "context_engine": "lcm",
+      "context_length": 262144,
+      "context_length_by_preset": {
+        "m35": 262144,
+        "m80": 262144,
+        "tcap": 262144
+      },
+      "context_length_llamacpp_provider": null,
+      "context_length_model_section": 262144,
+      "context_length_top_level": null,
+      "context_length_unset_per_model": false,
+      "context_threshold_by_preset": {
+        "m35": 0.9,
+        "m80": 0.9,
+        "tcap": 0.9
+      },
+      "max_turns": 400,
+      "model": "mlx-community--Qwen3-Coder-Next-4bit",
+      "plugins": [
+        "hermes-lcm"
+      ],
+      "pre_reload_snapshot": true,
+      "provider_api": "http://127.0.0.1:8081/v1",
+      "provider_api_llamacpp": "http://127.0.0.1:8081/v1",
+      "terminal_shell_init_files": [
+        "/Users/adriancockcroft/.retort/work/hermes-toolchain.sh"
+      ]
+    }
+  },
+  "agents": {
+    "claude-code": "claude-code",
+    "codex": "codex",
+    "hermes-local": "hermes"
+  },
+  "harness": {
+    "local_agents": {
+      "codex": {
+        "harness": "codex",
+        "model": null
+      },
+      "hermes-local": {
+        "harness": "hermes",
+        "model": null
+      }
+    },
+    "max_turns": 400,
+    "no_write_abort_after": 3,
+    "playpen_root": "/Users/adriancockcroft/.retort/work",
+    "replicates": 1,
+    "runner": "local",
+    "stack_presets": "stacks.yaml",
+    "stall_minutes": 25,
+    "timeout_minutes": 60
+  },
+  "host": {
+    "cpu": "Apple M5 Pro",
+    "iogpu_wired_limit_mb": "0",
+    "machine": "Mac17,9",
+    "platform": "macOS-27.2.1-arm64-arm-64bit-Mach-O",
+    "python": "3.13.14",
+    "ram_bytes": "68719476736"
+  },
+  "metaharness": {
+    "diagnose": {
+      "effort": "low",
+      "model": "claude-sonnet-5-5",
+      "pinned": false,
+      "source": "tier:mid"
+    },
+    "eval_preflight": {
+      "effort": "low",
+      "model": "claude-haiku-5-5",
+      "pinned": false,
+      "source": "tier:cheap"
+    },
+    "evaluator": {
+      "effort": "default",
+      "model": "claude-opus-4-8",
+      "pinned": true,
+      "source": "pin"
+    },
+    "experiment": {
+      "effort": "default",
+      "model": "",
+      "pinned": true,
+      "source": "pin"
+    },
+    "issue_filing": {
+      "effort": "low",
+      "model": "claude-haiku-5-5",
+      "pinned": false,
+      "source": "tier:cheap"
+    },
+    "judge_atdd": {
+      "effort": "default",
+      "model": "claude-opus-4-8",
+      "pinned": true,
+      "source": "pin"
+    },
+    "judge_idiomatic": {
+      "effort": "default",
+      "model": "claude-haiku-4-5",
+      "pinned": true,
+      "source": "pin"
+    },
+    "judge_mcp_facts": {
+      "effort": "default",
+      "model": "claude-opus-4-8",
+      "pinned": true,
+      "source": "pin"
+    },
+    "requirements_gen": {
+      "effort": "low",
+      "model": "claude-sonnet-5-5",
+      "pinned": false,
+      "source": "tier:mid"
+    },
+    "routing": {
+      "cells": [
+        {
+          "agent": "codex",
+          "candidate": "GPT-6.1 Terra (codex, low)@low",
+          "considered": [
+            {
+              "cost": 0,
+              "evidence": null,
+              "id": "Qwen3-Coder-Next 80B (local, $0, ctx 0.9)@default",
+              "predictedQuality": 0
+            },
+            {
+              "cost": 0,
+              "evidence": null,
+              "id": "ThinkingCap-Qwen3.8-27B DWQ (local, $0, 21 GB)@default",
+              "predictedQuality": 0
+            },
+            {
+              "cost": 0.018356630166666665,
+              "evidence": null,
+              "id": "Claude Haiku 5.5@low",
+              "predictedQuality": 0
+            },
+            {
+              "cost": 0.0421945,
+              "evidence": {
+                "cost": 0.0439278,
+                "n": 1,
+                "pass": 1.0
+              },
+              "id": "GPT-6.1 Terra (codex, low)@low",
+              "predictedQuality": 1
+            },
+            {
+              "cost": 0.2612755,
+              "evidence": null,
+              "id": "GPT-5.6 Terra (codex)@default",
+              "predictedQuality": 0
+            }
+          ],
+          "effort": "low",
+          "evidence": {
+            "cost": 0.0439278,
+            "n": 1,
+            "pass": 1.0
+          },
+          "kind": "cloud",
+          "language": "c",
+          "met_bar": true,
+          "model": "gpt-6.1-terra",
+          "predicted_quality": 1,
+          "preset": "none",
+          "router_cost": 0.0421945,
+          "stack": "GPT-6.1 Terra (codex, low)"
+        },
+        {
+          "agent": "claude-code",
+          "candidate": "Claude Haiku 5.5@low",
+          "considered": [
+            {
+              "cost": 0,
+              "evidence": null,
+              "id": "Qwen3-Coder-Next 80B (local, $0, ctx 0.9)@default",
+              "predictedQuality": 0
+            },
+            {
+              "cost": 0,
+              "evidence": null,
+              "id": "ThinkingCap-Qwen3.8-27B DWQ (local, $0, 21 GB)@default",
+              "predictedQuality": 0
+            },
+            {
+              "cost": 0.018356630166666665,
+              "evidence": {
+                "cost": 0.014411003333333334,
+                "n": 3,
+                "pass": 1.0
+              },
+              "id": "Claude Haiku 5.5@low",
+              "predictedQuality": 1
+            },
+            {
+              "cost": 0.0421945,
+              "evidence": null,
+              "id": "GPT-6.1 Terra (codex, low)@low",
+              "predictedQuality": 0
+            },
+            {
+              "cost": 0.2612755,
+              "evidence": null,
+              "id": "GPT-5.6 Terra (codex)@default",
+              "predictedQuality": 0
+            }
+          ],
+          "effort": "low",
+          "evidence": {
+            "cost": 0.014411003333333334,
+            "n": 3,
+            "pass": 1.0
+          },
+          "kind": "cloud",
+          "language": "clojure",
+          "met_bar": true,
+          "model": "claude-haiku-5-5",
+          "predicted_quality": 1,
+          "preset": "none",
+          "router_cost": 0.018356630166666665,
+          "stack": "Claude Haiku 5.5"
+        },
+        {
+          "agent": "claude-code",
+          "candidate": "Claude Haiku 5.5@low",
+          "considered": [
+            {
+              "cost": 0,
+              "evidence": null,
+              "id": "Qwen3-Coder-Next 80B (local, $0, ctx 0.9)@default",
+              "predictedQuality": 0
+            },
+            {
+              "cost": 0,
+              "evidence": null,
+              "id": "ThinkingCap-Qwen3.8-27B DWQ (local, $0, 21 GB)@default",
+              "predictedQuality": 0
+            },
+            {
+              "cost": 0.018356630166666665,
+              "evidence": {
+                "cost": 0.028552789999999998,
+                "n": 3,
+                "pass": 1.0
+              },
+              "id": "Claude Haiku 5.5@low",
+              "predictedQuality": 1
+            },
+            {
+              "cost": 0.0421945,
+              "evidence": null,
+              "id": "GPT-6.1 Terra (codex, low)@low",
+              "predictedQuality": 0
+            },
+            {
+              "cost": 0.2612755,
+              "evidence": null,
+              "id": "GPT-5.6 Terra (codex)@default",
+              "predictedQuality": 0
+            }
+          ],
+          "effort": "low",
+          "evidence": {
+            "cost": 0.028552789999999998,
+            "n": 3,
+            "pass": 1.0
+          },
+          "kind": "cloud",
+          "language": "cpp",
+          "met_bar": true,
+          "model": "claude-haiku-5-5",
+          "predicted_quality": 1,
+          "preset": "none",
+          "router_cost": 0.018356630166666665,
+          "stack": "Claude Haiku 5.5"
+        },
+        {
+          "agent": "codex",
+          "candidate": "GPT-5.6 Terra (codex)@default",
+          "considered": [
+            {
+              "cost": 0,
+              "evidence": null,
+              "id": "Qwen3-Coder-Next 80B (local, $0, ctx 0.9)@default",
+              "predictedQuality": 0
+            },
+            {
+              "cost": 0,
+              "evidence": null,
+              "id": "ThinkingCap-Qwen3.8-27B DWQ (local, $0, 21 GB)@default",
+              "predictedQuality": 0
+            },
+            {
+              "cost": 0.018356630166666665,
+              "evidence": null,
+              "id": "Claude Haiku 5.5@low",
+              "predictedQuality": 0
+            },
+            {
+              "cost": 0.0421945,
+              "evidence": null,
+              "id": "GPT-6.1 Terra (codex, low)@low",
+              "predictedQuality": 0
+            },
+            {
+              "cost": 0.2612755,
+              "evidence": {
+                "cost": 0.2612755,
+                "n": 1,
+                "pass": 1.0
+              },
+              "id": "GPT-5.6 Terra (codex)@default",
+              "predictedQuality": 1
+            }
+          ],
+          "effort": "default",
+          "evidence": {
+            "cost": 0.2612755,
+            "n": 1,
+            "pass": 1.0
+          },
+          "kind": "cloud",
+          "language": "csharp",
+          "met_bar": true,
+          "model": "gpt-5.6-terra",
+          "predicted_quality": 1,
+          "preset": "none",
+          "router_cost": 0.2612755,
+          "stack": "GPT-5.6 Terra (codex)"
+        },
+        {
+          "agent": "claude-code",
+          "candidate": "Claude Haiku 5.5@low",
+          "considered": [
+            {
+              "cost": 0,
+              "evidence": null,
+              "id": "Qwen3-Coder-Next 80B (local, $0, ctx 0.9)@default",
+              "predictedQuality": 0
+            },
+            {
+              "cost": 0,
+              "evidence": null,
+              "id": "ThinkingCap-Qwen3.8-27B DWQ (local, $0, 21 GB)@default",
+              "predictedQuality": 0
+            },
+            {
+              "cost": 0.018356630166666665,
+              "evidence": {
+                "cost": 0.01493846,
+                "n": 3,
+                "pass": 1.0
+              },
+              "id": "Claude Haiku 5.5@low",
+              "predictedQuality": 1
+            },
+            {
+              "cost": 0.0421945,
+              "evidence": null,
+              "id": "GPT-6.1 Terra (codex, low)@low",
+              "predictedQuality": 0
+            },
+            {
+              "cost": 0.2612755,
+              "evidence": null,
+              "id": "GPT-5.6 Terra (codex)@default",
+              "predictedQuality": 0
+            }
+          ],
+          "effort": "low",
+          "evidence": {
+            "cost": 0.01493846,
+            "n": 3,
+            "pass": 1.0
+          },
+          "kind": "cloud",
+          "language": "elixir",
+          "met_bar": true,
+          "model": "claude-haiku-5-5",
+          "predicted_quality": 1,
+          "preset": "none",
+          "router_cost": 0.018356630166666665,
+          "stack": "Claude Haiku 5.5"
+        },
+        {
+          "agent": "claude-code",
+          "candidate": "Claude Haiku 5.5@low",
+          "considered": [
+            {
+              "cost": 0,
+              "evidence": null,
+              "id": "Qwen3-Coder-Next 80B (local, $0, ctx 0.9)@default",
+              "predictedQuality": 0
+            },
+            {
+              "cost": 0,
+              "evidence": null,
+              "id": "ThinkingCap-Qwen3.8-27B DWQ (local, $0, 21 GB)@default",
+              "predictedQuality": 0
+            },
+            {
+              "cost": 0.018356630166666665,
+              "evidence": {
+                "cost": 0.04215773666666667,
+                "n": 3,
+                "pass": 1.0
+              },
+              "id": "Claude Haiku 5.5@low",
+              "predictedQuality": 1
+            },
+            {
+              "cost": 0.0421945,
+              "evidence": null,
+              "id": "GPT-6.1 Terra (codex, low)@low",
+              "predictedQuality": 0
+            },
+            {
+              "cost": 0.2612755,
+              "evidence": null,
+              "id": "GPT-5.6 Terra (codex)@default",
+              "predictedQuality": 0
+            }
+          ],
+          "effort": "low",
+          "evidence": {
+            "cost": 0.04215773666666667,
+            "n": 3,
+            "pass": 1.0
+          },
+          "kind": "cloud",
+          "language": "erlang",
+          "met_bar": true,
+          "model": "claude-haiku-5-5",
+          "predicted_quality": 1,
+          "preset": "none",
+          "router_cost": 0.018356630166666665,
+          "stack": "Claude Haiku 5.5"
+        },
+        {
+          "agent": "hermes-local",
+          "candidate": "Qwen3-Coder-Next 80B (local, $0, ctx 0.9)@default",
+          "considered": [
+            {
+              "cost": 0,
+              "evidence": {
+                "cost": 0.0,
+                "n": 3,
+                "pass": 1.0
+              },
+              "id": "Qwen3-Coder-Next 80B (local, $0, ctx 0.9)@default",
+              "predictedQuality": 1
+            },
+            {
+              "cost": 0,
+              "evidence": null,
+              "id": "ThinkingCap-Qwen3.8-27B DWQ (local, $0, 21 GB)@default",
+              "predictedQuality": 0
+            },
+            {
+              "cost": 0.018356630166666665,
+              "evidence": {
+                "cost": 0.012083433333333332,
+                "n": 6,
+                "pass": 1.0
+              },
+              "id": "Claude Haiku 5.5@low",
+              "predictedQuality": 1
+            },
+            {
+              "cost": 0.0421945,
+              "evidence": null,
+              "id": "GPT-6.1 Terra (codex, low)@low",
+              "predictedQuality": 0
+            },
+            {
+              "cost": 0.2612755,
+              "evidence": null,
+              "id": "GPT-5.6 Terra (codex)@default",
+              "predictedQuality": 0
+            }
+          ],
+          "effort": "default",
+          "evidence": {
+            "cost": 0.0,
+            "n": 3,
+            "pass": 1.0
+          },
+          "kind": "local",
+          "language": "go",
+          "met_bar": true,
+          "model": "mlxlocal/mlx-community--Qwen3-Coder-Next-4bit",
+          "predicted_quality": 1,
+          "preset": "m80",
+          "router_cost": 0,
+          "stack": "Qwen3-Coder-Next 80B (local, $0, ctx 0.9)"
+        },
+        {
+          "agent": "hermes-local",
+          "candidate": "ThinkingCap-Qwen3.8-27B DWQ (local, $0, 21 GB)@default",
+          "considered": [
+            {
+              "cost": 0,
+              "evidence": null,
+              "id": "Qwen3-Coder-Next 80B (local, $0, ctx 0.9)@default",
+              "predictedQuality": 0
+            },
+            {
+              "cost": 0,
+              "evidence": {
+                "cost": 0.0,
+                "n": 3,
+                "pass": 1.0
+              },
+              "id": "ThinkingCap-Qwen3.8-27B DWQ (local, $0, 21 GB)@default",
+              "predictedQuality": 1
+            },
+            {
+              "cost": 0.018356630166666665,
+              "evidence": {
+                "cost": 0.018034193333333334,
+                "n": 3,
+                "pass": 1.0
+              },
+              "id": "Claude Haiku 5.5@low",
+              "predictedQuality": 1
+            },
+            {
+              "cost": 0.0421945,
+              "evidence": null,
+              "id": "GPT-6.1 Terra (codex, low)@low",
+              "predictedQuality": 0
+            },
+            {
+              "cost": 0.2612755,
+              "evidence": null,
+              "id": "GPT-5.6 Terra (codex)@default",
+              "predictedQuality": 0
+            }
+          ],
+          "effort": "default",
+          "evidence": {
+            "cost": 0.0,
+            "n": 3,
+            "pass": 1.0
+          },
+          "kind": "local",
+          "language": "java",
+          "met_bar": true,
+          "model": "mlxlocal/bottlecapai--ThinkingCap-Qwen3.8-27B-MLX-4bit-DWQ",
+          "predicted_quality": 1,
+          "preset": "tcap",
+          "router_cost": 0,
+          "stack": "ThinkingCap-Qwen3.8-27B DWQ (local, $0, 21 GB)"
+        },
+        {
+          "agent": "codex",
+          "candidate": "GPT-6.1 Terra (codex, low)@low",
+          "considered": [
+            {
+              "cost": 0,
+              "evidence": null,
+              "id": "Qwen3-Coder-Next 80B (local, $0, ctx 0.9)@default",
+              "predictedQuality": 0
+            },
+            {
+              "cost": 0,
+              "evidence": null,
+              "id": "ThinkingCap-Qwen3.8-27B DWQ (local, $0, 21 GB)@default",
+              "predictedQuality": 0
+            },
+            {
+              "cost": 0.018356630166666665,
+              "evidence": null,
+              "id": "Claude Haiku 5.5@low",
+              "predictedQuality": 0
+            },
+            {
+              "cost": 0.0421945,
+              "evidence": {
+                "cost": 0.0404612,
+                "n": 3,
+                "pass": 1.0
+              },
+              "id": "GPT-6.1 Terra (codex, low)@low",
+              "predictedQuality": 1
+            },
+            {
+              "cost": 0.2612755,
+              "evidence": null,
+              "id": "GPT-5.6 Terra (codex)@default",
+              "predictedQuality": 0
+            }
+          ],
+          "effort": "low",
+          "evidence": {
+            "cost": 0.0404612,
+            "n": 3,
+            "pass": 1.0
+          },
+          "kind": "cloud",
+          "language": "objc",
+          "met_bar": true,
+          "model": "gpt-6.1-terra",
+          "predicted_quality": 1,
+          "preset": "none",
+          "router_cost": 0.0421945,
+          "stack": "GPT-6.1 Terra (codex, low)"
+        },
+        {
+          "agent": "hermes-local",
+          "candidate": "Qwen3-Coder-Next 80B (local, $0, ctx 0.9)@default",
+          "considered": [
+            {
+              "cost": 0,
+              "evidence": {
+                "cost": 0.0,
+                "n": 3,
+                "pass": 1.0
+              },
+              "id": "Qwen3-Coder-Next 80B (local, $0, ctx 0.9)@default",
+              "predictedQuality": 1
+            },
+            {
+              "cost": 0,
+              "evidence": null,
+              "id": "ThinkingCap-Qwen3.8-27B DWQ (local, $0, 21 GB)@default",
+              "predictedQuality": 0
+            },
+            {
+              "cost": 0.018356630166666665,
+              "evidence": {
+                "cost": 0.011522381666666666,
+                "n": 6,
+                "pass": 1.0
+              },
+              "id": "Claude Haiku 5.5@low",
+              "predictedQuality": 1
+            },
+            {
+              "cost": 0.0421945,
+              "evidence": null,
+              "id": "GPT-6.1 Terra (codex, low)@low",
+              "predictedQuality": 0
+            },
+            {
+              "cost": 0.2612755,
+              "evidence": null,
+              "id": "GPT-5.6 Terra (codex)@default",
+              "predictedQuality": 0
+            }
+          ],
+          "effort": "default",
+          "evidence": {
+            "cost": 0.0,
+            "n": 3,
+            "pass": 1.0
+          },
+          "kind": "local",
+          "language": "python",
+          "met_bar": true,
+          "model": "mlxlocal/mlx-community--Qwen3-Coder-Next-4bit",
+          "predicted_quality": 1,
+          "preset": "m80",
+          "router_cost": 0,
+          "stack": "Qwen3-Coder-Next 80B (local, $0, ctx 0.9)"
+        },
+        {
+          "agent": "claude-code",
+          "candidate": "Claude Haiku 5.5@low",
+          "considered": [
+            {
+              "cost": 0,
+              "evidence": null,
+              "id": "Qwen3-Coder-Next 80B (local, $0, ctx 0.9)@default",
+              "predictedQuality": 0
+            },
+            {
+              "cost": 0,
+              "evidence": null,
+              "id": "ThinkingCap-Qwen3.8-27B DWQ (local, $0, 21 GB)@default",
+              "predictedQuality": 0
+            },
+            {
+              "cost": 0.018356630166666665,
+              "evidence": {
+                "cost": 0.011231173333333332,
+                "n": 3,
+                "pass": 1.0
+              },
+              "id": "Claude Haiku 5.5@low",
+              "predictedQuality": 1
+            },
+            {
+              "cost": 0.0421945,
+              "evidence": null,
+              "id": "GPT-6.1 Terra (codex, low)@low",
+              "predictedQuality": 0
+            },
+            {
+              "cost": 0.2612755,
+              "evidence": null,
+              "id": "GPT-5.6 Terra (codex)@default",
+              "predictedQuality": 0
+            }
+          ],
+          "effort": "low",
+          "evidence": {
+            "cost": 0.011231173333333332,
+            "n": 3,
+            "pass": 1.0
+          },
+          "kind": "cloud",
+          "language": "rust",
+          "met_bar": true,
+          "model": "claude-haiku-5-5",
+          "predicted_quality": 1,
+          "preset": "none",
+          "router_cost": 0.018356630166666665,
+          "stack": "Claude Haiku 5.5"
+        },
+        {
+          "agent": "claude-code",
+          "candidate": "Claude Haiku 5.5@low",
+          "considered": [
+            {
+              "cost": 0,
+              "evidence": null,
+              "id": "Qwen3-Coder-Next 80B (local, $0, ctx 0.9)@default",
+              "predictedQuality": 0
+            },
+            {
+              "cost": 0,
+              "evidence": null,
+              "id": "ThinkingCap-Qwen3.8-27B DWQ (local, $0, 21 GB)@default",
+              "predictedQuality": 0
+            },
+            {
+              "cost": 0.018356630166666665,
+              "evidence": {
+                "cost": 0.018462403333333332,
+                "n": 3,
+                "pass": 1.0
+              },
+              "id": "Claude Haiku 5.5@low",
+              "predictedQuality": 1
+            },
+            {
+              "cost": 0.0421945,
+              "evidence": null,
+              "id": "GPT-6.1 Terra (codex, low)@low",
+              "predictedQuality": 0
+            },
+            {
+              "cost": 0.2612755,
+              "evidence": null,
+              "id": "GPT-5.6 Terra (codex)@default",
+              "predictedQuality": 0
+            }
+          ],
+          "effort": "low",
+          "evidence": {
+            "cost": 0.018462403333333332,
+            "n": 3,
+            "pass": 1.0
+          },
+          "kind": "cloud",
+          "language": "swift",
+          "met_bar": true,
+          "model": "claude-haiku-5-5",
+          "predicted_quality": 1,
+          "preset": "none",
+          "router_cost": 0.018356630166666665,
+          "stack": "Claude Haiku 5.5"
+        },
+        {
+          "agent": "claude-code",
+          "candidate": "Claude Haiku 5.5@low",
+          "considered": [
+            {
+              "cost": 0,
+              "evidence": null,
+              "id": "Qwen3-Coder-Next 80B (local, $0, ctx 0.9)@default",
+              "predictedQuality": 0
+            },
+            {
+              "cost": 0,
+              "evidence": null,
+              "id": "ThinkingCap-Qwen3.8-27B DWQ (local, $0, 21 GB)@default",
+              "predictedQuality": 0
+            },
+            {
+              "cost": 0.018356630166666665,
+              "evidence": {
+                "cost": 0.012172726666666666,
+                "n": 3,
+                "pass": 1.0
+              },
+              "id": "Claude Haiku 5.5@low",
+              "predictedQuality": 1
+            },
+            {
+              "cost": 0.0421945,
+              "evidence": null,
+              "id": "GPT-6.1 Terra (codex, low)@low",
+              "predictedQuality": 0
+            },
+            {
+              "cost": 0.2612755,
+              "evidence": null,
+              "id": "GPT-5.6 Terra (codex)@default",
+              "predictedQuality": 0
+            }
+          ],
+          "effort": "low",
+          "evidence": {
+            "cost": 0.012172726666666666,
+            "n": 3,
+            "pass": 1.0
+          },
+          "kind": "cloud",
+          "language": "typescript",
+          "met_bar": true,
+          "model": "claude-haiku-5-5",
+          "predicted_quality": 1,
+          "preset": "none",
+          "router_cost": 0.018356630166666665,
+          "stack": "Claude Haiku 5.5"
+        }
+      ],
+      "differs_from_feed": [],
+      "router": {
+        "package": "@metaharness/router",
+        "version": "0.4.1"
+      },
+      "settings": {
+        "cost": "candidate's mean optimal.json cost (USD/run) over its routed cells",
+        "embedding": "one-hot(language)",
+        "k": 1,
+        "languages": [
+          "c",
+          "clojure",
+          "cpp",
+          "csharp",
+          "elixir",
+          "erlang",
+          "go",
+          "java",
+          "objc",
+          "python",
+          "rust",
+          "swift",
+          "typescript"
+        ],
+        "quality_bar": 1.0
+      },
+      "task": "rest-api-crud",
+      "trained_on": {
+        "generated_at": "2026-12-04T17:47:37Z",
+        "master_db_runs": 1819,
+        "path": "/Users/adriancockcroft/code/retort/optimal.json",
+        "sha256": "644239c9827d0f498d449b4e034d62be2d2e2678926ea78a18c8d7a484bc7d74"
+      }
+    }
+  },
+  "models": {
+    "Qwen3.6-35B-A3B": {
+      "max_position_embeddings": 262144,
+      "quant": 4,
+      "repo": "unsloth/Qwen3.6-35B-A3B-UD-MLX-4bit",
+      "revision": "6700c3e5bdeb050a379c8d2a4133f43f3647f20f",
+      "served_as": "Qwen3.6-35B-A3B",
+      "size": "20G",
+      "snapshot_path": "/Users/adriancockcroft/.cache/huggingface/hub/models--unsloth--Qwen3.6-35B-A3B-UD-MLX-4bit/snapshots/6700c3e5bdeb050a379c8d2a4133f43f3647f20f"
+    },
+    "bottlecapai--ThinkingCap-Qwen3.8-27B-MLX-4bit-DWQ": {
+      "max_position_embeddings": 262144,
+      "quant": 4,
+      "recommended_sampling": {
+        "temperature": 1.0,
+        "top_k": 20,
+        "top_p": 0.95
+      },
+      "repo": "bottlecapai/ThinkingCap-Qwen3.8-27B-MLX-4bit-DWQ",
+      "revision": "93944fefc63a6c6eb3f649bb003286691e78a40c",
+      "served_as": "bottlecapai--ThinkingCap-Qwen3.8-27B-MLX-4bit-DWQ",
+      "size": "21G",
+      "snapshot_path": "/Users/adriancockcroft/.cache/huggingface/hub/models--bottlecapai--ThinkingCap-Qwen3.8-27B-MLX-4bit-DWQ/snapshots/93944fefc63a6c6eb3f649bb003286691e78a40c"
+    },
+    "claude-haiku-5-5": {
+      "served_as": "claude-haiku-5-5"
+    },
+    "gpt-5.6-terra": {
+      "served_as": "gpt-5.6-terra"
+    },
+    "gpt-6.1-terra": {
+      "served_as": "gpt-6.1-terra"
+    },
+    "mlx-community--Qwen3-Coder-Next-4bit": {
+      "max_position_embeddings": 262144,
+      "quant": 4,
+      "recommended_sampling": {
+        "temperature": 1.0,
+        "top_k": 40,
+        "top_p": 0.95
+      },
+      "repo": "mlx-community/Qwen3-Coder-Next-4bit",
+      "revision": "7b9321eabb85ce79625cac3f61ea691e4ea984b5",
+      "served_as": "mlx-community--Qwen3-Coder-Next-4bit",
+      "size": "42G",
+      "snapshot_path": "/Users/adriancockcroft/.cache/huggingface/hub/models--mlx-community--Qwen3-Coder-Next-4bit/snapshots/7b9321eabb85ce79625cac3f61ea691e4ea984b5"
+    }
+  },
+  "retort": {
+    "branch": "main",
+    "commit": "385522d708e5238e45afaf6dd16d6c7f6f0b8b74",
+    "dirty": true
+  },
+  "serving": {
+    "backend": "omlx",
+    "omlx": {
+      "cache": {
+        "enabled": true,
+        "hot_cache_max_size": "0",
+        "hot_cache_only": false,
+        "initial_cache_blocks": 256,
+        "ssd_cache_dir": null,
+        "ssd_cache_max_size": "auto"
+      },
+      "model_dirs": [
+        "/Users/adriancockcroft/models"
+      ],
+      "sampling": {
+        "max_context_window": 32768,
+        "max_context_window_policy": null,
+        "max_tokens": 32768,
+        "repetition_penalty": 1.0,
+        "temperature": 0.7,
+        "top_k": 40,
+        "top_p": 0.95
+      }
+    },
+    "sampling_by_preset": {
+      "m35": {
+        "repetition_penalty": 1.0,
+        "temperature": 0.6,
+        "top_k": 20,
+        "top_p": 0.95
+      },
+      "m80": {
+        "repetition_penalty": 1.0,
+        "temperature": 0.7,
+        "top_k": 40,
+        "top_p": 0.95
+      },
+      "tcap": {
+        "repetition_penalty": 1.0,
+        "temperature": 0.6,
+        "top_k": 20,
+        "top_p": 0.95
+      }
+    }
+  },
+  "stack_presets": {
+    "m35": {
+      "context_length": 262144,
+      "context_threshold": 0.9,
+      "model": "Qwen3.6-35B-A3B",
+      "sampling": {
+        "repetition_penalty": 1.0,
+        "temperature": 0.6,
+        "top_k": 20,
+        "top_p": 0.95
+      }
+    },
+    "m80": {
+      "context_length": 262144,
+      "context_threshold": 0.9,
+      "model": "mlx-community--Qwen3-Coder-Next-4bit",
+      "sampling": {
+        "repetition_penalty": 1.0,
+        "temperature": 0.7,
+        "top_k": 40,
+        "top_p": 0.95
+      }
+    },
+    "tcap": {
+      "context_length": 262144,
+      "context_threshold": 0.9,
+      "model": "bottlecapai--ThinkingCap-Qwen3.8-27B-MLX-4bit-DWQ",
+      "sampling": {
+        "repetition_penalty": 1.0,
+        "temperature": 0.6,
+        "top_k": 20,
+        "top_p": 0.95
+      }
+    }
+  },
+  "tools": {
+    "cargo": "cargo 1.100.0 (3acc79c0c 2026-11-05) (Homebrew)",
+    "claude": "2.1.330 (Claude Code)",
+    "go": "go version go1.27.4 darwin/arm64",
+    "hermes": "Hermes Agent v0.23.0 (2026.9.24) \u00b7 stable \u00b7 local 2bd378ed1b8d",
+    "hermes_bin": "/Users/adriancockcroft/code/hermes-agent/.venv/bin/hermes",
+    "llama_server": "version: 1.0.0 (build 12359, commit b1b770d90)",
+    "node": "v26.13.1",
+    "omlx": "0.5.0rc1",
+    "omp": "omp/19.2.1"
+  }
+}

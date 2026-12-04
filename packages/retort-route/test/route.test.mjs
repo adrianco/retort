@@ -79,3 +79,47 @@ test('unknown language is an error, not a guess', async () => {
   const ds = toRoutingDataset(await feed(), 'rest-api-crud');
   assert.throws(() => embed(ds, 'fortran'), /no measurements for language "fortran"/);
 });
+
+import { discoverFeed, loadFeeds, DEFAULT_FEED_URL } from '../src/index.mjs';
+import { mkdirSync } from 'node:fs';
+
+test('discovery: env, then optimal.json up to the repo root, then the published feed', () => {
+  const root = mkdtempSync(join(tmpdir(), 'retort-route-repo-'));
+  mkdirSync(join(root, '.git'));
+  const deep = join(root, 'a', 'b');
+  mkdirSync(deep, { recursive: true });
+  assert.equal(discoverFeed({ cwd: deep, env: {} }), DEFAULT_FEED_URL);   // none: published
+  writeFileSync(join(root, 'optimal.json'), '{}');
+  assert.equal(discoverFeed({ cwd: deep, env: {} }), join(root, 'optimal.json'));   // local wins
+  assert.equal(discoverFeed({ cwd: deep, env: { RETORT_OPTIMAL_JSON: '/x.json' } }), '/x.json');
+});
+
+test('discovery never looks above the repo root', () => {
+  const outer = mkdtempSync(join(tmpdir(), 'retort-route-outer-'));
+  writeFileSync(join(outer, 'optimal.json'), '{}');           // a stray file ABOVE the repo
+  const repo = join(outer, 'repo');
+  mkdirSync(join(repo, '.git'), { recursive: true });
+  assert.equal(discoverFeed({ cwd: repo, env: {} }), DEFAULT_FEED_URL);
+});
+
+test('merged feeds: local Hermes + another benchmark + published frontier route together', async () => {
+  const dir = mkdtempSync(join(tmpdir(), 'retort-route-merge-'));
+  const mine = {
+    generated_at: 'local', master_db_runs: 4,
+    routes: {
+      'rest-api-crud': { go: { local: { ...local, stack: 'My Hermes 32B', models: ['mlxlocal/my32b'], n: 2 }, cloud: null } },
+      'my-benchmark': { kotlin: { local: null, cloud: cloud('Cheap', 'claude-cheap', 'low', 0.05) } },
+    },
+  };
+  writeFileSync(join(dir, 'mine.json'), JSON.stringify(mine));
+  writeFileSync(join(dir, 'pub.json'), JSON.stringify(FEED));
+  const f = await loadFeeds([join(dir, 'mine.json'), join(dir, 'pub.json')]);
+  assert.equal(f._source.length, 2);
+  assert.deepEqual(Object.keys(f.routes).sort(), ['my-benchmark', 'rest-api-crud']);   // your benchmark too
+  const r = routeTask(f, 'rest-api-crud', { languages: ['go'] });
+  // go: my local Hermes entry (from my feed) and the published cloud entry are both candidates; $0 local wins
+  assert.ok(r.routes[0].considered.some((c) => c.id === 'My Hermes 32B@default'));
+  assert.ok(r.routes[0].considered.some((c) => c.id === 'Cheap@low'));
+  assert.equal(r.routes[0].kind, 'local');
+  assert.equal(routeTask(f, 'my-benchmark').routes[0].candidate, 'Cheap@low');
+});

@@ -10,7 +10,8 @@
 // the real `@metaharness/router` which stack to use. The routing decision is always
 // metaharness's: nothing here re-implements it.
 import { createHash } from 'node:crypto';
-import { readFileSync } from 'node:fs';
+import { existsSync, readFileSync } from 'node:fs';
+import { dirname, join, resolve } from 'node:path';
 import { readFile } from 'node:fs/promises';
 import { Router } from '@metaharness/router';
 
@@ -22,7 +23,7 @@ export const DEFAULT_FEED_URL =
   'https://raw.githubusercontent.com/adrianco/retort/main/optimal.json';
 export const DATASET_SCHEMA = 'metaharness-routing-dataset@1';
 
-/** Load optimal.json from a URL (default: retort's main branch) or a local path. */
+/** Load ONE optimal.json from a URL or a local path. */
 export async function loadFeed(source = DEFAULT_FEED_URL) {
   let text;
   if (/^https?:\/\//.test(source)) {
@@ -46,6 +47,57 @@ export async function loadFeed(source = DEFAULT_FEED_URL) {
   return feed;
 }
 
+/**
+ * Where the feed comes from when the caller names none. A LOCAL optimal.json wins: one
+ * generated on your own machine describes what YOUR local models can do, and the
+ * benchmarks YOU run, which the published feed cannot. Order:
+ *   1. $RETORT_OPTIMAL_JSON (a path or URL)
+ *   2. optimal.json in cwd or any parent, stopping at the repo root (a dir with .git)
+ *   3. retort's published feed (DEFAULT_FEED_URL)
+ */
+export function discoverFeed({ cwd = process.cwd(), env = process.env } = {}) {
+  if (env.RETORT_OPTIMAL_JSON) return env.RETORT_OPTIMAL_JSON;
+  let dir = resolve(cwd);
+  for (;;) {
+    const candidate = join(dir, 'optimal.json');
+    if (existsSync(candidate)) return candidate;
+    if (existsSync(join(dir, '.git'))) break;      // never look above the repo
+    const parent = dirname(dir);
+    if (parent === dir) break;
+    dir = parent;
+  }
+  return DEFAULT_FEED_URL;
+}
+
+/**
+ * Load one or more feeds and merge them. With several, every route entry of every feed
+ * becomes a candidate for its cell, so a local feed (your Hermes models, your own
+ * benchmarks) and the published one (frontier models on retort's benchmarks) route
+ * together. On a conflict -- the SAME stack@effort in the same cell -- the EARLIER feed
+ * wins, so list the local one first. `sources` empty/undefined -> discoverFeed().
+ */
+export async function loadFeeds(sources, opts) {
+  const list = (sources && sources.length) ? sources : [discoverFeed(opts)];
+  const feeds = [];
+  for (const src of list) feeds.push(await loadFeed(src === 'published' ? DEFAULT_FEED_URL : src));
+  if (feeds.length === 1) return feeds[0];
+  const routes = {};
+  for (const f of feeds) {
+    for (const [task, cells] of Object.entries(f.routes)) {
+      routes[task] ??= {};
+      for (const [lang, cell] of Object.entries(cells ?? {})) {
+        const merged = (routes[task][lang] ??= { entries: [] });
+        for (const [kind, rec] of entries(cell)) {
+          if (!merged.entries.some(([, r]) => candidateId(r) === candidateId(rec))) {
+            merged.entries.push([kind, rec]);
+          }
+        }
+      }
+    }
+  }
+  return { routes, _source: feeds.map((f) => f._source), generated_at: null, master_db_runs: null };
+}
+
 /** Tasks the feed has routes for. */
 export function tasks(feed) {
   return Object.keys(feed.routes);
@@ -54,6 +106,7 @@ export function tasks(feed) {
 /** (kind, record) pairs of one routes cell; tolerates the older flat shape. */
 function entries(cell) {
   if (!cell) return [];
+  if (Array.isArray(cell.entries)) return cell.entries;          // a merged cell
   if ('cloud' in cell || 'local' in cell) {
     return ['local', 'cloud'].filter((k) => cell[k]).map((k) => [k, cell[k]]);
   }

@@ -120,33 +120,49 @@ def execution(c: Candidate, spec: dict[str, Any]) -> dict[str, str]:
     return {"agent": agent, "model": model, "preset": preset}
 
 
-def call_package(feed: str, task: str, languages: list[str] | None,
+def _feed_args(feed: Path | str | list | None, spec: dict[str, Any]) -> list[str]:
+    """``--feed`` arguments: explicit feed(s), else config ``routing_agent.feed``, else
+    none (the package then discovers: $RETORT_OPTIMAL_JSON, the repo's optimal.json,
+    the published feed). Relative paths resolve against the repo root."""
+    feeds = feed if feed is not None else spec.get("feed")
+    if feeds is None:
+        return []
+    out = []
+    for f in ([feeds] if isinstance(feeds, (str, Path)) else feeds):
+        f = str(f)
+        if f != "published" and not f.startswith(("http://", "https://")) and not Path(f).is_absolute():
+            f = str(REPO / f)
+        out += ["--feed", f]
+    return out
+
+
+def call_package(feed_args: list[str], task: str, languages: list[str] | None,
                  spec: dict[str, Any], node: str = "node") -> dict[str, Any]:
     """Run retort-route (translator + @metaharness/router) and return its JSON."""
     if not (PACKAGE / "node_modules" / "@metaharness" / "router").exists():
         raise RoutingError(f"retort-route's dependencies are not installed: run `npm ci` in {PACKAGE}")
     if shutil.which(node) is None:
         raise RoutingError(f"node runtime {node!r} not found")
-    cmd = [node, str(CLI), "route", "--json", "--task", task, "--feed", feed,
+    cmd = [node, str(CLI), "route", "--json", "--task", task, *feed_args,
            "--k", str(int(spec.get("k", 1))), "--bar", str(float(spec.get("quality_bar", 1.0)))]
     for lang in languages or []:
         cmd += ["--language", lang]
-    proc = subprocess.run(cmd, capture_output=True, text=True, timeout=180)
+    # cwd = repo root, so discovery finds this checkout's optimal.json first.
+    proc = subprocess.run(cmd, capture_output=True, text=True, timeout=180, cwd=REPO)
     if proc.returncode != 0:
         raise RoutingError(f"retort-route failed: {proc.stderr.strip()[:2000]}")
     return json.loads(proc.stdout)
 
 
-def route(feed: Path | str | None, task: str, languages: list[str] | None = None,
+def route(feed: Path | str | list | None, task: str, languages: list[str] | None = None,
           spec: dict[str, Any] | None = None) -> dict[str, Any]:
     """Route every language of ``task``; returns the receipt (see ROUTES_FILE).
 
-    ``feed`` is a local optimal.json path or a URL (default: this checkout's optimal.json;
-    ``retort_route``'s own default is the copy on the repo's main branch).
+    ``feed``: a path/URL, a list of them (merged, earlier wins), or None for the config's
+    ``routing_agent.feed`` / discovery (see ``_feed_args``).
     """
     spec = spec or load_spec()
-    feed_ref = str(feed) if feed else str(OPTIMAL_JSON)
-    result = call_package(feed_ref, task, languages, spec)
+    result = call_package(_feed_args(feed, spec), task, languages, spec)
     cells = []
     for r in result["routes"]:
         c = Candidate(r["candidate"], r["stack"], r["kind"], tuple(r["models"]), r["effort"])
@@ -169,8 +185,9 @@ def route(feed: Path | str | None, task: str, languages: list[str] | None = None
                      "cost": "candidate's mean optimal.json cost (USD/run) over its routed cells"},
         "cells": cells,
     }
-    if not str(feed_ref).startswith(("http://", "https://")):
-        receipt["differs_from_feed"] = differs_from_feed(load_feed(feed_ref), task, cells)
+    src = result["trained_on"]
+    if isinstance(src, dict) and not str(src["source"]).startswith(("http://", "https://")):
+        receipt["differs_from_feed"] = differs_from_feed(load_feed(src["source"]), task, cells)
     return receipt
 
 

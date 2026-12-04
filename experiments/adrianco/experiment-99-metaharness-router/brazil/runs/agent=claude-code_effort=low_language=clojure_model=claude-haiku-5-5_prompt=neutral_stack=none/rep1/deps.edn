@@ -1,0 +1,12 @@
+;; Context: Brazilian Soccer MCP server. Clojure CLI project definition.
+;; Runtime deps are pinned to versions already cached locally (offline-friendly).
+{:paths ["src"]
+ :deps {org.clojure/clojure    {:mvn/version "1.12.0"}
+        org.clojure/data.csv   {:mvn/version "1.1.0"}
+        org.clojure/data.json  {:mvn/version "2.5.1"}}
+ :aliases
+ {;; clojure -M:server [data-dir]   -- run the MCP server over stdio
+  :server {:main-opts ["-m" "soccer.core"]}
+  ;; clojure -M:test                -- run the full test suite (exit code 0/1)
+  :test   {:extra-paths ["test"]
+           :main-opts ["-m" "soccer.test-runner"]}}}

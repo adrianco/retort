@@ -1,19 +1,20 @@
 #!/usr/bin/env node
-// retort-route CLI. Pulls retort's optimal.json (default: the repo's main branch),
+// retort-route CLI. Loads optimal.json (a local one if present, else retort's published one),
 // trains @metaharness/router on it, and routes.
 //
 //   retort-route route   --task rest-api-crud [--language rust ...] [--cloud-only] [--json]
 //   retort-route dataset --task rest-api-crud [--out file.json]   # metaharness-routing-dataset@1
 //   retort-route tasks
 //
-// Common: --feed <url|path> (default DEFAULT_FEED_URL), --k <n> (1), --bar <q> (1.0)
+// Common: --feed <url|path|published> (repeatable; merged), --k <n> (1), --bar <q> (1.0)
 import { writeFileSync } from 'node:fs';
 import { parseArgs } from 'node:util';
-import { DEFAULT_FEED_URL, loadFeed, routeTask, tasks, toRoutingDataset } from '../src/index.mjs';
+import { DEFAULT_FEED_URL, loadFeeds, routeTask, tasks, toRoutingDataset } from '../src/index.mjs';
 
-const USAGE = `usage: retort-route <route|dataset|tasks> [--task T] [--language L]... [--feed URL|PATH]
+const USAGE = `usage: retort-route <route|dataset|tasks> [--task T] [--language L]... [--feed URL|PATH|published]...
                     [--cloud-only] [--k N] [--bar Q] [--out FILE] [--json]
-  feed default: ${DEFAULT_FEED_URL}`;
+  feed: repeat --feed to merge feeds (earlier wins a conflict; 'published' = ${DEFAULT_FEED_URL}).
+  With no --feed: $RETORT_OPTIMAL_JSON, else ./optimal.json up to the repo root, else the published feed.`;
 
 function fail(msg) {
   process.stderr.write(`retort-route: ${msg}\n${USAGE}\n`);
@@ -26,7 +27,7 @@ const { values: o, positionals } = (() => {
       allowPositionals: true,
       options: {
         task: { type: 'string' }, language: { type: 'string', multiple: true },
-        feed: { type: 'string', default: DEFAULT_FEED_URL }, k: { type: 'string', default: '1' },
+        feed: { type: 'string', multiple: true }, k: { type: 'string', default: '1' },
         bar: { type: 'string', default: '1.0' }, out: { type: 'string' },
         'cloud-only': { type: 'boolean', default: false }, json: { type: 'boolean', default: false },
         help: { type: 'boolean', short: 'h', default: false },
@@ -44,7 +45,7 @@ if (!(qualityBar >= 0 && qualityBar <= 1)) fail('--bar must be in [0, 1]');
 const kinds = o['cloud-only'] ? ['cloud'] : ['local', 'cloud'];
 
 let feed;
-try { feed = await loadFeed(o.feed); } catch (e) { fail(e.message); }
+try { feed = await loadFeeds(o.feed); } catch (e) { fail(e.message); }
 
 if (cmd === 'tasks') {
   process.stdout.write(tasks(feed).join('\n') + '\n');
@@ -61,9 +62,11 @@ if (cmd === 'tasks') {
   if (o.json) {
     process.stdout.write(JSON.stringify(result) + '\n');
   } else {
-    const s = result.trained_on;
-    process.stdout.write(`trained on ${s.source} (generated ${s.generated_at}, ${s.master_db_runs} runs) `
-      + `with @metaharness/router ${result.router.version}, k=${k}, bar=${qualityBar}\n`);
+    const srcs = [].concat(result.trained_on);
+    for (const s of srcs) {
+      process.stdout.write(`trained on ${s.source} (generated ${s.generated_at}, ${s.master_db_runs} runs)\n`);
+    }
+    process.stdout.write(`with @metaharness/router ${result.router.version}, k=${k}, bar=${qualityBar}\n`);
     for (const r of result.routes) {
       const n = r.evidence?.n ?? '-';
       process.stdout.write(`${r.language.padEnd(11)} ${r.candidate.padEnd(52)} `

@@ -1,0 +1,13 @@
+{
+  "replicate": 1,
+  "run_config": {
+    "agent": "hermes-local",
+    "effort": "default",
+    "language": "go",
+    "model": "mlxlocal/mlx-community--Qwen3-Coder-Next-4bit",
+    "prompt": "neutral",
+    "stack": "m80"
+  },
+  "succeeded": true,
+  "visibility": "public"
+}

@@ -1,7 +1,7 @@
 {
   "source": "retort report optimal (master.db)",
-  "generated_at": "2026-12-04T17:47:37Z",
-  "master_db_runs": 1819,
+  "generated_at": "2026-12-04T22:15:27Z",
+  "master_db_runs": 1845,
   "objective": "cheapest featured stack per language/task that clears its pass-bar",
   "notes": {
     "generated_at": "UTC timestamp of this file's last regeneration, and the master.db run count behind it. Regenerate with `retort report optimal --routing-json optimal.json`. If this is old, the routes are too: nothing recomputes them automatically.",
@@ -33,12 +33,12 @@
       "kind": "cloud",
       "routine": {
         "pass": 0.99,
-        "n": 75,
+        "n": 82,
         "cost": 0.05
       },
       "hard": {
-        "pass": 0.97,
-        "n": 39,
+        "pass": 0.98,
+        "n": 49,
         "cost": 0.33
       }
     },
@@ -78,13 +78,13 @@
       "kind": "cloud",
       "routine": {
         "pass": 0.98,
-        "n": 31,
-        "cost": 0.24
+        "n": 32,
+        "cost": 0.25
       },
       "hard": {
-        "pass": 0.55,
-        "n": 49,
-        "cost": 1.0
+        "pass": 0.56,
+        "n": 50,
+        "cost": 0.99
       }
     },
     {
@@ -92,8 +92,8 @@
       "short": "Terra 6.1",
       "kind": "cloud",
       "routine": {
-        "pass": 0.93,
-        "n": 23,
+        "pass": 0.94,
+        "n": 25,
         "cost": 0.06
       },
       "hard": null
@@ -108,9 +108,9 @@
         "cost": 0.13
       },
       "hard": {
-        "pass": 0.92,
-        "n": 13,
-        "cost": 0.49
+        "pass": 0.93,
+        "n": 15,
+        "cost": 0.48
       }
     },
     {
@@ -228,9 +228,9 @@
             "gpt-6.1-terra"
           ],
           "effort": "low",
-          "cost": 0.0439278,
+          "cost": 0.0440504,
           "pass": 1.0,
-          "n": 1
+          "n": 2
         },
         "local": null
       },
@@ -241,9 +241,9 @@
             "claude-haiku-5-5"
           ],
           "effort": "low",
-          "cost": 0.014411003333333334,
+          "cost": 0.015149445000000001,
           "pass": 1.0,
-          "n": 3
+          "n": 4
         },
         "local": null
       },
@@ -254,9 +254,9 @@
             "claude-haiku-5-5"
           ],
           "effort": "low",
-          "cost": 0.028552789999999998,
+          "cost": 0.02593332,
           "pass": 1.0,
-          "n": 3
+          "n": 4
         },
         "local": null
       },
@@ -267,9 +267,9 @@
             "gpt-5.6-terra"
           ],
           "effort": "default",
-          "cost": 0.2612755,
+          "cost": 0.3731355,
           "pass": 1.0,
-          "n": 1
+          "n": 2
         },
         "local": null
       },
@@ -280,9 +280,9 @@
             "claude-haiku-5-5"
           ],
           "effort": "low",
-          "cost": 0.01493846,
+          "cost": 0.017092075,
           "pass": 1.0,
-          "n": 3
+          "n": 4
         },
         "local": null
       },
@@ -293,9 +293,9 @@
             "claude-haiku-5-5"
           ],
           "effort": "low",
-          "cost": 0.04215773666666667,
+          "cost": 0.038737024999999994,
           "pass": 1.0,
-          "n": 3
+          "n": 4
         },
         "local": null
       },
@@ -340,17 +340,17 @@
           "effort": "default",
           "cost": 0.0,
           "pass": 1.0,
-          "n": 3
+          "n": 4
         }
       },
       "objc": {
         "cloud": {
-          "stack": "GPT-6.1 Terra (codex, low)",
+          "stack": "Claude Haiku 5.5",
           "models": [
-            "gpt-6.1-terra"
+            "claude-haiku-5-5"
           ],
           "effort": "low",
-          "cost": 0.0404612,
+          "cost": 0.04130518333333333,
           "pass": 1.0,
           "n": 3
         },
@@ -385,9 +385,9 @@
             "claude-haiku-5-5"
           ],
           "effort": "low",
-          "cost": 0.011231173333333332,
+          "cost": 0.01337855,
           "pass": 1.0,
-          "n": 3
+          "n": 4
         },
         "local": null
       },
@@ -398,9 +398,9 @@
             "claude-haiku-5-5"
           ],
           "effort": "low",
-          "cost": 0.018462403333333332,
+          "cost": 0.018547695,
           "pass": 1.0,
-          "n": 3
+          "n": 4
         },
         "local": null
       },
@@ -411,9 +411,9 @@
             "claude-haiku-5-5"
           ],
           "effort": "low",
-          "cost": 0.012172726666666666,
+          "cost": 0.012112402500000001,
           "pass": 1.0,
-          "n": 3
+          "n": 4
         },
         "local": null
       }
@@ -426,9 +426,9 @@
             "gpt-6.2-sol"
           ],
           "effort": "low",
-          "cost": 0.5207452,
+          "cost": 0.4946206,
           "pass": 1.0,
-          "n": 1
+          "n": 2
         },
         "local": null
       },
@@ -439,9 +439,9 @@
             "claude-haiku-5-5"
           ],
           "effort": "low",
-          "cost": 0.28030160666666676,
+          "cost": 0.3017407800000001,
           "pass": 1.0,
-          "n": 3
+          "n": 4
         },
         "local": null
       },
@@ -452,9 +452,9 @@
             "claude-haiku-5-5"
           ],
           "effort": "low",
-          "cost": 0.3849957366666667,
+          "cost": 0.447168695,
           "pass": 1.0,
-          "n": 3
+          "n": 4
         },
         "local": null
       },
@@ -465,9 +465,9 @@
             "claude-haiku-5-5"
           ],
           "effort": "low",
-          "cost": 0.24042533333333327,
+          "cost": 0.22045255499999997,
           "pass": 1.0,
-          "n": 3
+          "n": 4
         },
         "local": null
       },
@@ -478,22 +478,22 @@
             "gpt-6.2-sol"
           ],
           "effort": "low",
-          "cost": 0.4651392,
+          "cost": 0.4336278,
           "pass": 1.0,
-          "n": 1
+          "n": 2
         },
         "local": null
       },
       "erlang": {
         "cloud": {
-          "stack": "Claude Haiku 5.5",
+          "stack": "GPT-6.2 Sol (codex, low)",
           "models": [
-            "claude-haiku-5-5"
+            "gpt-6.2-sol"
           ],
           "effort": "low",
-          "cost": 0.54144022,
+          "cost": 0.5639392,
           "pass": 1.0,
-          "n": 3
+          "n": 1
         },
         "local": null
       },
@@ -504,9 +504,9 @@
             "gpt-5.6-terra"
           ],
           "effort": "low",
-          "cost": 0.387374,
+          "cost": 0.396111,
           "pass": 1.0,
-          "n": 1
+          "n": 2
         },
         "local": null
       },
@@ -517,9 +517,9 @@
             "claude-haiku-5-5"
           ],
           "effort": "low",
-          "cost": 0.3379637166666667,
+          "cost": 0.29193030000000003,
           "pass": 1.0,
-          "n": 3
+          "n": 4
         },
         "local": null
       },
@@ -530,9 +530,9 @@
             "claude-haiku-5-5"
           ],
           "effort": "low",
-          "cost": 0.27591365333333334,
+          "cost": 0.24556077750000002,
           "pass": 1.0,
-          "n": 3
+          "n": 4
         },
         "local": null
       },
@@ -543,9 +543,9 @@
             "claude-haiku-5-5"
           ],
           "effort": "low",
-          "cost": 0.1742913633333333,
+          "cost": 0.20743045000000002,
           "pass": 1.0,
-          "n": 3
+          "n": 4
         },
         "local": null
       },
@@ -556,9 +556,9 @@
             "claude-haiku-5-5"
           ],
           "effort": "low",
-          "cost": 0.13705886,
+          "cost": 0.22503195750000005,
           "pass": 1.0,
-          "n": 3
+          "n": 4
         },
         "local": null
       },
@@ -569,9 +569,9 @@
             "claude-haiku-5-5"
           ],
           "effort": "low",
-          "cost": 0.24504352333333335,
+          "cost": 0.26136459500000003,
           "pass": 1.0,
-          "n": 3
+          "n": 4
         },
         "local": null
       },
@@ -582,9 +582,9 @@
             "claude-haiku-5-5"
           ],
           "effort": "low",
-          "cost": 0.15810746,
+          "cost": 0.1334975075,
           "pass": 1.0,
-          "n": 3
+          "n": 4
         },
         "local": null
       }

@@ -117,3 +117,36 @@ def test_benchmark_cost_table_prices_fixed_and_routed_stacks_separately():
     assert "| dear @ low | 2/2 | 1.00 | $2.00 |" in table           # routed go run NOT counted
     assert "mlxlocal/x @ default" not in table                      # local is not a fixed row
     assert "| **metaharness-routed (measured)** | 2/2 | 1.00 | $0.25 |" in table
+
+
+def test_feed_args_explicit_config_or_discovery():
+    # explicit wins; relative paths resolve against the repo; 'published' and URLs pass through
+    assert mr._feed_args(["optimal.json", "published"], {}) == [
+        "--feed", str(mr.REPO / "optimal.json"), "--feed", "published"]
+    assert mr._feed_args(None, {"feed": "https://x/optimal.json"}) == ["--feed", "https://x/optimal.json"]
+    # nothing configured -> no flag: the package discovers (local optimal.json first)
+    assert mr._feed_args(None, {}) == []
+
+
+def test_exclusion_table_prices_every_stack_over_the_same_languages():
+    import sqlite3
+
+    from retort.reporting import metaharness_cost as mc
+
+    conn = sqlite3.connect(":memory:")
+    conn.execute("CREATE TABLE runs (experiment TEXT, task TEXT, language TEXT, model TEXT, "
+                 "effort TEXT, prompt TEXT, requirement_coverage REAL, cost_usd REAL, "
+                 "duration_seconds REAL)")
+    rows = [("e1", "rest-api-crud", lang, "cheap", "low", "neutral", 1.0, 0.01, 60.0)
+            for lang in ("go", "python", "csharp")]
+    rows += [("adrianco/experiment-99-metaharness-router-x", "rest-api-crud", lang, m, "low",
+              "neutral", 1.0, cost, 60.0)
+             for lang, m, cost in (("go", "cheap", 0.01), ("python", "mlxlocal/x", 0.0),
+                                   ("csharp", "dear", 0.50))]
+    conn.executemany("INSERT INTO runs VALUES (?,?,?,?,?,?,?,?,?)", rows)
+    table = mc.metaharness_cost_table(conn)
+    full, without = table.split("without csharp")
+    assert "| **metaharness-routed (measured)** | 3/3 | 1.00 | $0.51 |" in full
+    assert "| **metaharness-routed (measured)** | 2/2 | 1.00 | $0.01 |" in without
+    assert "| cheap @ low | 2/2 | 1.00 | $0.02 |" in without
+    assert "****" not in table

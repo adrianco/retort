@@ -30,8 +30,12 @@ retort run --config workspace.yaml --design design.csv --phase screening
   own `metaharness-routing-dataset@1` format and asks `@metaharness/router`'s
   `Router.fromExamples` (k-NN, cheapest candidate predicted to clear the bar) for the pick plus
   every candidate's prediction. retort's Python calls its CLI and adds only the execution
-  mapping. Outside retort, `npx retort-route route --task rest-api-crud --language rust` pulls
-  optimal.json from this repo's main branch.
+  mapping. **Which feed:** `routing_agent.feed` in the config, else discovery:
+  `$RETORT_OPTIMAL_JSON`, then a local `optimal.json` from the repo root up, then the
+  published one on `main`. A local feed wins because it describes this machine's Hermes
+  stacks and any benchmarks run here; a list merges feeds (earlier wins), e.g.
+  `[optimal.json, published]`. Other repos get the same behaviour from
+  `retort-route route --task <t> --language <l>`.
 - **Trained only on `optimal.json`.** Candidates = every (stack, effort) the feed routes the task
   to; one labelled example per (candidate, language): quality = the cell's `pass` where the
   candidate is that cell's route, else an explicit `0`. Not listed means not shown to qualify,

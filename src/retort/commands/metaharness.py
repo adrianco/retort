@@ -24,19 +24,20 @@ def metaharness() -> None:
               help="optimal.json task to route (rest-api-crud | brazil-soccer-mcp).")
 @click.option("--language", "languages", multiple=True,
               help="Language to route (repeatable). Default: every language optimal.json has for the task.")
-@click.option("--feed", default=None,
-              help="optimal.json path or URL to train on (default: this checkout's optimal.json).")
+@click.option("--feed", "feeds", multiple=True,
+              help="optimal.json path/URL, or 'published' (repeatable: merged, earlier wins). "
+                   "Default: config routing_agent.feed, else discovery (local optimal.json first).")
 @click.option("--out", "out_dir", type=click.Path(file_okay=False), required=True,
               help="Experiment directory: writes design.csv and metaharness-routes.json there.")
 @click.option("--prompt", default="neutral", show_default=True,
               help="prompt factor level for every routed cell (the training rows ran at neutral).")
-def route_cmd(task: str, languages: tuple[str, ...], feed: str | None, out_dir: str,
+def route_cmd(task: str, languages: tuple[str, ...], feeds: tuple[str, ...], out_dir: str,
               prompt: str) -> None:
     """Route each language cell with @metaharness/router, trained on optimal.json."""
     from retort import metaharness_router as mr
 
     try:
-        receipt = mr.route(feed, task, list(languages) or None)
+        receipt = mr.route(list(feeds) or None, task, list(languages) or None)
     except mr.RoutingError as exc:
         raise click.ClickException(str(exc)) from exc
 
@@ -45,9 +46,11 @@ def route_cmd(task: str, languages: tuple[str, ...], feed: str | None, out_dir: 
     mr.write_design(receipt, out / "design.csv", prompt=prompt)
     (out / mr.ROUTES_FILE).write_text(json.dumps(receipt, indent=1) + "\n")
 
-    r, src = receipt["router"], receipt["trained_on"]
-    click.echo(f"Trained on {src['source']} (generated {src['generated_at']}, "
-               f"{src['master_db_runs']} master.db runs)")
+    r = receipt["router"]
+    for src in (receipt["trained_on"] if isinstance(receipt["trained_on"], list)
+                else [receipt["trained_on"]]):
+        click.echo(f"Trained on {src['source']} (generated {src['generated_at']}, "
+                   f"{src['master_db_runs']} master.db runs)")
     click.echo(f"Routed {len(receipt['cells'])} cells of {task} with {r['package']} {r['version']} "
                f"(k={receipt['settings']['k']}, bar={receipt['settings']['quality_bar']}):")
     for c in receipt["cells"]:

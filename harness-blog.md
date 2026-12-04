@@ -1,6 +1,6 @@
 # The Stack Under the Model: oMLX, llama.cpp, Hermes, and Why There Are So Many
 
-*Published 2026-07-22 · updated 2026-11-22 — Adrian Cockcroft*
+*Published 2026-07-22 · updated 2026-12-04 — Adrian Cockcroft*
 
 Most benchmarks answer "which *model* is best?" Retort insists that's the wrong unit. A coding result is produced by a whole **stack** — and the model is only one layer of it:
 
@@ -139,7 +139,7 @@ The strategies in circulation are a short list, and each is a bet about where th
 | **difficulty escalation** | a cheap model drafts; a frontier model takes over when a step looks hard or low-confidence | **cost** — frontier quality at cheap-model prices, *if* the hard-step detector is any good |
 | **self-consistency-N** | sample N independent answers, judge-select or majority-vote | **accuracy**, at N× the tokens |
 | **evolved genome** | an evolutionary loop tunes the prompt + tool policy | **fit to a task family**, at the cost of a training loop |
-| **evidence-based** | look up what actually passed, for this language and task size, at what cost | **calibration** — it is the only one not guessing |
+| **evidence-based** | look up what actually passed, for this language and task size, at what cost | **calibration** — it is the only one not guessing (Retort now runs this one: exp-99, below) |
 
 Retort's own metaharness implements the first three directly: `routing: opus` and `escalate: <alias>` turn on difficulty-based escalation to a named OpenRouter model, and `self-consistency-N` runs N attempts and keeps the best. The two that need infrastructure Retort does not have locally — persistent copy-on-write memory and the evolutionary genome — **degrade to plain ReAct and say so in the result** rather than pretending.
 
@@ -169,7 +169,7 @@ The zoo isn't accidental. Several independent forces each spawn alternatives:
 
 None of these layers *dominates*, so none of the others disappear. That's the whole reason Retort measures the stack instead of the model: the interesting question is usually "which *combination* is best for **my** language, task, and budget?" — and the answer moves as new engines, formats, and harnesses land.
 
-**Where Retort's featured stacks sit today:** the free local path is **Qwen3-Coder-Next 80B, MLX 4-bit, served by oMLX, driven by Hermes with `lcm` at `context_threshold 0.9`** on a 64 GB Mac — Python/Go at 1.00 (TypeScript 0.83) for \$0. The cloud path is **Claude Opus 4.8 via claude-code** for the languages and hard tasks the local stack can't yet clear. Same protocol, different columns.
+**Where Retort's featured stacks sit today (2026-12-04):** the free local path is **Qwen3-Coder-Next 80B, MLX 4-bit, served by oMLX, driven by Hermes with `lcm` at `context_threshold 0.9`** on a 64 GB Mac, which takes routine Python and Go at 1.00 for \$0 (TypeScript 0.83), joined by **ThinkingCap-Qwen3.8-27B DWQ** for routine Java. The cloud path is **Claude Haiku 5.5 at `low` via claude-code** for most languages on both tasks, with GPT-6.1/6.2 via Codex taking a few cells and **Opus 5.5 at `low`** as the cheapest stack that clears all 13 languages on both. [`optimal-blog.md`](optimal-blog.md) has the cell-by-cell answer, and a router can now make it for you (below). Same protocol, different columns.
 
 ---
 
@@ -228,7 +228,11 @@ retort report optimal --routing-json routing.json
 
 That emits, for each language and each of the two task sizes, **the cheapest stack whose measured pass-proportion clears its bar** — or an explicit `null` where nothing measured qualifies (which is *not* the same as "unmeasured," and a consumer must not treat it as "use the default"). The intent is that metaharness routes on evidence, and that the adapter goes back upstream to the metaharness project rather than living here.
 
-**Status, stated plainly:** the producer is implemented and tested; **nothing consumes it yet.** There is no `tooling: metaharness` level in the code — `tooling` handles `beads` and `graphify` only — and the schema still needs agreeing with the metaharness maintainer. So the honest summary is *a correct, tested feed with no consumer.* The full interface spec, the JSON contract field-by-field, and the three things still unbuilt are in [`docs/metaharness.md`](docs/metaharness.md); the staged plan is in [`docs/future-experiments.md`](docs/future-experiments.md).
+**Status, updated 2026-12-04: the feed has a consumer, and it works.** The routing decision is now made by ruvnet's own [`@metaharness/router`](https://www.npmjs.com/package/@metaharness/router), trained on `optimal.json` by the [`retort-route`](packages/retort-route/) package. retort runs whatever it picks. The package turns the feed into metaharness's training format, `metaharness-routing-dataset@1`. A language where a stack is *not* listed gets an explicit zero rather than a borrowed neighbour, which is how the "nothing here works" state survives the trip. A local `optimal.json` (your own machine's models, your own benchmarks) takes precedence over the published one, and several can be merged. Other repos can use the same package on their own.
+
+**exp-99 tested it end to end.** The router chose a stack for each of the 13 languages on both tasks: a \$0 local Hermes model for routine python, go and java, and the cheapest cloud model at a measured thinking level everywhere else. **All 26 runs passed on the first attempt.** That cost \$0.72 for the routine benchmark and \$4.83 for the hard one, against \$6.26 and \$29.66 for Opus 5.5 at `low`, the cheapest single stack that also passes every language. Two thirds of the routine bill was one outlier, csharp. Leave it out and the routed stack was the cheapest that passed all 12 other languages, at \$0.23, 25% below even Haiku 5.5. The cost is wall-clock: the free local cells made the routine pass take 67 minutes against Opus's 22, because the router minimises dollars and nothing else. The full comparison table, the routes, and why it sent two cells to the superseded GPT-5.6 Terra are in [optimal-blog: Or let metaharness route it](optimal-blog.md#or-let-metaharness-route-it).
+
+This routes *before* each run, per (task, language), rather than as a `tooling: metaharness` level escalating inside a run. That form, and agreeing the dataset schema upstream ([ruvnet/metaharness#558](https://github.com/ruvnet/metaharness/issues/558)), are still open. The interface spec is in [`docs/metaharness.md`](docs/metaharness.md).
 
 One more caveat worth keeping: the real orchestration logic for the *OpenRouter* path lives in an **external solver** the adapter shells out to. Without it that path runs a \$0 stub — which is deliberately labelled a fixture, not a benchmark, so nobody quotes its numbers as a model result.
 

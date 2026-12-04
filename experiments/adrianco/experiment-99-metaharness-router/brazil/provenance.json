@@ -1,0 +1,718 @@
+{
+  "agent_config": {
+    "claude_code": {
+      "cli_version": "2.1.330 (Claude Code)",
+      "isolation_args": [
+        "--strict-mcp-config",
+        "--mcp-config",
+        "{\"mcpServers\":{}}",
+        "--setting-sources",
+        "project,local"
+      ],
+      "sampling": "provider-side (not observable from the client)"
+    },
+    "codex": {
+      "cli_version": "codex-cli 0.172.0",
+      "isolation_args": [
+        "CODEX_HOME=<fresh per-run dir with only a link to auth.json>"
+      ],
+      "sampling": "provider-side (not observable from the client)"
+    }
+  },
+  "agents": {
+    "claude-code": "claude-code",
+    "codex": "codex"
+  },
+  "harness": {
+    "local_agents": {
+      "codex": {
+        "harness": "codex",
+        "model": null
+      }
+    },
+    "max_turns": 200,
+    "no_write_abort_after": 3,
+    "playpen_root": "/Users/adriancockcroft/.retort/work",
+    "replicates": 1,
+    "runner": "local",
+    "stack_presets": null,
+    "stall_minutes": 40,
+    "timeout_minutes": 150
+  },
+  "host": {
+    "cpu": "Apple M5 Pro",
+    "iogpu_wired_limit_mb": "0",
+    "machine": "Mac17,9",
+    "platform": "macOS-27.2.1-arm64-arm-64bit-Mach-O",
+    "python": "3.13.14",
+    "ram_bytes": "68719476736"
+  },
+  "metaharness": {
+    "diagnose": {
+      "effort": "low",
+      "model": "claude-sonnet-5-5",
+      "pinned": false,
+      "source": "tier:mid"
+    },
+    "eval_preflight": {
+      "effort": "low",
+      "model": "claude-haiku-5-5",
+      "pinned": false,
+      "source": "tier:cheap"
+    },
+    "evaluator": {
+      "effort": "default",
+      "model": "claude-opus-4-8",
+      "pinned": true,
+      "source": "pin"
+    },
+    "experiment": {
+      "effort": "default",
+      "model": "",
+      "pinned": true,
+      "source": "pin"
+    },
+    "issue_filing": {
+      "effort": "low",
+      "model": "claude-haiku-5-5",
+      "pinned": false,
+      "source": "tier:cheap"
+    },
+    "judge_atdd": {
+      "effort": "default",
+      "model": "claude-opus-4-8",
+      "pinned": true,
+      "source": "pin"
+    },
+    "judge_idiomatic": {
+      "effort": "default",
+      "model": "claude-haiku-4-5",
+      "pinned": true,
+      "source": "pin"
+    },
+    "judge_mcp_facts": {
+      "effort": "default",
+      "model": "claude-opus-4-8",
+      "pinned": true,
+      "source": "pin"
+    },
+    "requirements_gen": {
+      "effort": "low",
+      "model": "claude-sonnet-5-5",
+      "pinned": false,
+      "source": "tier:mid"
+    },
+    "routing": {
+      "cells": [
+        {
+          "agent": "codex",
+          "candidate": "GPT-6.2 Sol (codex, low)@low",
+          "considered": [
+            {
+              "cost": 0.27755414733333333,
+              "evidence": null,
+              "id": "Claude Haiku 5.5@low",
+              "predictedQuality": 0
+            },
+            {
+              "cost": 0.387374,
+              "evidence": null,
+              "id": "GPT-5.6 Terra (codex)@low",
+              "predictedQuality": 0
+            },
+            {
+              "cost": 0.4929422,
+              "evidence": {
+                "cost": 0.5207452,
+                "n": 1,
+                "pass": 1.0
+              },
+              "id": "GPT-6.2 Sol (codex, low)@low",
+              "predictedQuality": 1
+            }
+          ],
+          "effort": "low",
+          "evidence": {
+            "cost": 0.5207452,
+            "n": 1,
+            "pass": 1.0
+          },
+          "kind": "cloud",
+          "language": "c",
+          "met_bar": true,
+          "model": "gpt-6.2-sol",
+          "predicted_quality": 1,
+          "preset": "none",
+          "router_cost": 0.4929422,
+          "stack": "GPT-6.2 Sol (codex, low)"
+        },
+        {
+          "agent": "claude-code",
+          "candidate": "Claude Haiku 5.5@low",
+          "considered": [
+            {
+              "cost": 0.27755414733333333,
+              "evidence": {
+                "cost": 0.28030160666666676,
+                "n": 3,
+                "pass": 1.0
+              },
+              "id": "Claude Haiku 5.5@low",
+              "predictedQuality": 1
+            },
+            {
+              "cost": 0.387374,
+              "evidence": null,
+              "id": "GPT-5.6 Terra (codex)@low",
+              "predictedQuality": 0
+            },
+            {
+              "cost": 0.4929422,
+              "evidence": null,
+              "id": "GPT-6.2 Sol (codex, low)@low",
+              "predictedQuality": 0
+            }
+          ],
+          "effort": "low",
+          "evidence": {
+            "cost": 0.28030160666666676,
+            "n": 3,
+            "pass": 1.0
+          },
+          "kind": "cloud",
+          "language": "clojure",
+          "met_bar": true,
+          "model": "claude-haiku-5-5",
+          "predicted_quality": 1,
+          "preset": "none",
+          "router_cost": 0.27755414733333333,
+          "stack": "Claude Haiku 5.5"
+        },
+        {
+          "agent": "claude-code",
+          "candidate": "Claude Haiku 5.5@low",
+          "considered": [
+            {
+              "cost": 0.27755414733333333,
+              "evidence": {
+                "cost": 0.3849957366666667,
+                "n": 3,
+                "pass": 1.0
+              },
+              "id": "Claude Haiku 5.5@low",
+              "predictedQuality": 1
+            },
+            {
+              "cost": 0.387374,
+              "evidence": null,
+              "id": "GPT-5.6 Terra (codex)@low",
+              "predictedQuality": 0
+            },
+            {
+              "cost": 0.4929422,
+              "evidence": null,
+              "id": "GPT-6.2 Sol (codex, low)@low",
+              "predictedQuality": 0
+            }
+          ],
+          "effort": "low",
+          "evidence": {
+            "cost": 0.3849957366666667,
+            "n": 3,
+            "pass": 1.0
+          },
+          "kind": "cloud",
+          "language": "cpp",
+          "met_bar": true,
+          "model": "claude-haiku-5-5",
+          "predicted_quality": 1,
+          "preset": "none",
+          "router_cost": 0.27755414733333333,
+          "stack": "Claude Haiku 5.5"
+        },
+        {
+          "agent": "claude-code",
+          "candidate": "Claude Haiku 5.5@low",
+          "considered": [
+            {
+              "cost": 0.27755414733333333,
+              "evidence": {
+                "cost": 0.24042533333333327,
+                "n": 3,
+                "pass": 1.0
+              },
+              "id": "Claude Haiku 5.5@low",
+              "predictedQuality": 1
+            },
+            {
+              "cost": 0.387374,
+              "evidence": null,
+              "id": "GPT-5.6 Terra (codex)@low",
+              "predictedQuality": 0
+            },
+            {
+              "cost": 0.4929422,
+              "evidence": null,
+              "id": "GPT-6.2 Sol (codex, low)@low",
+              "predictedQuality": 0
+            }
+          ],
+          "effort": "low",
+          "evidence": {
+            "cost": 0.24042533333333327,
+            "n": 3,
+            "pass": 1.0
+          },
+          "kind": "cloud",
+          "language": "csharp",
+          "met_bar": true,
+          "model": "claude-haiku-5-5",
+          "predicted_quality": 1,
+          "preset": "none",
+          "router_cost": 0.27755414733333333,
+          "stack": "Claude Haiku 5.5"
+        },
+        {
+          "agent": "codex",
+          "candidate": "GPT-6.2 Sol (codex, low)@low",
+          "considered": [
+            {
+              "cost": 0.27755414733333333,
+              "evidence": null,
+              "id": "Claude Haiku 5.5@low",
+              "predictedQuality": 0
+            },
+            {
+              "cost": 0.387374,
+              "evidence": null,
+              "id": "GPT-5.6 Terra (codex)@low",
+              "predictedQuality": 0
+            },
+            {
+              "cost": 0.4929422,
+              "evidence": {
+                "cost": 0.4651392,
+                "n": 1,
+                "pass": 1.0
+              },
+              "id": "GPT-6.2 Sol (codex, low)@low",
+              "predictedQuality": 1
+            }
+          ],
+          "effort": "low",
+          "evidence": {
+            "cost": 0.4651392,
+            "n": 1,
+            "pass": 1.0
+          },
+          "kind": "cloud",
+          "language": "elixir",
+          "met_bar": true,
+          "model": "gpt-6.2-sol",
+          "predicted_quality": 1,
+          "preset": "none",
+          "router_cost": 0.4929422,
+          "stack": "GPT-6.2 Sol (codex, low)"
+        },
+        {
+          "agent": "claude-code",
+          "candidate": "Claude Haiku 5.5@low",
+          "considered": [
+            {
+              "cost": 0.27755414733333333,
+              "evidence": {
+                "cost": 0.54144022,
+                "n": 3,
+                "pass": 1.0
+              },
+              "id": "Claude Haiku 5.5@low",
+              "predictedQuality": 1
+            },
+            {
+              "cost": 0.387374,
+              "evidence": null,
+              "id": "GPT-5.6 Terra (codex)@low",
+              "predictedQuality": 0
+            },
+            {
+              "cost": 0.4929422,
+              "evidence": null,
+              "id": "GPT-6.2 Sol (codex, low)@low",
+              "predictedQuality": 0
+            }
+          ],
+          "effort": "low",
+          "evidence": {
+            "cost": 0.54144022,
+            "n": 3,
+            "pass": 1.0
+          },
+          "kind": "cloud",
+          "language": "erlang",
+          "met_bar": true,
+          "model": "claude-haiku-5-5",
+          "predicted_quality": 1,
+          "preset": "none",
+          "router_cost": 0.27755414733333333,
+          "stack": "Claude Haiku 5.5"
+        },
+        {
+          "agent": "codex",
+          "candidate": "GPT-5.6 Terra (codex)@low",
+          "considered": [
+            {
+              "cost": 0.27755414733333333,
+              "evidence": null,
+              "id": "Claude Haiku 5.5@low",
+              "predictedQuality": 0
+            },
+            {
+              "cost": 0.387374,
+              "evidence": {
+                "cost": 0.387374,
+                "n": 1,
+                "pass": 1.0
+              },
+              "id": "GPT-5.6 Terra (codex)@low",
+              "predictedQuality": 1
+            },
+            {
+              "cost": 0.4929422,
+              "evidence": null,
+              "id": "GPT-6.2 Sol (codex, low)@low",
+              "predictedQuality": 0
+            }
+          ],
+          "effort": "low",
+          "evidence": {
+            "cost": 0.387374,
+            "n": 1,
+            "pass": 1.0
+          },
+          "kind": "cloud",
+          "language": "go",
+          "met_bar": true,
+          "model": "gpt-5.6-terra",
+          "predicted_quality": 1,
+          "preset": "none",
+          "router_cost": 0.387374,
+          "stack": "GPT-5.6 Terra (codex)"
+        },
+        {
+          "agent": "claude-code",
+          "candidate": "Claude Haiku 5.5@low",
+          "considered": [
+            {
+              "cost": 0.27755414733333333,
+              "evidence": {
+                "cost": 0.3379637166666667,
+                "n": 3,
+                "pass": 1.0
+              },
+              "id": "Claude Haiku 5.5@low",
+              "predictedQuality": 1
+            },
+            {
+              "cost": 0.387374,
+              "evidence": null,
+              "id": "GPT-5.6 Terra (codex)@low",
+              "predictedQuality": 0
+            },
+            {
+              "cost": 0.4929422,
+              "evidence": null,
+              "id": "GPT-6.2 Sol (codex, low)@low",
+              "predictedQuality": 0
+            }
+          ],
+          "effort": "low",
+          "evidence": {
+            "cost": 0.3379637166666667,
+            "n": 3,
+            "pass": 1.0
+          },
+          "kind": "cloud",
+          "language": "java",
+          "met_bar": true,
+          "model": "claude-haiku-5-5",
+          "predicted_quality": 1,
+          "preset": "none",
+          "router_cost": 0.27755414733333333,
+          "stack": "Claude Haiku 5.5"
+        },
+        {
+          "agent": "claude-code",
+          "candidate": "Claude Haiku 5.5@low",
+          "considered": [
+            {
+              "cost": 0.27755414733333333,
+              "evidence": {
+                "cost": 0.27591365333333334,
+                "n": 3,
+                "pass": 1.0
+              },
+              "id": "Claude Haiku 5.5@low",
+              "predictedQuality": 1
+            },
+            {
+              "cost": 0.387374,
+              "evidence": null,
+              "id": "GPT-5.6 Terra (codex)@low",
+              "predictedQuality": 0
+            },
+            {
+              "cost": 0.4929422,
+              "evidence": null,
+              "id": "GPT-6.2 Sol (codex, low)@low",
+              "predictedQuality": 0
+            }
+          ],
+          "effort": "low",
+          "evidence": {
+            "cost": 0.27591365333333334,
+            "n": 3,
+            "pass": 1.0
+          },
+          "kind": "cloud",
+          "language": "objc",
+          "met_bar": true,
+          "model": "claude-haiku-5-5",
+          "predicted_quality": 1,
+          "preset": "none",
+          "router_cost": 0.27755414733333333,
+          "stack": "Claude Haiku 5.5"
+        },
+        {
+          "agent": "claude-code",
+          "candidate": "Claude Haiku 5.5@low",
+          "considered": [
+            {
+              "cost": 0.27755414733333333,
+              "evidence": {
+                "cost": 0.1742913633333333,
+                "n": 3,
+                "pass": 1.0
+              },
+              "id": "Claude Haiku 5.5@low",
+              "predictedQuality": 1
+            },
+            {
+              "cost": 0.387374,
+              "evidence": null,
+              "id": "GPT-5.6 Terra (codex)@low",
+              "predictedQuality": 0
+            },
+            {
+              "cost": 0.4929422,
+              "evidence": null,
+              "id": "GPT-6.2 Sol (codex, low)@low",
+              "predictedQuality": 0
+            }
+          ],
+          "effort": "low",
+          "evidence": {
+            "cost": 0.1742913633333333,
+            "n": 3,
+            "pass": 1.0
+          },
+          "kind": "cloud",
+          "language": "python",
+          "met_bar": true,
+          "model": "claude-haiku-5-5",
+          "predicted_quality": 1,
+          "preset": "none",
+          "router_cost": 0.27755414733333333,
+          "stack": "Claude Haiku 5.5"
+        },
+        {
+          "agent": "claude-code",
+          "candidate": "Claude Haiku 5.5@low",
+          "considered": [
+            {
+              "cost": 0.27755414733333333,
+              "evidence": {
+                "cost": 0.13705886,
+                "n": 3,
+                "pass": 1.0
+              },
+              "id": "Claude Haiku 5.5@low",
+              "predictedQuality": 1
+            },
+            {
+              "cost": 0.387374,
+              "evidence": null,
+              "id": "GPT-5.6 Terra (codex)@low",
+              "predictedQuality": 0
+            },
+            {
+              "cost": 0.4929422,
+              "evidence": null,
+              "id": "GPT-6.2 Sol (codex, low)@low",
+              "predictedQuality": 0
+            }
+          ],
+          "effort": "low",
+          "evidence": {
+            "cost": 0.13705886,
+            "n": 3,
+            "pass": 1.0
+          },
+          "kind": "cloud",
+          "language": "rust",
+          "met_bar": true,
+          "model": "claude-haiku-5-5",
+          "predicted_quality": 1,
+          "preset": "none",
+          "router_cost": 0.27755414733333333,
+          "stack": "Claude Haiku 5.5"
+        },
+        {
+          "agent": "claude-code",
+          "candidate": "Claude Haiku 5.5@low",
+          "considered": [
+            {
+              "cost": 0.27755414733333333,
+              "evidence": {
+                "cost": 0.24504352333333335,
+                "n": 3,
+                "pass": 1.0
+              },
+              "id": "Claude Haiku 5.5@low",
+              "predictedQuality": 1
+            },
+            {
+              "cost": 0.387374,
+              "evidence": null,
+              "id": "GPT-5.6 Terra (codex)@low",
+              "predictedQuality": 0
+            },
+            {
+              "cost": 0.4929422,
+              "evidence": null,
+              "id": "GPT-6.2 Sol (codex, low)@low",
+              "predictedQuality": 0
+            }
+          ],
+          "effort": "low",
+          "evidence": {
+            "cost": 0.24504352333333335,
+            "n": 3,
+            "pass": 1.0
+          },
+          "kind": "cloud",
+          "language": "swift",
+          "met_bar": true,
+          "model": "claude-haiku-5-5",
+          "predicted_quality": 1,
+          "preset": "none",
+          "router_cost": 0.27755414733333333,
+          "stack": "Claude Haiku 5.5"
+        },
+        {
+          "agent": "claude-code",
+          "candidate": "Claude Haiku 5.5@low",
+          "considered": [
+            {
+              "cost": 0.27755414733333333,
+              "evidence": {
+                "cost": 0.15810746,
+                "n": 3,
+                "pass": 1.0
+              },
+              "id": "Claude Haiku 5.5@low",
+              "predictedQuality": 1
+            },
+            {
+              "cost": 0.387374,
+              "evidence": null,
+              "id": "GPT-5.6 Terra (codex)@low",
+              "predictedQuality": 0
+            },
+            {
+              "cost": 0.4929422,
+              "evidence": null,
+              "id": "GPT-6.2 Sol (codex, low)@low",
+              "predictedQuality": 0
+            }
+          ],
+          "effort": "low",
+          "evidence": {
+            "cost": 0.15810746,
+            "n": 3,
+            "pass": 1.0
+          },
+          "kind": "cloud",
+          "language": "typescript",
+          "met_bar": true,
+          "model": "claude-haiku-5-5",
+          "predicted_quality": 1,
+          "preset": "none",
+          "router_cost": 0.27755414733333333,
+          "stack": "Claude Haiku 5.5"
+        }
+      ],
+      "differs_from_feed": [],
+      "router": {
+        "package": "@metaharness/router",
+        "version": "0.4.1"
+      },
+      "settings": {
+        "cost": "candidate's mean optimal.json cost (USD/run) over its routed cells",
+        "embedding": "one-hot(language)",
+        "k": 1,
+        "languages": [
+          "c",
+          "clojure",
+          "cpp",
+          "csharp",
+          "elixir",
+          "erlang",
+          "go",
+          "java",
+          "objc",
+          "python",
+          "rust",
+          "swift",
+          "typescript"
+        ],
+        "quality_bar": 1.0
+      },
+      "task": "brazil-soccer-mcp",
+      "trained_on": {
+        "generated_at": "2026-12-04T17:47:37Z",
+        "master_db_runs": 1819,
+        "path": "/Users/adriancockcroft/code/retort/optimal.json",
+        "sha256": "644239c9827d0f498d449b4e034d62be2d2e2678926ea78a18c8d7a484bc7d74"
+      }
+    }
+  },
+  "models": {
+    "claude-haiku-5-5": {
+      "served_as": "claude-haiku-5-5"
+    },
+    "gpt-5.6-terra": {
+      "served_as": "gpt-5.6-terra"
+    },
+    "gpt-6.2-sol": {
+      "served_as": "gpt-6.2-sol"
+    }
+  },
+  "retort": {
+    "branch": "main",
+    "commit": "fb94004cb0e868cc5a409e206c06c38e18b9aa51",
+    "dirty": true
+  },
+  "serving": {},
+  "stack_presets": null,
+  "tools": {
+    "cargo": "cargo 1.100.0 (3acc79c0c 2026-11-05) (Homebrew)",
+    "claude": "2.1.330 (Claude Code)",
+    "go": "go version go1.27.4 darwin/arm64",
+    "hermes": null,
+    "hermes_bin": "hermes",
+    "llama_server": "version: 1.0.0 (build 12359, commit b1b770d90)",
+    "node": "v26.13.1",
+    "omlx": "0.5.0rc1",
+    "omp": "omp/19.2.1"
+  }
+}

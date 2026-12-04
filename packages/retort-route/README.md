@@ -8,7 +8,7 @@ level × agent × serving layer) on two tasks in 13 languages, and publishes
 (task, language), the cheapest cloud and local stack measured to pass, with its
 pass-proportion, replicate count `n` and mean USD per run.
 
-`retort-route` pulls that file (by default from retort's `main` branch) and trains ruvnet's
+`retort-route` loads that file and trains ruvnet's
 [`@metaharness/router`](https://www.npmjs.com/package/@metaharness/router) on it. The routing
 decision is always the real `Router`'s; this package only translates the feed into
 metaharness's own training format, `metaharness-routing-dataset@1`.
@@ -24,9 +24,9 @@ npx retort-route tasks
 ```
 
 ```js
-import { loadFeed, routeTask, toRoutingDataset } from 'retort-route';
+import { loadFeeds, routeTask, toRoutingDataset } from 'retort-route';
 
-const feed = await loadFeed();                       // or loadFeed('./optimal.json')
+const feed = await loadFeeds();          // discovery; or loadFeeds(['./optimal.json', 'published'])
 const { routes } = routeTask(feed, 'rest-api-crud', { languages: ['rust'], kinds: ['cloud'] });
 // -> [{ language: 'rust', model: 'claude-haiku-5-5', effort: 'low', kind: 'cloud',
 //       predictedQuality: 1, metBar: true, cost: 0.018, evidence: { n: 3, pass: 1, cost: 0.011 },
@@ -34,6 +34,27 @@ const { routes } = routeTask(feed, 'rest-api-crud', { languages: ['rust'], kinds
 
 const ds = toRoutingDataset(feed, 'rest-api-crud');  // feed @metaharness/router yourself
 ```
+
+## Which optimal.json: a local one first
+
+A feed generated on **your** machine (run retort there, then `retort report optimal
+--routing-json optimal.json`) describes what your local models can do and the benchmarks
+you run, which the published feed cannot. So with no `--feed`, the feed is chosen like this:
+
+1. `$RETORT_OPTIMAL_JSON` (path or URL)
+2. `optimal.json` in the current directory or any parent, stopping at the repo root
+3. retort's published feed (`main` branch)
+
+Repeat `--feed` to **merge** feeds: every route entry of every feed becomes a candidate for
+its cell, and the earlier feed wins a conflict (the same stack@effort in the same cell).
+`published` names the published feed:
+
+```bash
+retort-route route --task rest-api-crud --feed ./optimal.json --feed published
+retort-route tasks                     # includes any benchmark your local feed adds
+```
+
+Task names are whatever the feed's `routes` has, so your own benchmarks route the same way.
 
 ## How the feed becomes a training set
 

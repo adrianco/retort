@@ -74,6 +74,13 @@ prices: {cheap: 0.023, mid: 0.151, top: 0.48}
 # runs a model id, and which serving preset (in the experiment's stacks.yaml) a local
 # model id loads.
 routing_agent:
+  # Which optimal.json to train on. Omitted -> discovery, same as the retort-route package:
+  # $RETORT_OPTIMAL_JSON, else optimal.json from the repo root up, else retort's PUBLISHED feed.
+  # A LOCAL feed wins because it describes this machine's local Hermes stacks and any
+  # benchmarks run here. A list MERGES feeds (earlier wins a conflict): e.g.
+  #   feed: [optimal.json, published]   # local results + the published frontier results
+  # Relative paths resolve against the repo root.
+  # feed: [optimal.json]
   k: 1               # one-hot(language) embedding: the nearest example IS the language's own cell
   quality_bar: 1.0   # the optimal-blog bar: one unattended run must fully pass
   agents:            # first matching model-id prefix wins
