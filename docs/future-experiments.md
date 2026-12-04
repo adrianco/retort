@@ -575,7 +575,7 @@ invest in the solver dependency, master.db merge, and first-class docs.
 <!-- SCAN-HEARTBEAT: the daily scan rewrites the next line on EVERY run, including
      days it finds nothing. Do not hand-edit it. If the date is more than ~2 days
      stale, the scan is not running — see "when the heartbeat goes stale" below. -->
-**Daily scan last completed: 2026-12-03** (scanning for new coding models: 64GB-fittable open weights, and frontier cloud models/versions)
+**Daily scan last completed: 2026-12-04** (scanning for new coding models: 64GB-fittable open weights, and frontier cloud models/versions)
 
 - 2026-09-08 — **GPT-6 Astra (OpenAI) — `gpt-6-astra`** — *the "new codex model"; added by hand
   because the daily scan's scope was open-weights-only until today (widened the same day, see the
@@ -2221,6 +2221,48 @@ survives the toggle, restart the Claude desktop app, which clears the in-memory 
   [nocode.mba tracker](https://www.nocode.mba/ai-release-tracker/2026/11),
   [Xing4.1-Preview](https://huggingface.co/XingChen-AGI/Xing4.1-Preview),
   [The New Stack](https://thenewstack.io/glm54-vs-sonnet55-coding/) (2026-11-30).
+- 2026-12-04 — **Qwen4-35B-A3B (Alibaba) — `Qwen/Qwen4-35B-A3B`** — *published **2026-12-04**, today; the first
+  open-weight Qwen4 model at our incumbent's size class, and the direct generational successor to the
+  `Qwen3.6-35B-A3B` in the hermes-lcm+35B stack.* **Apache 2.0.** It is the Qwen4 architecture previewed by the
+  already-listed Qwen3.8-Flash-Next, scaled down: **35B MoE backbone, ~3–3.8B active** (256 experts, 8 routed + 1
+  shared; the card says 3B and the blog says 3.8B), plus a **~20B per-layer n-gram embedding table** and a 2B MTP
+  layer, so ~57B total in BF16. 40 layers in a 3:1 Gated DeltaNet / Qwen Sparse Attention hybrid, **1M native
+  context**, multimodal input (vision encoder is dead weight for retort). **Fit:** a straight 4-bit of all 57B is
+  roughly 28–30 GB (scan's estimate; no source states it), and the n-gram table is the memory-mappable kind the
+  Flash-Next entries describe, so resident memory should be lower. It fits 64GB with headroom either way. **Serving
+  looks unblocked on both backends, with first-party-adjacent builds on day one:** `ggml-org/Qwen4-35B-A3B-GGUF`
+  (Q4_K_M / Q6_K / Q8_0, with MTP speculative decoding via `--spec-type draft-mtp --spec-draft-n-max 3`, a
+  no-draft-model probe for §3), and `mlx-community/Qwen4-35B-A3B-oQ4e` / `mlx-community/Qwen4-35B-A3B-4bit-text`.
+  The arch needs the llama.cpp Gated DeltaNet + Qwen Sparse Attention + n-gram support from PR #27742 or later, and
+  oMLX support for the arch must be confirmed on a load probe. **Benchmarks are thin in text form:** the card's tables
+  are images. The HF eval sidebar shows **Terminal-Bench 4.1 21.2** (Artificial Analysis; for scale DaisyRose-27B
+  reports 12.0 and Qwen3.8-27B 5.6 on the same benchmark) and **DeepSWE 61.8** (Qwen3.8-27B 42.2, Inkling 2 Mini 48.2
+  — the best on this list if it holds). Qwen says it is comparable to or better than Qwen3.8-Flash-Next at a
+  fraction of the footprint. No SWE-bench Verified figure was found. **Tool calling:** the card shows the
+  transformers `tools=` path, but no vLLM/SGLang `--tool-call-parser` flag was visible in the text checked (the vLLM
+  recipe was not read). Smoke-test a real `<tool_call>` through Hermes on the specific quant; `oQ4e` is the class of
+  MLX requant that produced the Muse Glimmer false zero. **Record per CLAUDE.md:** thinking is **on by default**
+  (`reasoning_effort` default `high`; levels xhigh / high / low / off; `preserve_thinking` on by default, which is the
+  reasoning-resend pattern the hermes-adapted entry found can exhaust a 131K window). Recommended thinking sampling is
+  **temperature 1.0 / top_p 0.95 / top_k 20**, which is the temp-1.0 trap; non-thinking uses **presence_penalty
+  1.5**, which is a penalty of the kind that derailed our tool loop before. Set, verify and record both. **Why it
+  earns the top slot:** it is a **generation-change matched-size probe on our exact incumbent** (Qwen3.6-35B-A3B →
+  Qwen4-35B-A3B, same active-param class, same serving path), it is zero-convert on both backends, and its DeepSWE
+  claim beats every local candidate here. Run it beside the stock 35B already in `master.db`. *(Also this cycle:
+  **Step 5** (StepFun, 2026-11-30) is 600B-A27B, served via Together AI only, oversized. **InfiX-V1** (2026-12-01) is
+  209B-A14B, oversized and not coding-targeted. **GLM-5.4** is now listed on gateways (2026-12-02) but still has no
+  published small-variant weights. **DeepSeek V4.1 Flash 1017 Ultra-fast** (2026-12-03) is a serving tier of the
+  excluded 552B MoE. **Molmo 3 / MolmoWeb 2 / DR Tulu 2** (Ai2) are vision, browser-agent and deep-research models,
+  not coders. **GPT-6.1 Terra Pro** is a `pro` reasoning mode of the listed `gpt-6.1-terra` (2026-10-26), not a new
+  model. No new Track B model or version since GPT-6.2 Astra/Sol, Gemini 4 Neon and Fable 5.2. The New Stack AI
+  category returned HTTP 403 this run; covered via trackers.)*
+  Sources: [Qwen blog](https://huggingface.co/blog/qwen4),
+  [HF card](https://huggingface.co/Qwen/Qwen4-35B-A3B),
+  [GGUF](https://huggingface.co/ggml-org/Qwen4-35B-A3B-GGUF),
+  [MLX oQ4e](https://huggingface.co/mlx-community/Qwen4-35B-A3B-oQ4e),
+  [nocode.mba tracker](https://www.nocode.mba/ai-release-tracker/2026/12),
+  [LLM Gateway timeline](https://llmgateway.io/timeline/2026),
+  [Step 5](https://llmgateway.io/models/step-5).
 
 *Excluded 2026-12-02, recorded so they are not re-investigated:* **Amazon Ergo** (AWS re:Invent, 2026-12-01,
 open weights under the Amazon Ergo Open-Weights License, coding/agent-targeted) — 1.1T-total / 55B-active MoE,
