@@ -268,3 +268,28 @@ def test_guard_kills_are_backfilled_from_error_message(tmp_path: Path):
     rows = {r["language"]: r for r in collect_runs(tmp_path)}
     assert rows["go"]["killed_by_stall"] == 1.0 and rows["go"]["killed_by_wall"] is None
     assert rows["py"]["killed_by_wall"] == 1.0
+
+
+def test_task_is_sniffed_from_runs_when_workspace_yaml_is_gone(tmp_path: Path):
+    """#46: an archive that kept only retort.db gets its task from run artifacts."""
+    from retort.analysis.aggregate import task_for
+    brazil = tmp_path / "brazil"
+    (brazil / "runs/language=go/rep1/cmd/brazilian_soccer_mcp").mkdir(parents=True)
+    crud = tmp_path / "crud"
+    (crud / "runs/language=go/rep1").mkdir(parents=True)
+    (crud / "runs/language=go/rep1/bookapi.go").write_text("package main\n")
+    assert task_for(brazil) == "brazil-soccer-mcp"
+    assert task_for(crud) == "rest-api-crud"
+
+
+def test_task_sniff_never_guesses(tmp_path: Path):
+    """No signature -> "unknown", and markers inside dependency dirs don't count."""
+    from retort.analysis.aggregate import task_for
+    bare = tmp_path / "bare"
+    (bare / "runs/language=go/rep1").mkdir(parents=True)
+    (bare / "runs/language=go/rep1/main.go").write_text("package main\n")
+    vendored = tmp_path / "vendored"
+    (vendored / "runs/language=ts/rep1/node_modules/bookshop-utils").mkdir(parents=True)
+    assert task_for(bare) == "unknown"
+    assert task_for(vendored) == "unknown"
+    assert task_for(tmp_path / "no-runs-dir") == "unknown"
