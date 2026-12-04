@@ -19,15 +19,19 @@ This is the closed loop: **retort measures → `optimal.json` → `@metaharness/
 retort runs the routed design → the runs land in master.db → `optimal.json` again.**
 
 ```bash
-(cd scripts/metaharness-router && npm ci)          # pins @metaharness/router 0.4.1
+(cd packages/retort-route && npm ci)               # pins @metaharness/router 0.4.1
 retort report optimal --routing-json optimal.json  # refresh the feed first
 retort metaharness route --task rest-api-crud --out experiments/<you>/experiment-NN-x/rest-api-crud
 retort run --config workspace.yaml --design design.csv --phase screening
 ```
 
-- **The decision is metaharness's, not ours.** `scripts/metaharness-router/route.mjs` builds
-  `@metaharness/router`'s `Router` (k-NN, cheapest candidate predicted to clear the bar) and
-  returns its pick plus every candidate's prediction. Python never re-implements it.
+- **The decision is metaharness's, not ours.** The **`retort-route`** package
+  (`packages/retort-route`, usable from any repo) translates optimal.json into metaharness's
+  own `metaharness-routing-dataset@1` format and asks `@metaharness/router`'s
+  `Router.fromExamples` (k-NN, cheapest candidate predicted to clear the bar) for the pick plus
+  every candidate's prediction. retort's Python calls its CLI and adds only the execution
+  mapping. Outside retort, `npx retort-route route --task rest-api-crud --language rust` pulls
+  optimal.json from this repo's main branch.
 - **Trained only on `optimal.json`.** Candidates = every (stack, effort) the feed routes the task
   to; one labelled example per (candidate, language): quality = the cell's `pass` where the
   candidate is that cell's route, else an explicit `0`. Not listed means not shown to qualify,

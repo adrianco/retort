@@ -30,14 +30,15 @@ How optimal.json becomes the router's training set:
 What config/metaharness.yaml supplies is *execution only*: which retort agent runs a
 model family, and which serving preset a local model id loads.
 
-The **decision** is made in Node by the real library (``scripts/metaharness-router/
-route.mjs``), never re-implemented here. Its receipt (every candidate's prediction and
-cost, plus the optimal.json it was trained on) is written next to the design.
+The translation (optimal.json -> ``metaharness-routing-dataset@1``) and the **decision**
+both live in the ``retort-route`` package (``packages/retort-route``), which other repos use
+on their own; this module calls its CLI and adds only retort's execution mapping. Its
+receipt (every candidate's prediction and cost, plus the optimal.json it was trained on)
+is written next to the design.
 """
 from __future__ import annotations
 
 import csv
-import hashlib
 import json
 import shutil
 import subprocess
@@ -48,7 +49,8 @@ from typing import Any
 from retort import metaharness_config
 
 REPO = Path(__file__).resolve().parents[2]
-BRIDGE = REPO / "scripts" / "metaharness-router" / "route.mjs"
+PACKAGE = REPO / "packages" / "retort-route"
+CLI = PACKAGE / "bin" / "retort-route.mjs"
 OPTIMAL_JSON = REPO / "optimal.json"
 ROUTES_FILE = "metaharness-routes.json"
 
@@ -77,31 +79,16 @@ def load_spec(cfg: dict[str, Any] | None = None) -> dict[str, Any]:
 
 
 def load_feed(path: Path | str | None = None) -> dict[str, Any]:
+    """Read a local optimal.json (default: this checkout's) -- used for the feed comparison."""
     p = Path(path) if path else OPTIMAL_JSON
     try:
-        raw = p.read_bytes()
-        feed = json.loads(raw)
+        feed = json.loads(p.read_bytes())
     except (OSError, ValueError) as exc:
         raise RoutingError(f"cannot read routing feed {p}: {exc}") from exc
     if not isinstance(feed.get("routes"), dict):
         raise RoutingError(f"{p} has no `routes` -- regenerate it with "
                            "`retort report optimal --routing-json optimal.json`")
-    feed["_source"] = {"path": str(p), "sha256": hashlib.sha256(raw).hexdigest(),
-                       "generated_at": feed.get("generated_at"),
-                       "master_db_runs": feed.get("master_db_runs")}
     return feed
-
-
-def candidates(feed: dict[str, Any], task: str) -> dict[str, Candidate]:
-    """Every (stack, effort) that optimal.json routes some language of ``task`` to."""
-    out: dict[str, Candidate] = {}
-    for cell in (feed["routes"].get(task) or {}).values():
-        for kind, rec in _entries(cell):
-            cid = f"{rec['stack']}@{rec.get('effort') or 'default'}"
-            out.setdefault(cid, Candidate(cid, rec["stack"], kind,
-                                          tuple(rec.get("models") or ()),
-                                          rec.get("effort") or "default"))
-    return out
 
 
 def _entries(cell: dict | None):
@@ -111,44 +98,6 @@ def _entries(cell: dict | None):
     if "cloud" in cell or "local" in cell:
         return [(k, cell[k]) for k in ("local", "cloud") if cell.get(k)]
     return [("cloud", cell)]
-
-
-def training_problem(feed: dict[str, Any], task: str, languages: list[str],
-                     spec: dict[str, Any]) -> tuple[dict[str, Any], dict[str, Candidate], dict]:
-    """The router's inputs for one task, built from optimal.json only."""
-    routes = feed["routes"].get(task)
-    if routes is None:
-        raise RoutingError(f"optimal.json has no routes for task {task!r} "
-                           f"(has: {sorted(feed['routes'])})")
-    cands = candidates(feed, task)
-    evidence: dict[tuple[str, str], dict] = {}
-    for lang in languages:
-        for kind, rec in _entries(routes.get(lang)):
-            cid = f"{rec['stack']}@{rec.get('effort') or 'default'}"
-            evidence[(cid, lang)] = {"n": rec.get("n"), "pass": rec.get("pass"),
-                                     "cost": rec.get("cost")}
-    router_cands = []
-    for cid in cands:
-        examples, costs = [], []
-        for i, lang in enumerate(languages):
-            ev = evidence.get((cid, lang))
-            examples.append({"embedding": one_hot(i, len(languages)),
-                             "quality": float(ev["pass"]) if ev else 0.0})
-            if ev and ev["cost"] is not None:
-                costs.append(float(ev["cost"]))
-        if not costs:
-            continue   # routed only in languages outside this experiment
-        router_cands.append({"id": cid, "costPerMTok": sum(costs) / len(costs),
-                             "examples": examples})
-    problem = {"k": int(spec.get("k", 1)), "qualityBar": float(spec.get("quality_bar", 1.0)),
-               "candidates": router_cands}
-    return problem, cands, evidence
-
-
-def one_hot(i: int, n: int) -> list[float]:
-    v = [0.0] * n
-    v[i] = 1.0
-    return v
 
 
 def execution(c: Candidate, spec: dict[str, Any]) -> dict[str, str]:
@@ -171,57 +120,58 @@ def execution(c: Candidate, spec: dict[str, Any]) -> dict[str, str]:
     return {"agent": agent, "model": model, "preset": preset}
 
 
-def call_router(payload: dict[str, Any], node: str = "node") -> dict[str, Any]:
-    """Run the routing decision in metaharness's own library."""
-    if not (BRIDGE.parent / "node_modules" / "@metaharness" / "router").exists():
-        raise RoutingError(
-            f"@metaharness/router is not installed: run `npm ci` in {BRIDGE.parent}")
+def call_package(feed: str, task: str, languages: list[str] | None,
+                 spec: dict[str, Any], node: str = "node") -> dict[str, Any]:
+    """Run retort-route (translator + @metaharness/router) and return its JSON."""
+    if not (PACKAGE / "node_modules" / "@metaharness" / "router").exists():
+        raise RoutingError(f"retort-route's dependencies are not installed: run `npm ci` in {PACKAGE}")
     if shutil.which(node) is None:
         raise RoutingError(f"node runtime {node!r} not found")
-    proc = subprocess.run([node, str(BRIDGE)], input=json.dumps(payload),
-                          capture_output=True, text=True, timeout=120)
+    cmd = [node, str(CLI), "route", "--json", "--task", task, "--feed", feed,
+           "--k", str(int(spec.get("k", 1))), "--bar", str(float(spec.get("quality_bar", 1.0)))]
+    for lang in languages or []:
+        cmd += ["--language", lang]
+    proc = subprocess.run(cmd, capture_output=True, text=True, timeout=180)
     if proc.returncode != 0:
-        raise RoutingError(f"metaharness router failed: {proc.stderr.strip()[:2000]}")
+        raise RoutingError(f"retort-route failed: {proc.stderr.strip()[:2000]}")
     return json.loads(proc.stdout)
 
 
-def route(feed: dict[str, Any], task: str, languages: list[str] | None = None,
+def route(feed: Path | str | None, task: str, languages: list[str] | None = None,
           spec: dict[str, Any] | None = None) -> dict[str, Any]:
-    """Route every language of ``task``; returns the receipt (see ROUTES_FILE)."""
+    """Route every language of ``task``; returns the receipt (see ROUTES_FILE).
+
+    ``feed`` is a local optimal.json path or a URL (default: this checkout's optimal.json;
+    ``retort_route``'s own default is the copy on the repo's main branch).
+    """
     spec = spec or load_spec()
-    languages = languages or sorted(feed["routes"].get(task) or {})
-    problem, cands, evidence = training_problem(feed, task, languages, spec)
-    if not problem["candidates"]:
-        raise RoutingError(f"optimal.json routes nothing for task {task!r}")
-    queries = [{"task": task, "language": lang,
-                "embedding": one_hot(i, len(languages))} for i, lang in enumerate(languages)]
-    result = call_router({"routers": {task: problem}, "queries": queries})
+    feed_ref = str(feed) if feed else str(OPTIMAL_JSON)
+    result = call_package(feed_ref, task, languages, spec)
     cells = []
     for r in result["routes"]:
-        pick = r["pick"]
-        c = cands[pick["id"]]
+        c = Candidate(r["candidate"], r["stack"], r["kind"], tuple(r["models"]), r["effort"])
         cells.append({
             "language": r["language"],
             "candidate": c.id, "stack": c.stack, "kind": c.kind, "effort": c.effort,
             **execution(c, spec),
-            "predicted_quality": pick["predictedQuality"], "met_bar": pick["metBar"],
-            "router_cost": pick["costPerMTok"],
-            "evidence": evidence.get((c.id, r["language"])),
-            "considered": sorted(
-                ({**p, "evidence": evidence.get((p["id"], r["language"]))}
-                 for p in r["predictions"]),
-                key=lambda p: p["cost"]),
+            "predicted_quality": r["predictedQuality"], "met_bar": r["metBar"],
+            "router_cost": r["cost"],
+            "evidence": r["evidence"],
+            "considered": r["considered"],
         })
-    return {
+    receipt = {
         "task": task,
-        "router": result["router"],
-        "trained_on": feed["_source"],
-        "settings": {"k": problem["k"], "quality_bar": problem["qualityBar"],
-                     "embedding": "one-hot(language)", "languages": languages,
+        "router": {**result["router"], "via": "retort-route (packages/retort-route)"},
+        "trained_on": result["trained_on"],
+        "settings": {"k": result["router"]["k"], "quality_bar": result["router"]["qualityBar"],
+                     "embedding": "one-hot(language)",
+                     "languages": [c["language"] for c in cells],
                      "cost": "candidate's mean optimal.json cost (USD/run) over its routed cells"},
         "cells": cells,
-        "differs_from_feed": differs_from_feed(feed, task, cells),
     }
+    if not str(feed_ref).startswith(("http://", "https://")):
+        receipt["differs_from_feed"] = differs_from_feed(load_feed(feed_ref), task, cells)
+    return receipt
 
 
 def differs_from_feed(feed: dict[str, Any], task: str, cells: list[dict]) -> list[dict]:

@@ -24,8 +24,8 @@ def metaharness() -> None:
               help="optimal.json task to route (rest-api-crud | brazil-soccer-mcp).")
 @click.option("--language", "languages", multiple=True,
               help="Language to route (repeatable). Default: every language optimal.json has for the task.")
-@click.option("--feed", type=click.Path(exists=True), default=None,
-              help="Routing feed to train on (default: the repo's optimal.json).")
+@click.option("--feed", default=None,
+              help="optimal.json path or URL to train on (default: this checkout's optimal.json).")
 @click.option("--out", "out_dir", type=click.Path(file_okay=False), required=True,
               help="Experiment directory: writes design.csv and metaharness-routes.json there.")
 @click.option("--prompt", default="neutral", show_default=True,
@@ -36,8 +36,7 @@ def route_cmd(task: str, languages: tuple[str, ...], feed: str | None, out_dir: 
     from retort import metaharness_router as mr
 
     try:
-        data = mr.load_feed(feed)
-        receipt = mr.route(data, task, list(languages) or None)
+        receipt = mr.route(feed, task, list(languages) or None)
     except mr.RoutingError as exc:
         raise click.ClickException(str(exc)) from exc
 
@@ -47,7 +46,7 @@ def route_cmd(task: str, languages: tuple[str, ...], feed: str | None, out_dir: 
     (out / mr.ROUTES_FILE).write_text(json.dumps(receipt, indent=1) + "\n")
 
     r, src = receipt["router"], receipt["trained_on"]
-    click.echo(f"Trained on {src['path']} (generated {src['generated_at']}, "
+    click.echo(f"Trained on {src['source']} (generated {src['generated_at']}, "
                f"{src['master_db_runs']} master.db runs)")
     click.echo(f"Routed {len(receipt['cells'])} cells of {task} with {r['package']} {r['version']} "
                f"(k={receipt['settings']['k']}, bar={receipt['settings']['quality_bar']}):")
@@ -56,7 +55,7 @@ def route_cmd(task: str, languages: tuple[str, ...], feed: str | None, out_dir: 
         click.echo(f"  {c['language']:11} -> {c['candidate']:48} predicted {c['predicted_quality']:.2f} "
                    f"(n={ev.get('n')}), ${c['router_cost']:.3f}/run"
                    f"{'' if c['met_bar'] else '  [NO CANDIDATE MET THE BAR]'}")
-    for d in receipt["differs_from_feed"]:
+    for d in receipt.get("differs_from_feed", []):
         click.echo(f"  note: {d['language']}: metaharness picked {d['metaharness']}, "
                    f"optimal.json's cheapest is {d['optimal_json_cheapest']}")
     click.echo(f"Wrote {out / 'design.csv'} and {out / mr.ROUTES_FILE}")

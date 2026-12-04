@@ -1,0 +1,69 @@
+# retort-route
+
+Route coding work to the **cheapest stack measured to pass it**.
+
+[retort](https://github.com/adrianco/retort) benchmarks whole coding stacks (model × effort
+level × agent × serving layer) on two tasks in 13 languages, and publishes
+[`optimal.json`](https://github.com/adrianco/retort/blob/main/optimal.json): for every
+(task, language), the cheapest cloud and local stack measured to pass, with its
+pass-proportion, replicate count `n` and mean USD per run.
+
+`retort-route` pulls that file (by default from retort's `main` branch) and trains ruvnet's
+[`@metaharness/router`](https://www.npmjs.com/package/@metaharness/router) on it. The routing
+decision is always the real `Router`'s; this package only translates the feed into
+metaharness's own training format, `metaharness-routing-dataset@1`.
+
+Not yet on npm. Until it is, install from a checkout (`npm pack` here, then
+`npm i ./retort-route-0.1.0.tgz`) or run `node bin/retort-route.mjs`.
+
+```bash
+npx retort-route route --task rest-api-crud --language rust
+npx retort-route route --task brazil-soccer-mcp --cloud-only --json
+npx retort-route dataset --task rest-api-crud --out routing-dataset.json
+npx retort-route tasks
+```
+
+```js
+import { loadFeed, routeTask, toRoutingDataset } from 'retort-route';
+
+const feed = await loadFeed();                       // or loadFeed('./optimal.json')
+const { routes } = routeTask(feed, 'rest-api-crud', { languages: ['rust'], kinds: ['cloud'] });
+// -> [{ language: 'rust', model: 'claude-haiku-5-5', effort: 'low', kind: 'cloud',
+//       predictedQuality: 1, metBar: true, cost: 0.018, evidence: { n: 3, pass: 1, cost: 0.011 },
+//       considered: [ ...every candidate, cheapest first ] }]
+
+const ds = toRoutingDataset(feed, 'rest-api-crud');  // feed @metaharness/router yourself
+```
+
+## How the feed becomes a training set
+
+| dataset field | from optimal.json |
+|---|---|
+| `features` / `embedding` | one-hot over the task's languages, named `lang:<language>`. Build a query by name with `embed(ds, 'rust')`. |
+| `models` | every (stack, effort) the feed routes some language of the task to, e.g. `Claude Haiku 5.5@low` |
+| `rows[].scores[m]` | the cell's measured pass-proportion where `m` IS the cell's route, else an **explicit 0**: the feed lists only stacks that cleared the bar, so "not listed" means "not shown to qualify". |
+| `prices[m]` | mean USD/run over the cells `m` is routed in (local stacks are $0). The router takes one price per model, so there is one dataset per task. |
+| `rows[].evidence` | `{n, pass, cost}` per routed candidate, carried through so a caller can see how much evidence a pick rests on |
+
+`k=1` and `qualityBar=1.0` by default: the language's own measured cell decides, and only a
+stack that fully passed every measured run qualifies.
+
+## Read the answer honestly
+
+- **`evidence.n`** — many cells are `n=1`. A 1.00 from one run is a point estimate with no
+  error bar; prefer a better-replicated alternative (see `considered`) when costs are close.
+- **`metBar: false`** — nothing measured clears the bar for that language. You get the
+  best-predicted candidate, not a recommendation.
+- **`kind: 'local'`** routes were measured on one 64 GB Apple-silicon machine with a specific
+  local serving stack. Use `--cloud-only` unless you run the same stack.
+- **Feature space.** This routes on (task class, language) only. Mapping your work onto those
+  keys ("this change is routine CRUD in Rust") is the caller's job. Routing on a prompt's
+  content would need text embeddings plus per-prompt outcomes, which retort does not produce.
+- **Freshness.** Every answer carries `trained_on: {source, sha256, generated_at,
+  master_db_runs}`. The feed only changes when retort regenerates it.
+
+## Develop
+
+```bash
+npm ci && npm test        # node:test, no network
+```

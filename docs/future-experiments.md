@@ -97,7 +97,7 @@ is picked after #4 frees the machine.
 
 **Intent.** Use metaharness for what it is actually for: choosing the cheapest stack that will
 pass, per cell. `retort metaharness route` trains **`@metaharness/router` 0.4.1** (ruvnet's k-NN
-cost-optimal router, pinned in `scripts/metaharness-router/`) on **`optimal.json`**: nothing
+cost-optimal router, pinned via `packages/retort-route/`) on **`optimal.json`**: nothing
 measured is hard-wired. Candidates are every (stack, effort) optimal.json routes to; a labelled
 example per (candidate, language) has quality = that cell's pass-proportion, or an explicit 0
 where the candidate is not listed; cost = mean $/run; embedding = one-hot(language), k=1, bar
@@ -110,6 +110,14 @@ run` executes it unchanged. Local Hermes stacks are $0, so they win every cell t
   GPT-6.1 Terra @ low, csharp → GPT-5.6 Terra @ default, the other 7 → Haiku 5.5 @ low.
 - brazil: c/elixir → GPT-6.2 Sol @ low, go → GPT-5.6 Terra @ low, the other 10 → Haiku 5.5 @ low.
   No local stack clears the hard task anywhere.
+- **Why two Terras (GPT-5.6 and GPT-6.1)?** The router takes optimal.json as-is, and the feed
+  still routes two cells to the superseded GPT-5.6 Terra, because the newer model has not been
+  shown to pass them. rest-api-crud/csharp: 5.6 Terra @ default 1/1 at $0.26 (n=1), while 6.1
+  Terra @ low scored 0.67 there (n=3; two passes were second tries, half credit). brazil/go: 5.6
+  Terra @ low 1/1 at $0.39 (n=1), and 6.1 Terra has never been run on brazil. Kept on purpose
+  (user, 2026-12-04): routing only to "current" models would be a hand-curated override of the
+  measurements, which is exactly what training on optimal.json is meant to remove. The write-up
+  must explain this.
 
 **Comparison (user, 2026-12-04).** For each benchmark, the cost to run all 13 languages
 **on a default frontier model** (existing master.db results: Opus 5.5, Fable 5.2, GPT-6.2 Astra

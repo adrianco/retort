@@ -1,0 +1,189 @@
+// retort-route: train @metaharness/router on retort's published optimal.json.
+//
+// retort (https://github.com/adrianco/retort) measures whole coding stacks (model x
+// effort x agent x serving layer) on benchmark tasks in 13 languages, and publishes
+// optimal.json: for every (task, language) the cheapest cloud and local stack measured
+// to pass at the bar, with its pass-proportion, replicate count and mean USD per run.
+//
+// This package turns that feed into metaharness's own training format
+// (`metaharness-routing-dataset@1`, the shape `Router.fromExamples` consumes) and asks
+// the real `@metaharness/router` which stack to use. The routing decision is always
+// metaharness's: nothing here re-implements it.
+import { createHash } from 'node:crypto';
+import { readFileSync } from 'node:fs';
+import { readFile } from 'node:fs/promises';
+import { Router } from '@metaharness/router';
+
+/** The exact @metaharness/router version making the decisions (its exports hide package.json). */
+export const ROUTER_VERSION = JSON.parse(readFileSync(
+  new URL('../package.json', import.meta.resolve('@metaharness/router')), 'utf8')).version;
+
+export const DEFAULT_FEED_URL =
+  'https://raw.githubusercontent.com/adrianco/retort/main/optimal.json';
+export const DATASET_SCHEMA = 'metaharness-routing-dataset@1';
+
+/** Load optimal.json from a URL (default: retort's main branch) or a local path. */
+export async function loadFeed(source = DEFAULT_FEED_URL) {
+  let text;
+  if (/^https?:\/\//.test(source)) {
+    const res = await fetch(source);
+    if (!res.ok) throw new Error(`fetching ${source}: HTTP ${res.status}`);
+    text = await res.text();
+  } else {
+    text = await readFile(source, 'utf8');
+  }
+  const feed = JSON.parse(text);
+  if (!feed || typeof feed.routes !== 'object') {
+    throw new Error(`${source} has no "routes": not a retort optimal.json`);
+  }
+  // Provenance travels with every answer: which feed, generated when, from how many runs.
+  feed._source = {
+    source,
+    sha256: createHash('sha256').update(text).digest('hex'),
+    generated_at: feed.generated_at ?? null,
+    master_db_runs: feed.master_db_runs ?? null,
+  };
+  return feed;
+}
+
+/** Tasks the feed has routes for. */
+export function tasks(feed) {
+  return Object.keys(feed.routes);
+}
+
+/** (kind, record) pairs of one routes cell; tolerates the older flat shape. */
+function entries(cell) {
+  if (!cell) return [];
+  if ('cloud' in cell || 'local' in cell) {
+    return ['local', 'cloud'].filter((k) => cell[k]).map((k) => [k, cell[k]]);
+  }
+  return [['cloud', cell]];
+}
+
+export function candidateId(rec) {
+  return `${rec.stack}@${rec.effort || 'default'}`;
+}
+
+/**
+ * optimal.json -> metaharness-routing-dataset@1 for one task.
+ *
+ * - one row per language; embedding = one-hot over `features` (named dims, so a
+ *   consumer builds its query by name, never by index)
+ * - candidates = every (stack, effort) the feed routes some language of the task to
+ * - scores[c] = that cell's pass-proportion where c IS the cell's route, else an explicit 0.
+ *   The feed lists only stacks that cleared the bar, so "not listed" = "not shown to
+ *   qualify". The zero must be explicit: fromExamples drops a model from any row it has
+ *   no score in, and k-NN would then borrow another language's result.
+ * - prices[c] = mean USD/run over the cells c is routed in (local stacks are $0 in the
+ *   feed). Router takes ONE price per model, hence one dataset per task.
+ */
+export function toRoutingDataset(feed, task, { languages, kinds = ['local', 'cloud'] } = {}) {
+  const routes = feed.routes[task];
+  if (!routes) throw new Error(`optimal.json has no routes for task "${task}" (has: ${tasks(feed).join(', ')})`);
+  const langs = languages ?? Object.keys(routes).sort();
+  const candidates = {};
+  const evidence = {};          // language -> candidate -> {n, pass, cost}
+  for (const lang of langs) {
+    evidence[lang] = {};
+    for (const [kind, rec] of entries(routes[lang])) {
+      if (!kinds.includes(kind)) continue;
+      const id = candidateId(rec);
+      candidates[id] ??= { stack: rec.stack, models: rec.models ?? [], effort: rec.effort || 'default', kind };
+      evidence[lang][id] = { n: rec.n ?? null, pass: rec.pass ?? null, cost: rec.cost ?? null };
+    }
+  }
+  const prices = {};
+  for (const id of Object.keys(candidates)) {
+    const costs = langs.map((l) => evidence[l][id]?.cost).filter((c) => typeof c === 'number');
+    prices[id] = costs.reduce((a, b) => a + b, 0) / costs.length;
+  }
+  const features = langs.map((l) => `lang:${l}`);
+  const rows = langs.map((lang, i) => ({
+    id: lang,
+    embedding: features.map((_, j) => (i === j ? 1 : 0)),
+    scores: Object.fromEntries(Object.keys(candidates).map((id) => [id, evidence[lang][id]?.pass ?? 0])),
+    evidence: evidence[lang],
+  }));
+  return {
+    schema: DATASET_SCHEMA,
+    description: `retort optimal.json -> per-language routing set for task "${task}": `
+      + 'score = measured pass-proportion (1.0 = every run fully passed); price = mean USD/run.',
+    task,
+    embeddingModel: 'one-hot(language)',
+    dims: features.length,
+    features,
+    prices,
+    models: Object.keys(candidates),
+    candidates,
+    rows,
+    source: feed._source ?? null,
+  };
+}
+
+/** Query vector for a language, built by feature name. */
+export function embed(dataset, language) {
+  const name = `lang:${language}`;
+  if (!dataset.features.includes(name)) {
+    throw new Error(`no measurements for language "${language}" on task "${dataset.task}" `
+      + `(have: ${dataset.features.map((f) => f.slice(5)).join(', ')})`);
+  }
+  return dataset.features.map((f) => (f === name ? 1 : 0));
+}
+
+/** A metaharness Router trained on the dataset (k=1: the language's own cell decides). */
+export function buildRouter(dataset, { k = 1, qualityBar = 1.0 } = {}) {
+  return Router.fromExamples(dataset.rows, dataset.prices, { k, qualityBar });
+}
+
+/**
+ * Route one language of the dataset's task. Returns the pick, every candidate's
+ * prediction (cheapest first) and the evidence behind it.
+ */
+export function routeLanguage(dataset, language, { k = 1, qualityBar = 1.0, router } = {}) {
+  router ??= buildRouter(dataset, { k, qualityBar });
+  const q = embed(dataset, language);
+  const pick = router.route(q);
+  const row = dataset.rows.find((r) => r.id === language);
+  const considered = dataset.models
+    .map((id) => ({
+      id,
+      cost: dataset.prices[id],
+      predictedQuality: router.predict(
+        { id, costPerMTok: dataset.prices[id],
+          examples: dataset.rows.map((r) => ({ embedding: r.embedding, quality: r.scores[id] })) },
+        q),
+      evidence: row.evidence[id] ?? null,
+    }))
+    .sort((a, b) => a.cost - b.cost);
+  const c = dataset.candidates[pick.id];
+  return {
+    task: dataset.task,
+    language,
+    candidate: pick.id,
+    stack: c.stack,
+    models: c.models,
+    model: c.models[0] ?? null,
+    effort: c.effort,
+    kind: c.kind,
+    predictedQuality: pick.predictedQuality,
+    metBar: pick.metBar,
+    cost: pick.costPerMTok,
+    evidence: row.evidence[pick.id] ?? null,
+    considered,
+  };
+}
+
+/** Route every language of a task (or the given ones), plus the receipt header. */
+export function routeTask(feed, task, { languages, k = 1, qualityBar = 1.0, kinds } = {}) {
+  // Always train on the WHOLE task: prices are means over every routed cell, so a
+  // subset would make one language's route depend on which others were asked about.
+  const dataset = toRoutingDataset(feed, task, { kinds });
+  const router = buildRouter(dataset, { k, qualityBar });
+  const wanted = languages?.length ? languages : dataset.rows.map((r) => r.id);
+  return {
+    task,
+    router: { package: '@metaharness/router', version: ROUTER_VERSION, k, qualityBar },
+    trained_on: dataset.source,
+    routes: wanted.map((lang) => routeLanguage(dataset, lang, { router })),
+  };
+}

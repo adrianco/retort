@@ -39,32 +39,7 @@ FEED = {
 def _feed(tmp_path):
     p = tmp_path / "optimal.json"
     p.write_text(json.dumps(FEED))
-    return mr.load_feed(p)
-
-
-def test_candidates_are_the_stack_effort_pairs_optimal_json_routes_to(tmp_path):
-    cands = mr.candidates(_feed(tmp_path), "rest-api-crud")
-    assert sorted(cands) == ["Cheap@low", "Dear@high", "Local 80B@default"]
-    assert cands["Local 80B@default"].kind == "local"
-
-
-def test_examples_and_costs_come_from_the_feed_only(tmp_path):
-    langs = ["go", "python", "rust"]
-    problem, _, _ = mr.training_problem(_feed(tmp_path), "rest-api-crud", langs, SPEC)
-    by_id = {c["id"]: c for c in problem["candidates"]}
-    # quality = the cell's pass where the candidate IS the route, else an explicit 0
-    # (not listed = not shown to qualify; never borrowed from a neighbouring language)
-    assert [e["quality"] for e in by_id["Local 80B@default"]["examples"]] == [0.0, 1.0, 0.0]
-    assert [e["quality"] for e in by_id["Dear@high"]["examples"]] == [0.0, 0.0, 1.0]
-    # cost = mean of the candidate's routed-cell costs
-    assert by_id["Cheap@low"]["costPerMTok"] == pytest.approx(0.02)
-    assert by_id["Local 80B@default"]["costPerMTok"] == 0.0
-
-
-def test_receipt_records_which_optimal_json_it_was_trained_on(tmp_path):
-    feed = _feed(tmp_path)
-    assert feed["_source"]["generated_at"] == "2026-12-04T00:00:00Z"
-    assert len(feed["_source"]["sha256"]) == 64
+    return p
 
 
 def test_feed_without_routes_is_refused(tmp_path):
@@ -82,14 +57,16 @@ def test_local_model_without_a_preset_is_refused():
 
 needs_node = pytest.mark.skipif(
     shutil.which("node") is None
-    or not (mr.BRIDGE.parent / "node_modules" / "@metaharness" / "router").exists(),
-    reason="node or @metaharness/router not installed (npm ci in scripts/metaharness-router)")
+    or not (mr.PACKAGE / "node_modules" / "@metaharness" / "router").exists(),
+    reason="node or retort-route deps not installed (npm ci in packages/retort-route)")
 
 
 @needs_node
 def test_real_router_prefers_local_then_cheapest_cloud(tmp_path):
     receipt = mr.route(_feed(tmp_path), "rest-api-crud", ["go", "python", "rust"], SPEC)
     assert receipt["router"]["package"] == "@metaharness/router"
+    assert receipt["trained_on"]["generated_at"] == "2026-12-04T00:00:00Z"
+    assert len(receipt["trained_on"]["sha256"]) == 64
     picks = {c["language"]: c["candidate"] for c in receipt["cells"]}
     assert picks == {"go": "Cheap@low", "python": "Local 80B@default", "rust": "Dear@high"}
     assert all(c["met_bar"] for c in receipt["cells"])
@@ -108,6 +85,7 @@ def test_real_router_prefers_local_then_cheapest_cloud(tmp_path):
 def test_language_with_no_qualifying_route_is_flagged_not_hidden(tmp_path):
     receipt = mr.route(_feed(tmp_path), "rest-api-crud", ["cobol", "go"], SPEC)
     cobol = receipt["cells"][0]
+    # (cobol has no candidates of its own: the fallback pick is arbitrary but flagged)
     assert cobol["language"] == "cobol" and cobol["met_bar"] is False
 
 

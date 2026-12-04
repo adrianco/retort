@@ -1,0 +1,16 @@
+{
+  "name": "retort-route",
+  "version": "0.1.0",
+  "description": "Route coding work to the cheapest stack measured to pass it: trains @metaharness/router on retort's published optimal.json (per task x language pass-rates and costs).",
+  "type": "module",
+  "main": "./src/index.mjs",
+  "exports": { ".": "./src/index.mjs" },
+  "bin": { "retort-route": "./bin/retort-route.mjs" },
+  "files": ["src", "bin", "README.md"],
+  "engines": { "node": ">=20" },
+  "scripts": { "test": "node --test test/" },
+  "dependencies": { "@metaharness/router": "0.4.1" },
+  "keywords": ["metaharness", "model-routing", "llm-router", "cost-optimization", "retort", "benchmark"],
+  "repository": { "type": "git", "url": "https://github.com/adrianco/retort.git", "directory": "packages/retort-route" },
+  "license": "Apache-2.0"
+}

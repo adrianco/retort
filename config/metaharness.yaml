@@ -64,7 +64,7 @@ prices: {cheap: 0.023, mid: 0.151, top: 0.48}
 # ---------------------------------------------------------------------------
 # METAHARNESS AS THE ROUTING AGENT FOR AN EXPERIMENT (src/retort/metaharness_router.py)
 #
-# `retort metaharness route` trains @metaharness/router (scripts/metaharness-router,
+# `retort metaharness route` trains @metaharness/router (via packages/retort-route,
 # pinned 0.4.1) on optimal.json -- the routing feed `retort report optimal
 # --routing-json optimal.json` publishes -- and writes the routed design. Candidates,
 # efforts, pass-proportions, n and costs ALL come from optimal.json; nothing measured
