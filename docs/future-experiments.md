@@ -51,7 +51,20 @@ Hermes; `_effective_stack.json` shows ctx 262144 / threshold 0.9 / the preset sa
 settings.json carries the sampling and the server honours it; the playpen write works; the
 oMLX server is gone after `retort run` exits (the 2026-12-04 shutdown fix).
 
-**Blocked on (2026-12-04):** disk. 20 GB free; local Time Machine snapshots pin ~230 GB of deleted
+**Phase A result (2026-12-04 17:55):** Qwen4 python 1.00 (11.2 min), go 1.00 (10.9), typescript
+crash (a repetition loop after 15 min fighting `tsc` — `moduleResolution=node10` removed in current
+TypeScript; Hermes' repetition guard ended the session; `retort diagnose`: GENUINE). Control (35B, same
+oMLX 0.8.5): python 1.00 (3.0 min), go 1.00 (4.2), **typescript 1.00 (3.5)** — a language no local stack
+had cleared unattended. Gate met (2/3) → **Phase B: all 13 languages, BOTH stacks** (the control is
+extended because the new serving stack may be lifting the 35B on its own). The crashed ts cell is
+retried under `--resume` per the harness rule (crashes always re-run).
+**Smoke findings (fixed before Phase A):** oMLX 0.8.5 resolves sampling request > per-model >
+global and seeds per-model records from each model's generation_config (temp 1.0 for Qwen4,
+ThinkingCap, the 80B), so retort's global sampling was silently ignored. The stack manager now pins
+the preset on the model record and refuses to run if it does not match after restart; verified
+temp 0 → 3/3 identical outputs, 0.6 → 3/3 distinct.
+
+**Was blocked on (2026-12-04):** disk. 20 GB free; local Time Machine snapshots pin ~230 GB of deleted
 files until the external backup completes. Also the oMLX 0.8.5 install, the user's app.
 
 ## Toolchain update 2026-11-06 (macOS 27.2) — what every later run is on
@@ -608,7 +621,7 @@ invest in the solver dependency, master.db merge, and first-class docs.
 <!-- SCAN-HEARTBEAT: the daily scan rewrites the next line on EVERY run, including
      days it finds nothing. Do not hand-edit it. If the date is more than ~2 days
      stale, the scan is not running — see "when the heartbeat goes stale" below. -->
-**Daily scan last completed: 2026-12-04** (scanning for new coding models: 64GB-fittable open weights, and frontier cloud models/versions)
+**Daily scan last completed: 2026-12-05** (scanning for new coding models: 64GB-fittable open weights, and frontier cloud models/versions)
 
 - 2026-09-08 — **GPT-6 Astra (OpenAI) — `gpt-6-astra`** — *the "new codex model"; added by hand
   because the daily scan's scope was open-weights-only until today (widened the same day, see the
