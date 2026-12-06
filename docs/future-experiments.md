@@ -21,6 +21,17 @@ DWQ in 0%, at the same 16 GB. See [optimal-blog.md](../optimal-blog.md).
 
 ---
 
+## 0. exp-101 — metaharness routing, second turn of the loop (local routes everywhere)  — PLANNED 2026-12-06
+
+**Intent.** exp-100 put a \$0 local route in every routine language (Qwen4-35B-A3B on llama.cpp in 10,
+the 80B / ThinkingCap on oMLX in python/go/java). Re-run exp-99's routine half through
+`retort metaharness route` on the regenerated optimal.json and measure what the loop delivers:
+cost should fall from exp-99's \$0.72 to \$0, and wall-clock should rise (Qwen4 takes 40–80 min on
+c/clojure/swift/elixir/erlang). That trade, and the pass-proportion it holds, is the result.
+**Needs:** the multi-backend stack manager (`serving.backend: multi`, 2026-12-06) — the routes span
+llama.cpp and oMLX 0.5.0rc1 in one experiment; timeout 120 (Qwen4's niche languages bind at 60).
+**Wait for:** exp-100's deepen batch, which may move routes (n=1 → n=3).
+
 ## 0. exp-100 — Qwen4-35B-A3B, the next generation of our incumbent local model  — PLANNED 2026-12-04
 
 **Intent.** Qwen4-35B-A3B (Alibaba, weights 2026-12-03/04; scan entry 2026-12-04) is the
@@ -63,6 +74,39 @@ global and seeds per-model records from each model's generation_config (temp 1.0
 ThinkingCap, the 80B), so retort's global sampling was silently ignored. The stack manager now pins
 the preset on the model record and refuses to run if it does not match after restart; verified
 temp 0 → 3/3 identical outputs, 0.6 → 3/3 distinct.
+
+**Phase B @ 0.6 (ran to completion overnight; the stop request was lost with the session):** Qwen4
+3/13 (python, go, java); **all 11 Qwen4 failures were Hermes' repetition guard cutting a loop**
+(`retort recover`: 15 GENUINE, 0 TOOLING). Control (35B, oMLX 0.8.5): c*, clojure, java, objc*, rust,
+typescript pass (* = second try, half credit); cpp/swift looped late (140–165 calls); csharp, elixir,
+erlang fail.
+**Temp-1 arm (`rest-api-crud-temp1`, Qwen's own thinking sampling), stopped after 3 cells:** python 1.00
+(3.4 min), go 1.00 (26.6 min), typescript looped again (44 calls, 57 min).
+**THE LOOPS ARE THE SERVING LAYER'S, not (only) the model's:** ~330 earlier local Hermes runs in the
+archive (exp-31…exp-99, old oMLX and llama.cpp, incl. exp-96/99 on the SAME Hermes v0.23.0) had **zero**
+repetition-guard failures; on oMLX 0.8.5 there were 14, including the 35B, which had never looped.
+oMLX 0.8.5 also introduced a fused sampler "for every request"; upstream #6044 (2026-12-05) reports
+Qwen4/Inkling looping on 0.8.5 (with MTP; MTP is off here). **oMLX 0.8.5 is not fit for measurement
+until that is resolved** — revert to 0.5.0rc1 (kept at /Applications/oMLX-0.5.0rc1.app) for any
+routing-relevant local run.
+**Llama.cpp arm (`rest-api-crud-llamacpp`):** Qwen4 on llama.cpp 1.1.1 (b12977), official ggml-org
+Q4_K_M (rev d41263c), Qwen's thinking sampling (1.0/0.95/20, min_p 0 — llama.cpp defaults to 0.05),
+all 13 languages n=1. Verified: /props reports the preset; temp-0 request → 1/3 distinct; tool call
+parses; 57.7 tok/s (oMLX: 18). Question: does Qwen4 loop off oMLX 0.8.5?
+
+**Llama.cpp arm RESULT (2026-12-05 18:01 → 12-06 00:46): Qwen4 10/13 at 1.00, ALL first attempt, ZERO loops**
+— python 4.5 min, go 8.0, typescript 4.7, c 40.9, clojure 38.3, cpp 14.3, csharp 7.9, java 14.9, rust 18.3,
+swift 43.6. elixir / erlang / objc hit the **60-min hard wall** (erlang and objc with code_quality 1.00 and
+test_coverage 1.00 — working code, not yet declared done). So the oMLX 0.8.5 loops were the serving layer's.
+Re-run of the three walled cells at **timeout 120** (`rest-api-crud-llamacpp-wall120`) in progress.
+**A second unrecorded parameter, found on the way:** Hermes `agent.verify_on_stop` was **ON** in
+~/.hermes/config.yaml (Hermes' default is OFF; most likely left by exp-62's verify-on preset), and retort's
+`_effective_stack.json` read it at the wrong nesting level, recording `null` for every local run since
+exp-62. With it on, Hermes writes a protected `.hermes/environment.json`; Qwen4 tried to edit it, Hermes
+demanded human approval and the one-shot detached ("Input required"). The llama.cpp arm pins it OFF (the
+first attempt with it on is kept in `smoke-llamacpp-verifyon-aborted/`), and `_effective_stack.json` now
+records `hermes_effective` from the right keys. Local runs that ran with it ON (unrecorded): at least
+exp-99's local cells and exp-100's oMLX arms; possibly every local run since exp-62 (exp-64…exp-96).
 
 **Was blocked on (2026-12-04):** disk. 20 GB free; local Time Machine snapshots pin ~230 GB of deleted
 files until the external backup completes. Also the oMLX 0.8.5 install, the user's app.
@@ -621,7 +665,7 @@ invest in the solver dependency, master.db merge, and first-class docs.
 <!-- SCAN-HEARTBEAT: the daily scan rewrites the next line on EVERY run, including
      days it finds nothing. Do not hand-edit it. If the date is more than ~2 days
      stale, the scan is not running — see "when the heartbeat goes stale" below. -->
-**Daily scan last completed: 2026-12-05** (scanning for new coding models: 64GB-fittable open weights, and frontier cloud models/versions)
+**Daily scan last completed: 2026-12-06** (scanning for new coding models: 64GB-fittable open weights, and frontier cloud models/versions)
 
 - 2026-09-08 — **GPT-6 Astra (OpenAI) — `gpt-6-astra`** — *the "new codex model"; added by hand
   because the daily scan's scope was open-weights-only until today (widened the same day, see the
