@@ -1,0 +1,31 @@
+{
+  "severity_counts": {
+    "critical": 0,
+    "high": 2,
+    "medium": 0,
+    "low": 0,
+    "info": 0
+  },
+  "penalty_score": 0.8,
+  "top_findings": [
+    {
+      "id": "sec-body-overflow",
+      "kind": "security_concern",
+      "severity": "high",
+      "title": "Unbounded Content-Length overflows the 8 KB stack body buffer",
+      "evidence": "app.c:469 takes Content-Length from the client via atoi with no upper bound; app.c:476-482 fread()s that many bytes into body[BUFFER_SIZE] (app.c:490, 8192 bytes) and writes body[total]='\\0'. Any request with Content-Length > 8191 smashes the stack.",
+      "suggestion": "Reject Content-Length >= BUFFER_SIZE (413) or clamp the read to sizeof(body)-1; reject negative values."
+    },
+    {
+      "id": "sec-method-overflow",
+      "kind": "security_concern",
+      "severity": "high",
+      "title": "sscanf %s writes request method into a 16-byte buffer without a width limit",
+      "evidence": "app.c:446 sscanf(line, \"%s %s\", method, uri) with method[16] (app.c:490); a request line whose first token is >15 chars overflows the stack.",
+      "suggestion": "Use width-limited conversions (\"%15s %1023s\") or parse with strtok/strchr and explicit length checks."
+    }
+  ],
+  "requirement_coverage": 1.0,
+  "model": "mlxlocal/Qwen3.6-35B-A3B",
+  "evaluated_at": "2026-12-05T23:55:35Z"
+}

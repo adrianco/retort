@@ -1,0 +1,14 @@
+run,language,agent,prompt,stack,model
+0,python,hermes-local,neutral,q4-rec,mlxlocal/mlx-community--Qwen4-35B-A3B-4bit-text
+1,go,hermes-local,neutral,q4-rec,mlxlocal/mlx-community--Qwen4-35B-A3B-4bit-text
+2,typescript,hermes-local,neutral,q4-rec,mlxlocal/mlx-community--Qwen4-35B-A3B-4bit-text
+3,c,hermes-local,neutral,q4-rec,mlxlocal/mlx-community--Qwen4-35B-A3B-4bit-text
+4,clojure,hermes-local,neutral,q4-rec,mlxlocal/mlx-community--Qwen4-35B-A3B-4bit-text
+5,cpp,hermes-local,neutral,q4-rec,mlxlocal/mlx-community--Qwen4-35B-A3B-4bit-text
+6,csharp,hermes-local,neutral,q4-rec,mlxlocal/mlx-community--Qwen4-35B-A3B-4bit-text
+7,elixir,hermes-local,neutral,q4-rec,mlxlocal/mlx-community--Qwen4-35B-A3B-4bit-text
+8,erlang,hermes-local,neutral,q4-rec,mlxlocal/mlx-community--Qwen4-35B-A3B-4bit-text
+9,java,hermes-local,neutral,q4-rec,mlxlocal/mlx-community--Qwen4-35B-A3B-4bit-text
+10,objc,hermes-local,neutral,q4-rec,mlxlocal/mlx-community--Qwen4-35B-A3B-4bit-text
+11,rust,hermes-local,neutral,q4-rec,mlxlocal/mlx-community--Qwen4-35B-A3B-4bit-text
+12,swift,hermes-local,neutral,q4-rec,mlxlocal/mlx-community--Qwen4-35B-A3B-4bit-text

@@ -210,9 +210,11 @@ def _hashable(v: Any) -> Any:
 
 def make_stack_manager(registry_path: str | Path) -> "_BaseStackManager":
     """Build the stack manager for the backend named in ``serving.backend``
-    (default ``omlx``)."""
+    (default ``omlx``; ``multi`` = several backends, one per preset)."""
     data = yaml.safe_load(Path(registry_path).read_text()) or {}
     backend = (data.get("serving", {}) or {}).get("backend", "omlx")
+    if backend == "multi":
+        return MultiStackManager(registry_path, data)
     if backend == "omlx":
         return OmlxStackManager(registry_path)
     if backend in ("llamacpp", "llama.cpp", "llama_cpp"):
@@ -233,8 +235,9 @@ class _BaseStackManager:
     #: Hermes provider entries kept pointed at this stack's server.
     _hermes_providers: tuple[str, ...] = ("mlxlocal",)
 
-    def __init__(self, registry_path: str | Path) -> None:
-        data = yaml.safe_load(Path(registry_path).read_text()) or {}
+    def __init__(self, registry_path: str | Path, data: dict | None = None) -> None:
+        if data is None:
+            data = yaml.safe_load(Path(registry_path).read_text()) or {}
         self.serving: dict[str, Any] = data.get("serving", {})
         self.presets: dict[str, dict] = data.get("presets", {})
         if not self.presets:
@@ -363,7 +366,35 @@ class _BaseStackManager:
         self._launched.append(proc)
         if not self._atexit_registered:
             atexit.register(self.shutdown)
+            self._install_sigterm_cleanup()
             self._atexit_registered = True
+
+    def _install_sigterm_cleanup(self) -> None:
+        """Stop our server on SIGTERM too: atexit does not run on SIGTERM.
+
+        A detached run (``nohup driver &``) inherits SIGINT as IGNORED -- POSIX shells
+        ignore SIGINT for background jobs and Python keeps an inherited SIG_IGN -- so
+        SIGTERM is the only way to stop one, and it used to skip atexit and orphan the
+        server (2026-12-05, exp-100). The handler shuts the server down, then restores
+        whatever handler was there and re-delivers the signal, so the process still
+        terminates exactly as it would have. Main thread only (signal.signal's rule).
+        """
+        import threading
+        if threading.current_thread() is not threading.main_thread():
+            return
+        previous = signal.getsignal(signal.SIGTERM)
+
+        def _on_sigterm(signum, frame):  # noqa: ARG001
+            try:
+                self.shutdown()
+            finally:
+                signal.signal(signal.SIGTERM, previous if previous is not None else signal.SIG_DFL)
+                if callable(previous):
+                    previous(signum, frame)
+                else:
+                    os.kill(os.getpid(), signal.SIGTERM)
+
+        signal.signal(signal.SIGTERM, _on_sigterm)
 
     def shutdown(self) -> list[int]:
         """Stop every serving process THIS manager launched; return their pids.
@@ -550,14 +581,76 @@ class OmlxStackManager(_BaseStackManager):
     _prompt_re = _OMLX_PROMPT_RE
 
     def _apply(self, preset: dict) -> None:
-        self._write_sampling(preset.get("sampling", {}) or {})
+        sampling = preset.get("sampling", {}) or {}
+        self._write_sampling(sampling)
+        self._write_model_sampling(preset["model"], sampling)
         self._ensure_hermes_model(
             preset["model"], preset.get("context_length"), self.agent_max_turns,
             preset.get("hermes"),
         )
         self._restart_server()
         self._wait_ready(preset["model"])
+        self._check_model_sampling(preset["model"], sampling)
         self._warm(preset["model"])
+
+    # Penalties a model's own recommended settings may carry. If the preset does not
+    # set one, it is removed from the model's record so the neutral default applies
+    # (a recommended presence_penalty is exactly the kind of knob that derailed the
+    # tool loop before).
+    _UNSET_IF_ABSENT = ("presence_penalty", "frequency_penalty", "min_p")
+
+    def _model_settings_path(self) -> Path:
+        explicit = self.serving.get("model_settings_path")
+        if explicit:
+            return Path(explicit)
+        return Path(self.serving["settings_path"]).parent / "model_settings.json"
+
+    def _write_model_sampling(self, model: str, sampling: dict) -> None:
+        """Pin the preset's sampling on the MODEL's own oMLX record.
+
+        oMLX 0.8.5 seeds ~/.omlx/model_settings.json with each model's recommended
+        sampling (from its generation_config) the first time it sees the model, and
+        resolves request > per-model > global. Hermes sends no sampling, so the
+        per-model value won and the global settings.json written above was ignored:
+        on 2026-12-04 Qwen4, ThinkingCap and the Qwen3-Coder-Next 80B were all seeded
+        at temperature 1.0 while retort's presets (and provenance) said 0.6/0.7.
+        Writing the preset into the model's record makes retort's value the one
+        served. oMLX never re-seeds a model that has a record, so it persists.
+        """
+        if not sampling:
+            return
+        path = self._model_settings_path()
+        try:
+            data = json.loads(path.read_text()) if path.exists() else {}
+        except ValueError as exc:
+            raise RuntimeError(f"cannot parse {path}: {exc}") from exc
+        data.setdefault("version", 3)
+        entry = data.setdefault("models", {}).setdefault(model, {})
+        for k in _SAMPLING_KEYS:
+            if sampling.get(k) is not None:
+                entry[k] = sampling[k]
+        for k in self._UNSET_IF_ABSENT:
+            if sampling.get(k) is None:
+                entry.pop(k, None)
+        entry["force_sampling"] = False
+        path.write_text(json.dumps(data, indent=4))
+
+    def _check_model_sampling(self, model: str, sampling: dict) -> None:
+        """After the restart, the model's record must still carry the preset's values.
+
+        A parameter set but not verified is worse than none (CLAUDE.md): refuse to run
+        rather than measure at a temperature the provenance does not report.
+        """
+        path = self._model_settings_path()
+        if not sampling or not path.exists():
+            return
+        entry = (json.loads(path.read_text()).get("models") or {}).get(model) or {}
+        wrong = {k: (entry.get(k), sampling[k]) for k in _SAMPLING_KEYS
+                 if sampling.get(k) is not None and entry.get(k) != sampling[k]}
+        if wrong:
+            raise RuntimeError(
+                f"oMLX model settings for {model!r} do not match the preset after restart "
+                f"(served vs preset: {wrong}); oMLX would serve the wrong sampling")
 
     def _write_sampling(self, sampling: dict) -> None:
         """Patch oMLX settings.json sampling — the request default oMLX applies
@@ -743,3 +836,102 @@ class SwiftletStackManager(_BaseStackManager):
             "--read-timeout-s", str(int(self.serving.get("warm_timeout_s", 300)) * 6),
             "--max-tokens", str(int(self.serving.get("shim_max_tokens", 4096))),
         ]
+
+
+_BACKEND_CLASSES = {"omlx": "OmlxStackManager", "llamacpp": "LlamaCppStackManager",
+                    "llama.cpp": "LlamaCppStackManager", "swiftlet": "SwiftletStackManager"}
+
+
+class MultiStackManager:
+    """Several serving backends in one experiment: each preset names its ``backend``.
+
+    Needed once routing spans engines: a metaharness-routed design can send one
+    language to a llama.cpp stack (Qwen4, exp-100) and another to an oMLX stack (the
+    80B), and a stacks.yaml used to carry exactly one backend. Registry shape::
+
+        serving:
+          backend: multi
+          hermes_bin: ... ; hermes_config: ... ; host: ... ; port: 8081   # shared
+          backends:
+            omlx:     {omlx_bin: ..., model_dir: ..., settings_path: ..., log: ...}
+            llamacpp: {llama_bin: ..., ngl: 999, serve_flags: [...], log: ...}
+        presets:
+          m80:   {backend: omlx, model: ...}
+          q4cpp: {backend: llamacpp, model: ..., gguf: ...}
+
+    Each backend gets its own ordinary manager. Switching backends shuts the other
+    one's server down first (both serve on the same port), so exactly one model
+    server is ever resident -- the contention rule, and memory on a 64 GB machine.
+    """
+
+    def __init__(self, registry_path: str | Path, data: dict | None = None) -> None:
+        if data is None:
+            data = yaml.safe_load(Path(registry_path).read_text()) or {}
+        serving = dict(data.get("serving") or {})
+        backends = serving.pop("backends", None) or {}
+        serving.pop("backend", None)
+        self.presets: dict[str, dict] = data.get("presets") or {}
+        if not self.presets:
+            raise ValueError(f"no presets in stack registry {registry_path}")
+        missing = sorted(n for n, p in self.presets.items()
+                         if (p or {}).get("backend") not in backends)
+        if missing:
+            raise ValueError(f"multi-backend presets must name a backend in serving.backends "
+                             f"({sorted(backends)}): {missing}")
+        self._shared = serving
+        self._subs: dict[str, _BaseStackManager] = {}
+        for name, cfg in backends.items():
+            presets = {n: p for n, p in self.presets.items() if p.get("backend") == name}
+            if not presets:
+                continue
+            cls = globals()[_BACKEND_CLASSES[name]]
+            self._subs[name] = cls(registry_path, {
+                "serving": {**serving, **(cfg or {}), "backend": name}, "presets": presets})
+        self._active: str | None = None
+        self._agent_max_turns: int | None = None
+
+    # -- the interface LocalRunner / cli / provenance use ----------------------
+    @property
+    def serving(self) -> dict[str, Any]:
+        if self._active:
+            return self._subs[self._active].serving
+        return dict(self._shared)
+
+    @property
+    def agent_max_turns(self) -> int | None:
+        return self._agent_max_turns
+
+    @agent_max_turns.setter
+    def agent_max_turns(self, value: int | None) -> None:
+        self._agent_max_turns = value
+        for sub in self._subs.values():
+            sub.agent_max_turns = value
+
+    def ensure(self, preset_name: str | None) -> None:
+        if preset_name is None or preset_name not in self.presets:
+            logger.warning("stack preset %r not in registry; leaving server as-is", preset_name)
+            return
+        backend = self.presets[preset_name]["backend"]
+        if self._active and self._active != backend:
+            logger.info("switching serving backend %s -> %s", self._active, backend)
+            self._subs[self._active].shutdown()
+        self._active = backend
+        self._subs[backend].ensure(preset_name)
+
+    def log_offset(self) -> int:
+        return self._subs[self._active].log_offset() if self._active else 0
+
+    def peak_prompt_tokens(self, since_offset: int) -> int | None:
+        return self._subs[self._active].peak_prompt_tokens(since_offset) if self._active else None
+
+    def shutdown(self) -> list[int]:
+        stopped: list[int] = []
+        for sub in self._subs.values():
+            stopped += sub.shutdown()
+        return stopped
+
+    def _model_settings_path(self) -> Path:
+        sub = self._subs.get(self._active or "")
+        if sub is None or not hasattr(sub, "_model_settings_path"):
+            raise AttributeError("no active oMLX backend")
+        return sub._model_settings_path()

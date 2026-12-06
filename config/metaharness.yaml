@@ -89,7 +89,9 @@ routing_agent:
     - {prefix: "opus-",     agent: claude-code}
     - {prefix: "gpt-",      agent: codex}
     - {prefix: "mlxlocal/", agent: hermes-local}
+    - {prefix: "llamacpp/", agent: hermes-local}
   local_presets:     # local model id -> stacks.yaml preset (sampling/context AS FEATURED)
     mlxlocal/mlx-community--Qwen3-Coder-Next-4bit: m80
     mlxlocal/bottlecapai--ThinkingCap-Qwen3.8-27B-MLX-4bit-DWQ: tcap
     mlxlocal/Qwen3.6-35B-A3B: m35
+    llamacpp/Qwen4-35B-A3B: q4cpp            # llama.cpp backend: needs a llama.cpp stacks.yaml

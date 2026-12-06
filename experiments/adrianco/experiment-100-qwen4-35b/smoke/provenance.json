@@ -1,0 +1,244 @@
+{
+  "agent_config": {
+    "hermes": {
+      "_config_version": 52,
+      "context_engine": "lcm",
+      "context_length": 262144,
+      "context_length_by_preset": {
+        "m35": 262144,
+        "q4": 262144,
+        "q4-t0probe": 262144
+      },
+      "context_length_llamacpp_provider": null,
+      "context_length_model_section": 262144,
+      "context_length_top_level": null,
+      "context_length_unset_per_model": false,
+      "context_threshold_by_preset": {
+        "m35": 0.9,
+        "q4": 0.9,
+        "q4-t0probe": 0.9
+      },
+      "max_turns": 400,
+      "model": "mlx-community--Qwen4-35B-A3B-4bit-text",
+      "plugins": [
+        "hermes-lcm"
+      ],
+      "pre_reload_snapshot": true,
+      "provider_api": "http://127.0.0.1:8081/v1",
+      "provider_api_llamacpp": "http://127.0.0.1:8081/v1",
+      "terminal_shell_init_files": [
+        "/Users/adriancockcroft/.retort/work/hermes-toolchain.sh"
+      ]
+    }
+  },
+  "agents": {
+    "hermes-local": "hermes"
+  },
+  "harness": {
+    "local_agents": {
+      "hermes-local": {
+        "harness": "hermes",
+        "model": null
+      }
+    },
+    "max_turns": 400,
+    "no_write_abort_after": 3,
+    "playpen_root": "/Users/adriancockcroft/.retort/work",
+    "replicates": 1,
+    "runner": "local",
+    "stack_presets": "stacks.yaml",
+    "stall_minutes": 25,
+    "timeout_minutes": 60
+  },
+  "host": {
+    "cpu": "Apple M5 Pro",
+    "iogpu_wired_limit_mb": "0",
+    "machine": "Mac17,9",
+    "platform": "macOS-27.2.1-arm64-arm-64bit-Mach-O",
+    "python": "3.13.14",
+    "ram_bytes": "68719476736"
+  },
+  "metaharness": {
+    "diagnose": {
+      "effort": "low",
+      "model": "claude-sonnet-5-5",
+      "pinned": false,
+      "source": "tier:mid"
+    },
+    "eval_preflight": {
+      "effort": "low",
+      "model": "claude-haiku-5-5",
+      "pinned": false,
+      "source": "tier:cheap"
+    },
+    "evaluator": {
+      "effort": "default",
+      "model": "claude-opus-4-8",
+      "pinned": true,
+      "source": "pin"
+    },
+    "experiment": {
+      "effort": "default",
+      "model": "",
+      "pinned": true,
+      "source": "pin"
+    },
+    "issue_filing": {
+      "effort": "low",
+      "model": "claude-haiku-5-5",
+      "pinned": false,
+      "source": "tier:cheap"
+    },
+    "judge_atdd": {
+      "effort": "default",
+      "model": "claude-opus-4-8",
+      "pinned": true,
+      "source": "pin"
+    },
+    "judge_idiomatic": {
+      "effort": "default",
+      "model": "claude-haiku-4-5",
+      "pinned": true,
+      "source": "pin"
+    },
+    "judge_mcp_facts": {
+      "effort": "default",
+      "model": "claude-opus-4-8",
+      "pinned": true,
+      "source": "pin"
+    },
+    "requirements_gen": {
+      "effort": "low",
+      "model": "claude-sonnet-5-5",
+      "pinned": false,
+      "source": "tier:mid"
+    }
+  },
+  "models": {
+    "Qwen3.6-35B-A3B": {
+      "max_position_embeddings": 262144,
+      "quant": 4,
+      "repo": "unsloth/Qwen3.6-35B-A3B-UD-MLX-4bit",
+      "revision": "6700c3e5bdeb050a379c8d2a4133f43f3647f20f",
+      "served_as": "Qwen3.6-35B-A3B",
+      "size": "20G",
+      "snapshot_path": "/Users/adriancockcroft/.cache/huggingface/hub/models--unsloth--Qwen3.6-35B-A3B-UD-MLX-4bit/snapshots/6700c3e5bdeb050a379c8d2a4133f43f3647f20f"
+    },
+    "mlx-community--Qwen4-35B-A3B-4bit-text": {
+      "max_position_embeddings": 1048576,
+      "quant": 4,
+      "recommended_sampling": {
+        "temperature": 1.0,
+        "top_k": 20,
+        "top_p": 0.95
+      },
+      "repo": "mlx-community/Qwen4-35B-A3B-4bit-text",
+      "revision": "a273992c21ffb7ce7fdfd67c360a6497d5bb364f",
+      "served_as": "mlx-community--Qwen4-35B-A3B-4bit-text",
+      "size": "29G",
+      "snapshot_path": "/Users/adriancockcroft/.cache/huggingface/hub/models--mlx-community--Qwen4-35B-A3B-4bit-text/snapshots/a273992c21ffb7ce7fdfd67c360a6497d5bb364f"
+    }
+  },
+  "retort": {
+    "branch": "main",
+    "commit": "d59855242ce2375a28c78ee657a2cdd3271023ef",
+    "dirty": true
+  },
+  "serving": {
+    "backend": "omlx",
+    "omlx": {
+      "cache": {
+        "ane_compile_cache": false,
+        "enabled": true,
+        "gdn_sidecar_precision": "fp32",
+        "gdn_snapshot_storage": "auto",
+        "gdn_ssd_pending_max_size": "512MB",
+        "gdn_ssd_split_enabled": true,
+        "hot_cache_max_size": "0",
+        "hot_cache_only": false,
+        "hot_cache_write_through": false,
+        "initial_cache_blocks": 256,
+        "ssd_cache_dir": null,
+        "ssd_cache_max_size": "10GB"
+      },
+      "model_dirs": [
+        "/Users/adriancockcroft/models"
+      ],
+      "sampling": {
+        "max_context_window": 32768,
+        "max_context_window_policy": null,
+        "max_tokens": 32768,
+        "repetition_penalty": 1.0,
+        "temperature": 0.6,
+        "top_k": 20,
+        "top_p": 0.95
+      }
+    },
+    "sampling_by_preset": {
+      "m35": {
+        "repetition_penalty": 1.0,
+        "temperature": 0.6,
+        "top_k": 20,
+        "top_p": 0.95
+      },
+      "q4": {
+        "repetition_penalty": 1.0,
+        "temperature": 0.6,
+        "top_k": 20,
+        "top_p": 0.95
+      },
+      "q4-t0probe": {
+        "repetition_penalty": 1.0,
+        "temperature": 0.0,
+        "top_k": 20,
+        "top_p": 0.95
+      }
+    }
+  },
+  "stack_presets": {
+    "m35": {
+      "context_length": 262144,
+      "context_threshold": 0.9,
+      "model": "Qwen3.6-35B-A3B",
+      "sampling": {
+        "repetition_penalty": 1.0,
+        "temperature": 0.6,
+        "top_k": 20,
+        "top_p": 0.95
+      }
+    },
+    "q4": {
+      "context_length": 262144,
+      "context_threshold": 0.9,
+      "model": "mlx-community--Qwen4-35B-A3B-4bit-text",
+      "sampling": {
+        "repetition_penalty": 1.0,
+        "temperature": 0.6,
+        "top_k": 20,
+        "top_p": 0.95
+      }
+    },
+    "q4-t0probe": {
+      "context_length": 262144,
+      "context_threshold": 0.9,
+      "model": "mlx-community--Qwen4-35B-A3B-4bit-text",
+      "sampling": {
+        "repetition_penalty": 1.0,
+        "temperature": 0.0,
+        "top_k": 20,
+        "top_p": 0.95
+      }
+    }
+  },
+  "tools": {
+    "cargo": "cargo 1.100.0 (3acc79c0c 2026-11-05) (Homebrew)",
+    "claude": "2.1.330 (Claude Code)",
+    "go": "go version go1.27.4 darwin/arm64",
+    "hermes": "Hermes Agent v0.23.0 (2026.9.24) \u00b7 stable \u00b7 local 2bd378ed1b8d",
+    "hermes_bin": "/Users/adriancockcroft/code/hermes-agent/.venv/bin/hermes",
+    "llama_server": "version: 1.0.0 (build 12359, commit b1b770d90)",
+    "node": "v26.13.1",
+    "omlx": "0.8.5",
+    "omp": "omp/19.2.1"
+  }
+}

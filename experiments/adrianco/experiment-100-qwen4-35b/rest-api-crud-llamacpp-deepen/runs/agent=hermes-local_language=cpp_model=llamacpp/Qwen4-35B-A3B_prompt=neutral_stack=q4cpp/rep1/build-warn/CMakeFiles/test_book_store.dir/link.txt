@@ -1,0 +1,1 @@
+/usr/bin/c++ -Wall -Wextra -g -arch arm64 -Wl,-search_paths_first -Wl,-headerpad_max_install_names CMakeFiles/test_book_store.dir/tests/test_book_store.cpp.o -o test_book_store  libbookapi.a /opt/homebrew/opt/sqlite3/lib/libsqlite3.dylib

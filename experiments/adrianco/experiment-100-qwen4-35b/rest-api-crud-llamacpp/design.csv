@@ -1,0 +1,14 @@
+run,language,agent,prompt,stack,model
+0,python,hermes-local,neutral,q4cpp,llamacpp/Qwen4-35B-A3B
+1,go,hermes-local,neutral,q4cpp,llamacpp/Qwen4-35B-A3B
+2,typescript,hermes-local,neutral,q4cpp,llamacpp/Qwen4-35B-A3B
+3,c,hermes-local,neutral,q4cpp,llamacpp/Qwen4-35B-A3B
+4,clojure,hermes-local,neutral,q4cpp,llamacpp/Qwen4-35B-A3B
+5,cpp,hermes-local,neutral,q4cpp,llamacpp/Qwen4-35B-A3B
+6,csharp,hermes-local,neutral,q4cpp,llamacpp/Qwen4-35B-A3B
+7,elixir,hermes-local,neutral,q4cpp,llamacpp/Qwen4-35B-A3B
+8,erlang,hermes-local,neutral,q4cpp,llamacpp/Qwen4-35B-A3B
+9,java,hermes-local,neutral,q4cpp,llamacpp/Qwen4-35B-A3B
+10,objc,hermes-local,neutral,q4cpp,llamacpp/Qwen4-35B-A3B
+11,rust,hermes-local,neutral,q4cpp,llamacpp/Qwen4-35B-A3B
+12,swift,hermes-local,neutral,q4cpp,llamacpp/Qwen4-35B-A3B

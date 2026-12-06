@@ -59,6 +59,27 @@ BASE_FILTER = "coalesce(prompt,'') NOT IN ('repair', 'atdd-skill')"
 # ---------------------------------------------------------------------------
 FEATURED_STACKS = [
     {
+        # exp-100 (2026-12-05/06): Qwen4-35B-A3B on llama.cpp 1.1.1 (official ggml-org Q4_K_M), driven by
+        # Hermes v0.23.0, Qwen's own thinking sampling (temp 1.0 / top_p 0.95 / top_k 20 / min_p 0),
+        # verify_on_stop OFF, ctx 262144 @ 0.9. The FIRST local stack to clear all 13 routine languages
+        # (n=1 each, every pass on the first attempt). Featured on the same n=1 footing as GPT-6.1 Terra.
+        # SLOW on the niche languages (c/clojure/swift/elixir ~40-50 min, erlang 77 min): it needs a
+        # >=120-min wall there. Runs the 60-min wall truncated (elixir/erlang/objc, two with passing code)
+        # measured the cap, not the model, so killed_by_wall rows are excluded. NOT on oMLX 0.8.5: there
+        # every Qwen4 failure was a serving-layer repetition loop (exp-100 oMLX arms).
+        "name": "Qwen4-35B-A3B (local llama.cpp, $0)",
+        "short": "Qwen4 35B local",
+        "models": ["llamacpp/Qwen4-35B-A3B"],
+        # The three 60-min-wall truncations (killed_by_wall=1 in master.db) are the only rows of the
+        # 60-min llama.cpp arm that never reached the judge (requirement_coverage NULL). Selected by
+        # columns every master.db schema has (test fixtures predate killed_by_wall and status).
+        "where": ("model = 'llamacpp/Qwen4-35B-A3B' AND NOT (experiment LIKE "
+                  "'%experiment-100-qwen4-35b-rest-api-crud-llamacpp' AND requirement_coverage IS NULL)"),
+        "kind": "local",
+        "pass_bar": 1.00,
+        "cost_override": 0.0,
+    },
+    {
         # exp-74/75: 26/26 — all 13 languages on BOTH tasks, every cell 1.00, and
         # it earned the slot in one day. Listed first because it dominates Opus 5
         # on both axes that separate them: same perfect coverage, at roughly a

@@ -2827,3 +2827,118 @@ against every fixed stack that clears all 13 languages, and 3 held: wall-clock i
   (cheapest-per-language table rebuilt: objc routine and erlang hard changed hands), experiments (counts,
   Routing category). levels/versions/prompt: nothing exp-99 touches.
 
+## exp-100 — Qwen4-35B-A3B, the next generation of our incumbent local model  — COMPLETE, 2026-12-06
+
+**Intent.** Qwen4-35B-A3B (Alibaba, weights 2026-12-03/04; scan entry 2026-12-04) is the
+same-size successor to the Qwen3.6-35B-A3B in the featured local stack, claiming DeepSWE 61.8 (best
+local candidate on the list). If it clears more languages at 1.00, it adds \$0 routes to optimal.json,
+and the metaharness router (exp-99) will send more cells to local automatically.
+
+**Design (user, 2026-12-04: "run Qwen4; if it looks good on the common languages, try the full set").**
+- **Phase A, common languages:** rest-api-crud × {python, go, typescript}, n=1 screen (a new model),
+  **Qwen4-35B-A3B** and a **Qwen3.6-35B-A3B control on the same new oMLX**. The control exists
+  because Qwen4 needs oMLX **0.8.5** (installed: 0.5.0rc1; 0.8.5 added `qwen4_moe` on 2026-12-04),
+  and the 35B's master.db numbers were measured on the old one. Without it, a difference would mix
+  the model with the serving layer.
+- **Phase B, only if Qwen4 passes ≥2 of 3 in Phase A:** all 13 languages, n=1. Deepen to n=3 only
+  cells that pass, or that flip the routing.
+- Stack: oMLX 0.8.5, `mlx-community/Qwen4-35B-A3B-4bit-text` (31.3 GB; the text-only build; the
+  `oQ4e` requant class is avoided after the Muse Glimmer false zero), Hermes v0.23.0, port 8081
+  (8080 is WirePod), context 262144, `context_threshold` 0.9, **sampling held at the incumbent's
+  0.6 / 0.95 / 20 / rep 1.0** for a matched comparison. Qwen's own thinking recommendation
+  (temp 1.0, presence_penalty 1.5 when not thinking) is the trap CLAUDE.md records. Thinking: on, the
+  model default; record it.
+
+**Hypothesis.** Qwen4 ≥ the 35B control on all three common languages, and it clears at least one
+language the incumbent local stacks do not (none clears typescript unattended today: 80B 0.83).
+
+**Smoke before the grid (CLAUDE.md):** load on oMLX 0.8.5; a real `<tool_call>` round trip through
+Hermes; `_effective_stack.json` shows ctx 262144 / threshold 0.9 / the preset sampling; oMLX
+settings.json carries the sampling and the server honours it; the playpen write works; the
+oMLX server is gone after `retort run` exits (the 2026-12-04 shutdown fix).
+
+**Phase A result (2026-12-04 17:55):** Qwen4 python 1.00 (11.2 min), go 1.00 (10.9), typescript
+crash (a repetition loop after 15 min fighting `tsc` — `moduleResolution=node10` removed in current
+TypeScript; Hermes' repetition guard ended the session; `retort diagnose`: GENUINE). Control (35B, same
+oMLX 0.8.5): python 1.00 (3.0 min), go 1.00 (4.2), **typescript 1.00 (3.5)** — a language no local stack
+had cleared unattended. Gate met (2/3) → **Phase B: all 13 languages, BOTH stacks** (the control is
+extended because the new serving stack may be lifting the 35B on its own). The crashed ts cell is
+retried under `--resume` per the harness rule (crashes always re-run).
+**Smoke findings (fixed before Phase A):** oMLX 0.8.5 resolves sampling request > per-model >
+global and seeds per-model records from each model's generation_config (temp 1.0 for Qwen4,
+ThinkingCap, the 80B), so retort's global sampling was silently ignored. The stack manager now pins
+the preset on the model record and refuses to run if it does not match after restart; verified
+temp 0 → 3/3 identical outputs, 0.6 → 3/3 distinct.
+
+**Phase B @ 0.6 (ran to completion overnight; the stop request was lost with the session):** Qwen4
+3/13 (python, go, java); **all 11 Qwen4 failures were Hermes' repetition guard cutting a loop**
+(`retort recover`: 15 GENUINE, 0 TOOLING). Control (35B, oMLX 0.8.5): c*, clojure, java, objc*, rust,
+typescript pass (* = second try, half credit); cpp/swift looped late (140–165 calls); csharp, elixir,
+erlang fail.
+**Temp-1 arm (`rest-api-crud-temp1`, Qwen's own thinking sampling), stopped after 3 cells:** python 1.00
+(3.4 min), go 1.00 (26.6 min), typescript looped again (44 calls, 57 min).
+**THE LOOPS ARE THE SERVING LAYER'S, not (only) the model's:** ~330 earlier local Hermes runs in the
+archive (exp-31…exp-99, old oMLX and llama.cpp, incl. exp-96/99 on the SAME Hermes v0.23.0) had **zero**
+repetition-guard failures; on oMLX 0.8.5 there were 14, including the 35B, which had never looped.
+oMLX 0.8.5 also introduced a fused sampler "for every request"; upstream #6044 (2026-12-05) reports
+Qwen4/Inkling looping on 0.8.5 (with MTP; MTP is off here). **oMLX 0.8.5 is not fit for measurement
+until that is resolved** — revert to 0.5.0rc1 (kept at /Applications/oMLX-0.5.0rc1.app) for any
+routing-relevant local run.
+**Llama.cpp arm (`rest-api-crud-llamacpp`):** Qwen4 on llama.cpp 1.1.1 (b12977), official ggml-org
+Q4_K_M (rev d41263c), Qwen's thinking sampling (1.0/0.95/20, min_p 0 — llama.cpp defaults to 0.05),
+all 13 languages n=1. Verified: /props reports the preset; temp-0 request → 1/3 distinct; tool call
+parses; 57.7 tok/s (oMLX: 18). Question: does Qwen4 loop off oMLX 0.8.5?
+
+**Llama.cpp arm RESULT (2026-12-05 18:01 → 12-06 00:46): Qwen4 10/13 at 1.00, ALL first attempt, ZERO loops**
+— python 4.5 min, go 8.0, typescript 4.7, c 40.9, clojure 38.3, cpp 14.3, csharp 7.9, java 14.9, rust 18.3,
+swift 43.6. elixir / erlang / objc hit the **60-min hard wall** (erlang and objc with code_quality 1.00 and
+test_coverage 1.00 — working code, not yet declared done). So the oMLX 0.8.5 loops were the serving layer's.
+Re-run of the three walled cells at **timeout 120** (`rest-api-crud-llamacpp-wall120`) in progress.
+**A second unrecorded parameter, found on the way:** Hermes `agent.verify_on_stop` was **ON** in
+~/.hermes/config.yaml (Hermes' default is OFF; most likely left by exp-62's verify-on preset), and retort's
+`_effective_stack.json` read it at the wrong nesting level, recording `null` for every local run since
+exp-62. With it on, Hermes writes a protected `.hermes/environment.json`; Qwen4 tried to edit it, Hermes
+demanded human approval and the one-shot detached ("Input required"). The llama.cpp arm pins it OFF (the
+first attempt with it on is kept in `smoke-llamacpp-verifyon-aborted/`), and `_effective_stack.json` now
+records `hermes_effective` from the right keys. Local runs that ran with it ON (unrecorded): at least
+exp-99's local cells and exp-100's oMLX arms; possibly every local run since exp-62 (exp-64…exp-96).
+
+**Was blocked on (2026-12-04):** disk. 20 GB free; local Time Machine snapshots pin ~230 GB of deleted
+files until the external backup completes. Also the oMLX 0.8.5 install, the user's app.
+
+**RESULT (2026-12-06). Qwen4-35B-A3B on llama.cpp is the first local stack to clear every routine language,
+and the first to pass the hard task. On oMLX 0.8.5 it looped. The serving layer was the variable.**
+
+| arm (all Hermes v0.23.0) | engine / sampling | result |
+|---|---|---|
+| Phase A+B (`rest-api-crud/`) | oMLX 0.8.5, temp 0.6 | Qwen4 3/13 (py, go, java); **11/11 failures = repetition loops** |
+| control (`rest-api-crud/`) | oMLX 0.8.5, 35B, temp 0.6 | 4/13 first-try (py, go, java, **ts**) + c, objc on 2nd try; cpp/swift loop late |
+| temp-1 (`rest-api-crud-temp1/`) | oMLX 0.8.5, temp 1.0 | py, go pass; ts loops again (stopped after 3) |
+| **llama.cpp** (`-llamacpp/`, `-wall120/`) | llama.cpp 1.1.1, temp 1.0, verify_on_stop off | **13/13 first try** (elixir/erlang/objc needed the 120-min wall) |
+| deepen (`-llamacpp-deepen/`) | same | ts, csharp, cpp, objc **3/3**; rust **2/3** (one loop) |
+| **hard task** (`brazil-llamacpp/`) | same | **python, go, typescript 3/3** (30, 33, 67 min) |
+
+- **Loops are mostly the serving layer:** ~330 earlier local Hermes runs, 0 loops. On oMLX 0.8.5, 14 loops in
+  ~33 runs, including the 35B, which had never looped. On llama.cpp, 1 loop in ~29 Qwen4 runs (rust). oMLX 0.8.5
+  also shipped a new always-on fused sampler. Upstream #6044 reports Qwen4/Inkling loops on 0.8.5 (with MTP).
+  Installed oMLX reverted to 0.5.0rc1 (0.8.5 kept at /Applications/oMLX-0.8.5.app).
+- **Slow:** 4–8 min on python/go/ts/csharp, 14–27 on cpp/java/rust/objc, 38–77 on c/clojure/swift/elixir/
+  erlang. A 60-min wall binds; the featured stack excludes the three wall-truncated runs (CLAUDE.md: a cap
+  that binds measures the cap).
+- **Featured** as "Qwen4-35B-A3B (local llama.cpp, $0)". optimal.json now has a $0 local route in 12/13
+  routine languages (rust back to cloud at 2/3) and, for the first time, in hard python/go/typescript.
+
+**Found and fixed along the way:**
+1. oMLX 0.8.5 resolves sampling request > per-model > global and seeds per-model records from each model's
+   generation_config (temp 1.0). retort's global settings were silently overridden. The stack manager
+   now pins the preset on the model record and refuses to run on a mismatch (temp-0 probe: 3/3 identical).
+2. Hermes `agent.verify_on_stop` was ON (its default is off), probably since exp-62's verify-on preset.
+   `_effective_stack.json` read it at the wrong nesting and recorded null for every local run since.
+   With it on, Hermes writes a protected `.hermes/environment.json`. Qwen4 tried to edit it, Hermes asked
+   for human approval, and the one-shot run detached. Now recorded as `hermes_effective` and pinned off
+   per preset. **Unrecorded exposure:** local runs from ~exp-62 to exp-100 may have run with it on.
+3. The stack manager now stops the server it launched (atexit + SIGTERM). A detached run inherits SIGINT
+   as ignored, so SIGTERM is the only stop.
+4. Multi-backend stack registries (`serving.backend: multi`), so one routed experiment can span oMLX and
+   llama.cpp (exp-101).
+

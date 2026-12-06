@@ -1,7 +1,7 @@
 {
   "source": "retort report optimal (master.db)",
-  "generated_at": "2026-12-04T22:15:27Z",
-  "master_db_runs": 1845,
+  "generated_at": "2026-12-06T17:14:46Z",
+  "master_db_runs": 1903,
   "objective": "cheapest featured stack per language/task that clears its pass-bar",
   "notes": {
     "generated_at": "UTC timestamp of this file's last regeneration, and the master.db run count behind it. Regenerate with `retort report optimal --routing-json optimal.json`. If this is old, the routes are too: nothing recomputes them automatically.",
@@ -12,6 +12,21 @@
     "cost": "List price per token for every metered stack (what Claude's CLI reports and a Max plan does not bill; computed for codex, which reports nothing). Local stacks are $0 marginal by override."
   },
   "models": [
+    {
+      "stack": "Qwen4-35B-A3B (local llama.cpp, $0)",
+      "short": "Qwen4 35B local",
+      "kind": "local",
+      "routine": {
+        "pass": 0.96,
+        "n": 23,
+        "cost": 0.0
+      },
+      "hard": {
+        "pass": 1.0,
+        "n": 3,
+        "cost": 0.0
+      }
+    },
     {
       "stack": "Claude Opus 5.5",
       "short": "Opus 5.5",
@@ -178,8 +193,8 @@
       "short": "Qwen 35B local",
       "kind": "local",
       "routine": {
-        "pass": 0.73,
-        "n": 90,
+        "pass": 0.74,
+        "n": 92,
         "cost": 0.0
       },
       "hard": {
@@ -232,7 +247,16 @@
           "pass": 1.0,
           "n": 2
         },
-        "local": null
+        "local": {
+          "stack": "Qwen4-35B-A3B (local llama.cpp, $0)",
+          "models": [
+            "llamacpp/Qwen4-35B-A3B"
+          ],
+          "effort": "default",
+          "cost": 0.0,
+          "pass": 1.0,
+          "n": 1
+        }
       },
       "clojure": {
         "cloud": {
@@ -245,7 +269,16 @@
           "pass": 1.0,
           "n": 4
         },
-        "local": null
+        "local": {
+          "stack": "Qwen4-35B-A3B (local llama.cpp, $0)",
+          "models": [
+            "llamacpp/Qwen4-35B-A3B"
+          ],
+          "effort": "default",
+          "cost": 0.0,
+          "pass": 1.0,
+          "n": 1
+        }
       },
       "cpp": {
         "cloud": {
@@ -258,7 +291,16 @@
           "pass": 1.0,
           "n": 4
         },
-        "local": null
+        "local": {
+          "stack": "Qwen4-35B-A3B (local llama.cpp, $0)",
+          "models": [
+            "llamacpp/Qwen4-35B-A3B"
+          ],
+          "effort": "default",
+          "cost": 0.0,
+          "pass": 1.0,
+          "n": 3
+        }
       },
       "csharp": {
         "cloud": {
@@ -271,7 +313,16 @@
           "pass": 1.0,
           "n": 2
         },
-        "local": null
+        "local": {
+          "stack": "Qwen4-35B-A3B (local llama.cpp, $0)",
+          "models": [
+            "llamacpp/Qwen4-35B-A3B"
+          ],
+          "effort": "default",
+          "cost": 0.0,
+          "pass": 1.0,
+          "n": 3
+        }
       },
       "elixir": {
         "cloud": {
@@ -284,7 +335,16 @@
           "pass": 1.0,
           "n": 4
         },
-        "local": null
+        "local": {
+          "stack": "Qwen4-35B-A3B (local llama.cpp, $0)",
+          "models": [
+            "llamacpp/Qwen4-35B-A3B"
+          ],
+          "effort": "default",
+          "cost": 0.0,
+          "pass": 1.0,
+          "n": 1
+        }
       },
       "erlang": {
         "cloud": {
@@ -297,7 +357,16 @@
           "pass": 1.0,
           "n": 4
         },
-        "local": null
+        "local": {
+          "stack": "Qwen4-35B-A3B (local llama.cpp, $0)",
+          "models": [
+            "llamacpp/Qwen4-35B-A3B"
+          ],
+          "effort": "default",
+          "cost": 0.0,
+          "pass": 1.0,
+          "n": 1
+        }
       },
       "go": {
         "cloud": {
@@ -354,7 +423,16 @@
           "pass": 1.0,
           "n": 3
         },
-        "local": null
+        "local": {
+          "stack": "Qwen4-35B-A3B (local llama.cpp, $0)",
+          "models": [
+            "llamacpp/Qwen4-35B-A3B"
+          ],
+          "effort": "default",
+          "cost": 0.0,
+          "pass": 1.0,
+          "n": 3
+        }
       },
       "python": {
         "cloud": {
@@ -402,7 +480,16 @@
           "pass": 1.0,
           "n": 4
         },
-        "local": null
+        "local": {
+          "stack": "Qwen4-35B-A3B (local llama.cpp, $0)",
+          "models": [
+            "llamacpp/Qwen4-35B-A3B"
+          ],
+          "effort": "default",
+          "cost": 0.0,
+          "pass": 1.0,
+          "n": 1
+        }
       },
       "typescript": {
         "cloud": {
@@ -415,7 +502,16 @@
           "pass": 1.0,
           "n": 4
         },
-        "local": null
+        "local": {
+          "stack": "Qwen4-35B-A3B (local llama.cpp, $0)",
+          "models": [
+            "llamacpp/Qwen4-35B-A3B"
+          ],
+          "effort": "default",
+          "cost": 0.0,
+          "pass": 1.0,
+          "n": 3
+        }
       }
     },
     "brazil-soccer-mcp": {
@@ -508,7 +604,16 @@
           "pass": 1.0,
           "n": 2
         },
-        "local": null
+        "local": {
+          "stack": "Qwen4-35B-A3B (local llama.cpp, $0)",
+          "models": [
+            "llamacpp/Qwen4-35B-A3B"
+          ],
+          "effort": "default",
+          "cost": 0.0,
+          "pass": 1.0,
+          "n": 1
+        }
       },
       "java": {
         "cloud": {
@@ -547,7 +652,16 @@
           "pass": 1.0,
           "n": 4
         },
-        "local": null
+        "local": {
+          "stack": "Qwen4-35B-A3B (local llama.cpp, $0)",
+          "models": [
+            "llamacpp/Qwen4-35B-A3B"
+          ],
+          "effort": "default",
+          "cost": 0.0,
+          "pass": 1.0,
+          "n": 1
+        }
       },
       "rust": {
         "cloud": {
@@ -586,7 +700,16 @@
           "pass": 1.0,
           "n": 4
         },
-        "local": null
+        "local": {
+          "stack": "Qwen4-35B-A3B (local llama.cpp, $0)",
+          "models": [
+            "llamacpp/Qwen4-35B-A3B"
+          ],
+          "effort": "default",
+          "cost": 0.0,
+          "pass": 1.0,
+          "n": 1
+        }
       }
     }
   }

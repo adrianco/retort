@@ -1,0 +1,12 @@
+{
+  "replicate": 1,
+  "run_config": {
+    "agent": "hermes-local",
+    "language": "rust",
+    "model": "llamacpp/Qwen4-35B-A3B",
+    "prompt": "neutral",
+    "stack": "q4cpp"
+  },
+  "succeeded": false,
+  "visibility": "public"
+}

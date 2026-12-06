@@ -1,0 +1,4 @@
+run,language,agent,prompt,stack,model
+0,elixir,hermes-local,neutral,q4cpp,llamacpp/Qwen4-35B-A3B
+1,erlang,hermes-local,neutral,q4cpp,llamacpp/Qwen4-35B-A3B
+2,objc,hermes-local,neutral,q4cpp,llamacpp/Qwen4-35B-A3B

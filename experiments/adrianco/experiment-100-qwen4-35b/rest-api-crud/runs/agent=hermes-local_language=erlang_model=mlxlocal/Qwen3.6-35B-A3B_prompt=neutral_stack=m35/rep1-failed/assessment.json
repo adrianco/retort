@@ -1,0 +1,39 @@
+{
+  "severity_counts": {
+    "critical": 1,
+    "high": 2,
+    "medium": 0,
+    "low": 0,
+    "info": 0
+  },
+  "penalty_score": 0.55,
+  "top_findings": [
+    {
+      "id": "http-dead",
+      "kind": "requirement_partial",
+      "severity": "critical",
+      "title": "Entire HTTP/REST layer is non-functional at runtime",
+      "evidence": "book_http.erl:7 declares -behaviour(cowboy_handler) against cowboy 2.12.0 but implements the Cowboy 1.x init/2+handle/2 shape; init/2 returns {ok,Ref,#{}} without cowboy_req:reply, so handle/2 and dispatch/3 are never invoked. Also dispatch/3 matches atom 'GET' and list paths while cowboy_req:method/path return binaries, so even if reached every request 404s. No test exercises HTTP.",
+      "suggestion": "Port to the Cowboy 2.x model: route/reply inside init/2, match binary methods/paths, add an HTTP integration test."
+    },
+    {
+      "id": "R8",
+      "kind": "requirement_partial",
+      "severity": "high",
+      "title": "JSON responses with HTTP status codes are never served",
+      "evidence": "jsx:encode/reply logic exists only inside the unreachable handle_* clauses (book_http.erl:68,87,109,137,156); no endpoint returns JSON over HTTP. book_db returns raw Erlang terms.",
+      "suggestion": "After wiring the handler, verify each endpoint returns documented 200/201/204/400/404 with a JSON body."
+    },
+    {
+      "id": "R10",
+      "kind": "requirement_partial",
+      "severity": "high",
+      "title": "GET /health endpoint is unreachable and untested",
+      "evidence": "dispatch('GET',\"/health\",_) at book_http.erl:36 is in the dead handle/2 path; route registered (book_api_sup.erl:26) but never replies; no test covers /health.",
+      "suggestion": "Serve /health from init/2 and add a smoke test asserting 200 {\"status\":\"healthy\"}."
+    }
+  ],
+  "requirement_coverage": 0.25,
+  "model": "mlxlocal/Qwen3.6-35B-A3B",
+  "evaluated_at": "2026-12-05T06:47:50Z"
+}

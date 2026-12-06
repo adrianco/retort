@@ -1,0 +1,2 @@
+# Runtime dependencies for the book collection API.
+flask>=3.0,<4

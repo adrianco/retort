@@ -1,0 +1,31 @@
+{
+  "severity_counts": {
+    "critical": 0,
+    "high": 2,
+    "medium": 0,
+    "low": 0,
+    "info": 0
+  },
+  "penalty_score": 0.8,
+  "top_findings": [
+    {
+      "id": "R1",
+      "kind": "requirement_missing",
+      "severity": "high",
+      "title": "POST /books cannot create a book over real HTTP: JSON request body is never read",
+      "evidence": "src/book_api/core.clj:32-36 parse-json-body returns {} unless (:body req) is a String; Ring/Jetty supplies :body as an InputStream. No wrap-json-body/slurp/wrap-defaults anywhere in src/ (grep), and make-app wraps only wrap-params (core.clj:100). So validate-book (core.clj:26-30) always returns 400 'title is required'. The test passes only because core_test.clj:26 assoc's a String body onto the mock request.",
+      "suggestion": "Wrap the handler in ring.middleware.json/wrap-json-body {:keywords? true} (ring-json is already a dependency) or slurp the InputStream in parse-json-body; add a test that sends the body as a ByteArrayInputStream (ring.mock.request/json-body)."
+    },
+    {
+      "id": "R5",
+      "kind": "requirement_missing",
+      "severity": "high",
+      "title": "PUT /books/{id} updates nothing over real HTTP and errors with 500",
+      "evidence": "src/book_api/core.clj:79 uses the same parse-json-body, so params is {} for a real InputStream body; db.clj:43 jdbc/update! with an empty map builds 'UPDATE books SET  WHERE id = ?' -> SQLException, uncaught in the handler -> 500. Test core_test.clj:122 passes only because of the String-body mock.",
+      "suggestion": "Fix body parsing as for R1, and reject or no-op an empty update map instead of passing it to jdbc/update!."
+    }
+  ],
+  "requirement_coverage": 0.8333,
+  "model": "mlxlocal/Qwen3.6-35B-A3B",
+  "evaluated_at": "2026-12-05T23:56:29Z"
+}

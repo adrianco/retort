@@ -1,0 +1,2 @@
+/usr/bin/ar qc libthird_party_cjson.a CMakeFiles/third_party_cjson.dir/third_party/cJSON/cJSON.c.o
+/usr/bin/ranlib libthird_party_cjson.a

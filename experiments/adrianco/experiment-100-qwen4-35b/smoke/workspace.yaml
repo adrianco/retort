@@ -1,0 +1,35 @@
+# SMOKE (one cell; 'smoke' dirs are never aggregated): the exp-100 gate checks for Qwen4 on oMLX 0.8.5.
+# Experiment 100 (rest-api-crud) — Qwen4-35B-A3B, the next generation of the incumbent local 35B.
+# Phase A: python/go/typescript, n=1 screen, Qwen4 and a Qwen3.6-35B control on the SAME oMLX 0.8.5
+# (Qwen4 needs 0.8.5; the 35B's master.db numbers are from older oMLX). Phase B (all 13 languages)
+# only if Qwen4 passes >=2 of 3. Plan + smoke checklist: docs/future-experiments.md (exp-100).
+experiment:
+  name: experiment-100-qwen4-35b-smoke
+  visibility: public
+factors:
+  language: { levels: [python, go, typescript] }
+  agent: { levels: [hermes-local, hermes-unused] }
+  prompt: { levels: [neutral, none] }
+  stack: { levels: [q4, m35] }
+  model:
+    levels:
+      - mlxlocal/mlx-community--Qwen4-35B-A3B-4bit-text
+      - mlxlocal/Qwen3.6-35B-A3B
+responses: [code_quality, token_efficiency, test_coverage, defect_rate, maintainability, idiomatic]
+tasks:
+  - source: bundled://rest-api-crud
+playpen:
+  runner: local
+  replicates: 1
+  timeout_minutes: 60
+  stall_minutes: 25
+  max_turns: 400
+  stack_presets: stacks.yaml
+  prompts_dir: prompts
+  local_agents:
+    hermes-local:
+      harness: hermes
+      bin: /Users/adriancockcroft/code/hermes-agent/.venv/bin/hermes
+design: { screening_resolution: 3, significance_threshold: 0.10 }
+promotion: { screening_to_trial: { p_value: 0.10 }, trial_to_production: { posterior_confidence: 0.80 } }
+evaluation: { enabled: true, model: opus-4.8 }

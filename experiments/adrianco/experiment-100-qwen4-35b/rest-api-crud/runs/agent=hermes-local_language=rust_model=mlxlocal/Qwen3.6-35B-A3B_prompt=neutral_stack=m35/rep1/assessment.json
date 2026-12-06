@@ -1,0 +1,23 @@
+{
+  "severity_counts": {
+    "critical": 0,
+    "high": 1,
+    "medium": 0,
+    "low": 0,
+    "info": 0
+  },
+  "penalty_score": 0.9,
+  "top_findings": [
+    {
+      "id": "R11",
+      "kind": "requirement_partial",
+      "severity": "high",
+      "title": "README setup/run instructions do not work from a clean checkout",
+      "evidence": "README.md 'Build: cargo build' \u2014 reproduced in a clean temp copy with DATABASE_URL unset: 7 sqlx macro errors at src/routes.rs:43,69,80,101,124,151,176 (query_as!/query! need DATABASE_URL or a .sqlx offline cache; neither .env nor .sqlx/ is in the workspace). After building against a hand-made DB, running the binary in an empty dir panics at src/main.rs:13 'Failed to create database pool: ... unable to open database file' because src/db.rs:7 SqlitePool::connect('sqlite://book_api.db') has create_if_missing=false. The agent itself built with 'DATABASE_URL=sqlite://book_api.db cargo build' and wrote a .env (_hermes_session.jsonl) that is not in the delivered workspace.",
+      "suggestion": "Commit a .sqlx offline cache (cargo sqlx prepare) or use runtime sqlx::query_as; connect with SqliteConnectOptions::create_if_missing(true) or '?mode=rwc'; document the DATABASE_URL requirement."
+    }
+  ],
+  "requirement_coverage": 0.9167,
+  "model": "mlxlocal/Qwen3.6-35B-A3B",
+  "evaluated_at": "2026-12-06T00:01:06Z"
+}

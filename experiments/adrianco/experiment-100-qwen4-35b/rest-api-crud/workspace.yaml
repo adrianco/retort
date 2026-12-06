@@ -1,12 +1,14 @@
 # Experiment 100 (rest-api-crud) — Qwen4-35B-A3B, the next generation of the incumbent local 35B.
 # Phase A: python/go/typescript, n=1 screen, Qwen4 and a Qwen3.6-35B control on the SAME oMLX 0.8.5
 # (Qwen4 needs 0.8.5; the 35B's master.db numbers are from older oMLX). Phase B (all 13 languages)
-# only if Qwen4 passes >=2 of 3. Plan + smoke checklist: docs/future-experiments.md (exp-100).
+# only if Qwen4 passes >=2 of 3.
+# PHASE B (2026-12-04): Qwen4 2/3 (ts: genuine repetition-loop crash), control 3/3 -> all 13 languages, BOTH stacks:
+# the control passed typescript on the new oMLX, so a Qwen4 gain elsewhere needs the same-oMLX control to mean anything. Plan + smoke checklist: docs/future-experiments.md (exp-100).
 experiment:
   name: experiment-100-qwen4-35b-rest-api-crud
   visibility: public
 factors:
-  language: { levels: [python, go, typescript] }
+  language: { levels: [python, go, typescript, c, clojure, cpp, csharp, elixir, erlang, java, objc, rust, swift] }
   agent: { levels: [hermes-local, hermes-unused] }
   prompt: { levels: [neutral, none] }
   stack: { levels: [q4, m35] }

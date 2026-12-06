@@ -1,0 +1,32 @@
+# exp-100 DEEPEN batch 1: Qwen4/llama.cpp, the faster languages where it alone holds the local route, +2 reps
+# each (-> n=3). Identical stack to the 120-min arm.
+experiment:
+  name: experiment-100-qwen4-35b-rest-api-crud-llamacpp-deepen
+  visibility: public
+factors:
+  language: { levels: [typescript, csharp, cpp, rust, objc] }
+  agent: { levels: [hermes-local, hermes-unused] }
+  prompt: { levels: [neutral, none] }
+  stack: { levels: [q4cpp, unused] }
+  model:
+    levels:
+      - llamacpp/Qwen4-35B-A3B
+      - llamacpp/unused
+responses: [code_quality, token_efficiency, test_coverage, defect_rate, maintainability, idiomatic]
+tasks:
+  - source: bundled://rest-api-crud
+playpen:
+  runner: local
+  replicates: 2   # +2 on top of the n=1 screen -> n=3
+  timeout_minutes: 120   # the 60-min wall bound 3 cells, two with passing code (code_quality 1.00, tests 1.00)
+  stall_minutes: 25
+  max_turns: 400
+  stack_presets: stacks.yaml
+  prompts_dir: prompts
+  local_agents:
+    hermes-local:
+      harness: hermes
+      bin: /Users/adriancockcroft/code/hermes-agent/.venv/bin/hermes
+design: { screening_resolution: 3, significance_threshold: 0.10 }
+promotion: { screening_to_trial: { p_value: 0.10 }, trial_to_production: { posterior_confidence: 0.80 } }
+evaluation: { enabled: true, model: opus-4.8 }

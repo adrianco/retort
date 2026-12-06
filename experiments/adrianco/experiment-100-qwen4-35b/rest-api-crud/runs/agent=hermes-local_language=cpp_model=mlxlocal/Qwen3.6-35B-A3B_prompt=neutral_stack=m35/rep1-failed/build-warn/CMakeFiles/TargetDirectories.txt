@@ -1,0 +1,4 @@
+/Users/adriancockcroft/.retort/work/retort-local-_4jcmiwn/retort-b6e204101444/build-warn/CMakeFiles/book_api.dir
+/Users/adriancockcroft/.retort/work/retort-local-_4jcmiwn/retort-b6e204101444/build-warn/CMakeFiles/book_api_tests.dir
+/Users/adriancockcroft/.retort/work/retort-local-_4jcmiwn/retort-b6e204101444/build-warn/CMakeFiles/edit_cache.dir
+/Users/adriancockcroft/.retort/work/retort-local-_4jcmiwn/retort-b6e204101444/build-warn/CMakeFiles/rebuild_cache.dir

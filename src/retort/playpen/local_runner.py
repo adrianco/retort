@@ -612,6 +612,21 @@ class LocalRunner:
                 overrides = (all_presets.get(preset) or {}).get("hermes") or {}
                 keys += [str(k) for k in overrides if str(k) not in keys]
                 data["hermes"] = {k: cfg.get(k) for k in keys}
+                # Hermes keeps these NESTED (`agent.verify_on_stop`, `agent.max_turns`,
+                # `model.context_length`), so the top-level reads above recorded null for
+                # every run since exp-62 while verify_on_stop was in fact ON (found
+                # 2026-12-05). Record the values from where Hermes reads them.
+                agent = cfg.get("agent") or {}
+                model_cfg = cfg.get("model") if isinstance(cfg.get("model"), dict) else {}
+                security = cfg.get("security") or {}
+                data["hermes_effective"] = {
+                    "model": model_cfg.get("default"),
+                    "context_length": model_cfg.get("context_length"),
+                    "max_turns": agent.get("max_turns"),
+                    "verify_on_stop": agent.get("verify_on_stop"),
+                    "protected_instruction_files": security.get(
+                        "protected_instruction_files", True),
+                }
             presets = getattr(self.stack_manager, "presets", {}) or {}
             if preset in presets:
                 p = presets[preset]
@@ -621,6 +636,19 @@ class LocalRunner:
                     "context_threshold": p.get("context_threshold"),
                     "sampling": p.get("sampling"),
                 }
+            # oMLX >= 0.8.5 serves the MODEL's own record (request > model > global),
+            # so the record is the effective sampling -- record what it says.
+            msp = getattr(self.stack_manager, "_model_settings_path", None)
+            try:
+                _msp_ok = callable(msp) and preset in presets and msp().exists()
+            except AttributeError:   # a multi-backend stack whose active backend is not oMLX
+                _msp_ok = False
+            if _msp_ok:
+                rec = (json.loads(msp().read_text()).get("models") or {}).get(
+                    presets[preset].get("model")) or {}
+                data["omlx_model_record"] = {k: rec.get(k) for k in (
+                    "temperature", "top_p", "top_k", "min_p", "repetition_penalty",
+                    "presence_penalty", "frequency_penalty", "force_sampling")}
             (workspace / "_effective_stack.json").write_text(json.dumps(data, indent=1))
         except Exception:  # noqa: BLE001 — bookkeeping must not break a run
             logger.debug("could not record effective stack", exc_info=True)

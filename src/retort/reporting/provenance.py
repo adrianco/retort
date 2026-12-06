@@ -155,8 +155,23 @@ def _omlx_sampling() -> dict[str, Any] | None:
         s = json.loads(p.read_text())
     except Exception:  # noqa: BLE001
         return None
+    # oMLX >= 0.8.5: per-model records BEAT the global sampling above (request >
+    # model > global) and are seeded from each model's own generation_config, e.g.
+    # temperature 1.0. Snapshot them too; each run's _effective_stack.json has the
+    # record as served after its reload.
+    per_model = None
+    mp = p.parent / "model_settings.json"
+    if mp.exists():
+        try:
+            per_model = {m: {k: r.get(k) for k in ("temperature", "top_p", "top_k",
+                                                   "presence_penalty", "force_sampling")
+                             if r.get(k) is not None}
+                         for m, r in (json.loads(mp.read_text()).get("models") or {}).items()}
+        except Exception:  # noqa: BLE001
+            per_model = {"error": "unreadable"}
     return {
         "sampling": s.get("sampling"),
+        "model_sampling": per_model,
         "cache": s.get("cache"),
         "model_dirs": (s.get("model") or {}).get("model_dirs"),
     }

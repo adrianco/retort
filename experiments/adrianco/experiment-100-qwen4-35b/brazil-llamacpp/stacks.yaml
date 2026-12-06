@@ -1,0 +1,48 @@
+# exp-100 LLAMA.CPP ARM: Qwen4-35B-A3B on llama.cpp 1.1.1 (build 12977; Qwen4 support landed in b12969),
+# official ggml-org Q4_K_M GGUF (rev d41263c). WHY: on oMLX 0.8.5 every Qwen4 failure (and two 35B ones)
+# was a Hermes repetition-guard loop, while ~330 earlier local runs on old oMLX / llama.cpp with the SAME
+# Hermes v0.23.0 had zero. If Qwen4 runs loop-free here, the loops were the serving layer's (cf. oMLX #6044).
+# Serving flags as exp-96 (the last loop-free llama.cpp + Hermes 0.23 run). Port 8081 (8080 = WirePod, #66).
+serving:
+  backend: llamacpp
+  llama_bin: /opt/homebrew/bin/llama-server     # 1.1.1 (build 12977)
+  ngl: 999
+  hermes_bin: /Users/adriancockcroft/code/hermes-agent/.venv/bin/hermes
+  host: 127.0.0.1
+  port: 8081
+  hermes_config: /Users/adriancockcroft/.hermes/config.yaml
+  log: /Users/adriancockcroft/.retort/llama-exp100-brazil.log
+  warm_timeout_s: 900
+  serve_flags:
+  - --cache-type-k
+  - q8_0
+  - --cache-type-v
+  - q8_0
+  - --flash-attn
+  - 'on'
+  - --parallel
+  - '1'
+  - --batch-size
+  - '2048'
+  - --ubatch-size
+  - '512'
+presets:
+  q4cpp:
+    model: Qwen4-35B-A3B
+    gguf: /Users/adriancockcroft/.cache/huggingface/hub/models--ggml-org--Qwen4-35B-A3B-GGUF/snapshots/d41263c4956a3c8eaec6b6f3b7139b0f82fb7f2e/Qwen4-35B-A3B-Q4_K_M-00001-of-00003.gguf
+    context_length: 262144
+    context_threshold: 0.9
+    # verify_on_stop OFF, explicitly: Hermes' own default and the featured 80B's config (exp-38/39 predate
+    # exp-62). It was silently ON in ~/.hermes/config.yaml (likely left by exp-62's verify-on preset), and
+    # with it Hermes writes a protected `.hermes/environment.json` manifest; Qwen4 tried to edit it, Hermes
+    # asked for human approval, and the unattended run detached ("Input required") -- 2026-12-05.
+    hermes:
+      agent:
+        verify_on_stop: false
+    # Qwen4's own recommended thinking sampling (its generation_config); see rest-api-crud-temp1.
+    sampling:
+      temperature: 1.0
+      top_p: 0.95
+      top_k: 20
+      min_p: 0.0              # explicit: llama.cpp's own default is 0.05; Qwen's config / oMLX use 0
+      repetition_penalty: 1.0

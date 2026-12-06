@@ -1,0 +1,2 @@
+run,language,agent,prompt,stack,model
+0,python,hermes-local,neutral,q4,mlxlocal/mlx-community--Qwen4-35B-A3B-4bit-text

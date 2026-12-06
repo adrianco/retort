@@ -1,0 +1,8 @@
+/Users/adriancockcroft/.retort/work/retort-local-3po8ormz/retort-c3af6c7fa6bb/build-warn/CMakeFiles/bookapi.dir
+/Users/adriancockcroft/.retort/work/retort-local-3po8ormz/retort-c3af6c7fa6bb/build-warn/CMakeFiles/book-api.dir
+/Users/adriancockcroft/.retort/work/retort-local-3po8ormz/retort-c3af6c7fa6bb/build-warn/CMakeFiles/test_json.dir
+/Users/adriancockcroft/.retort/work/retort-local-3po8ormz/retort-c3af6c7fa6bb/build-warn/CMakeFiles/test_book_store.dir
+/Users/adriancockcroft/.retort/work/retort-local-3po8ormz/retort-c3af6c7fa6bb/build-warn/CMakeFiles/test_http_api.dir
+/Users/adriancockcroft/.retort/work/retort-local-3po8ormz/retort-c3af6c7fa6bb/build-warn/CMakeFiles/test.dir
+/Users/adriancockcroft/.retort/work/retort-local-3po8ormz/retort-c3af6c7fa6bb/build-warn/CMakeFiles/edit_cache.dir
+/Users/adriancockcroft/.retort/work/retort-local-3po8ormz/retort-c3af6c7fa6bb/build-warn/CMakeFiles/rebuild_cache.dir

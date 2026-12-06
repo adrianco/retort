@@ -1,0 +1,12 @@
+{
+  "severity_counts": {"critical": 0, "high": 1, "medium": 0, "low": 0, "info": 0},
+  "penalty_score": 0.9,
+  "top_findings": [
+    {"id": "R3", "kind": "requirement_missing", "severity": "high", "title": "GET /books ?author= filter is unreachable dead code at the HTTP route", "evidence": "Server.m:162-168 splits the query off the path, so GET /books?author=X arrives at the handler as path=\"/books\", query=\"author=X\". HTTPRequestHandler.m:70 matches [path isEqualToString:@\"/books\"] unconditionally and returns getAllBooks at line 77, so the author block at HTTPRequestHandler.m:111 is never reached and getBooksByAuthor: (BookDatabase.m:212) is never called from any route. The HTTP filter test (tests/book_api_tests.m:329) only asserts the body contains \"Test Author\" (line 348), which passes trivially on the full unfiltered list.", "suggestion": "Move the ?author= branch before the unconditional /books match, or gate line 70 on absence of author=; strengthen the HTTP test to assert non-matching authors are excluded."}
+  ],
+  "requirement_coverage": 0.9167,
+  "model": "mlxlocal/Qwen3.6-35B-A3B",
+  "evaluated_at": "2026-12-05T00:00:00Z",
+  "min_severity": "high",
+  "second_opinion": {"prior_requirement_coverage": 0.9167, "prior_claim": "R3 not met", "verdict": "UPHELD — R3 confirmed missing; author filter is unreachable dead code at the HTTP route"}
+}

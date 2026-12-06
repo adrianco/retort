@@ -29,3 +29,12 @@ presets:
     context_length: 262144
     context_threshold: 0.9
     sampling: {temperature: 0.6, top_p: 0.95, top_k: 20, repetition_penalty: 1.0}
+  # Qwen4 at ITS OWN recommended thinking sampling (the model's generation_config, which oMLX
+  # 0.8.5 also seeds). Added 2026-12-04 after Qwen4 at the matched 0.6 hit Hermes' repetition
+  # guard in 3 of 3 failures (typescript x2, c). User-approved switch; the 0.6 cells are kept as a
+  # sampling comparison. presence_penalty is NOT set: Qwen recommends 1.5 only for non-thinking.
+  q4-rec:
+    model: mlx-community--Qwen4-35B-A3B-4bit-text
+    context_length: 262144
+    context_threshold: 0.9
+    sampling: {temperature: 1.0, top_p: 0.95, top_k: 20, repetition_penalty: 1.0}

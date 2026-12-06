@@ -1,0 +1,74 @@
+{
+  "severity_counts": {
+    "critical": 1,
+    "high": 6,
+    "medium": 0,
+    "low": 0,
+    "info": 0
+  },
+  "penalty_score": 0.15,
+  "top_findings": [
+    {
+      "id": "R8",
+      "kind": "requirement_missing",
+      "severity": "critical",
+      "title": "HTTP layer never sends any response: gen_tcp:recv on an {active,once} socket returns {error,einval}",
+      "evidence": "apps/book_api/src/book_server.erl:44 sets {active,once}; :54 then calls gen_tcp:recv -> {error,einval} (reproduced with erl: 'server recv -> {error,einval}'); :65 swallows it and :68 closes the socket. Even if reached, every 200/201 crashes in format_headers/2 (:355, charlist Key/Value in a binary -> badarg, reproduced) and error bodies are charlists (:226,:258) encoding to JSON integer arrays.",
+      "suggestion": "Keep the socket passive (or use cowboy/elli), build headers as iolists, and use binaries for error messages."
+    },
+    {
+      "id": "R10",
+      "kind": "requirement_missing",
+      "severity": "high",
+      "title": "GET /health never returns to the client",
+      "evidence": "apps/book_api/src/book_server.erl:113-114 route exists, but the request is never read (:44/:54 einval) and the 200 response would crash in format_headers/2 (:355 badarg)",
+      "suggestion": "Fix the socket read and header formatting; add an HTTP-level test for /health"
+    },
+    {
+      "id": "R1",
+      "kind": "requirement_missing",
+      "severity": "high",
+      "title": "POST /books ignores the request body and can never create a book",
+      "evidence": "apps/book_api/src/book_server.erl:221-223 handle_create_book/0 calls read_request_body/0, a stub at :315-318 returning {ok,<<>>}; the parsed body from parse_request (:111) is never passed through (:128-129)",
+      "suggestion": "Pass the request map's body into handle_create_book"
+    },
+    {
+      "id": "R5",
+      "kind": "requirement_missing",
+      "severity": "high",
+      "title": "PUT /books/{id} calls update with an empty map, so it changes nothing",
+      "evidence": "apps/book_api/src/book_server.erl:185 book_db:update_book(Id, #{}); the request body is never read. book_db:update_book/2 (book_db.erl:117-137) works, per update_book_test",
+      "suggestion": "Decode the body and pass its fields to update_book"
+    },
+    {
+      "id": "R3",
+      "kind": "requirement_missing",
+      "severity": "high",
+      "title": "?author= filter unreachable over HTTP",
+      "evidence": "apps/book_api/src/book_server.erl:290-295 get_qs_params/0 reads app env 'query_string', which is never set (grep: only reference is :292); '/books?author=X' fails the literal \"/books\" match at :116 and falls to handle_get_book (:119) -> invalid_id. book_db:get_all_books_by_author/1 (book_db.erl:98-106) works, per filter_by_author_test",
+      "suggestion": "Split the path on '?' in parse_header and route the query string to the list handler"
+    }
+  ],
+  "requirement_coverage": 0.25,
+  "requirements_total": 12,
+  "requirements_implemented": [
+    "R7",
+    "R11",
+    "R12"
+  ],
+  "model": "mlxlocal/Qwen3.6-35B-A3B",
+  "min_severity": "high",
+  "second_opinion": {
+    "prior_requirement_coverage": 0.3333,
+    "prior_claims_confirmed": [
+      "R10",
+      "R1",
+      "R5",
+      "R3",
+      "R8"
+    ],
+    "prior_claims_refuted": [],
+    "note": "All 5 prior missing-claims confirmed. Additionally the HTTP layer never responds at all (gen_tcp:recv on an {active,once} socket returns einval, book_server.erl:44,54), so R6 and R9 drop from implemented to partial."
+  },
+  "evaluated_at": "2026-12-05T23:58:05Z"
+}
