@@ -1,10 +1,12 @@
 # The Optimal Stack
 
-*Living document — last updated 2026-12-04 (first published 2026-07-14). This records **what to run today**: the leading stacks, and the exact configuration each one needs. It is not a history. Superseded stacks and rejected configurations are not discussed here; they are retired, and retirement is the point.*
+*Living document — last updated 2026-12-06 (first published 2026-07-14). This records **what to run today**: the leading stacks, and the exact configuration each one needs. It is not a history. Superseded stacks and rejected configurations are not discussed here; they are retired, and retirement is the point.*
 
 ---
 
 > **Restated 2026-10-19 — a second-chance pass now counts half.** The metric is the probability a single *unattended* run is completely correct, and `aggregate` has always defined a pass that needed the self-repair second attempt as **half credit**. This page's generator counted it as a full pass, so every cell holding one overstated reliability (issue #53, fixed). The tables below are regenerated under the documented rule. The headline casualty: **the Qwen 80B's TypeScript cell is 0.83, not 1.00** (3 passes in 3 runs, one only on the second attempt), so no local stack now clears TypeScript unattended. Opus 5, Terra and GPT-5.6 Luna also dip by a point or two, and Terra's hard-task figure drops to 0.55.
+
+> **Updated 2026-12-06 — a free local model now clears every routine language and the hard task.** Qwen4-35B-A3B on llama.cpp, served on a 64 GB Mac, passed **all 13 routine languages** on the first attempt (exp-100). Deepened, typescript, csharp, cpp and objc are 4/4 and rust is 2/3. On the **hard task** it passed python, go and typescript, the first local passes there ever. It is featured as a \$0 local stack, and it is slow: 4–14 minutes on the common languages, 30–80 on the niche ones. Two traps came with it. On **oMLX 0.8.5** the same model looped (every failure was a repetition loop, and the incumbent 35B looped too), so the serving layer stays on 0.5.0rc1. And it wants its vendor's **temperature 1.0**, which the old "never 1.0" rule would have forbidden. Fed back into `optimal.json`, it gave the metaharness router a \$0 route in 12 of 13 routine languages: the routed routine benchmark (exp-101) passed **13/13 for \$0.02**, down from \$0.72, in **6 hours instead of 67 minutes**. On the hard task the same loop trusted three one-run local passes, and one of them timed out at 150 minutes (12/13). See [Configuration](#local-qwen4-35b-a3b-on-llamacpp--the-first-local-stack-to-clear-every-language).
 
 > **Updated 2026-12-04 — metaharness can now pick the stack for you, and it beats every fixed stack that passes everywhere.** ruvnet's `@metaharness/router`, trained only on [`optimal.json`](optimal.json), routed each of the 13 languages to the cheapest stack measured to pass: a \$0 local Hermes model where one qualifies, otherwise a cloud model at a measured thinking level (exp-99, one run per language per task). **It passed 26/26: 13/13 routine for \$0.72 and 13/13 hard for \$4.83.** The cheapest single fixed stack that also passes all 13 is Opus 5.5 at `low`, at \$6.26 and \$29.66, so routing costs **1/9 and 1/6** of that. Haiku 5.5 at `low` is cheaper still (\$0.32 and \$4.28) but misses one language per task. Most of the routine bill is one outlier: csharp, which no cheap stack clears, cost \$0.49 of the \$0.72. **Leave csharp out and the routed stack is the cheapest stack that passes all 12 remaining languages: \$0.23, against \$0.31 for Haiku 5.5 and \$5.87 for Opus 5.5.** See [Or let metaharness route it](#or-let-metaharness-route-it).
 
@@ -63,19 +65,19 @@ The machine-readable form of the table below is committed at **[`optimal.json`](
 <!-- GEN:per-language-routing START -->
 | Language | Routine → cloud | pass | $ | Routine → local | Hard → cloud | pass | $ |
 |---|---|---:|---:|---|---|---:|---:|
-| **c** | GPT-6.1 Terra (codex, low) @ `low` <sub>n=2</sub> | 1.00 | $0.04 | — | GPT-6.2 Sol (codex, low) @ `low` <sub>n=2</sub> | 1.00 | $0.49 |
-| **clojure** | Haiku 5.5 @ `low` <sub>n=4</sub> | 1.00 | $0.02 | — | Haiku 5.5 @ `low` <sub>n=4</sub> | 1.00 | $0.30 |
-| **cpp** | Haiku 5.5 @ `low` <sub>n=4</sub> | 1.00 | $0.03 | — | Haiku 5.5 @ `low` <sub>n=4</sub> | 1.00 | $0.45 |
-| **csharp** | GPT-5.6 Terra @ `default` <sub>n=2</sub> | 1.00 | $0.37 | — | Haiku 5.5 @ `low` <sub>n=4</sub> | 1.00 | $0.22 |
-| **elixir** | Haiku 5.5 @ `low` <sub>n=4</sub> | 1.00 | $0.02 | — | GPT-6.2 Sol (codex, low) @ `low` <sub>n=2</sub> | 1.00 | $0.43 |
-| **erlang** | Haiku 5.5 @ `low` <sub>n=4</sub> | 1.00 | $0.04 | — | GPT-6.2 Sol (codex, low) @ `low` <sub>n=1</sub> | 1.00 | $0.56 |
+| **c** | GPT-6.1 Terra (codex, low) @ `low` <sub>n=2</sub> | 1.00 | $0.04 | Qwen4-35B-A3B (local llama.cpp, $0) @ `default` <sub>n=2</sub> | GPT-6.2 Sol (codex, low) @ `low` <sub>n=3</sub> | 1.00 | $0.52 |
+| **clojure** | Haiku 5.5 @ `low` <sub>n=4</sub> | 1.00 | $0.02 | Qwen4-35B-A3B (local llama.cpp, $0) @ `default` <sub>n=2</sub> | Haiku 5.5 @ `low` <sub>n=5</sub> | 1.00 | $0.30 |
+| **cpp** | Haiku 5.5 @ `low` <sub>n=4</sub> | 1.00 | $0.03 | Qwen4-35B-A3B (local llama.cpp, $0) @ `default` <sub>n=4</sub> | Haiku 5.5 @ `low` <sub>n=5</sub> | 1.00 | $0.46 |
+| **csharp** | GPT-5.6 Terra @ `default` <sub>n=2</sub> | 1.00 | $0.37 | Qwen4-35B-A3B (local llama.cpp, $0) @ `default` <sub>n=4</sub> | Haiku 5.5 @ `low` <sub>n=5</sub> | 1.00 | $0.29 |
+| **elixir** | Haiku 5.5 @ `low` <sub>n=4</sub> | 1.00 | $0.02 | Qwen4-35B-A3B (local llama.cpp, $0) @ `default` <sub>n=2</sub> | GPT-6.2 Sol (codex, low) @ `low` <sub>n=3</sub> | 1.00 | $0.47 |
+| **erlang** | Haiku 5.5 @ `low` <sub>n=4</sub> | 1.00 | $0.04 | Qwen4-35B-A3B (local llama.cpp, $0) @ `default` <sub>n=2</sub> | GPT-6.2 Sol (codex, low) @ `low` <sub>n=2</sub> | 1.00 | $0.49 |
 | **go** | Haiku 5.5 @ `low` <sub>n=6</sub> | 1.00 | $0.01 | Qwen3-Coder-Next 80B @ `default` <sub>n=3</sub> | GPT-5.6 Terra @ `low` <sub>n=2</sub> | 1.00 | $0.40 |
-| **java** | Haiku 5.5 @ `low` <sub>n=3</sub> | 1.00 | $0.02 | ThinkingCap-Qwen3.8-27B DWQ (local, $0, 21 GB) @ `default` <sub>n=4</sub> | Haiku 5.5 @ `low` <sub>n=4</sub> | 1.00 | $0.29 |
-| **objc** | Haiku 5.5 @ `low` <sub>n=3</sub> | 1.00 | $0.04 | — | Haiku 5.5 @ `low` <sub>n=4</sub> | 1.00 | $0.25 |
+| **java** | Haiku 5.5 @ `low` <sub>n=3</sub> | 1.00 | $0.02 | ThinkingCap-Qwen3.8-27B DWQ (local, $0, 21 GB) @ `default` <sub>n=5</sub> | Haiku 5.5 @ `low` <sub>n=5</sub> | 1.00 | $0.30 |
+| **objc** | Haiku 5.5 @ `low` <sub>n=3</sub> | 1.00 | $0.04 | Qwen4-35B-A3B (local llama.cpp, $0) @ `default` <sub>n=4</sub> | Haiku 5.5 @ `low` <sub>n=5</sub> | 1.00 | $0.32 |
 | **python** | Haiku 5.5 @ `low` <sub>n=6</sub> | 1.00 | $0.01 | Qwen3-Coder-Next 80B @ `default` <sub>n=3</sub> | Haiku 5.5 @ `low` <sub>n=4</sub> | 1.00 | $0.21 |
-| **rust** | Haiku 5.5 @ `low` <sub>n=4</sub> | 1.00 | $0.01 | — | Haiku 5.5 @ `low` <sub>n=4</sub> | 1.00 | $0.23 |
-| **swift** | Haiku 5.5 @ `low` <sub>n=4</sub> | 1.00 | $0.02 | — | Haiku 5.5 @ `low` <sub>n=4</sub> | 1.00 | $0.26 |
-| **typescript** | Haiku 5.5 @ `low` <sub>n=4</sub> | 1.00 | $0.01 | — | Haiku 5.5 @ `low` <sub>n=4</sub> | 1.00 | $0.13 |
+| **rust** | Haiku 5.5 @ `low` <sub>n=5</sub> | 1.00 | $0.01 | — | Haiku 5.5 @ `low` <sub>n=5</sub> | 1.00 | $0.24 |
+| **swift** | Haiku 5.5 @ `low` <sub>n=4</sub> | 1.00 | $0.02 | Qwen4-35B-A3B (local llama.cpp, $0) @ `default` <sub>n=2</sub> | Haiku 5.5 @ `low` <sub>n=5</sub> | 1.00 | $0.27 |
+| **typescript** | Haiku 5.5 @ `low` <sub>n=4</sub> | 1.00 | $0.01 | Qwen4-35B-A3B (local llama.cpp, $0) @ `default` <sub>n=4</sub> | Haiku 5.5 @ `low` <sub>n=4</sub> | 1.00 | $0.13 |
 <!-- GEN:per-language-routing END -->
 
 > **Reading the `effort` column — it is the level to actually pass.** Each cell names the thinking level the winning runs used: `default` means they passed no `--effort` flag, and a named level means they used it. A cell measured at exactly one level used to be flattened to `default`, which told you to pass no flag when the runs behind the number had used, say, `low` — Opus 5.5's hard-task cells were mislabelled that way until 2026-09-24. Where a stack has been swept across levels, each level competes separately and the cheapest qualifying one wins; where it has not, a single level means *"this is what was measured"*, not *"this was compared and won"*.
@@ -114,10 +116,11 @@ npx retort-route route --task rest-api-crud --language rust   # from any repo
 
 | stack | languages fully passed | mean pass | cost to run the benchmark | wall-clock (min) | runs behind it |
 |---|---|---|---|---|---|
+| **metaharness-routed, exp-101** | 13/13 | 1.00 | $0.02 | 361 | 13 |
 | gpt-6-luna @ low | 3/13 | 0.64 | $0.11 | 15 | 39 |
 | claude-haiku-5-5 @ low | 12/13 | 0.99 | $0.32 | 26 | 45 |
 | gpt-6.1-terra @ low | 11/13 | 0.94 | $0.68 | 27 | 23 |
-| **metaharness-routed (measured)** | 13/13 | 1.00 | $0.72 | 67 | 13 |
+| **metaharness-routed, exp-99** | 13/13 | 1.00 | $0.72 | 67 | 13 |
 | gpt-6.2-sol @ low | 12/13 | 0.96 | $1.67 | 31 | 13 |
 | gpt-6.2-astra @ low | 12/13 | 0.96 | $4.12 | 21 | 13 |
 | claude-opus-5-5 @ low | 13/13 | 1.00 | $6.26 | 22 | 78 |
@@ -130,7 +133,8 @@ npx retort-route route --task rest-api-crud --language rust   # from any repo
 | stack | languages fully passed | mean pass | cost to run the benchmark | wall-clock (min) | runs behind it |
 |---|---|---|---|---|---|
 | claude-haiku-5-5 @ low | 12/13 | 0.97 | $4.28 | 102 | 39 |
-| **metaharness-routed (measured)** | 13/13 | 1.00 | $4.83 | 106 | 13 |
+| **metaharness-routed, exp-101** | 12/13 | 0.92 | $4.50 | 371 | 13 |
+| **metaharness-routed, exp-99** | 13/13 | 1.00 | $4.83 | 106 | 13 |
 | gpt-5.6-terra @ low | 2/13 | 0.23 | $5.15 | 45 | 13 |
 | gpt-6.2-sol @ low | 12/13 | 0.92 | $6.35 | 110 | 13 |
 | gpt-6.2-astra @ low | 12/13 | 0.92 | $10.80 | 55 | 13 |
@@ -143,8 +147,9 @@ npx retort-route route --task rest-api-crud --language rust   # from any repo
 
 | stack | languages fully passed | mean pass | cost to run the benchmark | wall-clock (min) | runs behind it |
 |---|---|---|---|---|---|
+| **metaharness-routed, exp-101** | 12/12 | 1.00 | $0.02 | 352 | 12 |
 | gpt-6-luna @ low | 3/12 | 0.64 | $0.11 | 13 | 36 |
-| **metaharness-routed (measured)** | 12/12 | 1.00 | $0.23 | 60 | 12 |
+| **metaharness-routed, exp-99** | 12/12 | 1.00 | $0.23 | 60 | 12 |
 | claude-haiku-5-5 @ low | 12/12 | 1.00 | $0.31 | 25 | 42 |
 | gpt-6.1-terra @ low | 11/12 | 0.96 | $0.56 | 22 | 20 |
 | gpt-6.2-sol @ low | 12/12 | 1.00 | $1.52 | 29 | 12 |
@@ -164,6 +169,8 @@ _Cost = sum over languages of the cell's mean USD/run (list price; local stacks 
 
 **Without the csharp outlier, routing wins outright.** csharp is the one routine language no cheap stack clears unattended (Haiku 5.5 is 0.83 there). The router had to send it to GPT-5.6 Terra at `default`, which cost \$0.49, two thirds of the routed total. On the other 12 languages (third table) the routed stack cost **\$0.23 for 12/12**. That is the cheapest stack that passes every one of them: 25% below Haiku 5.5 at `low` (\$0.31), **1/25 of Opus 5.5** (\$5.87) and **1/49 of Fable 5.2** (\$11.42). The saving over Haiku is the three \$0 local cells, and so is the time: 60 minutes against Haiku's 25. The routed figure is one run per language. The comparators are means over more runs, so treat 25% as indicative, not precise.
 
+**The second turn of the loop (exp-101, 2026-12-06).** Once Qwen4-35B-A3B's free local results were in the feed, the router sent 12 of the 13 routine languages to \$0 local models. Routine passed 13/13 for \$0.02 against turn 1's \$0.72, but took 361 minutes against 67. The hard task went 12/13: three cells went local on one-run evidence, and python ran into the 150-minute wall. The tables above carry both turns. The lesson for any cost-only router is that a \$0 route with one run behind it, on a slow and variable model, is not a sure thing. Weight by evidence, and budget for time.
+
 Four caveats, all visible in the data:
 
 - **The router minimises dollars, not time.** The three \$0 local cells took 44 of the routine task's 67 minutes (go 11.6, python 4.3, java 27.7) where Haiku takes about two minutes each. If wall-clock matters, route with `--cloud-only`.
@@ -178,18 +185,19 @@ Reliability, cost and time are all reported **per task size** — routine and ha
 <!-- GEN:leading-stacks START -->
 | Stack | Reliability (routine · hard) | Cost (routine · hard) | Time (routine · hard) |
 |---|---:|---:|---:|
+| **Qwen4-35B-A3B (local llama.cpp, $0)** | 0.97 · 0.83 | $0.00 · $0.00 | 1540 s · 4141 s |
 | **Claude Opus 5.5** | 1.00 · 1.00 | $1.00 · $2.57 | 208 s · 567 s |
-| **Claude Haiku 5.5** | 0.99 · 0.98 | $0.05 · $0.33 | 156 s · 480 s |
+| **Claude Haiku 5.5** | 0.99 · 0.98 | $0.05 · $0.35 | 155 s · 482 s |
 | **Claude Opus 5** | 0.99 · 0.96 | $3.23 · $26.48 | 546 s · 2669 s |
 | **Claude Fable 5** | 1.00 · 1.00 | $1.58 · $10.47 | 166 s · 1090 s |
 | **GPT-5.6 Terra (codex)** | 0.98 · 0.56 | $0.25 · $0.99 | 171 s · 517 s |
 | **GPT-6.1 Terra (codex, low)** | 0.94 · — | $0.06 · — | 137 s · — |
-| **GPT-6.2 Sol (codex, low)** | 0.96 · 0.93 | $0.13 · $0.48 | 143 s · 507 s |
+| **GPT-6.2 Sol (codex, low)** | 0.96 · 0.94 | $0.13 · $0.49 | 143 s · 519 s |
 | **GPT-5.6 Luna (codex)** | 0.67 · 0.17 | $0.09 · $0.17 | 153 s · 170 s |
 | **Claude Sonnet 5** | 1.00 · 0.93 | $1.10 · $7.64 | 237 s · 1252 s |
 | **Claude Opus 4.8** | 0.98 · 0.59 | $0.93 · $3.27 | 258 s · 608 s |
 | **Claude Opus 4.7** | 1.00 · 0.40 | $0.92 · $2.95 | 165 s · 500 s |
-| **Qwen3.6-35B-A3B (local, $0)** | 0.73 · 0.25 | $0.00 · $0.00 | 386 s · 1542 s |
+| **Qwen3.6-35B-A3B (local, $0)** | 0.74 · 0.25 | $0.00 · $0.00 | 383 s · 1542 s |
 | **Qwen3-Coder-Next 80B (local, $0, ctx 0.9)** | 0.94 · 0.00 | $0.00 · $0.00 | 604 s · 2014 s |
 | **ThinkingCap-Qwen3.8-27B DWQ (local, $0, 21 GB)** | 1.00 · 0.00 | $0.00 · $0.00 | 1773 s · 5403 s |
 <!-- GEN:leading-stacks END -->
@@ -248,21 +256,21 @@ Reliability, cost and time are all reported **per task size** — routine and ha
 **Start from the per-language success rate, not a single headline number.** This is the matrix that matters — routine pass-proportion for each language × stack, `pass (n)`, generated from `master.db`. A blank cell means we have no qualified runs there. Read *down* a column to see where a model is weak (Opus 4.8 dips on Java; the 35B is weak on Rust and TypeScript; the 80B is 1.00 on Python/Go/TypeScript and 0.33 on Rust), and *across* a row to pick the cheapest stack that actually passes *that* language:
 
 <!-- GEN:per-language-matrix START -->
-| Language | Opus 5.5 | Haiku 5.5 | Opus 5 | Fable 5 | Terra | Terra 6.1 | Sol 6.2 | Luna | Sonnet 5 | Opus 4.8 | Opus 4.7 | Qwen 35B local | Qwen 80B local | ThinkingCap 27B local |
-|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|
-| **c** | 1.00 (6) | 1.00 (3) | 1.00 (1) | 1.00 (1) | 1.00 (1) | 1.00 (2) | 1.00 (1) | — | — | 1.00 (1) | — | — | — | — |
-| **clojure** | 1.00 (6) | 1.00 (4) | 0.50 (1) | 1.00 (3) | 1.00 (1) | 1.00 (1) | 1.00 (1) | — | — | 1.00 (6) | 1.00 (6) | 0.00 (3) | 0.00 (3) | — |
-| **cpp** | 1.00 (6) | 1.00 (4) | 1.00 (1) | 1.00 (1) | 1.00 (1) | 1.00 (1) | 1.00 (1) | — | — | 1.00 (1) | — | — | — | — |
-| **csharp** | 1.00 (6) | 0.83 (3) | 1.00 (1) | 1.00 (1) | 1.00 (2) | 0.67 (3) | 0.50 (1) | — | 1.00 (3) | 1.00 (1) | — | 0.00 (3) | 0.00 (3) | — |
-| **elixir** | 1.00 (6) | 1.00 (4) | 1.00 (1) | 1.00 (1) | 1.00 (1) | 1.00 (3) | 1.00 (1) | — | — | 1.00 (3) | 1.00 (3) | 0.00 (3) | 0.00 (3) | — |
-| **erlang** | 1.00 (6) | 1.00 (4) | 1.00 (1) | 1.00 (1) | 1.00 (1) | 1.00 (3) | 1.00 (1) | — | — | 1.00 (3) | 1.00 (3) | 0.00 (3) | 0.00 (3) | — |
-| **go** | 1.00 (30) | 1.00 (21) | 1.00 (10) | 1.00 (3) | 1.00 (10) | 1.00 (1) | 1.00 (1) | 1.00 (3) | 1.00 (3) | 1.00 (7) | 1.00 (6) | 0.75 (36) | 1.00 (3) | 1.00 (3) |
-| **java** | 1.00 (6) | 1.00 (3) | 1.00 (1) | 1.00 (1) | 1.00 (1) | 1.00 (1) | 1.00 (1) | — | — | 0.83 (6) | 1.00 (6) | 0.00 (3) | 0.00 (3) | 1.00 (4) |
-| **objc** | 1.00 (6) | 1.00 (3) | 1.00 (1) | 1.00 (1) | 1.00 (1) | 1.00 (4) | 1.00 (1) | — | — | 1.00 (1) | — | — | — | — |
-| **python** | 1.00 (30) | 1.00 (21) | 1.00 (26) | 1.00 (18) | 1.00 (10) | 0.50 (1) | 1.00 (1) | 1.00 (3) | 1.00 (3) | 1.00 (22) | 1.00 (21) | 0.72 (54) | 1.00 (3) | 1.00 (3) |
-| **rust** | 1.00 (6) | 1.00 (4) | 1.00 (1) | 1.00 (3) | 1.00 (1) | 1.00 (1) | 1.00 (1) | — | 1.00 (3) | 1.00 (6) | 1.00 (6) | 0.15 (17) | 0.33 (3) | 0.67 (3) |
-| **swift** | 1.00 (6) | 1.00 (4) | 1.00 (1) | 1.00 (1) | 1.00 (1) | 1.00 (3) | 1.00 (1) | — | — | 1.00 (1) | — | — | — | — |
-| **typescript** | 1.00 (6) | 1.00 (4) | 1.00 (1) | 1.00 (1) | 0.50 (1) | 1.00 (1) | 1.00 (1) | 0.00 (3) | 1.00 (3) | 1.00 (7) | 1.00 (6) | 0.28 (18) | 0.83 (3) | 0.83 (3) |
+| Language | Qwen4 35B local | Opus 5.5 | Haiku 5.5 | Opus 5 | Fable 5 | Terra | Terra 6.1 | Sol 6.2 | Luna | Sonnet 5 | Opus 4.8 | Opus 4.7 | Qwen 35B local | Qwen 80B local | ThinkingCap 27B local |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|
+| **c** | 1.00 (2) | 1.00 (6) | 1.00 (3) | 1.00 (1) | 1.00 (1) | 1.00 (1) | 1.00 (2) | 1.00 (1) | — | — | 1.00 (1) | — | 0.50 (1) | — | — |
+| **clojure** | 1.00 (2) | 1.00 (6) | 1.00 (4) | 0.50 (1) | 1.00 (3) | 1.00 (1) | 1.00 (1) | 1.00 (1) | — | — | 1.00 (6) | 1.00 (6) | 0.00 (4) | 0.00 (3) | — |
+| **cpp** | 1.00 (4) | 1.00 (6) | 1.00 (4) | 1.00 (1) | 1.00 (1) | 1.00 (1) | 1.00 (1) | 1.00 (1) | — | — | 1.00 (1) | — | 0.00 (1) | — | — |
+| **csharp** | 1.00 (4) | 1.00 (6) | 0.83 (3) | 1.00 (1) | 1.00 (1) | 1.00 (2) | 0.67 (3) | 0.50 (1) | — | 1.00 (3) | 1.00 (1) | — | 0.00 (4) | 0.00 (3) | — |
+| **elixir** | 1.00 (2) | 1.00 (6) | 1.00 (4) | 1.00 (1) | 1.00 (1) | 1.00 (1) | 1.00 (3) | 1.00 (1) | — | — | 1.00 (3) | 1.00 (3) | 0.00 (4) | 0.00 (3) | — |
+| **erlang** | 1.00 (2) | 1.00 (6) | 1.00 (4) | 1.00 (1) | 1.00 (1) | 1.00 (1) | 1.00 (3) | 1.00 (1) | — | — | 1.00 (3) | 1.00 (3) | 0.00 (4) | 0.00 (3) | — |
+| **go** | 1.00 (1) | 1.00 (30) | 1.00 (21) | 1.00 (10) | 1.00 (3) | 1.00 (10) | 1.00 (1) | 1.00 (1) | 1.00 (3) | 1.00 (3) | 1.00 (7) | 1.00 (6) | 0.76 (37) | 1.00 (3) | 1.00 (3) |
+| **java** | 1.00 (1) | 1.00 (6) | 1.00 (3) | 1.00 (1) | 1.00 (1) | 1.00 (1) | 1.00 (1) | 1.00 (1) | — | — | 0.83 (6) | 1.00 (6) | 0.25 (4) | 0.00 (3) | 1.00 (5) |
+| **objc** | 1.00 (4) | 1.00 (6) | 1.00 (3) | 1.00 (1) | 1.00 (1) | 1.00 (1) | 1.00 (4) | 1.00 (1) | — | — | 1.00 (1) | — | 0.50 (1) | — | — |
+| **python** | 1.00 (1) | 1.00 (30) | 1.00 (21) | 1.00 (26) | 1.00 (18) | 1.00 (10) | 0.50 (1) | 1.00 (1) | 1.00 (3) | 1.00 (3) | 1.00 (22) | 1.00 (21) | 0.73 (55) | 1.00 (3) | 1.00 (3) |
+| **rust** | 0.67 (3) | 1.00 (6) | 1.00 (5) | 1.00 (1) | 1.00 (3) | 1.00 (1) | 1.00 (1) | 1.00 (1) | — | 1.00 (3) | 1.00 (6) | 1.00 (6) | 0.14 (18) | 0.33 (3) | 0.67 (3) |
+| **swift** | 1.00 (2) | 1.00 (6) | 1.00 (4) | 1.00 (1) | 1.00 (1) | 1.00 (1) | 1.00 (3) | 1.00 (1) | — | — | 1.00 (1) | — | 0.00 (1) | — | — |
+| **typescript** | 1.00 (4) | 1.00 (6) | 1.00 (4) | 1.00 (1) | 1.00 (1) | 0.50 (1) | 1.00 (1) | 1.00 (1) | 0.00 (3) | 1.00 (3) | 1.00 (7) | 1.00 (6) | 0.32 (19) | 0.83 (3) | 0.83 (3) |
 <!-- GEN:per-language-matrix END -->
 
 **The language split: Python and Go run locally for free (on the 80B at full context; TypeScript reaches 0.83 there, one pass short of unattended), Java does on ThinkingCap-Qwen3.8-27B (3/3, exp-89); every other language means cloud.** The 80B (`Qwen3-Coder-Next`, at `context_threshold: 0.9`) is reliable on all three — **Python 1.00, Go 1.00, TypeScript 1.00** (exp-38, n=3 each) — the last only after raising compaction to full context (it was 0.33 below that). The 35B is the faster alternative but only on **Python 0.72 and Go 0.75**; it manages just **0.28** on TypeScript and **0.18** on Rust even at its tuned config, so its blended figure sits below both of its good languages — exactly why this document leads with the matrix, not an average. **Rust and the five niche languages (clojure/csharp/elixir/java/erlang) still go to cloud** — the 80B either near-misses (Rust 0.33, java/erlang) or can't produce working code at all (clojure/csharp/elixir score a genuine 0.00). So local has two stacks for Python/Go and one (the 80B at 0.9) that adds TypeScript.
@@ -292,6 +300,19 @@ The takeaway: for *reliability*, reach for a disciplined methodology only when y
 ## Configuration
 
 Reliability is a property of the *stack*, not the model. A leading model on a bad configuration is not a leading stack. These are the settings each one requires.
+
+### Local: Qwen4-35B-A3B on llama.cpp — the first local stack to clear every language
+
+| | |
+|---|---|
+| **Model** | `ggml-org/Qwen4-35B-A3B-GGUF`, **Q4_K_M** (3 shards, 32.9 GB; rev `d41263c`) |
+| **Serving** | **llama.cpp 1.1.1** (build 12977 or later — Qwen4 support landed in b12969): `--cache-type-k q8_0 --cache-type-v q8_0 --flash-attn on --parallel 1 --batch-size 2048 --ubatch-size 512`, all layers on the GPU. **Not oMLX 0.8.5** (see forbidden settings). |
+| **Agent** | Hermes v0.23.0 with `lcm` at `context_threshold: 0.9`, `context_length: 262144` |
+| **Sampling** | **Qwen's own thinking settings: `temperature 1.0`, `top_p 0.95`, `top_k 20`, `min_p 0`** (llama.cpp's own `min_p` default is 0.05; set it). This model is the exception to the temperature rule below. |
+| **Hermes** | `agent.verify_on_stop: false`. With it on, Hermes writes a protected `.hermes/environment.json`; Qwen4 edits it and the unattended run stops to ask for approval. |
+| **Wall** | **120 minutes.** Python, Go, TypeScript and C# take 4–14 min, but C, Clojure, Swift, Elixir and Erlang take 30–80; a 60-minute wall truncated three cells that had working code. |
+
+Measured (exp-100/101): all 13 routine languages pass, typescript / csharp / cpp / objc at n=4 and rust at 2/3; on the **hard task** python, go and typescript pass (n=1) — the first local passes there.
 
 ### Local: Qwen3.6-35B-A3B
 
@@ -369,7 +390,8 @@ Configurations that measurably degrade a stack. These are eliminated, not tuned.
 | Setting | Why it is forbidden |
 |---|---|
 | **`repetition_penalty` > 1.0** | Any repetition penalty derails an agentic tool-calling loop — the model stops converging, stalls, and produces nothing. This holds even at 1.05, and even when the model's own card recommends it: model-card sampling is tuned for single-turn generation, not multi-turn agent loops. **Set it to 1.0.** |
-| **`temperature: 1.0`** (server default) | Costs roughly half the reliability of a local coding stack. Any value in 0.2–0.7 is fine; the precise value does not matter. |
+| **`temperature: 1.0`** (server default) **on the Qwen3.x local stacks** | Costs roughly half the reliability of the Qwen3.6 35B / Qwen3-Coder stacks. Any value in 0.2–0.7 is fine; the precise value does not matter. **Not universal:** Qwen4-35B-A3B passed 13/13 at its vendor's 1.0 (exp-100). The rule is "measure the model's own setting, never inherit a server default", not "never 1.0". |
+| **oMLX 0.8.5** | In exp-100 it produced agent-loop **repetition loops** in 14 of ~33 runs — Qwen4 (every failure) and the Qwen3.6 35B, which had never looped in ~330 earlier runs. llama.cpp with the same Hermes: 1 loop in ~29. It also seeds per-model sampling records (temp 1.0) that silently override the global settings. Stay on 0.5.0rc1 until upstream (#6044) is fixed. |
 | **Playpen under the system temp dir** (`/var/folders/...` on macOS) | Agents refuse to write to paths they consider system-owned, so the agent cannot create files *in its own workspace* — and a run that writes nothing scores a false zero indistinguishable from an incapable model. Keep playpens under `$HOME`. |
 | **Plain 4-bit `Qwen3-Coder-30B-A3B-Instruct-4bit`** | Stalls in an unproductive tool loop until the guard kills it in **80% of agent runs** (32/40 across exp-64/66/69). The `-4bit-DWQ` build of the same model is the same 16 GB and stalls in **0%** (0/20). This is a property of quantization *error*, not bit-count — the 80B's 4-bit build stalls at 0.04 — so it is a per-build verdict: measure the stall rate before trusting any new local build. |
 | **An unrecorded stack** | A pass-proportion without the stack it was measured on is not a result. Capture versions, model revision hashes, sampling, agent config, and harness settings — every run writes a `provenance.json`. |
@@ -385,19 +407,19 @@ These tables are regenerated from `master.db` by `retort report optimal` — run
 <!-- GEN:per-language START -->
 | Language | Routine → cheapest qualifying stack | Reliability | n |
 |---|---|---:|---:|
-| **c** | GPT-6.1 Terra (codex, low) ($0.04) | 1.00 | 2 |
-| **clojure** | Claude Haiku 5.5 ($0.02) | 1.00 | 4 |
-| **cpp** | Claude Haiku 5.5 ($0.03) | 1.00 | 4 |
-| **csharp** | GPT-5.6 Terra (codex) ($0.37) | 1.00 | 2 |
-| **elixir** | Claude Haiku 5.5 ($0.02) | 1.00 | 4 |
-| **erlang** | Claude Haiku 5.5 ($0.04) | 1.00 | 4 |
+| **c** | Qwen4-35B-A3B (local llama.cpp, $0) ($0) | 1.00 | 2 |
+| **clojure** | Qwen4-35B-A3B (local llama.cpp, $0) ($0) | 1.00 | 2 |
+| **cpp** | Qwen4-35B-A3B (local llama.cpp, $0) ($0) | 1.00 | 4 |
+| **csharp** | Qwen4-35B-A3B (local llama.cpp, $0) ($0) | 1.00 | 4 |
+| **elixir** | Qwen4-35B-A3B (local llama.cpp, $0) ($0) | 1.00 | 2 |
+| **erlang** | Qwen4-35B-A3B (local llama.cpp, $0) ($0) | 1.00 | 2 |
 | **go** | Qwen3-Coder-Next 80B (local, $0, ctx 0.9) ($0) | 1.00 | 3 |
-| **java** | ThinkingCap-Qwen3.8-27B DWQ (local, $0, 21 GB) ($0) | 1.00 | 4 |
-| **objc** | Claude Haiku 5.5 ($0.04) | 1.00 | 3 |
+| **java** | ThinkingCap-Qwen3.8-27B DWQ (local, $0, 21 GB) ($0) | 1.00 | 5 |
+| **objc** | Qwen4-35B-A3B (local llama.cpp, $0) ($0) | 1.00 | 4 |
 | **python** | Qwen3-Coder-Next 80B (local, $0, ctx 0.9) ($0) | 1.00 | 3 |
-| **rust** | Claude Haiku 5.5 ($0.01) | 1.00 | 4 |
-| **swift** | Claude Haiku 5.5 ($0.02) | 1.00 | 4 |
-| **typescript** | Claude Haiku 5.5 ($0.01) | 1.00 | 4 |
+| **rust** | Claude Haiku 5.5 ($0.01) | 1.00 | 5 |
+| **swift** | Qwen4-35B-A3B (local llama.cpp, $0) ($0) | 1.00 | 2 |
+| **typescript** | Qwen4-35B-A3B (local llama.cpp, $0) ($0) | 1.00 | 4 |
 <!-- GEN:per-language END -->
 
 **Prompt / testing method — the local sweep (on cloud the prompt is a flat line):**

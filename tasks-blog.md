@@ -1,6 +1,6 @@
 # The Tasks: What Gets Built, and How Differently a Run Can Pass
 
-*Published 2026-07-30 · updated 2026-12-04 — Adrian Cockcroft*
+*Published 2026-07-30 · updated 2026-12-06 — Adrian Cockcroft*
 
 What retort actually asks an agent to build, and — for each task — the fastest and the slowest run that fully passed. Both mean shortest/longest `duration_seconds` among runs scoring `requirement_coverage == 1.0`, restricted to runs whose **agent log was archived**, since a record with no log can't be shown.
 
@@ -81,6 +81,8 @@ It is hard for reasons that have nothing to do with algorithms: team names carry
 > **What that costs us:** every new frontier model measured here now returns another 1.00, and the only thing left to compare is price. Designing a task harder than this one is the binding constraint on this project's cloud-model work. When you read a 1.00 in a frontier row below, read it as "cleared the bar", not as "this model is at the ceiling of what we can measure".
 >
 > **Confirmed again 2026-10-04 (exp-83):** 24 more Opus 5.5 runs on the methodology-neutral variant of this task — Python, Go and TypeScript, `low` and `high` effort, with and without Dave Farley's ATDD skill — all 24 at 1.00. That experiment could only measure *how* the tests were built, not whether the method helps the model pass, because nothing here fails it.
+
+> **Update 2026-12-06: a free local model passes it.** Qwen4-35B-A3B on llama.cpp, on a 64 GB Mac, built the twelve-capability server in **python, go and typescript** (exp-100, 30–67 minutes each, \$0). No local stack had ever passed this task before (the 80B was 0/6). The second round (exp-101, routed there by metaharness) showed how variable it is: go passed again but took 110 minutes, typescript passed in 24, and python ran into the 150-minute wall with nothing finished. So local on the hard task is real but unreliable: 4 passes in 6 runs, with long and unpredictable wall-clock. Cloud remains the practical answer here.
 
 > **New record, 2026-10-04: 2 min 49 s.** Opus 5.5 at `effort=low`, python, with Dave Farley's ATDD skill (exp-83 rep2): 14 turns, \$0.86, 462 K tokens, 12/12 requirements, coverage 0.96 — on the methodology-neutral variant of this task (same spec, the BDD section stripped). Even with the four-layer acceptance scaffolding, it beat the previous record below by half a minute.
 
@@ -232,27 +234,27 @@ One pattern worth flagging inside this experiment: the three slowest passing run
 
 ## Cheapest passing configuration, per language, per task
 
-Every row below scores `requirement_coverage = 1.00`. This is the cheapest stack *measured so far* that fully implements the spec in that language — not the only one that passes. **Rebuilt 2026-12-04 from the same routing data as [`optimal.json`](optimal.json)**, after exp-99's metaharness-routed runs were added,, rather than maintained by hand: the hand version had drifted to recommend stacks the generated routing no longer chose.
+Every row below scores `requirement_coverage = 1.00`. This is the cheapest stack *measured so far* that fully implements the spec in that language — not the only one that passes. **Rebuilt 2026-12-06 from the same routing data as [`optimal.json`](optimal.json)**, after the exp-99/101 metaharness-routed runs were added,, rather than maintained by hand: the hand version had drifted to recommend stacks the generated routing no longer chose.
 
 | language | bookshop — stack | $ | min | brazil — stack | $ | min |
 |---|---|---:|---:|---|---:|---:|
 | typescript | Haiku 5.5 `low` | 0.01 | 0.9 | Haiku 5.5 `low` | 0.13 | 5.5 |
-| rust | Haiku 5.5 `low` | 0.01 | 1.1 | Haiku 5.5 `low` | 0.23 | 6.1 |
+| rust | Haiku 5.5 `low` | 0.01 | 1.1 | Haiku 5.5 `low` | 0.24 | 6.2 |
 | python | Haiku 5.5 `low` | 0.01 | 1.0 | Haiku 5.5 `low` | 0.21 | 6.1 |
 | go | Haiku 5.5 `low` | 0.01 | 1.2 | Terra `low` | 0.40 | 4.0 |
-| c | GPT-6.1 Terra `low` | 0.04 | 2.1 | GPT-6.2 Sol `low` | 0.49 | 9.2 |
-| cpp | Haiku 5.5 `low` | 0.03 | 2.0 | Haiku 5.5 `low` | 0.45 | 8.8 |
-| csharp | Terra `default` | 0.37 | 5.7 | Haiku 5.5 `low` | 0.22 | 6.1 |
-| java | Haiku 5.5 `low` | 0.02 | 1.5 | Haiku 5.5 `low` | 0.29 | 6.9 |
-| clojure | Haiku 5.5 `low` | 0.02 | 1.6 | Haiku 5.5 `low` | 0.30 | 8.0 |
-| erlang | Haiku 5.5 `low` | 0.04 | 3.4 | GPT-6.2 Sol `low` | 0.56 | 11.9 |
-| elixir | Haiku 5.5 `low` | 0.02 | 1.6 | GPT-6.2 Sol `low` | 0.43 | 8.4 |
-| swift | Haiku 5.5 `low` | 0.02 | 2.2 | Haiku 5.5 `low` | 0.26 | 7.2 |
-| objc | Haiku 5.5 `low` | 0.04 | 3.1 | Haiku 5.5 `low` | 0.25 | 6.9 |
+| c | GPT-6.1 Terra `low` | 0.04 | 2.1 | GPT-6.2 Sol `low` | 0.52 | 10.0 |
+| cpp | Haiku 5.5 `low` | 0.03 | 2.0 | Haiku 5.5 `low` | 0.46 | 8.9 |
+| csharp | Terra `default` | 0.37 | 5.7 | Haiku 5.5 `low` | 0.29 | 6.7 |
+| java | Haiku 5.5 `low` | 0.02 | 1.5 | Haiku 5.5 `low` | 0.30 | 7.0 |
+| clojure | Haiku 5.5 `low` | 0.02 | 1.6 | Haiku 5.5 `low` | 0.30 | 7.8 |
+| erlang | Haiku 5.5 `low` | 0.04 | 3.4 | GPT-6.2 Sol `low` | 0.49 | 10.0 |
+| elixir | Haiku 5.5 `low` | 0.02 | 1.6 | GPT-6.2 Sol `low` | 0.47 | 8.7 |
+| swift | Haiku 5.5 `low` | 0.02 | 2.2 | Haiku 5.5 `low` | 0.27 | 7.3 |
+| objc | Haiku 5.5 `low` | 0.04 | 3.1 | Haiku 5.5 `low` | 0.32 | 7.6 |
 
-Two things stand out. **Haiku 5.5 at `low` is cheapest in 11 of 13 languages on the routine task and 9 of 13 on the hard one** (exp-84/86, plus exp-99). **GPT-6.1 Terra at `low` (exp-92/93, via Codex) holds routine C** at \$0.04 a run. It took Objective-C too on 2026-11-08, but lost it back to Haiku on 2026-12-04, when exp-99's new Terra objc run (\$0.05) lifted its mean above Haiku's \$0.04. Terra 5.6 keeps C# routine (Haiku is 0.83 there, one pass needing the second attempt; it was 2 of 3 until the C# scorer fix, #65, recovered a passing suite that had been scored "tests did not run"), and Go on the hard task, now at n=2. **GPT-6.2 Sol at `low` (exp-98, via Codex) took hard-task C and Elixir** on 2026-11-22. In C that replaced Opus 5.5 at \$3.00, since Haiku is 0.67 there and Terra's two C runs no longer clear the bar once a second-attempt pass counts half. In Elixir it undercut Haiku's \$0.71. Both are now two runs each. **Sol also took hard Erlang on 2026-12-04, on a single run** (\$0.56): exp-99's Haiku erlang run took 24.5 minutes and \$0.93, raising Haiku's mean to \$0.64. That is a one-run result winning on cost noise, and should be read as one. **Cheapest is not fastest:** on brazil Haiku takes 5–13 minutes a cell, where the cloud record is under 3, and its long sessions cross a 100K-token prompt tier that bills at 5×.
+Two things stand out. **Haiku 5.5 at `low` is cheapest in 11 of 13 languages on the routine task and 9 of 13 on the hard one** (exp-84/86, plus exp-99). **GPT-6.1 Terra at `low` (exp-92/93, via Codex) holds routine C** at \$0.04 a run. It took Objective-C too on 2026-11-08, but lost it back to Haiku on 2026-12-04, when exp-99's new Terra objc run (\$0.05) lifted its mean above Haiku's \$0.04. Terra 5.6 keeps C# routine (Haiku is 0.83 there, one pass needing the second attempt; it was 2 of 3 until the C# scorer fix, #65, recovered a passing suite that had been scored "tests did not run"), and Go on the hard task, now at n=2. **GPT-6.2 Sol at `low` (exp-98, via Codex) took hard-task C and Elixir** on 2026-11-22. In C that replaced Opus 5.5 at \$3.00, since Haiku is 0.67 there and Terra's two C runs no longer clear the bar once a second-attempt pass counts half. In Elixir it undercut Haiku's \$0.71. Both are now two runs each. **Sol also took hard Erlang on 2026-12-04, on a single run**: exp-99's Haiku erlang run took 24.5 minutes and \$0.93, raising Haiku's mean to \$0.64. exp-101 then routed erlang to Sol and it passed again, so the route now rests on two runs at \$0.49. **Cheapest is not fastest:** on brazil Haiku takes 5–13 minutes a cell, where the cloud record is under 3, and its long sessions cross a 100K-token prompt tier that bills at 5×.
 
-The Apple pair stopped being an outlier. Objective-C on brazil used to cost \$13.30 because only Fable 5 had been run on it; Haiku 5.5 clears it for \$0.25. That gap was a which-model-got-measured artifact, not a difficulty one.
+The Apple pair stopped being an outlier. Objective-C on brazil used to cost \$13.30 because only Fable 5 had been run on it; Haiku 5.5 clears it for \$0.32. That gap was a which-model-got-measured artifact, not a difficulty one.
 
 ## Runtime: what the produced programs actually cost to *run*
 

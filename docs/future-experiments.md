@@ -21,17 +21,6 @@ DWQ in 0%, at the same 16 GB. See [optimal-blog.md](../optimal-blog.md).
 
 ---
 
-## 0. exp-101 — metaharness routing, second turn of the loop (local routes everywhere)  — PLANNED 2026-12-06
-
-**Intent.** exp-100 put a \$0 local route in every routine language (Qwen4-35B-A3B on llama.cpp in 10,
-the 80B / ThinkingCap on oMLX in python/go/java). Re-run exp-99's routine half through
-`retort metaharness route` on the regenerated optimal.json and measure what the loop delivers:
-cost should fall from exp-99's \$0.72 to \$0, and wall-clock should rise (Qwen4 takes 40–80 min on
-c/clojure/swift/elixir/erlang). That trade, and the pass-proportion it holds, is the result.
-**Needs:** the multi-backend stack manager (`serving.backend: multi`, 2026-12-06) — the routes span
-llama.cpp and oMLX 0.5.0rc1 in one experiment; timeout 120 (Qwen4's niche languages bind at 60).
-**Wait for:** exp-100's deepen batch, which may move routes (n=1 → n=3).
-
 ## Toolchain update 2026-11-06 (macOS 27.2) — what every later run is on
 
 **macOS 27.2 broke git silently.** After the OS upgrade, every `git` call failed with "You have not

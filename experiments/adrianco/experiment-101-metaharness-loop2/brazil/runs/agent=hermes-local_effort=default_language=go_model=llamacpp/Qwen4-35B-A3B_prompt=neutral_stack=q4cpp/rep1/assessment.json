@@ -1,0 +1,16 @@
+{
+  "severity_counts": {
+    "critical": 0,
+    "high": 0,
+    "medium": 0,
+    "low": 0,
+    "info": 0
+  },
+  "penalty_score": 1.0,
+  "top_findings": [],
+  "requirement_coverage": 1.0,
+  "model": "llamacpp/Qwen4-35B-A3B",
+  "evaluated_at": "2026-12-07T03:47:51Z",
+  "min_severity": "high",
+  "note": "4 findings in findings.jsonl (2 low, 2 info) all below min_severity=high, so excluded. 12/12 requirements implemented. file-run-issues v2.0 does not create tracker issues; tracker=beads not applicable."
+}

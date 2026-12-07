@@ -1,6 +1,6 @@
 # How Reliable Is Your AI Coding Stack? I Measured It
 
-*Published 2026-06-11 · updated 2026-12-04 — Adrian Cockcroft*
+*Published 2026-06-11 · updated 2026-12-06 — Adrian Cockcroft*
 
 ---
 
@@ -8,8 +8,9 @@ Every few weeks a new frontier model tops the leaderboards, and the implicit adv
 
 Those are the variables that decide a real project. So I built **[retort](https://github.com/adrianco/retort)** to measure them properly — with statistical Design of Experiments, the same technique you'd use to tune a manufacturing process. Vary the factors you care about (here: programming **language** × **model version** × **tooling** — and, newly, the **coding agent**, the **prompt methodology**, and **local self-hosted models**), run a factorial grid on a real task, score every cell, and let the analysis tell you which factors actually matter. And because retort accumulates results across a shared database, each new model just gets *added* to what's already known — the point of the project is to measure how each new release behaves without re-running everything. It now spans two tasks, **thirteen** languages, the Claude Sonnet/Opus lines (plus a fast-mode variant, the tier-above Fable 5, and the newest Opus 5), **OpenAI's Codex line (GPT-5.6)**, and **local models running for free on a laptop**.
 
-## What's new (2026-12-04)
+## What's new (2026-12-06)
 
+- **A free model on a laptop now passes every routine language, and the hard task (2026-12-06).** Qwen4-35B-A3B, Alibaba's successor to the local Qwen3.6-35B, ran on a 64 GB Mac through llama.cpp and passed all thirteen routine languages on the first attempt (exp-100); on repeat runs typescript, C#, C++ and Objective-C are 4 for 4. It also built the hard task's twelve-capability server in python, go and typescript, which no local model had done before, though a second round showed that is slow and unreliable (4 passes in 6 runs, up to 150 minutes). Two warnings came with it. On the newest oMLX (0.8.5) the same model fell into repetition loops, as did the older 35B, so the serving engine was the whole difference. And it needs its vendor's temperature of 1.0, the very setting this blog once found halved an older model's reliability. Fed to the metaharness router, it cut the routed routine benchmark from \$0.72 to two cents, at five times the wall-clock. Details in [the optimal stack](optimal-blog.md) and [the metaharness post](metaharness-blog.md).
 - **You don't have to pick one model: a router picked per language and passed everywhere for a ninth of Opus's price (2026-12-04).** ruvnet's `@metaharness/router`, trained on this project's own published results, chose a stack for each language: a free local model where one is proven, otherwise the cheapest cloud model at a measured effort level. All 26 runs passed on the first attempt (exp-99). The full routine benchmark cost \$0.72 and the hard one \$4.83, against \$6.26 and \$29.66 for Opus 5.5 at low effort, the cheapest single model that clears all thirteen languages on both tasks. Haiku 5.5 alone is cheaper still, but misses one language per task. Leave out C#, the one routine language that forced the router onto an expensive model, and the routed stack was the cheapest that passed the other twelve: \$0.23, against \$0.31 for Haiku 5.5 and \$5.87 for Opus 5.5. The catch is time: the free local cells made the routine pass take three times as long as Opus 5.5. Details in [the optimal stack](optimal-blog.md#or-let-metaharness-route-it).
 - **GPT-6.2 Astra is the fastest model yet on the hard task, and cheaper than Opus 5.5 (2026-11-22).** I ran OpenAI's new Sol and Astra through Codex at low effort, once in each of the thirteen languages on both tasks (exp-98). Astra built the twelve-capability MCP server in about four minutes a run for \$0.83. Opus 5.5 at low effort averages seven and a half minutes and \$2.01, and Haiku 5.5 eight minutes and \$0.33. On every cell where I have an isolated Opus 5.5 run to compare, Astra was both faster and cheaper, by 1.1–4× on time. It lists only 20% cheaper per token than GPT-6 Astra, but on the six cells both have run it cost a third to a half as much and finished about twice as fast. It used 18–47% fewer tokens, so most of the saving is less work, not the lower price. It isn't on the board yet because it scored 12 of 13. Its C# server worked, but it tested it with a hand-rolled checker instead of a test framework, so nothing measurable ran. Sol made exactly the same C# choice. **Sol** passed everything else too, at \$0.13 a routine run and \$0.49 a hard one. That is more than Haiku 5.5 in most cells, but it is now the cheapest stack that gets hard-task C and Elixir right, so it joins the board for those two cells. In C the next-best option is Opus 5.5 at \$3.00.
 - **Fable 5.2 passes all twenty-six cells at low effort, every one on the first attempt, but costs about twice Opus 5.5 on the hard task (2026-11-14).** On the routine task it averaged \$0.94 a run (exp-94/95). It lists 20% cheaper per token than Fable 5.1, but it used more tokens, so on matched cells a run cost only 2–17% less. On the hard task (exp-97, one run per language) it averaged \$5.43 and 13 minutes. That is about half Fable 5's cost there, but 1.3–2.7× Opus 5.5 in every language for the same 1.00. It changes no recommendation: Opus 5.5 is cheaper on every hard cell, and Haiku 5.5 and the GPT Terras clear the routine cells for \$0.04–0.26.
@@ -84,18 +85,19 @@ Here is the full board, every model measured on the two tasks — **pass-proport
 <!-- GEN:model-board START -->
 | Stack | Serving | Easy: pass | Easy: $ | Hard: pass | Hard: $ |
 |---|---|---:|---:|---:|---:|
+| **Qwen4-35B-A3B (local llama.cpp, $0)** | **local · $0** | 0.97 (32) | $0 | 0.83 (6) | $0 |
 | Claude Opus 5.5 | cloud | **1.00 (126)** | $1.00 | **1.00 (38)** | $2.57 |
-| Claude Haiku 5.5 | cloud | 0.99 (82) | $0.05 | 0.98 (49) | $0.33 |
+| Claude Haiku 5.5 | cloud | 0.99 (83) | $0.05 | 0.98 (56) | $0.35 |
 | Claude Opus 5 | cloud | 0.99 (47) | $3.23 | 0.96 (23) | $26.48 |
 | Claude Fable 5 | cloud | **1.00 (36)** | $1.58 | **1.00 (21)** | $10.47 |
 | GPT-5.6 Terra (codex) | cloud | 0.98 (32) | $0.25 | 0.56 (50) | $0.99 |
 | GPT-6.1 Terra (codex, low) | cloud | 0.94 (25) | $0.06 | *not run* | — |
-| GPT-6.2 Sol (codex, low) | cloud | 0.96 (13) | $0.13 | 0.93 (15) | $0.48 |
+| GPT-6.2 Sol (codex, low) | cloud | 0.96 (13) | $0.13 | 0.94 (18) | $0.49 |
 | GPT-5.6 Luna (codex) | cloud | 0.67 (9) | $0.09 | 0.17 (6) | $0.17 |
 | Claude Sonnet 5 | cloud | **1.00 (15)** | $1.10 | 0.93 (15) | $7.64 |
 | Claude Opus 4.8 | cloud | 0.98 (65) | $0.93 | 0.59 (44) | $3.27 |
 | Claude Opus 4.7 | cloud | **1.00 (57)** | $0.92 | 0.40 (42) | $2.95 |
-| **Qwen3.6-35B-A3B (local, $0)** | **local · $0** | 0.73 (90) | $0 | 0.25 (12) | $0 |
+| **Qwen3.6-35B-A3B (local, $0)** | **local · $0** | 0.74 (92) | $0 | 0.25 (12) | $0 |
 | **Qwen3-Coder-Next 80B (local, $0, ctx 0.9)** | **local · $0** | 0.94 (9) | $0 | 0.00 (6) | $0 |
 | **ThinkingCap-Qwen3.8-27B DWQ (local, $0, 21 GB)** | **local · $0** | **1.00 (6)** | $0 | 0.00 (1) | $0 |
 <!-- GEN:model-board END -->
@@ -189,6 +191,8 @@ On routine work Opus 5 is **three times the price of Opus 4.8 for an identical 1
 
 ## A free laptop stack matches the cloud on Python, Go *and* TypeScript
 
+> **Superseded 2026-12-06:** the ceiling described below has moved. Qwen4-35B-A3B on llama.cpp passes **all 13 routine languages**, including the niche ones and Rust, and is the first local model to pass the hard task (python, go and typescript, 4 of 6 runs). It is much slower on the niche languages (30–80 minutes). See the What's new entry above and [the optimal stack](optimal-blog.md). The 80B below is still the faster free choice for routine Python and Go.
+
 The most recent work re-baselined the local stack on the newest local model — **Qwen3-Coder-Next 80B**, an 80B mixture-of-experts — and turned up the result that reorders the whole local story. Run across the easy-task languages at **full context** (the agent's `lcm` compaction threshold raised to 0.9, so it keeps its entire working history instead of compacting partway through a build), it posts **Python 1.00, Go 1.00, TypeScript 0.83** — three passes of three replicates each, one TypeScript pass on the second attempt. That is the first time a free, on-device stack matches the cloud frontier's reliability on those three languages.
 
 The unlock is a config lever, not a bigger brain. TypeScript scored only **0.33** at the default compaction threshold: the agent kept getting compacted midway through the longer TypeScript build and losing the thread. Raising the threshold to full context — the same one-line change, no new weights — walked it to 3/3. It's the local mirror of the whole project's thesis: the stack around the model moves the result as much as the model does.
@@ -198,6 +202,8 @@ Where the ceiling still is: **Rust is 0.33** on the 80B (its failures are genuin
 And a follow-up settled the obvious question — does full context also help the *hard* task? It does not. Re-running the Brazilian-soccer MCP server on the 80B at full context returned **0/6**, exactly the same as the lower threshold: Python gets as close as 11 of 12 capabilities but never all 12, and Go actually *regresses* (a run that can't finish just thrashes longer). So full context is strictly a lever for the easy languages; the hard-task ceiling is now **verified config-invariant**, and hard work stays a cloud-frontier job. The rest of the local-model arc — how the stack was built up to this point — follows below.
 
 ## The sampling settings we'd been getting wrong the whole time
+
+> **Qualified 2026-12-06:** the temperature finding below is about the Qwen3.x models it was measured on. Qwen4-35B-A3B passed 13/13 at its vendor's temperature of 1.0. The durable lesson is to set and verify each model's own recommended sampling, never to inherit a server default; it is not "never 1.0".
 
 Before adding any more models, a check on the *dials* — the request-time sampling parameters (temperature, top_p, top_k, repetition penalty). Every local result in this piece was measured at oMLX's default **temperature 1.0**, well above Qwen's own ~0.6–0.7 recommendation, with no repetition penalty. Do those dials move *reliability*? I ran a fractional factorial (Resolution IV, 8 configs) over the four levers on the 35B stack, bookshop, python+go, 48 runs.
 

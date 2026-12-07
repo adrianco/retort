@@ -15,7 +15,20 @@ from __future__ import annotations
 
 from retort.reporting import optimal
 
-ROUTED = "experiment LIKE '%metaharness-router%'"
+# Every metaharness-routed experiment: exp-99 (`metaharness-router`) and later turns of the loop
+# (exp-101 `metaharness-loop2`, ...). Each one is its own row, so turns can be compared.
+ROUTED = "experiment LIKE '%metaharness-%'"
+
+
+def routed_experiments(conn, task: str) -> list[str]:
+    """Routed experiment labels for ``task``, oldest first (by experiment number)."""
+    import re
+    names = [r[0] for r in optimal.q(
+        conn, f"SELECT DISTINCT experiment FROM runs WHERE task = ? AND {ROUTED}", (task,))]
+    def num(name: str) -> int:
+        m = re.search(r"experiment-(\d+)", name)
+        return int(m.group(1)) if m else 0
+    return sorted(names, key=num)
 # Fixed rows are FRONTIER (cloud) stacks. A local model's rows span many serving
 # configs (context, sampling, compaction) that model+effort does not capture --
 # optimal.py curates the qualified local configs instead -- so a model-level local
@@ -55,6 +68,9 @@ def benchmark_cost(conn, where: str, task: str, languages: list[str]) -> dict:
         if m["cost"] is not None:
             cost += m["cost"]
             priced += 1
+        elif not optimal.q(conn, f"SELECT 1 FROM runs WHERE ({where}) AND task = ? AND language = ? "
+                                 f"AND NOT {LOCAL} LIMIT 1", (task, lang)):
+            priced += 1          # every run local: $0 by definition, not "unpriced"
         sec += m["sec"] or 0.0
     return {"measured": measured, "n": n, "cost": cost, "priced": priced, "sec": sec,
             "pass": sum(passes) / len(passes) if passes else None, "full": full}
@@ -89,11 +105,14 @@ def _row(r: dict, total: int) -> str:
 
 
 def _table(conn, task: str, title: str, langs: list[str]) -> str:
+    import re
     rows = fixed_stacks(conn, task, langs)
-    routed = benchmark_cost(conn, ROUTED, task, langs)
-    if routed["measured"]:
-        routed.update(label="metaharness-routed (measured)", routed=True)
-        rows.append(routed)
+    for exp in routed_experiments(conn, task):
+        routed = benchmark_cost(conn, f"experiment = '{exp}'", task, langs)
+        if routed["measured"]:
+            m = re.search(r"experiment-(\d+)", exp)
+            routed.update(label=f"metaharness-routed, exp-{m.group(1) if m else '?'}", routed=True)
+            rows.append(routed)
     rows.sort(key=lambda r: r["cost"])
     return "\n".join([
         f"**{title}** — one run in each of {len(langs)} languages",

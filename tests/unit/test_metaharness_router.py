@@ -116,7 +116,7 @@ def test_benchmark_cost_table_prices_fixed_and_routed_stacks_separately():
     table = mc.metaharness_cost_table(conn)
     assert "| dear @ low | 2/2 | 1.00 | $2.00 |" in table           # routed go run NOT counted
     assert "mlxlocal/x @ default" not in table                      # local is not a fixed row
-    assert "| **metaharness-routed (measured)** | 2/2 | 1.00 | $0.25 |" in table
+    assert "| **metaharness-routed, exp-99** | 2/2 | 1.00 | $0.25 |" in table
 
 
 def test_feed_args_explicit_config_or_discovery():
@@ -146,7 +146,7 @@ def test_exclusion_table_prices_every_stack_over_the_same_languages():
     conn.executemany("INSERT INTO runs VALUES (?,?,?,?,?,?,?,?,?)", rows)
     table = mc.metaharness_cost_table(conn)
     full, without = table.split("without csharp")
-    assert "| **metaharness-routed (measured)** | 3/3 | 1.00 | $0.51 |" in full
-    assert "| **metaharness-routed (measured)** | 2/2 | 1.00 | $0.01 |" in without
+    assert "| **metaharness-routed, exp-99** | 3/3 | 1.00 | $0.51 |" in full
+    assert "| **metaharness-routed, exp-99** | 2/2 | 1.00 | $0.01 |" in without
     assert "| cheap @ low | 2/2 | 1.00 | $0.02 |" in without
     assert "****" not in table

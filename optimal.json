@@ -1,7 +1,7 @@
 {
   "source": "retort report optimal (master.db)",
-  "generated_at": "2026-12-06T17:14:46Z",
-  "master_db_runs": 1903,
+  "generated_at": "2026-12-07T06:46:56Z",
+  "master_db_runs": 1929,
   "objective": "cheapest featured stack per language/task that clears its pass-bar",
   "notes": {
     "generated_at": "UTC timestamp of this file's last regeneration, and the master.db run count behind it. Regenerate with `retort report optimal --routing-json optimal.json`. If this is old, the routes are too: nothing recomputes them automatically.",
@@ -17,13 +17,13 @@
       "short": "Qwen4 35B local",
       "kind": "local",
       "routine": {
-        "pass": 0.96,
-        "n": 23,
+        "pass": 0.97,
+        "n": 32,
         "cost": 0.0
       },
       "hard": {
-        "pass": 1.0,
-        "n": 3,
+        "pass": 0.83,
+        "n": 6,
         "cost": 0.0
       }
     },
@@ -48,13 +48,13 @@
       "kind": "cloud",
       "routine": {
         "pass": 0.99,
-        "n": 82,
+        "n": 83,
         "cost": 0.05
       },
       "hard": {
         "pass": 0.98,
-        "n": 49,
-        "cost": 0.33
+        "n": 56,
+        "cost": 0.35
       }
     },
     {
@@ -123,9 +123,9 @@
         "cost": 0.13
       },
       "hard": {
-        "pass": 0.93,
-        "n": 15,
-        "cost": 0.48
+        "pass": 0.94,
+        "n": 18,
+        "cost": 0.49
       }
     },
     {
@@ -255,7 +255,7 @@
           "effort": "default",
           "cost": 0.0,
           "pass": 1.0,
-          "n": 1
+          "n": 2
         }
       },
       "clojure": {
@@ -277,7 +277,7 @@
           "effort": "default",
           "cost": 0.0,
           "pass": 1.0,
-          "n": 1
+          "n": 2
         }
       },
       "cpp": {
@@ -299,7 +299,7 @@
           "effort": "default",
           "cost": 0.0,
           "pass": 1.0,
-          "n": 3
+          "n": 4
         }
       },
       "csharp": {
@@ -321,7 +321,7 @@
           "effort": "default",
           "cost": 0.0,
           "pass": 1.0,
-          "n": 3
+          "n": 4
         }
       },
       "elixir": {
@@ -343,7 +343,7 @@
           "effort": "default",
           "cost": 0.0,
           "pass": 1.0,
-          "n": 1
+          "n": 2
         }
       },
       "erlang": {
@@ -365,7 +365,7 @@
           "effort": "default",
           "cost": 0.0,
           "pass": 1.0,
-          "n": 1
+          "n": 2
         }
       },
       "go": {
@@ -409,7 +409,7 @@
           "effort": "default",
           "cost": 0.0,
           "pass": 1.0,
-          "n": 4
+          "n": 5
         }
       },
       "objc": {
@@ -431,7 +431,7 @@
           "effort": "default",
           "cost": 0.0,
           "pass": 1.0,
-          "n": 3
+          "n": 4
         }
       },
       "python": {
@@ -463,9 +463,9 @@
             "claude-haiku-5-5"
           ],
           "effort": "low",
-          "cost": 0.01337855,
+          "cost": 0.013987916,
           "pass": 1.0,
-          "n": 4
+          "n": 5
         },
         "local": null
       },
@@ -488,7 +488,7 @@
           "effort": "default",
           "cost": 0.0,
           "pass": 1.0,
-          "n": 1
+          "n": 2
         }
       },
       "typescript": {
@@ -510,7 +510,7 @@
           "effort": "default",
           "cost": 0.0,
           "pass": 1.0,
-          "n": 3
+          "n": 4
         }
       }
     },
@@ -522,9 +522,9 @@
             "gpt-6.2-sol"
           ],
           "effort": "low",
-          "cost": 0.4946206,
+          "cost": 0.5219141333333334,
           "pass": 1.0,
-          "n": 2
+          "n": 3
         },
         "local": null
       },
@@ -535,9 +535,9 @@
             "claude-haiku-5-5"
           ],
           "effort": "low",
-          "cost": 0.3017407800000001,
+          "cost": 0.30456040600000006,
           "pass": 1.0,
-          "n": 4
+          "n": 5
         },
         "local": null
       },
@@ -548,9 +548,9 @@
             "claude-haiku-5-5"
           ],
           "effort": "low",
-          "cost": 0.447168695,
+          "cost": 0.456642014,
           "pass": 1.0,
-          "n": 4
+          "n": 5
         },
         "local": null
       },
@@ -561,9 +561,9 @@
             "claude-haiku-5-5"
           ],
           "effort": "low",
-          "cost": 0.22045255499999997,
+          "cost": 0.289629724,
           "pass": 1.0,
-          "n": 4
+          "n": 5
         },
         "local": null
       },
@@ -574,9 +574,9 @@
             "gpt-6.2-sol"
           ],
           "effort": "low",
-          "cost": 0.4336278,
+          "cost": 0.4737596,
           "pass": 1.0,
-          "n": 2
+          "n": 3
         },
         "local": null
       },
@@ -587,9 +587,9 @@
             "gpt-6.2-sol"
           ],
           "effort": "low",
-          "cost": 0.5639392,
+          "cost": 0.485624,
           "pass": 1.0,
-          "n": 1
+          "n": 2
         },
         "local": null
       },
@@ -612,7 +612,7 @@
           "effort": "default",
           "cost": 0.0,
           "pass": 1.0,
-          "n": 1
+          "n": 2
         }
       },
       "java": {
@@ -622,9 +622,9 @@
             "claude-haiku-5-5"
           ],
           "effort": "low",
-          "cost": 0.29193030000000003,
+          "cost": 0.30308510600000005,
           "pass": 1.0,
-          "n": 4
+          "n": 5
         },
         "local": null
       },
@@ -635,9 +635,9 @@
             "claude-haiku-5-5"
           ],
           "effort": "low",
-          "cost": 0.24556077750000002,
+          "cost": 0.316164122,
           "pass": 1.0,
-          "n": 4
+          "n": 5
         },
         "local": null
       },
@@ -652,16 +652,7 @@
           "pass": 1.0,
           "n": 4
         },
-        "local": {
-          "stack": "Qwen4-35B-A3B (local llama.cpp, $0)",
-          "models": [
-            "llamacpp/Qwen4-35B-A3B"
-          ],
-          "effort": "default",
-          "cost": 0.0,
-          "pass": 1.0,
-          "n": 1
-        }
+        "local": null
       },
       "rust": {
         "cloud": {
@@ -670,9 +661,9 @@
             "claude-haiku-5-5"
           ],
           "effort": "low",
-          "cost": 0.22503195750000005,
+          "cost": 0.24435967200000003,
           "pass": 1.0,
-          "n": 4
+          "n": 5
         },
         "local": null
       },
@@ -683,9 +674,9 @@
             "claude-haiku-5-5"
           ],
           "effort": "low",
-          "cost": 0.26136459500000003,
+          "cost": 0.272979238,
           "pass": 1.0,
-          "n": 4
+          "n": 5
         },
         "local": null
       },
@@ -708,7 +699,7 @@
           "effort": "default",
           "cost": 0.0,
           "pass": 1.0,
-          "n": 1
+          "n": 2
         }
       }
     }

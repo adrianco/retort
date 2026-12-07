@@ -1,0 +1,34 @@
+# Experiment 101 (brazil) -- METAHARNESS ROUTING, SECOND TURN OF THE LOOP.
+# design.csv is the router's output: `retort metaharness route` trained @metaharness/router 0.4.1 on
+# optimal.json generated 2026-12-06T17:14:46Z (1903 master.db runs), which now includes exp-100's Qwen4-35B-A3B
+# on llama.cpp. Compare with exp-99 (same router, same tasks, routed before Qwen4 existed here).
+# Multi-backend stacks.yaml (oMLX 0.5.0rc1 + llama.cpp 1.1.1); verify_on_stop pinned off. n=1 per language.
+experiment:
+  name: experiment-101-metaharness-loop2-brazil
+  visibility: public
+factors:
+  language: { levels: [c, clojure, cpp, csharp, elixir, erlang, go, java, objc, python, rust, swift, typescript] }
+  agent: { levels: [claude-code, codex, hermes-local] }
+  prompt: { levels: [neutral, none] }
+  model: { levels: [claude-haiku-5-5, gpt-6.2-sol, llamacpp/Qwen4-35B-A3B] }
+  effort: { levels: [default, low] }
+  stack: { levels: [none, q4cpp] }
+responses: [code_quality, token_efficiency, test_coverage, defect_rate, maintainability, idiomatic]
+tasks:
+  - source: github://brazil-bench/benchmark-template/brazilian-soccer-mcp-guide.md
+playpen:
+  runner: local
+  replicates: 1
+  timeout_minutes: 150
+  stall_minutes: 40
+  max_turns: 400
+  stack_presets: stacks.yaml
+  prompts_dir: prompts
+  local_agents:
+    hermes-local:
+      harness: hermes
+      bin: /Users/adriancockcroft/code/hermes-agent/.venv/bin/hermes
+    codex: { harness: codex }
+design: { screening_resolution: 3, significance_threshold: 0.10 }
+promotion: { screening_to_trial: { p_value: 0.10 }, trial_to_production: { posterior_confidence: 0.80 } }
+evaluation: { enabled: true, model: opus-4.8 }

@@ -2942,3 +2942,40 @@ and the first to pass the hard task. On oMLX 0.8.5 it looped. The serving layer 
 4. Multi-backend stack registries (`serving.backend: multi`), so one routed experiment can span oMLX and
    llama.cpp (exp-101).
 
+## exp-101 — metaharness routing, second turn of the loop (local routes everywhere)  — COMPLETE, 2026-12-06
+
+**Intent.** exp-100 put a \$0 local route in every routine language (Qwen4-35B-A3B on llama.cpp in 10,
+the 80B / ThinkingCap on oMLX in python/go/java). Re-run exp-99's routine half through
+`retort metaharness route` on the regenerated optimal.json and measure what the loop delivers:
+cost should fall from exp-99's \$0.72 to \$0, and wall-clock should rise (Qwen4 takes 40–80 min on
+c/clojure/swift/elixir/erlang). That trade, and the pass-proportion it holds, is the result.
+**Needs:** the multi-backend stack manager (`serving.backend: multi`, 2026-12-06) — the routes span
+llama.cpp and oMLX 0.5.0rc1 in one experiment; timeout 120 (Qwen4's niche languages bind at 60).
+**Wait for:** exp-100's deepen batch, which may move routes (n=1 → n=3).
+
+**RESULT (2026-12-06 09:30 → 22:46):** routes from optimal.json of 2026-12-06T17:14Z (1903 runs). Routine:
+12 local (Qwen4/llama.cpp ×9, 80B ×2, ThinkingCap ×1) + rust → Haiku 5.5 low. Hard: Qwen4 local ×3
+(py/go/ts), 10 cloud.
+
+| routed | exp-99 (turn 1) | exp-101 (turn 2) |
+|---|---|---|
+| routine | 13/13, \$0.72, 67 min | **13/13, \$0.016, 361 min** |
+| hard | 13/13, \$4.83, 106 min | **12/13, \$4.50, 371 min** |
+
+- **Routine:** every cell passed on the first attempt. Cost 1/45 of turn 1, wall-clock 5.4×. Qwen4 took 9–55
+  min (C 45.5, clojure 30.4, cpp 31.9, csharp 9.4, elixir 33.5, erlang 53.5, objc 43.3, swift 40.0, ts 13.8);
+  80B go 5.1 / python 3.5; ThinkingCap java 50.0; Haiku rust 1.2 (\$0.016).
+- **Hard:** all 10 cloud cells passed. Qwen4: typescript passed (23.7 min), go passed in **110.3 min**
+  (exp-100: 33), and **python timed out at the 150-min wall** (exp-100: 29.9). Saved \$0.33 at 3.5× the
+  wall-clock and lost a language. The router trusted three one-run \$0 routes on a slow, variable
+  stack. That is the n-blindness noted in docs/metaharness.md, now costly. Brazil python is back to cloud
+  in the regenerated feed (1/2).
+- **Harness:** the multi-backend registry switched llama.cpp ↔ oMLX 0.5.0rc1 cleanly mid-run (one
+  server resident at a time). verify_on_stop recorded OFF in every local cell (`hermes_effective`).
+  `retort recover`: 0 TOOLING.
+- **Blogs reviewed (all 9):** optimal (Qwen4 config, oMLX 0.8.5 forbidden, temperature rule qualified,
+  both turns), metaharness (second-turn section, what's next), model (what's new, two dated
+  supersede/qualify notes), harness (engine section, featured stacks, metaharness status), tasks
+  (first local hard-task pass, cheapest table refreshed), experiments (counts, categories, two harness
+  rows). levels / versions / prompt: nothing these experiments assert against.
+

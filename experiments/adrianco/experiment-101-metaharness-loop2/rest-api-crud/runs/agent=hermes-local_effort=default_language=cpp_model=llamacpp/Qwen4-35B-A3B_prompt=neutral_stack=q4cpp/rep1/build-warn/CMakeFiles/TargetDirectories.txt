@@ -1,0 +1,6 @@
+/Users/adriancockcroft/.retort/work/retort-local-d0hvh2a4/retort-df80ec951cc5/build-warn/CMakeFiles/bookapi_lib.dir
+/Users/adriancockcroft/.retort/work/retort-local-d0hvh2a4/retort-df80ec951cc5/build-warn/CMakeFiles/bookapi_server.dir
+/Users/adriancockcroft/.retort/work/retort-local-d0hvh2a4/retort-df80ec951cc5/build-warn/CMakeFiles/bookapi_tests.dir
+/Users/adriancockcroft/.retort/work/retort-local-d0hvh2a4/retort-df80ec951cc5/build-warn/CMakeFiles/test.dir
+/Users/adriancockcroft/.retort/work/retort-local-d0hvh2a4/retort-df80ec951cc5/build-warn/CMakeFiles/edit_cache.dir
+/Users/adriancockcroft/.retort/work/retort-local-d0hvh2a4/retort-df80ec951cc5/build-warn/CMakeFiles/rebuild_cache.dir
