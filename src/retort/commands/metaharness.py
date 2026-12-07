@@ -31,13 +31,22 @@ def metaharness() -> None:
               help="Experiment directory: writes design.csv and metaharness-routes.json there.")
 @click.option("--prompt", default="neutral", show_default=True,
               help="prompt factor level for every routed cell (the training rows ran at neutral).")
+@click.option("--min-n", type=int, default=None,
+              help="Override routing_agent.min_n: a candidate needs >= N runs in the cell.")
+@click.option("--max-minutes", type=float, default=None,
+              help="Override routing_agent.max_minutes: drop candidates slower than this (cell mean).")
 def route_cmd(task: str, languages: tuple[str, ...], feeds: tuple[str, ...], out_dir: str,
-              prompt: str) -> None:
+              prompt: str, min_n: int | None, max_minutes: float | None) -> None:
     """Route each language cell with @metaharness/router, trained on optimal.json."""
     from retort import metaharness_router as mr
 
     try:
-        receipt = mr.route(list(feeds) or None, task, list(languages) or None)
+        spec = mr.load_spec()
+        if min_n is not None:
+            spec["min_n"] = min_n
+        if max_minutes is not None:
+            spec["max_minutes"] = max_minutes
+        receipt = mr.route(list(feeds) or None, task, list(languages) or None, spec)
     except mr.RoutingError as exc:
         raise click.ClickException(str(exc)) from exc
 

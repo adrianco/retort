@@ -1,7 +1,7 @@
 {
   "source": "retort report optimal (master.db)",
-  "generated_at": "2026-12-07T12:34:29Z",
-  "master_db_runs": 1948,
+  "generated_at": "2026-12-07T16:34:15Z",
+  "master_db_runs": 1953,
   "objective": "cheapest featured stack per language/task that clears its pass-bar",
   "notes": {
     "generated_at": "UTC timestamp of this file's last regeneration, and the master.db run count behind it. Regenerate with `retort report optimal --routing-json optimal.json`. If this is old, the routes are too: nothing recomputes them automatically.",
@@ -26,6 +26,17 @@
         "n": 6,
         "cost": 0.0
       }
+    },
+    {
+      "stack": "Qwen4-35B-A3B + MTP (local llama.cpp, $0)",
+      "short": "Qwen4 MTP local",
+      "kind": "local",
+      "routine": {
+        "pass": 0.91,
+        "n": 11,
+        "cost": 0.0
+      },
+      "hard": null
     },
     {
       "stack": "Claude Opus 5.5",
@@ -275,6 +286,18 @@
             "kind": "local"
           },
           {
+            "stack": "Qwen4-35B-A3B + MTP (local llama.cpp, $0)",
+            "models": [
+              "llamacpp/Qwen4-35B-A3B-mtp"
+            ],
+            "effort": "default",
+            "cost": 0.0,
+            "pass": 1.0,
+            "n": 2,
+            "minutes": 25.4,
+            "kind": "local"
+          },
+          {
             "stack": "GPT-6.1 Terra (codex, low)",
             "models": [
               "gpt-6.1-terra"
@@ -409,6 +432,18 @@
             "pass": 1.0,
             "n": 2,
             "minutes": 34.4,
+            "kind": "local"
+          },
+          {
+            "stack": "Qwen4-35B-A3B + MTP (local llama.cpp, $0)",
+            "models": [
+              "llamacpp/Qwen4-35B-A3B-mtp"
+            ],
+            "effort": "default",
+            "cost": 0.0,
+            "pass": 1.0,
+            "n": 2,
+            "minutes": 23.3,
             "kind": "local"
           },
           {
@@ -796,6 +831,18 @@
             "pass": 1.0,
             "n": 2,
             "minutes": 40.9,
+            "kind": "local"
+          },
+          {
+            "stack": "Qwen4-35B-A3B + MTP (local llama.cpp, $0)",
+            "models": [
+              "llamacpp/Qwen4-35B-A3B-mtp"
+            ],
+            "effort": "default",
+            "cost": 0.0,
+            "pass": 1.0,
+            "n": 2,
+            "minutes": 21.0,
             "kind": "local"
           },
           {
@@ -2506,6 +2553,18 @@
             "kind": "local"
           },
           {
+            "stack": "Qwen4-35B-A3B + MTP (local llama.cpp, $0)",
+            "models": [
+              "llamacpp/Qwen4-35B-A3B-mtp"
+            ],
+            "effort": "default",
+            "cost": 0.0,
+            "pass": 1.0,
+            "n": 2,
+            "minutes": 24.1,
+            "kind": "local"
+          },
+          {
             "stack": "Claude Haiku 5.5",
             "models": [
               "claude-haiku-5-5"
@@ -2640,6 +2699,18 @@
             "pass": 1.0,
             "n": 5,
             "minutes": 9.9,
+            "kind": "local"
+          },
+          {
+            "stack": "Qwen4-35B-A3B + MTP (local llama.cpp, $0)",
+            "models": [
+              "llamacpp/Qwen4-35B-A3B-mtp"
+            ],
+            "effort": "default",
+            "cost": 0.0,
+            "pass": 1.0,
+            "n": 1,
+            "minutes": 9.8,
             "kind": "local"
           },
           {

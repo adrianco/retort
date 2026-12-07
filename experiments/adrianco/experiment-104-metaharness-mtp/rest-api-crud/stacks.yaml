@@ -1,0 +1,56 @@
+# exp-104 (rest-api-crud, copied from exp-101): the metaharness routes span TWO serving engines, so this is a multi-backend registry
+# (serving.backend: multi, 2026-12-06). oMLX is 0.5.0rc1 -- the version every featured oMLX number was
+# measured on (0.8.5 produced serving-layer repetition loops, exp-100). Every preset pins Hermes
+# agent.verify_on_stop OFF (Hermes' default; it was silently ON since ~exp-62, see exp-100). Port 8081.
+serving:
+  backend: multi
+  hermes_bin: /Users/adriancockcroft/code/hermes-agent/.venv/bin/hermes
+  hermes_config: /Users/adriancockcroft/.hermes/config.yaml
+  host: 127.0.0.1
+  port: 8081
+  backends:
+    omlx:
+      omlx_bin: /Applications/oMLX.app/Contents/MacOS/omlx-cli   # 0.5.0rc1
+      model_dir: /Users/adriancockcroft/models
+      settings_path: /Users/adriancockcroft/.omlx/settings.json
+      serve_flags: [--hf-cache, --memory-guard-gb, '54', --paged-ssd-cache-max-size, 10GB]
+      log: /Users/adriancockcroft/.retort/omlx-exp104.log
+      warm_timeout_s: 600
+    llamacpp:
+      llama_bin: /opt/homebrew/bin/llama-server                  # 1.1.1 (build 12977)
+      ngl: 999
+      serve_flags: [--cache-type-k, q8_0, --cache-type-v, q8_0, --flash-attn, 'on', --parallel, '1', --batch-size, '2048', --ubatch-size, '512']
+      log: /Users/adriancockcroft/.retort/llama-exp104.log
+      warm_timeout_s: 900
+presets:
+  m80:      # Qwen3-Coder-Next 80B, AS FEATURED (exp-38/39)
+    backend: omlx
+    model: mlx-community--Qwen3-Coder-Next-4bit
+    context_length: 262144
+    context_threshold: 0.9
+    sampling: {temperature: 0.7, top_p: 0.95, top_k: 40, repetition_penalty: 1.0}
+    hermes: {agent: {verify_on_stop: false}}
+  tcap:     # ThinkingCap-Qwen3.8-27B DWQ, AS FEATURED (exp-88/89)
+    backend: omlx
+    model: bottlecapai--ThinkingCap-Qwen3.8-27B-MLX-4bit-DWQ
+    context_length: 262144
+    context_threshold: 0.9
+    sampling: {temperature: 0.6, top_p: 0.95, top_k: 20, repetition_penalty: 1.0}
+    hermes: {agent: {verify_on_stop: false}}
+  q4cpp:    # Qwen4-35B-A3B on llama.cpp, AS FEATURED (exp-100)
+    backend: llamacpp
+    model: Qwen4-35B-A3B
+    gguf: /Users/adriancockcroft/.cache/huggingface/hub/models--ggml-org--Qwen4-35B-A3B-GGUF/snapshots/d41263c4956a3c8eaec6b6f3b7139b0f82fb7f2e/Qwen4-35B-A3B-Q4_K_M-00001-of-00003.gguf
+    context_length: 262144
+    context_threshold: 0.9
+    sampling: {temperature: 1.0, top_p: 0.95, top_k: 20, min_p: 0.0, repetition_penalty: 1.0}
+    hermes: {agent: {verify_on_stop: false}}
+  q4mtp:    # Qwen4-35B-A3B on llama.cpp + MTP speculative decoding, AS MEASURED (exp-103)
+    backend: llamacpp
+    model: Qwen4-35B-A3B-mtp     # distinct id: MTP changes the numerics, never pooled with q4cpp
+    gguf: /Users/adriancockcroft/.cache/huggingface/hub/models--ggml-org--Qwen4-35B-A3B-GGUF/snapshots/d41263c4956a3c8eaec6b6f3b7139b0f82fb7f2e/Qwen4-35B-A3B-Q4_K_M-00001-of-00003.gguf
+    context_length: 262144
+    context_threshold: 0.9
+    sampling: {temperature: 1.0, top_p: 0.95, top_k: 20, min_p: 0.0, repetition_penalty: 1.0}
+    hermes: {agent: {verify_on_stop: false}}
+    serve_flags: [--spec-type, draft-mtp, --spec-draft-model, /Users/adriancockcroft/.cache/huggingface/hub/models--ggml-org--Qwen4-35B-A3B-GGUF/snapshots/d41263c4956a3c8eaec6b6f3b7139b0f82fb7f2e/mtp-Qwen4-35B-A3B-Q8_0.gguf, --spec-draft-n-max, '3', -ngld, '999']

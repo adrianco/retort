@@ -152,3 +152,12 @@ def test_multi_backend_preset_must_name_a_backend(tmp_path):
         "presets": {"m80": {"model": "m80"}}}))
     with pytest.raises(ValueError, match="must name a backend"):
         sr.make_stack_manager(reg)
+
+
+def test_the_launched_command_line_is_recorded(tmp_path):
+    """Serving flags are parameters: each run records the server command actually launched (exp-103)."""
+    mgr = _manager(tmp_path)
+    cmd = [sys.executable, "-c", "pass", "--spec-type", "draft-mtp"]
+    mgr._launch(cmd)
+    assert mgr.launch_cmds == [cmd]
+    mgr.shutdown()

@@ -75,6 +75,22 @@ def test_llamacpp_launch_cmd_local_gguf(tmp_path: Path):
     assert "-hf" not in cmd
 
 
+def test_llamacpp_preset_serve_flags_follow_shared_ones_and_change_the_signature(tmp_path: Path):
+    """exp-104: one routed design serves Qwen4 plain AND with MTP from one llama.cpp backend."""
+    from retort.playpen.stack_reload import _sig
+    reg = _registry(tmp_path,
+        "serving: {backend: llamacpp, serve_flags: [--flash-attn, 'on']}\n"
+        "presets:\n"
+        "  plain: {model: q4, gguf: /m/q4.gguf}\n"
+        "  mtp: {model: q4, gguf: /m/q4.gguf, serve_flags: [--spec-type, draft-mtp, --spec-draft-n-max, 3]}\n")
+    m = make_stack_manager(reg)
+    cmd = m._launch_cmd(m.presets["mtp"], "127.0.0.1", 8080)
+    assert cmd[-6:] == ["--flash-attn", "on", "--spec-type", "draft-mtp", "--spec-draft-n-max", "3"]
+    assert "--spec-type" not in m._launch_cmd(m.presets["plain"], "127.0.0.1", 8080)
+    # differing ONLY in serve flags must still restart the server
+    assert _sig(m.presets["plain"]) != _sig(m.presets["mtp"])
+
+
 def _swiftlet_registry(tmp_path: Path, extra_serving: str = "", extra_preset: str = "") -> Path:
     p = tmp_path / "sw.yaml"
     p.write_text(

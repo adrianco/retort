@@ -97,4 +97,5 @@ routing_agent:
     mlxlocal/mlx-community--Qwen3-Coder-Next-4bit: m80
     mlxlocal/bottlecapai--ThinkingCap-Qwen3.8-27B-MLX-4bit-DWQ: tcap
     mlxlocal/Qwen3.6-35B-A3B: m35
+    llamacpp/Qwen4-35B-A3B-mtp: q4mtp        # MTP speculative decoding (exp-103); llama.cpp stacks.yaml
     llamacpp/Qwen4-35B-A3B: q4cpp            # llama.cpp backend: needs a llama.cpp stacks.yaml

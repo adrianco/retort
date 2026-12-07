@@ -636,6 +636,11 @@ class LocalRunner:
                     "context_threshold": p.get("context_threshold"),
                     "sampling": p.get("sampling"),
                 }
+            # The server's actual command line: serving flags (MTP, KV-cache type, ...)
+            # are parameters too, and stacks.yaml is intent, not proof (exp-103).
+            cmds = getattr(self.stack_manager, "launch_cmds", None)
+            if isinstance(cmds, list) and cmds:
+                data["server_launch_cmds"] = cmds
             # oMLX >= 0.8.5 serves the MODEL's own record (request > model > global),
             # so the record is the effective sampling -- record what it says.
             msp = getattr(self.stack_manager, "_model_settings_path", None)

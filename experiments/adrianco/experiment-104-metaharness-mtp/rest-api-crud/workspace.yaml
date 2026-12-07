@@ -1,0 +1,32 @@
+# Experiment 104 (rest-api-crud) -- METAHARNESS ROUTING, TIME BUDGET + MTP. exp-102's settings (min_n 2,
+# max_minutes 30) on optimal.json 2026-12-07, which now features Qwen4 + MTP speculative decoding (exp-103, n=2):
+# c / clojure / elixir / swift move from Haiku to the free MTP stack. One run per language.
+experiment:
+  name: experiment-104-metaharness-mtp-rest-api-crud
+  visibility: public
+factors:
+  language: { levels: [c, clojure, cpp, csharp, elixir, erlang, go, java, objc, python, rust, swift, typescript] }
+  agent: { levels: [claude-code, hermes-local] }
+  prompt: { levels: [neutral, none] }
+  model: { levels: [claude-haiku-5-5, llamacpp/Qwen4-35B-A3B, llamacpp/Qwen4-35B-A3B-mtp, mlxlocal/mlx-community--Qwen3-Coder-Next-4bit] }
+  effort: { levels: [default, low] }
+  stack: { levels: [m80, none, q4cpp, q4mtp] }
+responses: [code_quality, token_efficiency, test_coverage, defect_rate, maintainability, idiomatic]
+tasks:
+  - source: bundled://rest-api-crud
+playpen:
+  runner: local
+  replicates: 1
+  timeout_minutes: 120
+  stall_minutes: 25
+  max_turns: 400
+  stack_presets: stacks.yaml
+  prompts_dir: prompts
+  local_agents:
+    hermes-local:
+      harness: hermes
+      bin: /Users/adriancockcroft/code/hermes-agent/.venv/bin/hermes
+    codex: { harness: codex }
+design: { screening_resolution: 3, significance_threshold: 0.10 }
+promotion: { screening_to_trial: { p_value: 0.10 }, trial_to_production: { posterior_confidence: 0.80 } }
+evaluation: { enabled: true, model: opus-4.8 }

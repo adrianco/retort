@@ -3037,3 +3037,17 @@ languages came in under 30 min (erlang 34). If that survives deepening, a 30-min
 re-run exp-102's budgeted routing with MTP in the feed.
 `retort recover`: nothing to fix. Blogs reviewed: optimal (Qwen4 config: MTP option), experiments (Local
 models row), harness, metaharness (what's next), model. levels / versions / prompt / tasks unaffected.
+
+**DEEPEN (2026-12-07 04:43 → 08:29): +1 MTP run on each of the five slow languages (→ n=2).** c, clojure, swift and
+elixir passed again, in 23.4, 29.6, 22.9 and 17.9 min. Erlang hit the 120-min wall after context grew to
+~210K and compacted several times; draft acceptance stayed at 47%, so this was not a repetition loop, and
+`retort diagnose` called it GENUINE. Plain Qwen4 also failed one of its three erlang runs. n=2 means: c 25.4 (plain 43.2),
+clojure 23.3 (34.4), swift 24.1 (41.8), elixir 21.0 (47.3); turns 159 against 213 over those four. So the
+speedup held at 0.56× (hypothesis: ~0.7×), about 1.3× per turn plus fewer turns. **Erlang MTP: 1/2.**
+The erlang cell ran 06:28–08:28 and overlapped the daily scan (~08:05). Its wall-clock is the cap, so
+nothing measured was affected. **Featured** as "Qwen4-35B-A3B + MTP (local llama.cpp, \$0)". It is listed
+after the plain stack, so at equal \$0 the plain stack still wins unless a time budget rules it out.
+Also fixed: provenance never recorded llama-server's flags (exp-103's MTP was visible only in stacks.yaml
+and the server log). Each run's `_effective_stack.json` now carries `server_launch_cmds`, and presets can
+carry their own `serve_flags`.
+

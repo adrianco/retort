@@ -193,7 +193,7 @@ Every answer says which feed it was trained on (path, SHA-256, generation time, 
 
 ## What's next
 
-- **Make the free route faster, then re-route.** The budget sent C, Clojure, Swift, Elixir and Erlang to cloud because Qwen4 took 30–80 minutes on them. Serving it with MTP speculative decoding (exp-103) cut those runs to 17–34 minutes, and all of them still passed. That is one run each so far. Once each cell has two, the 30-minute budget can route four of the five back to \$0.
+- **Make the free route faster, then re-route: in progress.** The budget sent C, Clojure, Swift and Elixir to the cloud because Qwen4 took 34–47 minutes on them. Serving it with MTP speculative decoding (exp-103) cut those runs to 21–25 minutes over two runs each, all passing. The router, given the same 30-minute budget, now sends those four back to \$0, and experiment 104 is running that routing (predicted \$0.08 and about 189 minutes, against exp-102's \$0.25 and 131).
 
 - **Weight by evidence and time: done, partly.** `--min-n` and `--max-minutes` (exp-102) are filters. The next step is a real objective that prices time, so "\$0 but two hours" can be weighed against "\$0.02 and two minutes" instead of cut off at a threshold.
 - **Fill the thin cells.** Run GPT-6.1 Terra on routine C# and hard Go, and repeat the single-run hard routes (Erlang, C, Elixir), so fewer routes rest on one run.

@@ -56,7 +56,7 @@ Those are the variables that decide a real project. So I built **[retort](https:
 - **Quantization *scheme* decides whether an agent loop terminates — and the variable is error, not bit-count.** A plain 4-bit Qwen3-Coder-30B stalled in unproductive tool loops in **80% of runs** (32/40); the 25-minute stall guard killed it rather than the task finishing. The same model at the **same 4 bits and the same 16 GB**, using distilled quantization (**DWQ**), stalled in **0%** (0/20 across python, go, rust and typescript, p = 2.6×10⁻⁸) — and matched the 8-bit build's pass rate at half the memory. Six experiments (exp-64–69) built that ladder one rung at a time: 4-bit vs 8-bit, then whether sampling rescues 4-bit (it does not), then 6-bit (two separate curves, not one), then DWQ to break the bits/error confound, then DWQ on the hard languages.
 - **The rule that fell out is per-model, not per-bit-width: measure the stall rate.** The 80B's 4-bit build — the one the optimal stack actually recommends — stalls at just 0.04 across 131 archived runs on the same cells. Larger models quantize more gracefully, so "4-bit" is a lower effective error there. Stall rate separated builds at n=10 where pass-proportion needed the extremes to reach significance, and the archive gives it for free on any build that has run.
 - **Why this matters beyond one model.** Perplexity and single-turn benchmarks track quantization error — the right variable — but the failure it causes in *agentic* use, circling without terminating, is one a single-turn generation structurally cannot exhibit. A build can look marginally better on perplexity and be the difference between an agent that finishes and one that burns 25 minutes and returns nothing.
-- **Two candidates were closed without running, cheaply.** Speculative decoding is blocked at two levels (oMLX exposes no configuration for it, and no MTP-weighted build exists for either coder model), and a scheme test on the 80B is pointless at a 0.04 stall rate. One SQL query replaced ~42 GB of download and ~7 hours.
+- **Two candidates were closed without running, cheaply.** Speculative decoding is blocked at two levels (oMLX exposes no configuration for it, and no MTP-weighted build exists for either coder model), and a scheme test on the 80B is pointless at a 0.04 stall rate. One SQL query replaced ~42 GB of download and ~7 hours. *(Superseded 2026-12-07: Qwen4-35B-A3B ships an official MTP sidecar, and llama.cpp's `--spec-type draft-mtp` runs it. In exp-103 it cut the slow routine languages to 0.56× the wall-clock. It is now featured as its own stack, below.)*
 
 ### Earlier (2026-09-01)
 
@@ -86,6 +86,7 @@ Here is the full board, every model measured on the two tasks — **pass-proport
 | Stack | Serving | Easy: pass | Easy: $ | Hard: pass | Hard: $ |
 |---|---|---:|---:|---:|---:|
 | **Qwen4-35B-A3B (local llama.cpp, $0)** | **local · $0** | 0.97 (36) | $0 | 0.83 (6) | $0 |
+| **Qwen4-35B-A3B + MTP (local llama.cpp, $0)** | **local · $0** | 0.91 (11) | $0 | *not run* | — |
 | Claude Opus 5.5 | cloud | **1.00 (126)** | $1.00 | **1.00 (38)** | $2.57 |
 | Claude Haiku 5.5 | cloud | 0.99 (90) | $0.05 | 0.98 (56) | $0.35 |
 | Claude Opus 5 | cloud | 0.99 (47) | $3.23 | 0.96 (23) | $26.48 |

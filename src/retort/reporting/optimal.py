@@ -80,6 +80,21 @@ FEATURED_STACKS = [
         "cost_override": 0.0,
     },
     {
+        # exp-103 (2026-12-07): the SAME stack plus MTP speculative decoding (official Q8_0 sidecar,
+        # --spec-type draft-mtp, draft-n-max 3). MTP changes the output numerics, so it is its own stack
+        # (served as Qwen4-35B-A3B-mtp), never pooled with the one above. n=2 on c/clojure/swift/elixir:
+        # 21-25 min mean against 34-47 plain, all pass; erlang 1/2 (one 120-min timeout). Measured only
+        # on those five + typescript. Listed AFTER the plain stack, so at equal $0 the router keeps the
+        # plain stack unless a time budget (max_minutes) rules it out.
+        "name": "Qwen4-35B-A3B + MTP (local llama.cpp, $0)",
+        "short": "Qwen4 MTP local",
+        "models": ["llamacpp/Qwen4-35B-A3B-mtp"],
+        "where": "model = 'llamacpp/Qwen4-35B-A3B-mtp'",
+        "kind": "local",
+        "pass_bar": 1.00,
+        "cost_override": 0.0,
+    },
+    {
         # exp-74/75: 26/26 — all 13 languages on BOTH tasks, every cell 1.00, and
         # it earned the slot in one day. Listed first because it dominates Opus 5
         # on both axes that separate them: same perfect coverage, at roughly a

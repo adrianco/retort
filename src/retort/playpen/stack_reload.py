@@ -142,6 +142,7 @@ def _sig(preset: dict[str, Any]) -> tuple:
         preset.get("context_length"),
         tuple((k, s.get(k)) for k in _SAMPLING_KEYS),
         tuple(sorted((str(k), _hashable(v)) for k, v in h.items())),
+        tuple(str(x) for x in preset.get("serve_flags", []) or []),
     )
 
 
@@ -251,6 +252,9 @@ class _BaseStackManager:
         self.agent_max_turns: int | None = None
         # Serving processes this manager started (see shutdown()).
         self._launched: list[subprocess.Popen] = []
+        #: The command line(s) of the CURRENT stack's server(s), as launched -- the
+        #: effective serving flags (e.g. MTP) for each run's _effective_stack.json.
+        self.launch_cmds: list[list[str]] = []
         self._atexit_registered = False
 
     # -- public API ---------------------------------------------------------
@@ -281,6 +285,7 @@ class _BaseStackManager:
                 "server", preset_name, self.serving.get("port", 8080),
             )
         logger.info("reloading serving stack -> preset %s (%s)", preset_name, sig)
+        self.launch_cmds = []
         self._apply(preset)
         self._loaded_sig = sig
 
@@ -364,6 +369,7 @@ class _BaseStackManager:
         # Detached so it outlives this call; the port-kill above reclaims it next reload.
         proc = subprocess.Popen(cmd, stdout=log_f, stderr=log_f, start_new_session=True)
         self._launched.append(proc)
+        self.launch_cmds.append([str(c) for c in cmd])
         if not self._atexit_registered:
             atexit.register(self.shutdown)
             self._install_sigterm_cleanup()
@@ -735,6 +741,10 @@ class LlamaCppStackManager(_BaseStackManager):
             if flag and v is not None:
                 cmd += [flag, str(v)]
         cmd += list(self.serving.get("serve_flags", []))
+        # Per-preset flags (e.g. MTP speculative decoding, exp-103): two presets of ONE
+        # backend can then differ in serving, as a routed design needs. They are part of
+        # the preset, so they are part of its signature and a switch restarts the server.
+        cmd += [str(x) for x in preset.get("serve_flags", [])]
         return cmd
 
 
@@ -917,6 +927,10 @@ class MultiStackManager:
             self._subs[self._active].shutdown()
         self._active = backend
         self._subs[backend].ensure(preset_name)
+
+    @property
+    def launch_cmds(self) -> list[list[str]]:
+        return self._subs[self._active].launch_cmds if self._active else []
 
     def log_offset(self) -> int:
         return self._subs[self._active].log_offset() if self._active else 0
