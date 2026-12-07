@@ -1,0 +1,2 @@
+/usr/bin/ar qc libbookapi.a CMakeFiles/bookapi.dir/src/store.cpp.o CMakeFiles/bookapi.dir/src/api.cpp.o CMakeFiles/bookapi.dir/src/server.cpp.o
+/usr/bin/ranlib libbookapi.a

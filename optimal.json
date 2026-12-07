@@ -1,7 +1,7 @@
 {
   "source": "retort report optimal (master.db)",
-  "generated_at": "2026-12-07T16:34:15Z",
-  "master_db_runs": 1953,
+  "generated_at": "2026-12-07T20:40:24Z",
+  "master_db_runs": 1966,
   "objective": "cheapest featured stack per language/task that clears its pass-bar",
   "notes": {
     "generated_at": "UTC timestamp of this file's last regeneration, and the master.db run count behind it. Regenerate with `retort report optimal --routing-json optimal.json`. If this is old, the routes are too: nothing recomputes them automatically.",
@@ -18,7 +18,7 @@
       "kind": "local",
       "routine": {
         "pass": 0.97,
-        "n": 36,
+        "n": 40,
         "cost": 0.0
       },
       "hard": {
@@ -32,8 +32,8 @@
       "short": "Qwen4 MTP local",
       "kind": "local",
       "routine": {
-        "pass": 0.91,
-        "n": 11,
+        "pass": 0.93,
+        "n": 15,
         "cost": 0.0
       },
       "hard": null
@@ -59,7 +59,7 @@
       "kind": "cloud",
       "routine": {
         "pass": 0.99,
-        "n": 90,
+        "n": 93,
         "cost": 0.05
       },
       "hard": {
@@ -261,18 +261,30 @@
           "kind": "cloud"
         },
         "local": {
-          "stack": "Qwen4-35B-A3B (local llama.cpp, $0)",
+          "stack": "Qwen4-35B-A3B + MTP (local llama.cpp, $0)",
           "models": [
-            "llamacpp/Qwen4-35B-A3B"
+            "llamacpp/Qwen4-35B-A3B-mtp"
           ],
           "effort": "default",
           "cost": 0.0,
           "pass": 1.0,
-          "n": 2,
-          "minutes": 43.2,
+          "n": 3,
+          "minutes": 26.7,
           "kind": "local"
         },
         "candidates": [
+          {
+            "stack": "Qwen4-35B-A3B + MTP (local llama.cpp, $0)",
+            "models": [
+              "llamacpp/Qwen4-35B-A3B-mtp"
+            ],
+            "effort": "default",
+            "cost": 0.0,
+            "pass": 1.0,
+            "n": 3,
+            "minutes": 26.7,
+            "kind": "local"
+          },
           {
             "stack": "Qwen4-35B-A3B (local llama.cpp, $0)",
             "models": [
@@ -283,18 +295,6 @@
             "pass": 1.0,
             "n": 2,
             "minutes": 43.2,
-            "kind": "local"
-          },
-          {
-            "stack": "Qwen4-35B-A3B + MTP (local llama.cpp, $0)",
-            "models": [
-              "llamacpp/Qwen4-35B-A3B-mtp"
-            ],
-            "effort": "default",
-            "cost": 0.0,
-            "pass": 1.0,
-            "n": 2,
-            "minutes": 25.4,
             "kind": "local"
           },
           {
@@ -410,18 +410,30 @@
           "kind": "cloud"
         },
         "local": {
-          "stack": "Qwen4-35B-A3B (local llama.cpp, $0)",
+          "stack": "Qwen4-35B-A3B + MTP (local llama.cpp, $0)",
           "models": [
-            "llamacpp/Qwen4-35B-A3B"
+            "llamacpp/Qwen4-35B-A3B-mtp"
           ],
           "effort": "default",
           "cost": 0.0,
           "pass": 1.0,
-          "n": 2,
-          "minutes": 34.4,
+          "n": 3,
+          "minutes": 23.7,
           "kind": "local"
         },
         "candidates": [
+          {
+            "stack": "Qwen4-35B-A3B + MTP (local llama.cpp, $0)",
+            "models": [
+              "llamacpp/Qwen4-35B-A3B-mtp"
+            ],
+            "effort": "default",
+            "cost": 0.0,
+            "pass": 1.0,
+            "n": 3,
+            "minutes": 23.7,
+            "kind": "local"
+          },
           {
             "stack": "Qwen4-35B-A3B (local llama.cpp, $0)",
             "models": [
@@ -432,18 +444,6 @@
             "pass": 1.0,
             "n": 2,
             "minutes": 34.4,
-            "kind": "local"
-          },
-          {
-            "stack": "Qwen4-35B-A3B + MTP (local llama.cpp, $0)",
-            "models": [
-              "llamacpp/Qwen4-35B-A3B-mtp"
-            ],
-            "effort": "default",
-            "cost": 0.0,
-            "pass": 1.0,
-            "n": 2,
-            "minutes": 23.3,
             "kind": "local"
           },
           {
@@ -566,8 +566,8 @@
           "effort": "default",
           "cost": 0.0,
           "pass": 1.0,
-          "n": 5,
-          "minutes": 25.7,
+          "n": 6,
+          "minutes": 26.0,
           "kind": "local"
         },
         "candidates": [
@@ -579,8 +579,8 @@
             "effort": "default",
             "cost": 0.0,
             "pass": 1.0,
-            "n": 5,
-            "minutes": 25.7,
+            "n": 6,
+            "minutes": 26.0,
             "kind": "local"
           },
           {
@@ -703,8 +703,8 @@
           "effort": "default",
           "cost": 0.0,
           "pass": 1.0,
-          "n": 5,
-          "minutes": 11.2,
+          "n": 6,
+          "minutes": 17.3,
           "kind": "local"
         },
         "candidates": [
@@ -716,8 +716,8 @@
             "effort": "default",
             "cost": 0.0,
             "pass": 1.0,
-            "n": 5,
-            "minutes": 11.2,
+            "n": 6,
+            "minutes": 17.3,
             "kind": "local"
           },
           {
@@ -809,18 +809,30 @@
           "kind": "cloud"
         },
         "local": {
-          "stack": "Qwen4-35B-A3B (local llama.cpp, $0)",
+          "stack": "Qwen4-35B-A3B + MTP (local llama.cpp, $0)",
           "models": [
-            "llamacpp/Qwen4-35B-A3B"
+            "llamacpp/Qwen4-35B-A3B-mtp"
           ],
           "effort": "default",
           "cost": 0.0,
           "pass": 1.0,
-          "n": 2,
-          "minutes": 40.9,
+          "n": 3,
+          "minutes": 18.6,
           "kind": "local"
         },
         "candidates": [
+          {
+            "stack": "Qwen4-35B-A3B + MTP (local llama.cpp, $0)",
+            "models": [
+              "llamacpp/Qwen4-35B-A3B-mtp"
+            ],
+            "effort": "default",
+            "cost": 0.0,
+            "pass": 1.0,
+            "n": 3,
+            "minutes": 18.6,
+            "kind": "local"
+          },
           {
             "stack": "Qwen4-35B-A3B (local llama.cpp, $0)",
             "models": [
@@ -831,18 +843,6 @@
             "pass": 1.0,
             "n": 2,
             "minutes": 40.9,
-            "kind": "local"
-          },
-          {
-            "stack": "Qwen4-35B-A3B + MTP (local llama.cpp, $0)",
-            "models": [
-              "llamacpp/Qwen4-35B-A3B-mtp"
-            ],
-            "effort": "default",
-            "cost": 0.0,
-            "pass": 1.0,
-            "n": 2,
-            "minutes": 21.0,
             "kind": "local"
           },
           {
@@ -963,10 +963,10 @@
             "claude-haiku-5-5"
           ],
           "effort": "low",
-          "cost": 0.042564554,
+          "cost": 0.042668246666666666,
           "pass": 1.0,
-          "n": 5,
-          "minutes": 3.8,
+          "n": 6,
+          "minutes": 3.9,
           "kind": "cloud"
         },
         "local": {
@@ -1000,10 +1000,10 @@
               "claude-haiku-5-5"
             ],
             "effort": "low",
-            "cost": 0.042564554,
+            "cost": 0.042668246666666666,
             "pass": 1.0,
-            "n": 5,
-            "minutes": 3.8,
+            "n": 6,
+            "minutes": 3.9,
             "kind": "cloud"
           },
           {
@@ -1537,10 +1537,10 @@
             "claude-haiku-5-5"
           ],
           "effort": "low",
-          "cost": 0.0196077375,
+          "cost": 0.020562142,
           "pass": 1.0,
-          "n": 4,
-          "minutes": 1.5,
+          "n": 5,
+          "minutes": 1.6,
           "kind": "cloud"
         },
         "local": {
@@ -1586,10 +1586,10 @@
               "claude-haiku-5-5"
             ],
             "effort": "low",
-            "cost": 0.0196077375,
+            "cost": 0.020562142,
             "pass": 1.0,
-            "n": 4,
-            "minutes": 1.5,
+            "n": 5,
+            "minutes": 1.6,
             "kind": "cloud"
           },
           {
@@ -1699,8 +1699,8 @@
           "effort": "default",
           "cost": 0.0,
           "pass": 1.0,
-          "n": 5,
-          "minutes": 29.3,
+          "n": 6,
+          "minutes": 27.0,
           "kind": "local"
         },
         "candidates": [
@@ -1712,8 +1712,8 @@
             "effort": "default",
             "cost": 0.0,
             "pass": 1.0,
-            "n": 5,
-            "minutes": 29.3,
+            "n": 6,
+            "minutes": 27.0,
             "kind": "local"
           },
           {
@@ -2383,9 +2383,9 @@
             "claude-haiku-5-5"
           ],
           "effort": "low",
-          "cost": 0.015197173333333333,
+          "cost": 0.015139935714285712,
           "pass": 1.0,
-          "n": 6,
+          "n": 7,
           "minutes": 1.2,
           "kind": "cloud"
         },
@@ -2397,9 +2397,9 @@
               "claude-haiku-5-5"
             ],
             "effort": "low",
-            "cost": 0.015197173333333333,
+            "cost": 0.015139935714285712,
             "pass": 1.0,
-            "n": 6,
+            "n": 7,
             "minutes": 1.2,
             "kind": "cloud"
           },
@@ -2528,18 +2528,30 @@
           "kind": "cloud"
         },
         "local": {
-          "stack": "Qwen4-35B-A3B (local llama.cpp, $0)",
+          "stack": "Qwen4-35B-A3B + MTP (local llama.cpp, $0)",
           "models": [
-            "llamacpp/Qwen4-35B-A3B"
+            "llamacpp/Qwen4-35B-A3B-mtp"
           ],
           "effort": "default",
           "cost": 0.0,
           "pass": 1.0,
-          "n": 2,
-          "minutes": 41.8,
+          "n": 3,
+          "minutes": 22.1,
           "kind": "local"
         },
         "candidates": [
+          {
+            "stack": "Qwen4-35B-A3B + MTP (local llama.cpp, $0)",
+            "models": [
+              "llamacpp/Qwen4-35B-A3B-mtp"
+            ],
+            "effort": "default",
+            "cost": 0.0,
+            "pass": 1.0,
+            "n": 3,
+            "minutes": 22.1,
+            "kind": "local"
+          },
           {
             "stack": "Qwen4-35B-A3B (local llama.cpp, $0)",
             "models": [
@@ -2550,18 +2562,6 @@
             "pass": 1.0,
             "n": 2,
             "minutes": 41.8,
-            "kind": "local"
-          },
-          {
-            "stack": "Qwen4-35B-A3B + MTP (local llama.cpp, $0)",
-            "models": [
-              "llamacpp/Qwen4-35B-A3B-mtp"
-            ],
-            "effort": "default",
-            "cost": 0.0,
-            "pass": 1.0,
-            "n": 2,
-            "minutes": 24.1,
             "kind": "local"
           },
           {
@@ -2684,8 +2684,8 @@
           "effort": "default",
           "cost": 0.0,
           "pass": 1.0,
-          "n": 5,
-          "minutes": 9.9,
+          "n": 6,
+          "minutes": 10.1,
           "kind": "local"
         },
         "candidates": [
@@ -2697,8 +2697,8 @@
             "effort": "default",
             "cost": 0.0,
             "pass": 1.0,
-            "n": 5,
-            "minutes": 9.9,
+            "n": 6,
+            "minutes": 10.1,
             "kind": "local"
           },
           {

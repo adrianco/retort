@@ -85,10 +85,10 @@ Here is the full board, every model measured on the two tasks — **pass-proport
 <!-- GEN:model-board START -->
 | Stack | Serving | Easy: pass | Easy: $ | Hard: pass | Hard: $ |
 |---|---|---:|---:|---:|---:|
-| **Qwen4-35B-A3B (local llama.cpp, $0)** | **local · $0** | 0.97 (36) | $0 | 0.83 (6) | $0 |
-| **Qwen4-35B-A3B + MTP (local llama.cpp, $0)** | **local · $0** | 0.91 (11) | $0 | *not run* | — |
+| **Qwen4-35B-A3B (local llama.cpp, $0)** | **local · $0** | 0.97 (40) | $0 | 0.83 (6) | $0 |
+| **Qwen4-35B-A3B + MTP (local llama.cpp, $0)** | **local · $0** | 0.93 (15) | $0 | *not run* | — |
 | Claude Opus 5.5 | cloud | **1.00 (126)** | $1.00 | **1.00 (38)** | $2.57 |
-| Claude Haiku 5.5 | cloud | 0.99 (90) | $0.05 | 0.98 (56) | $0.35 |
+| Claude Haiku 5.5 | cloud | 0.99 (93) | $0.05 | 0.98 (56) | $0.35 |
 | Claude Opus 5 | cloud | 0.99 (47) | $3.23 | 0.96 (23) | $26.48 |
 | Claude Fable 5 | cloud | **1.00 (36)** | $1.58 | **1.00 (21)** | $10.47 |
 | GPT-5.6 Terra (codex) | cloud | 0.98 (32) | $0.25 | 0.56 (50) | $0.99 |

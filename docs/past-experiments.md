@@ -3051,3 +3051,26 @@ Also fixed: provenance never recorded llama-server's flags (exp-103's MTP was vi
 and the server log). Each run's `_effective_stack.json` now carries `server_launch_cmds`, and presets can
 carry their own `serve_flags`.
 
+## exp-104 — metaharness routing with the time budget, now that Qwen4 + MTP is in the feed  — COMPLETE, 2026-12-07
+
+**Intent.** exp-102 (min_n 2, max_minutes 30) sent c, clojure, elixir and swift to Haiku because plain Qwen4
+took 34–47 min there. With MTP (exp-103, n=2) they average 21–25 min, so the same budget now routes them to
+the free MTP stack. **Design:** `retort metaharness route --min-n 2 --max-minutes 30` on optimal.json
+2026-12-07 → 10 local cells (4 Qwen4+MTP, 4 Qwen4, 2 80B) + 3 Haiku 5.5 low (erlang, java, rust). One
+multi-backend stacks.yaml serves q4cpp and q4mtp from one llama.cpp backend, using the new per-preset
+`serve_flags`; each run records the server's actual command line (`server_launch_cmds`). n=1 per language.
+**Prediction (offline replay):** \$0.08 and ~189 min, against exp-102's \$0.25 / 131 min. The budget
+caps each cell, not the total.
+**Hypothesis:** 13/13; cost ≈ \$0.08; wall-clock within ±30% of 189 min.
+
+**RESULT (2026-12-07 08:36 → 12:39): 13/13, all first attempt, \$0.082, 207 min.** The four MTP cells took c 29.3,
+clojure 24.5, elixir 13.8 and swift 18.1 min. Plain Qwen4 took cpp 27.6, csharp 47.5, objc 15.6 and typescript 10.9; the 80B took go 5.4 and
+python 6.2; Haiku took erlang 4.7, java 1.7 and rust 1.1. Against the prediction (\$0.08 / 189 min), cost was on target and wall-clock +9%,
+almost all from csharp: 47.5 min against a cell mean of 17.3. As in exp-102, a budget on means cannot cap one run.
+Against exp-102 it is a third of the dollars at 1.6× the time. Both meet the per-cell budget; this one keeps
+more cells free. `server_launch_cmds` verified per run: MTP flags present on exactly the four q4mtp cells.
+The runner grouped cells by stack, so llama.cpp was restarted only twice.
+`retort recover`: nothing to fix. Blogs reviewed: metaharness (fourth run + trade table + what's next), optimal
+(budgeted-routing paragraph; GEN tables), harness (routing status), experiments (Routing row), model (GEN).
+levels / versions / prompt / tasks unaffected.
+

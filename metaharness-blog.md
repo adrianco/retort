@@ -81,6 +81,7 @@ What does it cost to run each benchmark once in every language? Every fixed clou
 | stack | languages fully passed | mean pass | cost to run the benchmark | wall-clock (min) | runs behind it |
 |---|---|---|---|---|---|
 | **metaharness-routed, exp-101** | 13/13 | 1.00 | $0.02 | 361 | 13 |
+| **metaharness-routed, exp-104** | 13/13 | 1.00 | $0.08 | 207 | 13 |
 | gpt-6-luna @ low | 3/13 | 0.64 | $0.11 | 15 | 39 |
 | **metaharness-routed, exp-102** | 13/13 | 1.00 | $0.25 | 131 | 13 |
 | claude-haiku-5-5 @ low | 12/13 | 0.99 | $0.32 | 26 | 45 |
@@ -113,6 +114,7 @@ What does it cost to run each benchmark once in every language? Every fixed clou
 | stack | languages fully passed | mean pass | cost to run the benchmark | wall-clock (min) | runs behind it |
 |---|---|---|---|---|---|
 | **metaharness-routed, exp-101** | 12/12 | 1.00 | $0.02 | 352 | 12 |
+| **metaharness-routed, exp-104** | 12/12 | 1.00 | $0.08 | 159 | 12 |
 | gpt-6-luna @ low | 3/12 | 0.64 | $0.11 | 13 | 36 |
 | **metaharness-routed, exp-99** | 12/12 | 1.00 | $0.23 | 60 | 12 |
 | **metaharness-routed, exp-102** | 12/12 | 1.00 | $0.25 | 117 | 12 |
@@ -163,6 +165,9 @@ The "what's next" below came true faster than expected. Qwen4-35B-A3B, run free 
 | cheapest only, before the free model (exp-99) | \$0.72 | 67 min |
 | cheapest only, free model in the feed (exp-101) | \$0.02 | 361 min |
 | `--min-n 2 --max-minutes 30` (exp-102) | \$0.25 | 131 min |
+| same budget, Qwen4 + MTP in the feed (exp-104) | \$0.08 | 207 min |
+
+**A fourth run: make the free model faster, then route again (exp-104, 2026-12-07).** Under the budget, C, Clojure, Swift and Elixir went to Haiku only because Qwen4 took 34–47 minutes on them. Serving the same model with MTP speculative decoding, using the official draft head and llama.cpp's `--spec-type draft-mtp`, cut those runs to 21–25 minutes over two runs each (exp-103). The same 30-minute budget then routes all four back to \$0. Ten languages ran locally and three on Haiku (Erlang, Java, Rust). Result: **13/13, \$0.08, 207 minutes**, against a prediction of \$0.08 and 189. The four MTP cells came in at 14–29 minutes. The 9% overrun is one C# run on plain Qwen4 that took 47 minutes against a 17-minute average. That is the same limit as exp-102: a budget on cell *means* cannot cap one slow run. The router did nothing new here. A faster serving layer changed the data it trains on, and the routes moved by themselves.
 
 **On routine work the loop did what the router is built to do:** the same 13/13, for **1/45 of the dollars**. The only paid cell left was Rust on Haiku, at under two cents. The price is time: **5.4× the wall-clock**, because the free model takes 30–55 minutes on C, Clojure, Swift, Elixir and Erlang, where Haiku takes two. If your work is batch and your Mac is idle, that is a free benchmark. If you are waiting on it, it is not.
 
@@ -193,7 +198,7 @@ Every answer says which feed it was trained on (path, SHA-256, generation time, 
 
 ## What's next
 
-- **Make the free route faster, then re-route: in progress.** The budget sent C, Clojure, Swift and Elixir to the cloud because Qwen4 took 34–47 minutes on them. Serving it with MTP speculative decoding (exp-103) cut those runs to 21–25 minutes over two runs each, all passing. The router, given the same 30-minute budget, now sends those four back to \$0, and experiment 104 is running that routing (predicted \$0.08 and about 189 minutes, against exp-102's \$0.25 and 131).
+- **Make the free route faster, then re-route: done (exp-104).** MTP moved four languages from Haiku back to \$0, and the budgeted routine benchmark now costs eight cents. The remaining slow cell is Erlang: MTP passed it once in two, and plain Qwen4 twice in three, so it stays on Haiku.
 
 - **Weight by evidence and time: done, partly.** `--min-n` and `--max-minutes` (exp-102) are filters. The next step is a real objective that prices time, so "\$0 but two hours" can be weighed against "\$0.02 and two minutes" instead of cut off at a threshold.
 - **Fill the thin cells.** Run GPT-6.1 Terra on routine C# and hard Go, and repeat the single-run hard routes (Erlang, C, Elixir), so fewer routes rest on one run.

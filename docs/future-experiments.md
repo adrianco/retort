@@ -21,18 +21,6 @@ DWQ in 0%, at the same 16 GB. See [optimal-blog.md](../optimal-blog.md).
 
 ---
 
-## 0. exp-104 — metaharness routing with the time budget, now that Qwen4 + MTP is in the feed  — PLANNED 2026-12-07
-
-**Intent.** exp-102 (min_n 2, max_minutes 30) sent c, clojure, elixir and swift to Haiku because plain Qwen4
-took 34–47 min there. With MTP (exp-103, n=2) they average 21–25 min, so the same budget now routes them to
-the free MTP stack. **Design:** `retort metaharness route --min-n 2 --max-minutes 30` on optimal.json
-2026-12-07 → 10 local cells (4 Qwen4+MTP, 4 Qwen4, 2 80B) + 3 Haiku 5.5 low (erlang, java, rust). One
-multi-backend stacks.yaml serves q4cpp and q4mtp from one llama.cpp backend, using the new per-preset
-`serve_flags`; each run records the server's actual command line (`server_launch_cmds`). n=1 per language.
-**Prediction (offline replay):** \$0.08 and ~189 min, against exp-102's \$0.25 / 131 min. The budget
-caps each cell, not the total.
-**Hypothesis:** 13/13; cost ≈ \$0.08; wall-clock within ±30% of 189 min.
-
 ## Toolchain update 2026-11-06 (macOS 27.2) — what every later run is on
 
 **macOS 27.2 broke git silently.** After the OS upgrade, every `git` call failed with "You have not
