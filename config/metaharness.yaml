@@ -83,6 +83,9 @@ routing_agent:
   # feed: [optimal.json]
   k: 1               # one-hot(language) embedding: the nearest example IS the language's own cell
   quality_bar: 1.0   # the optimal-blog bar: one unattended run must fully pass
+  # Opt-in filters (exp-101 lesson: three one-run $0 local routes on the hard task; one timed out):
+  # min_n: 2         # don't trust a candidate measured fewer than N times in that cell
+  # max_minutes: 60  # drop candidates whose mean wall-clock in the cell exceeds this
   agents:            # first matching model-id prefix wins
     - {prefix: "claude-",   agent: claude-code}
     - {prefix: "sonnet-",   agent: claude-code}

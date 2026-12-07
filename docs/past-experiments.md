@@ -2979,3 +2979,24 @@ llama.cpp and oMLX 0.5.0rc1 in one experiment; timeout 120 (Qwen4's niche langua
   (first local hard-task pass, cheapest table refreshed), experiments (counts, categories, two harness
   rows). levels / versions / prompt: nothing these experiments assert against.
 
+## exp-102 — metaharness routing with an evidence + time budget  — COMPLETE, 2026-12-07
+
+**Intent.** exp-101 showed a cost-only router trading hours for cents and trusting one-run \$0 routes.
+retort-route now has opt-in filters: `min_n` (a candidate needs ≥ N runs in the cell) and `max_minutes`
+(mean cell wall-clock ≤ M), and optimal.json lists every qualifying candidate per cell. Route the
+routine benchmark with min_n 2 + max_minutes 30 and measure it. **Prediction (offline replay):** 6 local
++ 7 Haiku cells, about \$0.21 and 102 min, against exp-101's \$0.02 / 361 min and exp-99's \$0.72 / 67 min.
+**Hypothesis:** 13/13 holds, and the wall-clock lands near the prediction (the budget uses cell means,
+so slow outliers can still overshoot). Also checks that the tie-break flaw is avoided: equal-cost \$0
+candidates were picked by list order, ignoring n. min_n is the guard.
+
+**RESULT (2026-12-06 23:27 → 2026-12-07 01:42): 13/13, all first attempt, \$0.25, 131 min.** Routes: Qwen4 local
+cpp / csharp / objc / typescript, 80B go / python, Haiku 5.5 low for c, clojure, elixir, erlang, java, rust,
+swift (ThinkingCap java dropped: mean 37 min > 30; Qwen4's one-run python/go/java dropped by min_n).
+Against the prediction (\$0.21 / 102 min): cost on target, wall-clock +29%. Qwen4 cpp took 34.0 min and objc
+32.5 against cell means of 23.6 and 28.5. A budget on means cannot cap one run. The \$0 tie-break flaw
+is fixed by min_n in practice, but it is still structural: Router breaks equal-cost ties by list order.
+`retort recover`: nothing to fix. Blogs reviewed: metaharness (third run + table), optimal (budgeted routing +
+recommended setting), harness, model, experiments (counts, Routing row), tasks (four cheapest-table rows
+drifted, refreshed). levels / versions / prompt unaffected.
+

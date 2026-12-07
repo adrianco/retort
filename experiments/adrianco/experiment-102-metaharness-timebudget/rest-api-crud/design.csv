@@ -1,0 +1,14 @@
+run,language,agent,prompt,model,effort,stack
+0,c,claude-code,neutral,claude-haiku-5-5,low,none
+1,clojure,claude-code,neutral,claude-haiku-5-5,low,none
+2,cpp,hermes-local,neutral,llamacpp/Qwen4-35B-A3B,default,q4cpp
+3,csharp,hermes-local,neutral,llamacpp/Qwen4-35B-A3B,default,q4cpp
+4,elixir,claude-code,neutral,claude-haiku-5-5,low,none
+5,erlang,claude-code,neutral,claude-haiku-5-5,low,none
+6,go,hermes-local,neutral,mlxlocal/mlx-community--Qwen3-Coder-Next-4bit,default,m80
+7,java,claude-code,neutral,claude-haiku-5-5,low,none
+8,objc,hermes-local,neutral,llamacpp/Qwen4-35B-A3B,default,q4cpp
+9,python,hermes-local,neutral,mlxlocal/mlx-community--Qwen3-Coder-Next-4bit,default,m80
+10,rust,claude-code,neutral,claude-haiku-5-5,low,none
+11,swift,claude-code,neutral,claude-haiku-5-5,low,none
+12,typescript,hermes-local,neutral,llamacpp/Qwen4-35B-A3B,default,q4cpp

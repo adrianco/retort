@@ -107,6 +107,11 @@ export function tasks(feed) {
 function entries(cell) {
   if (!cell) return [];
   if (Array.isArray(cell.entries)) return cell.entries;          // a merged cell
+  // A feed that lists EVERY qualifying stack (optimal.json >= 2026-12-07) gives the router
+  // real alternatives; older feeds only carry the cheapest cloud and local entry.
+  if (Array.isArray(cell.candidates) && cell.candidates.length) {
+    return cell.candidates.map((r) => [r.kind || 'cloud', r]);
+  }
   if ('cloud' in cell || 'local' in cell) {
     return ['local', 'cloud'].filter((k) => cell[k]).map((k) => [k, cell[k]]);
   }
@@ -130,7 +135,20 @@ export function candidateId(rec) {
  * - prices[c] = mean USD/run over the cells c is routed in (local stacks are $0 in the
  *   feed). Router takes ONE price per model, hence one dataset per task.
  */
-export function toRoutingDataset(feed, task, { languages, kinds = ['local', 'cloud'] } = {}) {
+/**
+ * Candidate filters, both opt-in (defaults keep the plain cheapest-qualifying behaviour):
+ * - minN: a candidate measured fewer than minN times in a cell is not trusted there. exp-101: the
+ *   router sent three hard cells to a $0 local model on ONE passing run each; one timed out.
+ * - maxMinutes: a candidate whose mean wall-clock in the cell exceeds the budget is dropped, so
+ *   "cheapest" cannot mean "free but three hours".
+ */
+function admitted(rec, { minN = 1, maxMinutes } = {}) {
+  if ((rec.n ?? 0) < minN) return false;
+  if (maxMinutes != null && rec.minutes != null && rec.minutes > maxMinutes) return false;
+  return true;
+}
+
+export function toRoutingDataset(feed, task, { languages, kinds = ['local', 'cloud'], minN = 1, maxMinutes } = {}) {
   const routes = feed.routes[task];
   if (!routes) throw new Error(`optimal.json has no routes for task "${task}" (has: ${tasks(feed).join(', ')})`);
   const langs = languages ?? Object.keys(routes).sort();
@@ -140,9 +158,11 @@ export function toRoutingDataset(feed, task, { languages, kinds = ['local', 'clo
     evidence[lang] = {};
     for (const [kind, rec] of entries(routes[lang])) {
       if (!kinds.includes(kind)) continue;
+      if (!admitted(rec, { minN, maxMinutes })) continue;
       const id = candidateId(rec);
       candidates[id] ??= { stack: rec.stack, models: rec.models ?? [], effort: rec.effort || 'default', kind };
-      evidence[lang][id] = { n: rec.n ?? null, pass: rec.pass ?? null, cost: rec.cost ?? null };
+      evidence[lang][id] = { n: rec.n ?? null, pass: rec.pass ?? null, cost: rec.cost ?? null,
+                             minutes: rec.minutes ?? null };
     }
   }
   const prices = {};
@@ -227,15 +247,16 @@ export function routeLanguage(dataset, language, { k = 1, qualityBar = 1.0, rout
 }
 
 /** Route every language of a task (or the given ones), plus the receipt header. */
-export function routeTask(feed, task, { languages, k = 1, qualityBar = 1.0, kinds } = {}) {
+export function routeTask(feed, task, { languages, k = 1, qualityBar = 1.0, kinds, minN = 1, maxMinutes } = {}) {
   // Always train on the WHOLE task: prices are means over every routed cell, so a
   // subset would make one language's route depend on which others were asked about.
-  const dataset = toRoutingDataset(feed, task, { kinds });
+  const dataset = toRoutingDataset(feed, task, { kinds, minN, maxMinutes });
   const router = buildRouter(dataset, { k, qualityBar });
   const wanted = languages?.length ? languages : dataset.rows.map((r) => r.id);
   return {
     task,
-    router: { package: '@metaharness/router', version: ROUTER_VERSION, k, qualityBar },
+    router: { package: '@metaharness/router', version: ROUTER_VERSION, k, qualityBar, minN,
+              maxMinutes: maxMinutes ?? null },
     trained_on: dataset.source,
     routes: wanted.map((lang) => routeLanguage(dataset, lang, { router })),
   };

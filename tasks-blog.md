@@ -1,6 +1,6 @@
 # The Tasks: What Gets Built, and How Differently a Run Can Pass
 
-*Published 2026-07-30 · updated 2026-12-06 — Adrian Cockcroft*
+*Published 2026-07-30 · updated 2026-12-07 — Adrian Cockcroft*
 
 What retort actually asks an agent to build, and — for each task — the fastest and the slowest run that fully passed. Both mean shortest/longest `duration_seconds` among runs scoring `requirement_coverage == 1.0`, restricted to runs whose **agent log was archived**, since a record with no log can't be shown.
 
@@ -234,22 +234,22 @@ One pattern worth flagging inside this experiment: the three slowest passing run
 
 ## Cheapest passing configuration, per language, per task
 
-Every row below scores `requirement_coverage = 1.00`. This is the cheapest stack *measured so far* that fully implements the spec in that language — not the only one that passes. **Rebuilt 2026-12-06 from the same routing data as [`optimal.json`](optimal.json)**, after the exp-99/101 metaharness-routed runs were added,, rather than maintained by hand: the hand version had drifted to recommend stacks the generated routing no longer chose.
+Every row below scores `requirement_coverage = 1.00`. This is the cheapest stack *measured so far* that fully implements the spec in that language — not the only one that passes. **Rebuilt 2026-12-07 from the same routing data as [`optimal.json`](optimal.json)**, after the exp-99/101/102 metaharness-routed runs were added,, rather than maintained by hand: the hand version had drifted to recommend stacks the generated routing no longer chose.
 
 | language | bookshop — stack | $ | min | brazil — stack | $ | min |
 |---|---|---:|---:|---|---:|---:|
 | typescript | Haiku 5.5 `low` | 0.01 | 0.9 | Haiku 5.5 `low` | 0.13 | 5.5 |
-| rust | Haiku 5.5 `low` | 0.01 | 1.1 | Haiku 5.5 `low` | 0.24 | 6.2 |
+| rust | Haiku 5.5 `low` | 0.02 | 1.2 | Haiku 5.5 `low` | 0.24 | 6.2 |
 | python | Haiku 5.5 `low` | 0.01 | 1.0 | Haiku 5.5 `low` | 0.21 | 6.1 |
 | go | Haiku 5.5 `low` | 0.01 | 1.2 | Terra `low` | 0.40 | 4.0 |
 | c | GPT-6.1 Terra `low` | 0.04 | 2.1 | GPT-6.2 Sol `low` | 0.52 | 10.0 |
 | cpp | Haiku 5.5 `low` | 0.03 | 2.0 | Haiku 5.5 `low` | 0.46 | 8.9 |
 | csharp | Terra `default` | 0.37 | 5.7 | Haiku 5.5 `low` | 0.29 | 6.7 |
 | java | Haiku 5.5 `low` | 0.02 | 1.5 | Haiku 5.5 `low` | 0.30 | 7.0 |
-| clojure | Haiku 5.5 `low` | 0.02 | 1.6 | Haiku 5.5 `low` | 0.30 | 7.8 |
-| erlang | Haiku 5.5 `low` | 0.04 | 3.4 | GPT-6.2 Sol `low` | 0.49 | 10.0 |
+| clojure | Haiku 5.5 `low` | 0.01 | 1.7 | Haiku 5.5 `low` | 0.30 | 7.8 |
+| erlang | Haiku 5.5 `low` | 0.04 | 3.8 | GPT-6.2 Sol `low` | 0.49 | 10.0 |
 | elixir | Haiku 5.5 `low` | 0.02 | 1.6 | GPT-6.2 Sol `low` | 0.47 | 8.7 |
-| swift | Haiku 5.5 `low` | 0.02 | 2.2 | Haiku 5.5 `low` | 0.27 | 7.3 |
+| swift | Haiku 5.5 `low` | 0.02 | 2.4 | Haiku 5.5 `low` | 0.27 | 7.3 |
 | objc | Haiku 5.5 `low` | 0.04 | 3.1 | Haiku 5.5 `low` | 0.32 | 7.6 |
 
 Two things stand out. **Haiku 5.5 at `low` is cheapest in 11 of 13 languages on the routine task and 9 of 13 on the hard one** (exp-84/86, plus exp-99). **GPT-6.1 Terra at `low` (exp-92/93, via Codex) holds routine C** at \$0.04 a run. It took Objective-C too on 2026-11-08, but lost it back to Haiku on 2026-12-04, when exp-99's new Terra objc run (\$0.05) lifted its mean above Haiku's \$0.04. Terra 5.6 keeps C# routine (Haiku is 0.83 there, one pass needing the second attempt; it was 2 of 3 until the C# scorer fix, #65, recovered a passing suite that had been scored "tests did not run"), and Go on the hard task, now at n=2. **GPT-6.2 Sol at `low` (exp-98, via Codex) took hard-task C and Elixir** on 2026-11-22. In C that replaced Opus 5.5 at \$3.00, since Haiku is 0.67 there and Terra's two C runs no longer clear the bar once a second-attempt pass counts half. In Elixir it undercut Haiku's \$0.71. Both are now two runs each. **Sol also took hard Erlang on 2026-12-04, on a single run**: exp-99's Haiku erlang run took 24.5 minutes and \$0.93, raising Haiku's mean to \$0.64. exp-101 then routed erlang to Sol and it passed again, so the route now rests on two runs at \$0.49. **Cheapest is not fastest:** on brazil Haiku takes 5–13 minutes a cell, where the cloud record is under 3, and its long sessions cross a 100K-token prompt tier that bills at 5×.

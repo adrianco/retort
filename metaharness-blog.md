@@ -1,6 +1,6 @@
 # Stop Choosing a Model: a Router Picked One per Language and Passed 26 of 26 for a Ninth of the Price
 
-*Published 2026-12-04 · updated 2026-12-06 — Adrian Cockcroft*
+*Published 2026-12-04 · updated 2026-12-07 — Adrian Cockcroft*
 
 Every new model release asks the same question: which one should I use? I've spent months answering it with [retort](https://github.com/adrianco/retort), a benchmark that measures whole coding *stacks* (model × thinking level × agent × serving layer) by how often an unattended run completely implements a spec, in thirteen programming languages. The answer it keeps giving is that there isn't one best model. The cheapest stack that reliably works is different for Rust than for C#, different for a routine REST API than for a twelve-capability MCP server, and sometimes it's a free model running on my laptop.
 
@@ -82,6 +82,7 @@ What does it cost to run each benchmark once in every language? Every fixed clou
 |---|---|---|---|---|---|
 | **metaharness-routed, exp-101** | 13/13 | 1.00 | $0.02 | 361 | 13 |
 | gpt-6-luna @ low | 3/13 | 0.64 | $0.11 | 15 | 39 |
+| **metaharness-routed, exp-102** | 13/13 | 1.00 | $0.25 | 131 | 13 |
 | claude-haiku-5-5 @ low | 12/13 | 0.99 | $0.32 | 26 | 45 |
 | gpt-6.1-terra @ low | 11/13 | 0.94 | $0.68 | 27 | 23 |
 | **metaharness-routed, exp-99** | 13/13 | 1.00 | $0.72 | 67 | 13 |
@@ -114,6 +115,7 @@ What does it cost to run each benchmark once in every language? Every fixed clou
 | **metaharness-routed, exp-101** | 12/12 | 1.00 | $0.02 | 352 | 12 |
 | gpt-6-luna @ low | 3/12 | 0.64 | $0.11 | 13 | 36 |
 | **metaharness-routed, exp-99** | 12/12 | 1.00 | $0.23 | 60 | 12 |
+| **metaharness-routed, exp-102** | 12/12 | 1.00 | $0.25 | 117 | 12 |
 | claude-haiku-5-5 @ low | 12/12 | 1.00 | $0.31 | 25 | 42 |
 | gpt-6.1-terra @ low | 11/12 | 0.96 | $0.56 | 22 | 20 |
 | gpt-6.2-sol @ low | 12/12 | 1.00 | $1.52 | 29 | 12 |
@@ -154,6 +156,14 @@ The "what's next" below came true faster than expected. Qwen4-35B-A3B, run free 
 | routine, 13 languages | 13/13, \$0.72, 67 min | **13/13, \$0.02, 361 min** |
 | hard, 13 languages | 13/13, \$4.83, 106 min | 12/13, \$4.50, 371 min |
 
+**A third run: give the router a budget (exp-102, 2026-12-07).** Two opt-in filters fixed what turn 2 exposed. `--min-n 2` won't trust a candidate measured fewer than twice in a cell, and `--max-minutes 30` drops one whose mean time in the cell is over 30 minutes. `optimal.json` now lists every qualifying candidate per cell, not just the cheapest, so the router has something to fall back to. On the routine benchmark it sent 6 languages to the free local models and 7 to Haiku. Result: **13/13, \$0.25, 131 minutes**. That is a third of turn 1's dollars and a third of turn 2's time. It ran about 30% over the replay's 102-minute estimate, because a budget on cell *means* cannot stop a slow single run (C++ took 34 minutes, Objective-C 32.5). The router now exposes the trade, and you pick the point on it.
+
+| routine, metaharness-routed | cost | wall-clock |
+|---|---|---|
+| cheapest only, before the free model (exp-99) | \$0.72 | 67 min |
+| cheapest only, free model in the feed (exp-101) | \$0.02 | 361 min |
+| `--min-n 2 --max-minutes 30` (exp-102) | \$0.25 | 131 min |
+
 **On routine work the loop did what the router is built to do:** the same 13/13, for **1/45 of the dollars**. The only paid cell left was Rust on Haiku, at under two cents. The price is time: **5.4× the wall-clock**, because the free model takes 30–55 minutes on C, Clojure, Swift, Elixir and Erlang, where Haiku takes two. If your work is batch and your Mac is idle, that is a free benchmark. If you are waiting on it, it is not.
 
 **On the hard task it did not pay.** The router sent three hard cells to the local model on the strength of one passing run each. One passed again in 24 minutes, one passed but took 110, and Python ran for 150 minutes and hit the wall with nothing to show. It saved 33 cents, lost a language, and took 3.5× as long. This is the router's documented weakness, now visible: a cost-minimising router treats a one-run 1.00 at \$0 as a sure thing, and on a slow, variable stack it isn't. The fix belongs in the data, not the router. A pass-proportion needs enough runs behind it before a \$0 route should be trusted, and wall-clock needs to be part of the objective. I have asked ruvnet about evidence weighting ([#558](https://github.com/ruvnet/metaharness/issues/558)), and the regenerated feed has already moved hard Python back to cloud (1/2 now).
@@ -172,6 +182,9 @@ retort-route route --task brazil-soccer-mcp --cloud-only --json
 # your own measurements first, published frontier results second
 retort-route route --task rest-api-crud --feed ./optimal.json --feed published
 
+# trust only cells measured at least twice, and skip anything that averages over 30 minutes
+retort-route route --task rest-api-crud --min-n 2 --max-minutes 30
+
 # export metaharness's training format to feed @metaharness/router yourself
 retort-route dataset --task rest-api-crud --out routing-dataset.json
 ```
@@ -180,7 +193,7 @@ Every answer says which feed it was trained on (path, SHA-256, generation time, 
 
 ## What's next
 
-- **Weight by evidence and time.** Turn 2 showed the gap: a one-run \$0 route on a slow, variable model cost a language and hours on the hard task. Next: deepen Qwen4 on the hard task, and give the router a wall-clock budget alongside cost.
+- **Weight by evidence and time: done, partly.** `--min-n` and `--max-minutes` (exp-102) are filters. The next step is a real objective that prices time, so "\$0 but two hours" can be weighed against "\$0.02 and two minutes" instead of cut off at a threshold.
 - **Fill the thin cells.** Run GPT-6.1 Terra on routine C# and hard Go, and repeat the single-run hard routes (Erlang, C, Elixir), so fewer routes rest on one run.
 - **Upstream.** I've offered the measured dataset to ruvnet as a seed corpus for metaharness, and asked about evidence weighting and per-example costs: [ruvnet/metaharness#558](https://github.com/ruvnet/metaharness/issues/558).
 

@@ -150,3 +150,18 @@ def test_exclusion_table_prices_every_stack_over_the_same_languages():
     assert "| **metaharness-routed, exp-99** | 2/2 | 1.00 | $0.01 |" in without
     assert "| cheap @ low | 2/2 | 1.00 | $0.02 |" in without
     assert "****" not in table
+
+
+def test_evidence_and_time_filters_reach_the_package(monkeypatch):
+    captured = {}
+
+    class P:
+        returncode = 0
+        stdout = '{"routes": [], "router": {"k": 1, "qualityBar": 1.0}, "trained_on": {"source": "x"}}'
+        stderr = ""
+
+    monkeypatch.setattr(mr.subprocess, "run", lambda cmd, **kw: captured.setdefault("cmd", cmd) and P())
+    monkeypatch.setattr(mr.shutil, "which", lambda n: "/node")
+    mr.call_package([], "rest-api-crud", None, {"min_n": 2, "max_minutes": 60})
+    cmd = captured["cmd"]
+    assert cmd[cmd.index("--min-n") + 1] == "2" and cmd[cmd.index("--max-minutes") + 1] == "60.0"

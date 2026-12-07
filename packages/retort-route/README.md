@@ -69,6 +69,19 @@ Task names are whatever the feed's `routes` has, so your own benchmarks route th
 `k=1` and `qualityBar=1.0` by default: the language's own measured cell decides, and only a
 stack that fully passed every measured run qualifies.
 
+## Weigh evidence and time, not just dollars
+
+A cost-only router sends work to a \$0 local model whenever one has passed, even once, even if it
+took two hours. Two opt-in filters change that:
+
+- `--min-n N` (`minN`): ignore a candidate measured fewer than N times in that cell.
+- `--max-minutes M` (`maxMinutes`): ignore a candidate whose mean wall-clock in that cell is over M.
+
+They need a feed that lists every qualifying candidate per cell (`routes.<task>.<lang>.candidates`,
+retort's optimal.json since 2026-12-07); with an older feed they can only remove the single cheapest
+entry. Measured on retort's routine benchmark: no filters, \$0.02 and 361 min; `--min-n 2
+--max-minutes 30`, \$0.25 and 131 min; both 13/13.
+
 ## Read the answer honestly
 
 - **`evidence.n`** — many cells are `n=1`. A 1.00 from one run is a point estimate with no

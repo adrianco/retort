@@ -48,6 +48,15 @@ retort run --config workspace.yaml --design design.csv --phase screening
   The receipt records the router version, the sha256/generation time of the optimal.json it was
   trained on, each cell's pick and predicted quality, and every candidate considered.
   `provenance.json` embeds it under `metaharness.routing`.
+- **Every qualifying candidate (2026-12-07).** Each `optimal.json` cell now carries `candidates`: every
+  stack@effort that clears its bar, cheapest first, with `n`, `cost`, `minutes` and `kind`. `cloud`/`local`
+  remain the cheapest of each kind, for older consumers. A router that rejects the cheapest needs the rest.
+- **Evidence and time filters (opt-in):** `routing_agent.min_n` (or `--min-n`) drops a candidate measured
+  fewer than N times in the cell; `routing_agent.max_minutes` (or `--max-minutes`) drops one whose mean
+  cell wall-clock exceeds M. **Why:** exp-101 routed three hard cells to a \$0 local model on one run each
+  (one timed out at 150 min), and broke \$0 ties by list order, ignoring n. exp-102 (`2` / `30`): routine
+  13/13 for \$0.25 in 131 min, against \$0.02 / 361 min unfiltered and \$0.72 / 67 min before local routes.
+  The budget is on cell *means*, so a single slow run can still overshoot.
 - **Known API limit:** `Router` takes ONE cost per candidate, so a candidate that is cheap on
   average can beat one that is cheaper in a particular cell. `differs_from_feed` in the receipt
   lists any such cell. A cell where nothing clears the bar gets `met_bar: false`, never a silent

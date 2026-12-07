@@ -37,8 +37,13 @@ def test_routing_config_shape():
     # them would let a $0 local stack hide the only figure a reader without that
     # hardware can act on. Either may be None ("nothing measured qualifies").
     for _lang, cell in routine.items():
-        assert set(cell) == {"cloud", "local"}
-        for r in cell.values():
+        assert set(cell) == {"cloud", "local", "candidates"}
+        # every qualifying stack@effort, cheapest first, so a router weighing evidence
+        # or wall-clock has alternatives to fall back to
+        costs = [float("inf") if c["cost"] is None else c["cost"] for c in cell["candidates"]]
+        assert costs == sorted(costs)
+        assert all({"n", "minutes", "kind"} <= set(c) for c in cell["candidates"])
+        for r in (cell["cloud"], cell["local"]):
             if r is not None:
                 assert "stack" in r and "effort" in r
                 assert 0.0 <= r["pass"] <= 1.0 and r["n"] >= 1

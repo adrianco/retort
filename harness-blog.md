@@ -1,6 +1,6 @@
 # The Stack Under the Model: oMLX, llama.cpp, Hermes, and Why There Are So Many
 
-*Published 2026-07-22 · updated 2026-12-06 — Adrian Cockcroft*
+*Published 2026-07-22 · updated 2026-12-07 — Adrian Cockcroft*
 
 Most benchmarks answer "which *model* is best?" Retort insists that's the wrong unit. A coding result is produced by a whole **stack** — and the model is only one layer of it:
 
@@ -234,7 +234,7 @@ That emits, for each language and each of the two task sizes, **the cheapest sta
 
 **exp-99 tested it end to end.** The router chose a stack for each of the 13 languages on both tasks: a \$0 local Hermes model for routine python, go and java, and the cheapest cloud model at a measured thinking level everywhere else. **All 26 runs passed on the first attempt.** That cost \$0.72 for the routine benchmark and \$4.83 for the hard one, against \$6.26 and \$29.66 for Opus 5.5 at `low`, the cheapest single stack that also passes every language. Two thirds of the routine bill was one outlier, csharp. Leave it out and the routed stack was the cheapest that passed all 12 other languages, at \$0.23, 25% below even Haiku 5.5. The cost is wall-clock: the free local cells made the routine pass take 67 minutes against Opus's 22, because the router minimises dollars and nothing else. The full story, from how the router works to the routes it chose and why it sent two cells to the superseded GPT-5.6 Terra, is in [metaharness-blog.md](metaharness-blog.md).
 
-**The second turn (exp-101, 2026-12-06)** put the loop to work. With Qwen4-35B-A3B's free local results in the feed, the router sent 12 of 13 routine languages to \$0 local models: 13/13 passed for \$0.02 instead of \$0.72, but in 6 hours instead of 67 minutes. On the hard task it trusted three one-run local passes. One timed out at 150 minutes, so the result was 12/13 at 3.5× the time for a 33-cent saving. A cost-only router needs evidence weighting and a time budget before it should trust a \$0 route on a slow model. Details in [metaharness-blog.md](metaharness-blog.md).
+**The second turn (exp-101, 2026-12-06)** put the loop to work. With Qwen4-35B-A3B's free local results in the feed, the router sent 12 of 13 routine languages to \$0 local models: 13/13 passed for \$0.02 instead of \$0.72, but in 6 hours instead of 67 minutes. On the hard task it trusted three one-run local passes. One timed out at 150 minutes, so the result was 12/13 at 3.5× the time for a 33-cent saving. A cost-only router needs evidence weighting and a time budget before it should trust a \$0 route on a slow model. Both now exist as opt-in filters (`--min-n`, `--max-minutes`). With `2` and `30`, exp-102 ran the routine benchmark 13/13 for \$0.25 in 131 minutes. Details in [metaharness-blog.md](metaharness-blog.md).
 
 This routes *before* each run, per (task, language), rather than as a `tooling: metaharness` level escalating inside a run. That form, and agreeing the dataset schema upstream ([ruvnet/metaharness#558](https://github.com/ruvnet/metaharness/issues/558)), are still open. The interface spec is in [`docs/metaharness.md`](docs/metaharness.md).
 

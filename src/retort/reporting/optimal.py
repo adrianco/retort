@@ -674,6 +674,10 @@ def per_language_routing(conn, task=ROUTINE_TASK):
                 "cost": 0.0 if s.get("cost_override") == 0.0 else m["cost"],
                 "pass": m["pass"],
                 "n": m["n"],
+                # mean wall-clock minutes for the cell, so a router can budget time
+                # as well as dollars (exp-101: a $0 route that took 150 min).
+                "minutes": round(m["sec"] / 60, 1) if m.get("sec") is not None else None,
+                "kind": s.get("kind", "cloud"),
             }
 
         # LOCAL AND CLOUD ARE REPORTED SEPARATELY, not merged into one winner.
@@ -693,6 +697,10 @@ def per_language_routing(conn, task=ROUTINE_TASK):
         for kind in ("cloud", "local"):
             pick = next((c for c in candidates if c[1].get("kind") == kind), None)
             entry[kind] = record(pick) if pick else None
+        # EVERY stack@effort that clears its bar, cheapest first. `cloud`/`local` are the
+        # cheapest of each kind; a router that also weighs evidence (n) or wall-clock needs
+        # the alternatives, or it has nothing to fall back to when it rejects the cheapest.
+        entry["candidates"] = [record(c) for c in candidates]
         routing[lang] = entry
     return routing
 

@@ -147,6 +147,11 @@ def call_package(feed_args: list[str], task: str, languages: list[str] | None,
            "--k", str(int(spec.get("k", 1))), "--bar", str(float(spec.get("quality_bar", 1.0)))]
     for lang in languages or []:
         cmd += ["--language", lang]
+    # Evidence / time filters (routing_agent.min_n, .max_minutes): opt-in, see retort-route.
+    if spec.get("min_n"):
+        cmd += ["--min-n", str(int(spec["min_n"]))]
+    if spec.get("max_minutes"):
+        cmd += ["--max-minutes", str(float(spec["max_minutes"]))]
     # cwd = repo root, so discovery finds this checkout's optimal.json first.
     proc = subprocess.run(cmd, capture_output=True, text=True, timeout=180, cwd=REPO)
     if proc.returncode != 0:

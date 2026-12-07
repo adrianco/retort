@@ -123,3 +123,45 @@ test('merged feeds: local Hermes + another benchmark + published frontier route 
   assert.equal(r.routes[0].kind, 'local');
   assert.equal(routeTask(f, 'my-benchmark').routes[0].candidate, 'Cheap@low');
 });
+
+const CAND_FEED = {
+  generated_at: 'c', master_db_runs: 9,
+  routes: { 'brazil-soccer-mcp': {
+    python: { local: null, cloud: null, candidates: [
+      { stack: 'Local Q4', models: ['llamacpp/q4'], effort: 'default', cost: 0, pass: 1, n: 1, minutes: 110, kind: 'local' },
+      { stack: 'Haiku', models: ['claude-haiku'], effort: 'low', cost: 0.2, pass: 1, n: 4, minutes: 6, kind: 'cloud' },
+    ] },
+    go: { local: null, cloud: null, candidates: [
+      { stack: 'Local Q4', models: ['llamacpp/q4'], effort: 'default', cost: 0, pass: 1, n: 3, minutes: 20, kind: 'local' },
+      { stack: 'Haiku', models: ['claude-haiku'], effort: 'low', cost: 0.4, pass: 1, n: 4, minutes: 8, kind: 'cloud' },
+    ] },
+  } },
+};
+
+async function candFeed() {
+  const p = join(mkdtempSync(join(tmpdir(), 'retort-route-cand-')), 'optimal.json');
+  writeFileSync(p, JSON.stringify(CAND_FEED));
+  return loadFeed(p);
+}
+
+test('every qualifying candidate is used when the feed lists them', async () => {
+  const r = routeTask(await candFeed(), 'brazil-soccer-mcp');
+  const picks = Object.fromEntries(r.routes.map((x) => [x.language, x.candidate]));
+  assert.deepEqual(picks, { go: 'Local Q4@default', python: 'Local Q4@default' });   // $0 wins by default
+});
+
+test('minN: a one-run $0 route is not trusted (exp-101 python timed out on one)', async () => {
+  const r = routeTask(await candFeed(), 'brazil-soccer-mcp', { minN: 2 });
+  const picks = Object.fromEntries(r.routes.map((x) => [x.language, x.candidate]));
+  assert.deepEqual(picks, { go: 'Local Q4@default', python: 'Haiku@low' });
+  assert.equal(r.router.minN, 2);
+});
+
+test('maxMinutes: a free route slower than the budget is dropped', async () => {
+  const r = routeTask(await candFeed(), 'brazil-soccer-mcp', { maxMinutes: 30 });
+  const picks = Object.fromEntries(r.routes.map((x) => [x.language, x.candidate]));
+  assert.deepEqual(picks, { go: 'Local Q4@default', python: 'Haiku@low' });
+  const r2 = routeTask(await candFeed(), 'brazil-soccer-mcp', { maxMinutes: 10 });
+  assert.ok(r2.routes.every((x) => x.candidate === 'Haiku@low'));
+  assert.equal(r2.routes.find((x) => x.language === 'go').evidence.minutes, 8);
+});

@@ -1,0 +1,26 @@
+{
+  "name": "book-api",
+  "version": "1.0.0",
+  "description": "REST API service for managing a book collection (Express + node:sqlite)",
+  "type": "module",
+  "main": "dist/src/server.js",
+  "scripts": {
+    "build": "tsc",
+    "typecheck": "tsc --noEmit",
+    "start": "node dist/src/server.js",
+    "dev": "node src/server.ts",
+    "test": "node --test test/"
+  },
+  "engines": {
+    "node": ">=23.6"
+  },
+  "license": "ISC",
+  "dependencies": {
+    "express": "^5.3.0"
+  },
+  "devDependencies": {
+    "@types/express": "^5.0.6",
+    "@types/node": "^26.6.11",
+    "typescript": "^7.0.2"
+  }
+}

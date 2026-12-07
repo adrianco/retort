@@ -1,0 +1,34 @@
+# Experiment 102 (rest-api-crud) -- METAHARNESS ROUTING WITH AN EVIDENCE + TIME BUDGET.
+# design.csv is the router's output with retort-route's new opt-in filters: min_n 2 (a candidate needs >=2 runs
+# in the cell) and max_minutes 30 (mean wall-clock in the cell <= 30 min), on optimal.json 2026-12-07 (which
+# now lists EVERY qualifying candidate per cell). exp-101 (no filters) was 13/13, $0.02, 361 min; the offline
+# replay predicts $0.21 and ~102 min. Measures whether the budget delivers that trade. n=1 per language.
+experiment:
+  name: experiment-102-metaharness-timebudget-rest-api-crud
+  visibility: public
+factors:
+  language: { levels: [c, clojure, cpp, csharp, elixir, erlang, go, java, objc, python, rust, swift, typescript] }
+  agent: { levels: [claude-code, hermes-local] }
+  prompt: { levels: [neutral, none] }
+  model: { levels: [claude-haiku-5-5, llamacpp/Qwen4-35B-A3B, mlxlocal/mlx-community--Qwen3-Coder-Next-4bit] }
+  effort: { levels: [default, low] }
+  stack: { levels: [m80, none, q4cpp] }
+responses: [code_quality, token_efficiency, test_coverage, defect_rate, maintainability, idiomatic]
+tasks:
+  - source: bundled://rest-api-crud
+playpen:
+  runner: local
+  replicates: 1
+  timeout_minutes: 120
+  stall_minutes: 25
+  max_turns: 400
+  stack_presets: stacks.yaml
+  prompts_dir: prompts
+  local_agents:
+    hermes-local:
+      harness: hermes
+      bin: /Users/adriancockcroft/code/hermes-agent/.venv/bin/hermes
+    codex: { harness: codex }
+design: { screening_resolution: 3, significance_threshold: 0.10 }
+promotion: { screening_to_trial: { p_value: 0.10 }, trial_to_production: { posterior_confidence: 0.80 } }
+evaluation: { enabled: true, model: opus-4.8 }

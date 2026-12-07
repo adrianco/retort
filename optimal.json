@@ -1,7 +1,7 @@
 {
   "source": "retort report optimal (master.db)",
-  "generated_at": "2026-12-07T06:46:56Z",
-  "master_db_runs": 1929,
+  "generated_at": "2026-12-07T09:42:37Z",
+  "master_db_runs": 1942,
   "objective": "cheapest featured stack per language/task that clears its pass-bar",
   "notes": {
     "generated_at": "UTC timestamp of this file's last regeneration, and the master.db run count behind it. Regenerate with `retort report optimal --routing-json optimal.json`. If this is old, the routes are too: nothing recomputes them automatically.",
@@ -18,7 +18,7 @@
       "kind": "local",
       "routine": {
         "pass": 0.97,
-        "n": 32,
+        "n": 36,
         "cost": 0.0
       },
       "hard": {
@@ -48,7 +48,7 @@
       "kind": "cloud",
       "routine": {
         "pass": 0.99,
-        "n": 83,
+        "n": 90,
         "cost": 0.05
       },
       "hard": {
@@ -245,7 +245,9 @@
           "effort": "low",
           "cost": 0.0440504,
           "pass": 1.0,
-          "n": 2
+          "n": 2,
+          "minutes": 2.1,
+          "kind": "cloud"
         },
         "local": {
           "stack": "Qwen4-35B-A3B (local llama.cpp, $0)",
@@ -255,8 +257,121 @@
           "effort": "default",
           "cost": 0.0,
           "pass": 1.0,
-          "n": 2
-        }
+          "n": 2,
+          "minutes": 43.2,
+          "kind": "local"
+        },
+        "candidates": [
+          {
+            "stack": "Qwen4-35B-A3B (local llama.cpp, $0)",
+            "models": [
+              "llamacpp/Qwen4-35B-A3B"
+            ],
+            "effort": "default",
+            "cost": 0.0,
+            "pass": 1.0,
+            "n": 2,
+            "minutes": 43.2,
+            "kind": "local"
+          },
+          {
+            "stack": "GPT-6.1 Terra (codex, low)",
+            "models": [
+              "gpt-6.1-terra"
+            ],
+            "effort": "low",
+            "cost": 0.0440504,
+            "pass": 1.0,
+            "n": 2,
+            "minutes": 2.1,
+            "kind": "cloud"
+          },
+          {
+            "stack": "Claude Haiku 5.5",
+            "models": [
+              "claude-haiku-5-5"
+            ],
+            "effort": "low",
+            "cost": 0.08617301249999999,
+            "pass": 1.0,
+            "n": 4,
+            "minutes": 5.0,
+            "kind": "cloud"
+          },
+          {
+            "stack": "GPT-6.2 Sol (codex, low)",
+            "models": [
+              "gpt-6.2-sol"
+            ],
+            "effort": "low",
+            "cost": 0.138996,
+            "pass": 1.0,
+            "n": 1,
+            "minutes": 2.9,
+            "kind": "cloud"
+          },
+          {
+            "stack": "GPT-5.6 Terra (codex)",
+            "models": [
+              "gpt-5.6-terra"
+            ],
+            "effort": "default",
+            "cost": 0.25985100000000005,
+            "pass": 1.0,
+            "n": 1,
+            "minutes": 2.9,
+            "kind": "cloud"
+          },
+          {
+            "stack": "Claude Opus 5.5",
+            "models": [
+              "claude-opus-5-5"
+            ],
+            "effort": "low",
+            "cost": 0.6767897666666668,
+            "pass": 1.0,
+            "n": 6,
+            "minutes": 2.5,
+            "kind": "cloud"
+          },
+          {
+            "stack": "Claude Opus 4.8",
+            "models": [
+              "claude-opus-4-8",
+              "opus-4.8"
+            ],
+            "effort": "default",
+            "cost": 1.2778485000000002,
+            "pass": 1.0,
+            "n": 1,
+            "minutes": 4.8,
+            "kind": "cloud"
+          },
+          {
+            "stack": "Claude Fable 5",
+            "models": [
+              "claude-fable-5"
+            ],
+            "effort": "default",
+            "cost": 4.317466,
+            "pass": 1.0,
+            "n": 1,
+            "minutes": 7.9,
+            "kind": "cloud"
+          },
+          {
+            "stack": "Claude Opus 5",
+            "models": [
+              "claude-opus-5"
+            ],
+            "effort": "default",
+            "cost": 5.430519499999999,
+            "pass": 1.0,
+            "n": 1,
+            "minutes": 16.5,
+            "kind": "cloud"
+          }
+        ]
       },
       "clojure": {
         "cloud": {
@@ -265,9 +380,11 @@
             "claude-haiku-5-5"
           ],
           "effort": "low",
-          "cost": 0.015149445000000001,
+          "cost": 0.014888928000000001,
           "pass": 1.0,
-          "n": 4
+          "n": 5,
+          "minutes": 1.7,
+          "kind": "cloud"
         },
         "local": {
           "stack": "Qwen4-35B-A3B (local llama.cpp, $0)",
@@ -277,8 +394,121 @@
           "effort": "default",
           "cost": 0.0,
           "pass": 1.0,
-          "n": 2
-        }
+          "n": 2,
+          "minutes": 34.4,
+          "kind": "local"
+        },
+        "candidates": [
+          {
+            "stack": "Qwen4-35B-A3B (local llama.cpp, $0)",
+            "models": [
+              "llamacpp/Qwen4-35B-A3B"
+            ],
+            "effort": "default",
+            "cost": 0.0,
+            "pass": 1.0,
+            "n": 2,
+            "minutes": 34.4,
+            "kind": "local"
+          },
+          {
+            "stack": "Claude Haiku 5.5",
+            "models": [
+              "claude-haiku-5-5"
+            ],
+            "effort": "low",
+            "cost": 0.014888928000000001,
+            "pass": 1.0,
+            "n": 5,
+            "minutes": 1.7,
+            "kind": "cloud"
+          },
+          {
+            "stack": "GPT-6.1 Terra (codex, low)",
+            "models": [
+              "gpt-6.1-terra"
+            ],
+            "effort": "low",
+            "cost": 0.04307,
+            "pass": 1.0,
+            "n": 1,
+            "minutes": 1.6,
+            "kind": "cloud"
+          },
+          {
+            "stack": "GPT-6.2 Sol (codex, low)",
+            "models": [
+              "gpt-6.2-sol"
+            ],
+            "effort": "low",
+            "cost": 0.106472,
+            "pass": 1.0,
+            "n": 1,
+            "minutes": 2.0,
+            "kind": "cloud"
+          },
+          {
+            "stack": "GPT-5.6 Terra (codex)",
+            "models": [
+              "gpt-5.6-terra"
+            ],
+            "effort": "default",
+            "cost": 0.3288275,
+            "pass": 1.0,
+            "n": 1,
+            "minutes": 2.7,
+            "kind": "cloud"
+          },
+          {
+            "stack": "Claude Opus 5.5",
+            "models": [
+              "claude-opus-5-5"
+            ],
+            "effort": "low",
+            "cost": 0.36226623333333335,
+            "pass": 1.0,
+            "n": 6,
+            "minutes": 1.0,
+            "kind": "cloud"
+          },
+          {
+            "stack": "Claude Opus 4.7",
+            "models": [
+              "claude-opus-4-7"
+            ],
+            "effort": "default",
+            "cost": 1.0640909583333333,
+            "pass": 1.0,
+            "n": 6,
+            "minutes": 3.5,
+            "kind": "cloud"
+          },
+          {
+            "stack": "Claude Fable 5",
+            "models": [
+              "claude-fable-5"
+            ],
+            "effort": "default",
+            "cost": 1.3513083333333331,
+            "pass": 1.0,
+            "n": 3,
+            "minutes": 3.1,
+            "kind": "cloud"
+          },
+          {
+            "stack": "Claude Opus 4.8",
+            "models": [
+              "claude-opus-4-8",
+              "opus-4.8"
+            ],
+            "effort": "default",
+            "cost": 1.9239576666666671,
+            "pass": 1.0,
+            "n": 6,
+            "minutes": 8.5,
+            "kind": "cloud"
+          }
+        ]
       },
       "cpp": {
         "cloud": {
@@ -289,7 +519,9 @@
           "effort": "low",
           "cost": 0.02593332,
           "pass": 1.0,
-          "n": 4
+          "n": 4,
+          "minutes": 2.0,
+          "kind": "cloud"
         },
         "local": {
           "stack": "Qwen4-35B-A3B (local llama.cpp, $0)",
@@ -299,8 +531,121 @@
           "effort": "default",
           "cost": 0.0,
           "pass": 1.0,
-          "n": 4
-        }
+          "n": 5,
+          "minutes": 25.7,
+          "kind": "local"
+        },
+        "candidates": [
+          {
+            "stack": "Qwen4-35B-A3B (local llama.cpp, $0)",
+            "models": [
+              "llamacpp/Qwen4-35B-A3B"
+            ],
+            "effort": "default",
+            "cost": 0.0,
+            "pass": 1.0,
+            "n": 5,
+            "minutes": 25.7,
+            "kind": "local"
+          },
+          {
+            "stack": "Claude Haiku 5.5",
+            "models": [
+              "claude-haiku-5-5"
+            ],
+            "effort": "low",
+            "cost": 0.02593332,
+            "pass": 1.0,
+            "n": 4,
+            "minutes": 2.0,
+            "kind": "cloud"
+          },
+          {
+            "stack": "GPT-6.1 Terra (codex, low)",
+            "models": [
+              "gpt-6.1-terra"
+            ],
+            "effort": "low",
+            "cost": 0.040267,
+            "pass": 1.0,
+            "n": 1,
+            "minutes": 1.9,
+            "kind": "cloud"
+          },
+          {
+            "stack": "GPT-6.2 Sol (codex, low)",
+            "models": [
+              "gpt-6.2-sol"
+            ],
+            "effort": "low",
+            "cost": 0.1607456,
+            "pass": 1.0,
+            "n": 1,
+            "minutes": 3.6,
+            "kind": "cloud"
+          },
+          {
+            "stack": "GPT-5.6 Terra (codex)",
+            "models": [
+              "gpt-5.6-terra"
+            ],
+            "effort": "default",
+            "cost": 0.2640765,
+            "pass": 1.0,
+            "n": 1,
+            "minutes": 2.7,
+            "kind": "cloud"
+          },
+          {
+            "stack": "Claude Opus 5.5",
+            "models": [
+              "claude-opus-5-5"
+            ],
+            "effort": "low",
+            "cost": 0.7343136666666666,
+            "pass": 1.0,
+            "n": 6,
+            "minutes": 2.4,
+            "kind": "cloud"
+          },
+          {
+            "stack": "Claude Opus 4.8",
+            "models": [
+              "claude-opus-4-8",
+              "opus-4.8"
+            ],
+            "effort": "default",
+            "cost": 1.0755649999999999,
+            "pass": 1.0,
+            "n": 1,
+            "minutes": 3.7,
+            "kind": "cloud"
+          },
+          {
+            "stack": "Claude Fable 5",
+            "models": [
+              "claude-fable-5"
+            ],
+            "effort": "default",
+            "cost": 1.9128090000000002,
+            "pass": 1.0,
+            "n": 1,
+            "minutes": 3.3,
+            "kind": "cloud"
+          },
+          {
+            "stack": "Claude Opus 5",
+            "models": [
+              "claude-opus-5"
+            ],
+            "effort": "default",
+            "cost": 6.723868,
+            "pass": 1.0,
+            "n": 1,
+            "minutes": 19.2,
+            "kind": "cloud"
+          }
+        ]
       },
       "csharp": {
         "cloud": {
@@ -311,7 +656,9 @@
           "effort": "default",
           "cost": 0.3731355,
           "pass": 1.0,
-          "n": 2
+          "n": 2,
+          "minutes": 5.7,
+          "kind": "cloud"
         },
         "local": {
           "stack": "Qwen4-35B-A3B (local llama.cpp, $0)",
@@ -321,8 +668,97 @@
           "effort": "default",
           "cost": 0.0,
           "pass": 1.0,
-          "n": 4
-        }
+          "n": 5,
+          "minutes": 11.2,
+          "kind": "local"
+        },
+        "candidates": [
+          {
+            "stack": "Qwen4-35B-A3B (local llama.cpp, $0)",
+            "models": [
+              "llamacpp/Qwen4-35B-A3B"
+            ],
+            "effort": "default",
+            "cost": 0.0,
+            "pass": 1.0,
+            "n": 5,
+            "minutes": 11.2,
+            "kind": "local"
+          },
+          {
+            "stack": "GPT-5.6 Terra (codex)",
+            "models": [
+              "gpt-5.6-terra"
+            ],
+            "effort": "default",
+            "cost": 0.3731355,
+            "pass": 1.0,
+            "n": 2,
+            "minutes": 5.7,
+            "kind": "cloud"
+          },
+          {
+            "stack": "Claude Opus 5.5",
+            "models": [
+              "claude-opus-5-5"
+            ],
+            "effort": "low",
+            "cost": 0.3930272333333334,
+            "pass": 1.0,
+            "n": 6,
+            "minutes": 1.3,
+            "kind": "cloud"
+          },
+          {
+            "stack": "Claude Opus 4.8",
+            "models": [
+              "claude-opus-4-8",
+              "opus-4.8"
+            ],
+            "effort": "default",
+            "cost": 0.6548685,
+            "pass": 1.0,
+            "n": 1,
+            "minutes": 2.4,
+            "kind": "cloud"
+          },
+          {
+            "stack": "Claude Sonnet 5",
+            "models": [
+              "sonnet-5"
+            ],
+            "effort": "default",
+            "cost": 1.5716508999999999,
+            "pass": 1.0,
+            "n": 3,
+            "minutes": 5.1,
+            "kind": "cloud"
+          },
+          {
+            "stack": "Claude Opus 5",
+            "models": [
+              "claude-opus-5"
+            ],
+            "effort": "default",
+            "cost": 2.1742350000000004,
+            "pass": 1.0,
+            "n": 1,
+            "minutes": 6.6,
+            "kind": "cloud"
+          },
+          {
+            "stack": "Claude Fable 5",
+            "models": [
+              "claude-fable-5"
+            ],
+            "effort": "default",
+            "cost": 3.259692,
+            "pass": 1.0,
+            "n": 1,
+            "minutes": 4.0,
+            "kind": "cloud"
+          }
+        ]
       },
       "elixir": {
         "cloud": {
@@ -331,9 +767,11 @@
             "claude-haiku-5-5"
           ],
           "effort": "low",
-          "cost": 0.017092075,
+          "cost": 0.017775984,
           "pass": 1.0,
-          "n": 4
+          "n": 5,
+          "minutes": 1.6,
+          "kind": "cloud"
         },
         "local": {
           "stack": "Qwen4-35B-A3B (local llama.cpp, $0)",
@@ -343,8 +781,133 @@
           "effort": "default",
           "cost": 0.0,
           "pass": 1.0,
-          "n": 2
-        }
+          "n": 2,
+          "minutes": 40.9,
+          "kind": "local"
+        },
+        "candidates": [
+          {
+            "stack": "Qwen4-35B-A3B (local llama.cpp, $0)",
+            "models": [
+              "llamacpp/Qwen4-35B-A3B"
+            ],
+            "effort": "default",
+            "cost": 0.0,
+            "pass": 1.0,
+            "n": 2,
+            "minutes": 40.9,
+            "kind": "local"
+          },
+          {
+            "stack": "Claude Haiku 5.5",
+            "models": [
+              "claude-haiku-5-5"
+            ],
+            "effort": "low",
+            "cost": 0.017775984,
+            "pass": 1.0,
+            "n": 5,
+            "minutes": 1.6,
+            "kind": "cloud"
+          },
+          {
+            "stack": "GPT-6.1 Terra (codex, low)",
+            "models": [
+              "gpt-6.1-terra"
+            ],
+            "effort": "low",
+            "cost": 0.05728540000000001,
+            "pass": 1.0,
+            "n": 3,
+            "minutes": 1.9,
+            "kind": "cloud"
+          },
+          {
+            "stack": "GPT-6.2 Sol (codex, low)",
+            "models": [
+              "gpt-6.2-sol"
+            ],
+            "effort": "low",
+            "cost": 0.15698879999999998,
+            "pass": 1.0,
+            "n": 1,
+            "minutes": 2.4,
+            "kind": "cloud"
+          },
+          {
+            "stack": "Claude Opus 5.5",
+            "models": [
+              "claude-opus-5-5"
+            ],
+            "effort": "low",
+            "cost": 0.3936557666666667,
+            "pass": 1.0,
+            "n": 6,
+            "minutes": 1.2,
+            "kind": "cloud"
+          },
+          {
+            "stack": "GPT-5.6 Terra (codex)",
+            "models": [
+              "gpt-5.6-terra"
+            ],
+            "effort": "default",
+            "cost": 0.42447599999999996,
+            "pass": 1.0,
+            "n": 1,
+            "minutes": 4.5,
+            "kind": "cloud"
+          },
+          {
+            "stack": "Claude Opus 4.8",
+            "models": [
+              "claude-opus-4-8",
+              "opus-4.8"
+            ],
+            "effort": "default",
+            "cost": 0.8489111666666668,
+            "pass": 1.0,
+            "n": 3,
+            "minutes": 3.5,
+            "kind": "cloud"
+          },
+          {
+            "stack": "Claude Opus 4.7",
+            "models": [
+              "claude-opus-4-7"
+            ],
+            "effort": "default",
+            "cost": 1.7790475833333332,
+            "pass": 1.0,
+            "n": 3,
+            "minutes": 5.6,
+            "kind": "cloud"
+          },
+          {
+            "stack": "Claude Fable 5",
+            "models": [
+              "claude-fable-5"
+            ],
+            "effort": "default",
+            "cost": 2.4162289999999995,
+            "pass": 1.0,
+            "n": 1,
+            "minutes": 3.7,
+            "kind": "cloud"
+          },
+          {
+            "stack": "Claude Opus 5",
+            "models": [
+              "claude-opus-5"
+            ],
+            "effort": "default",
+            "cost": null,
+            "pass": 1.0,
+            "n": 1,
+            "minutes": 9.3,
+            "kind": "cloud"
+          }
+        ]
       },
       "erlang": {
         "cloud": {
@@ -353,9 +916,11 @@
             "claude-haiku-5-5"
           ],
           "effort": "low",
-          "cost": 0.038737024999999994,
+          "cost": 0.042564554,
           "pass": 1.0,
-          "n": 4
+          "n": 5,
+          "minutes": 3.8,
+          "kind": "cloud"
         },
         "local": {
           "stack": "Qwen4-35B-A3B (local llama.cpp, $0)",
@@ -365,8 +930,133 @@
           "effort": "default",
           "cost": 0.0,
           "pass": 1.0,
-          "n": 2
-        }
+          "n": 2,
+          "minutes": 65.5,
+          "kind": "local"
+        },
+        "candidates": [
+          {
+            "stack": "Qwen4-35B-A3B (local llama.cpp, $0)",
+            "models": [
+              "llamacpp/Qwen4-35B-A3B"
+            ],
+            "effort": "default",
+            "cost": 0.0,
+            "pass": 1.0,
+            "n": 2,
+            "minutes": 65.5,
+            "kind": "local"
+          },
+          {
+            "stack": "Claude Haiku 5.5",
+            "models": [
+              "claude-haiku-5-5"
+            ],
+            "effort": "low",
+            "cost": 0.042564554,
+            "pass": 1.0,
+            "n": 5,
+            "minutes": 3.8,
+            "kind": "cloud"
+          },
+          {
+            "stack": "GPT-6.1 Terra (codex, low)",
+            "models": [
+              "gpt-6.1-terra"
+            ],
+            "effort": "low",
+            "cost": 0.0500206,
+            "pass": 1.0,
+            "n": 3,
+            "minutes": 2.1,
+            "kind": "cloud"
+          },
+          {
+            "stack": "GPT-6.2 Sol (codex, low)",
+            "models": [
+              "gpt-6.2-sol"
+            ],
+            "effort": "low",
+            "cost": 0.12200040000000001,
+            "pass": 1.0,
+            "n": 1,
+            "minutes": 2.4,
+            "kind": "cloud"
+          },
+          {
+            "stack": "GPT-5.6 Terra (codex)",
+            "models": [
+              "gpt-5.6-terra"
+            ],
+            "effort": "default",
+            "cost": 0.3419185,
+            "pass": 1.0,
+            "n": 1,
+            "minutes": 3.3,
+            "kind": "cloud"
+          },
+          {
+            "stack": "Claude Opus 5.5",
+            "models": [
+              "claude-opus-5-5"
+            ],
+            "effort": "low",
+            "cost": 0.5258590666666667,
+            "pass": 1.0,
+            "n": 6,
+            "minutes": 1.8,
+            "kind": "cloud"
+          },
+          {
+            "stack": "Claude Opus 4.8",
+            "models": [
+              "claude-opus-4-8",
+              "opus-4.8"
+            ],
+            "effort": "default",
+            "cost": 1.3538590833333333,
+            "pass": 1.0,
+            "n": 3,
+            "minutes": 5.7,
+            "kind": "cloud"
+          },
+          {
+            "stack": "Claude Opus 4.7",
+            "models": [
+              "claude-opus-4-7"
+            ],
+            "effort": "default",
+            "cost": 1.624105916666667,
+            "pass": 1.0,
+            "n": 3,
+            "minutes": 5.9,
+            "kind": "cloud"
+          },
+          {
+            "stack": "Claude Fable 5",
+            "models": [
+              "claude-fable-5"
+            ],
+            "effort": "default",
+            "cost": 2.4552739999999997,
+            "pass": 1.0,
+            "n": 1,
+            "minutes": 4.8,
+            "kind": "cloud"
+          },
+          {
+            "stack": "Claude Opus 5",
+            "models": [
+              "claude-opus-5"
+            ],
+            "effort": "default",
+            "cost": 4.148003999999999,
+            "pass": 1.0,
+            "n": 1,
+            "minutes": 14.4,
+            "kind": "cloud"
+          }
+        ]
       },
       "go": {
         "cloud": {
@@ -377,7 +1067,9 @@
           "effort": "low",
           "cost": 0.012083433333333332,
           "pass": 1.0,
-          "n": 6
+          "n": 6,
+          "minutes": 1.2,
+          "kind": "cloud"
         },
         "local": {
           "stack": "Qwen3-Coder-Next 80B (local, $0, ctx 0.9)",
@@ -387,8 +1079,409 @@
           "effort": "default",
           "cost": 0.0,
           "pass": 1.0,
-          "n": 3
-        }
+          "n": 3,
+          "minutes": 5.7,
+          "kind": "local"
+        },
+        "candidates": [
+          {
+            "stack": "Qwen3-Coder-Next 80B (local, $0, ctx 0.9)",
+            "models": [
+              "mlxlocal/mlx-community--Qwen3-Coder-Next-4bit"
+            ],
+            "effort": "default",
+            "cost": 0.0,
+            "pass": 1.0,
+            "n": 3,
+            "minutes": 5.7,
+            "kind": "local"
+          },
+          {
+            "stack": "ThinkingCap-Qwen3.8-27B DWQ (local, $0, 21 GB)",
+            "models": [
+              "mlxlocal/bottlecapai--ThinkingCap-Qwen3.8-27B-MLX-4bit-DWQ"
+            ],
+            "effort": "default",
+            "cost": 0.0,
+            "pass": 1.0,
+            "n": 3,
+            "minutes": 36.4,
+            "kind": "local"
+          },
+          {
+            "stack": "Qwen4-35B-A3B (local llama.cpp, $0)",
+            "models": [
+              "llamacpp/Qwen4-35B-A3B"
+            ],
+            "effort": "default",
+            "cost": 0.0,
+            "pass": 1.0,
+            "n": 1,
+            "minutes": 8.0,
+            "kind": "local"
+          },
+          {
+            "stack": "Claude Haiku 5.5",
+            "models": [
+              "claude-haiku-5-5"
+            ],
+            "effort": "low",
+            "cost": 0.012083433333333332,
+            "pass": 1.0,
+            "n": 6,
+            "minutes": 1.2,
+            "kind": "cloud"
+          },
+          {
+            "stack": "Claude Haiku 5.5",
+            "models": [
+              "claude-haiku-5-5"
+            ],
+            "effort": "medium",
+            "cost": 0.02099938,
+            "pass": 1.0,
+            "n": 3,
+            "minutes": 1.6,
+            "kind": "cloud"
+          },
+          {
+            "stack": "Claude Haiku 5.5",
+            "models": [
+              "claude-haiku-5-5"
+            ],
+            "effort": "default",
+            "cost": 0.02215621,
+            "pass": 1.0,
+            "n": 3,
+            "minutes": 1.7,
+            "kind": "cloud"
+          },
+          {
+            "stack": "Claude Haiku 5.5",
+            "models": [
+              "claude-haiku-5-5"
+            ],
+            "effort": "high",
+            "cost": 0.035156653333333336,
+            "pass": 1.0,
+            "n": 3,
+            "minutes": 2.7,
+            "kind": "cloud"
+          },
+          {
+            "stack": "GPT-6.1 Terra (codex, low)",
+            "models": [
+              "gpt-6.1-terra"
+            ],
+            "effort": "low",
+            "cost": 0.0436422,
+            "pass": 1.0,
+            "n": 1,
+            "minutes": 1.8,
+            "kind": "cloud"
+          },
+          {
+            "stack": "Claude Haiku 5.5",
+            "models": [
+              "claude-haiku-5-5"
+            ],
+            "effort": "xhigh",
+            "cost": 0.057748476666666666,
+            "pass": 1.0,
+            "n": 3,
+            "minutes": 4.3,
+            "kind": "cloud"
+          },
+          {
+            "stack": "GPT-5.6 Luna (codex)",
+            "models": [
+              "gpt-5.6-luna"
+            ],
+            "effort": "default",
+            "cost": 0.08434506666666668,
+            "pass": 1.0,
+            "n": 3,
+            "minutes": 2.1,
+            "kind": "cloud"
+          },
+          {
+            "stack": "GPT-6.2 Sol (codex, low)",
+            "models": [
+              "gpt-6.2-sol"
+            ],
+            "effort": "low",
+            "cost": 0.10556560000000001,
+            "pass": 1.0,
+            "n": 1,
+            "minutes": 1.9,
+            "kind": "cloud"
+          },
+          {
+            "stack": "GPT-5.6 Terra (codex)",
+            "models": [
+              "gpt-5.6-terra"
+            ],
+            "effort": "medium",
+            "cost": 0.186644,
+            "pass": 1.0,
+            "n": 2,
+            "minutes": 2.1,
+            "kind": "cloud"
+          },
+          {
+            "stack": "GPT-5.6 Terra (codex)",
+            "models": [
+              "gpt-5.6-terra"
+            ],
+            "effort": "high",
+            "cost": 0.19372899999999998,
+            "pass": 1.0,
+            "n": 2,
+            "minutes": 2.5,
+            "kind": "cloud"
+          },
+          {
+            "stack": "GPT-5.6 Terra (codex)",
+            "models": [
+              "gpt-5.6-terra"
+            ],
+            "effort": "low",
+            "cost": 0.21637775,
+            "pass": 1.0,
+            "n": 2,
+            "minutes": 2.3,
+            "kind": "cloud"
+          },
+          {
+            "stack": "GPT-5.6 Terra (codex)",
+            "models": [
+              "gpt-5.6-terra"
+            ],
+            "effort": "xhigh",
+            "cost": 0.2787245,
+            "pass": 1.0,
+            "n": 2,
+            "minutes": 3.4,
+            "kind": "cloud"
+          },
+          {
+            "stack": "Claude Opus 5.5",
+            "models": [
+              "claude-opus-5-5"
+            ],
+            "effort": "low",
+            "cost": 0.40532609999999997,
+            "pass": 1.0,
+            "n": 6,
+            "minutes": 1.1,
+            "kind": "cloud"
+          },
+          {
+            "stack": "GPT-5.6 Terra (codex)",
+            "models": [
+              "gpt-5.6-terra"
+            ],
+            "effort": "max",
+            "cost": 0.421767,
+            "pass": 1.0,
+            "n": 2,
+            "minutes": 4.9,
+            "kind": "cloud"
+          },
+          {
+            "stack": "Claude Haiku 5.5",
+            "models": [
+              "claude-haiku-5-5"
+            ],
+            "effort": "max",
+            "cost": 0.4721834,
+            "pass": 1.0,
+            "n": 3,
+            "minutes": 9.9,
+            "kind": "cloud"
+          },
+          {
+            "stack": "Claude Opus 5.5",
+            "models": [
+              "claude-opus-5-5"
+            ],
+            "effort": "default",
+            "cost": 0.5768207,
+            "pass": 1.0,
+            "n": 6,
+            "minutes": 1.7,
+            "kind": "cloud"
+          },
+          {
+            "stack": "Claude Opus 5.5",
+            "models": [
+              "claude-opus-5-5"
+            ],
+            "effort": "medium",
+            "cost": 0.6047570666666666,
+            "pass": 1.0,
+            "n": 6,
+            "minutes": 2.1,
+            "kind": "cloud"
+          },
+          {
+            "stack": "Claude Opus 4.8",
+            "models": [
+              "claude-opus-4-8",
+              "opus-4.8"
+            ],
+            "effort": "default",
+            "cost": 0.6791176785714285,
+            "pass": 1.0,
+            "n": 7,
+            "minutes": 2.5,
+            "kind": "cloud"
+          },
+          {
+            "stack": "Claude Sonnet 5",
+            "models": [
+              "sonnet-5"
+            ],
+            "effort": "default",
+            "cost": 0.7009275666666667,
+            "pass": 1.0,
+            "n": 3,
+            "minutes": 2.6,
+            "kind": "cloud"
+          },
+          {
+            "stack": "Claude Opus 5.5",
+            "models": [
+              "claude-opus-5-5"
+            ],
+            "effort": "high",
+            "cost": 0.8479130666666667,
+            "pass": 1.0,
+            "n": 6,
+            "minutes": 2.9,
+            "kind": "cloud"
+          },
+          {
+            "stack": "Claude Opus 5",
+            "models": [
+              "claude-opus-5"
+            ],
+            "effort": "low",
+            "cost": 0.865521,
+            "pass": 1.0,
+            "n": 2,
+            "minutes": 2.5,
+            "kind": "cloud"
+          },
+          {
+            "stack": "Claude Opus 4.7",
+            "models": [
+              "claude-opus-4-7"
+            ],
+            "effort": "default",
+            "cost": 0.8921821666666666,
+            "pass": 1.0,
+            "n": 6,
+            "minutes": 2.8,
+            "kind": "cloud"
+          },
+          {
+            "stack": "Claude Fable 5",
+            "models": [
+              "claude-fable-5"
+            ],
+            "effort": "default",
+            "cost": 1.0939753333333333,
+            "pass": 1.0,
+            "n": 3,
+            "minutes": 2.5,
+            "kind": "cloud"
+          },
+          {
+            "stack": "Claude Opus 5",
+            "models": [
+              "claude-opus-5"
+            ],
+            "effort": "medium",
+            "cost": 1.2526724999999999,
+            "pass": 1.0,
+            "n": 2,
+            "minutes": 4.3,
+            "kind": "cloud"
+          },
+          {
+            "stack": "Claude Opus 5.5",
+            "models": [
+              "claude-opus-5-5"
+            ],
+            "effort": "xhigh",
+            "cost": 1.8330431333333335,
+            "pass": 1.0,
+            "n": 3,
+            "minutes": 6.2,
+            "kind": "cloud"
+          },
+          {
+            "stack": "Claude Opus 5",
+            "models": [
+              "claude-opus-5"
+            ],
+            "effort": "high",
+            "cost": 1.9946175000000004,
+            "pass": 1.0,
+            "n": 2,
+            "minutes": 7.5,
+            "kind": "cloud"
+          },
+          {
+            "stack": "Claude Opus 5",
+            "models": [
+              "claude-opus-5"
+            ],
+            "effort": "default",
+            "cost": 2.3292115,
+            "pass": 1.0,
+            "n": 1,
+            "minutes": 8.0,
+            "kind": "cloud"
+          },
+          {
+            "stack": "Claude Opus 5",
+            "models": [
+              "claude-opus-5"
+            ],
+            "effort": "max",
+            "cost": 4.205814,
+            "pass": 1.0,
+            "n": 1,
+            "minutes": 13.3,
+            "kind": "cloud"
+          },
+          {
+            "stack": "Claude Opus 5",
+            "models": [
+              "claude-opus-5"
+            ],
+            "effort": "xhigh",
+            "cost": 6.70457875,
+            "pass": 1.0,
+            "n": 2,
+            "minutes": 18.4,
+            "kind": "cloud"
+          },
+          {
+            "stack": "Claude Opus 5.5",
+            "models": [
+              "claude-opus-5-5"
+            ],
+            "effort": "max",
+            "cost": 6.7465728,
+            "pass": 1.0,
+            "n": 3,
+            "minutes": 25.6,
+            "kind": "cloud"
+          }
+        ]
       },
       "java": {
         "cloud": {
@@ -397,9 +1490,11 @@
             "claude-haiku-5-5"
           ],
           "effort": "low",
-          "cost": 0.018034193333333334,
+          "cost": 0.0196077375,
           "pass": 1.0,
-          "n": 3
+          "n": 4,
+          "minutes": 1.5,
+          "kind": "cloud"
         },
         "local": {
           "stack": "ThinkingCap-Qwen3.8-27B DWQ (local, $0, 21 GB)",
@@ -409,8 +1504,132 @@
           "effort": "default",
           "cost": 0.0,
           "pass": 1.0,
-          "n": 5
-        }
+          "n": 5,
+          "minutes": 38.5,
+          "kind": "local"
+        },
+        "candidates": [
+          {
+            "stack": "ThinkingCap-Qwen3.8-27B DWQ (local, $0, 21 GB)",
+            "models": [
+              "mlxlocal/bottlecapai--ThinkingCap-Qwen3.8-27B-MLX-4bit-DWQ"
+            ],
+            "effort": "default",
+            "cost": 0.0,
+            "pass": 1.0,
+            "n": 5,
+            "minutes": 38.5,
+            "kind": "local"
+          },
+          {
+            "stack": "Qwen4-35B-A3B (local llama.cpp, $0)",
+            "models": [
+              "llamacpp/Qwen4-35B-A3B"
+            ],
+            "effort": "default",
+            "cost": 0.0,
+            "pass": 1.0,
+            "n": 1,
+            "minutes": 14.9,
+            "kind": "local"
+          },
+          {
+            "stack": "Claude Haiku 5.5",
+            "models": [
+              "claude-haiku-5-5"
+            ],
+            "effort": "low",
+            "cost": 0.0196077375,
+            "pass": 1.0,
+            "n": 4,
+            "minutes": 1.5,
+            "kind": "cloud"
+          },
+          {
+            "stack": "GPT-6.1 Terra (codex, low)",
+            "models": [
+              "gpt-6.1-terra"
+            ],
+            "effort": "low",
+            "cost": 0.0603544,
+            "pass": 1.0,
+            "n": 1,
+            "minutes": 2.3,
+            "kind": "cloud"
+          },
+          {
+            "stack": "GPT-6.2 Sol (codex, low)",
+            "models": [
+              "gpt-6.2-sol"
+            ],
+            "effort": "low",
+            "cost": 0.1462164,
+            "pass": 1.0,
+            "n": 1,
+            "minutes": 2.7,
+            "kind": "cloud"
+          },
+          {
+            "stack": "GPT-5.6 Terra (codex)",
+            "models": [
+              "gpt-5.6-terra"
+            ],
+            "effort": "default",
+            "cost": 0.3795,
+            "pass": 1.0,
+            "n": 1,
+            "minutes": 3.5,
+            "kind": "cloud"
+          },
+          {
+            "stack": "Claude Opus 5.5",
+            "models": [
+              "claude-opus-5-5"
+            ],
+            "effort": "low",
+            "cost": 0.4612806,
+            "pass": 1.0,
+            "n": 6,
+            "minutes": 1.4,
+            "kind": "cloud"
+          },
+          {
+            "stack": "Claude Opus 4.7",
+            "models": [
+              "claude-opus-4-7"
+            ],
+            "effort": "default",
+            "cost": 0.9160888749999999,
+            "pass": 1.0,
+            "n": 6,
+            "minutes": 3.0,
+            "kind": "cloud"
+          },
+          {
+            "stack": "Claude Fable 5",
+            "models": [
+              "claude-fable-5"
+            ],
+            "effort": "default",
+            "cost": 1.5130180000000002,
+            "pass": 1.0,
+            "n": 1,
+            "minutes": 2.7,
+            "kind": "cloud"
+          },
+          {
+            "stack": "Claude Opus 5",
+            "models": [
+              "claude-opus-5"
+            ],
+            "effort": "default",
+            "cost": 2.4645110000000003,
+            "pass": 1.0,
+            "n": 1,
+            "minutes": 8.0,
+            "kind": "cloud"
+          }
+        ]
       },
       "objc": {
         "cloud": {
@@ -421,7 +1640,9 @@
           "effort": "low",
           "cost": 0.04130518333333333,
           "pass": 1.0,
-          "n": 3
+          "n": 3,
+          "minutes": 3.1,
+          "kind": "cloud"
         },
         "local": {
           "stack": "Qwen4-35B-A3B (local llama.cpp, $0)",
@@ -431,8 +1652,121 @@
           "effort": "default",
           "cost": 0.0,
           "pass": 1.0,
-          "n": 4
-        }
+          "n": 5,
+          "minutes": 29.3,
+          "kind": "local"
+        },
+        "candidates": [
+          {
+            "stack": "Qwen4-35B-A3B (local llama.cpp, $0)",
+            "models": [
+              "llamacpp/Qwen4-35B-A3B"
+            ],
+            "effort": "default",
+            "cost": 0.0,
+            "pass": 1.0,
+            "n": 5,
+            "minutes": 29.3,
+            "kind": "local"
+          },
+          {
+            "stack": "Claude Haiku 5.5",
+            "models": [
+              "claude-haiku-5-5"
+            ],
+            "effort": "low",
+            "cost": 0.04130518333333333,
+            "pass": 1.0,
+            "n": 3,
+            "minutes": 3.1,
+            "kind": "cloud"
+          },
+          {
+            "stack": "GPT-6.1 Terra (codex, low)",
+            "models": [
+              "gpt-6.1-terra"
+            ],
+            "effort": "low",
+            "cost": 0.04293695,
+            "pass": 1.0,
+            "n": 4,
+            "minutes": 2.1,
+            "kind": "cloud"
+          },
+          {
+            "stack": "GPT-6.2 Sol (codex, low)",
+            "models": [
+              "gpt-6.2-sol"
+            ],
+            "effort": "low",
+            "cost": 0.1108904,
+            "pass": 1.0,
+            "n": 1,
+            "minutes": 2.8,
+            "kind": "cloud"
+          },
+          {
+            "stack": "GPT-5.6 Terra (codex)",
+            "models": [
+              "gpt-5.6-terra"
+            ],
+            "effort": "default",
+            "cost": 0.2428475,
+            "pass": 1.0,
+            "n": 1,
+            "minutes": 2.9,
+            "kind": "cloud"
+          },
+          {
+            "stack": "Claude Opus 5.5",
+            "models": [
+              "claude-opus-5-5"
+            ],
+            "effort": "low",
+            "cost": 0.6153178333333333,
+            "pass": 1.0,
+            "n": 6,
+            "minutes": 2.1,
+            "kind": "cloud"
+          },
+          {
+            "stack": "Claude Opus 4.8",
+            "models": [
+              "claude-opus-4-8",
+              "opus-4.8"
+            ],
+            "effort": "default",
+            "cost": 1.5154185000000004,
+            "pass": 1.0,
+            "n": 1,
+            "minutes": 5.5,
+            "kind": "cloud"
+          },
+          {
+            "stack": "Claude Fable 5",
+            "models": [
+              "claude-fable-5"
+            ],
+            "effort": "default",
+            "cost": 2.6318290000000006,
+            "pass": 1.0,
+            "n": 1,
+            "minutes": 4.6,
+            "kind": "cloud"
+          },
+          {
+            "stack": "Claude Opus 5",
+            "models": [
+              "claude-opus-5"
+            ],
+            "effort": "default",
+            "cost": 4.4208325,
+            "pass": 1.0,
+            "n": 1,
+            "minutes": 15.7,
+            "kind": "cloud"
+          }
+        ]
       },
       "python": {
         "cloud": {
@@ -443,7 +1777,9 @@
           "effort": "low",
           "cost": 0.011522381666666666,
           "pass": 1.0,
-          "n": 6
+          "n": 6,
+          "minutes": 1.0,
+          "kind": "cloud"
         },
         "local": {
           "stack": "Qwen3-Coder-Next 80B (local, $0, ctx 0.9)",
@@ -453,8 +1789,545 @@
           "effort": "default",
           "cost": 0.0,
           "pass": 1.0,
-          "n": 3
-        }
+          "n": 3,
+          "minutes": 7.3,
+          "kind": "local"
+        },
+        "candidates": [
+          {
+            "stack": "Qwen3-Coder-Next 80B (local, $0, ctx 0.9)",
+            "models": [
+              "mlxlocal/mlx-community--Qwen3-Coder-Next-4bit"
+            ],
+            "effort": "default",
+            "cost": 0.0,
+            "pass": 1.0,
+            "n": 3,
+            "minutes": 7.3,
+            "kind": "local"
+          },
+          {
+            "stack": "ThinkingCap-Qwen3.8-27B DWQ (local, $0, 21 GB)",
+            "models": [
+              "mlxlocal/bottlecapai--ThinkingCap-Qwen3.8-27B-MLX-4bit-DWQ"
+            ],
+            "effort": "default",
+            "cost": 0.0,
+            "pass": 1.0,
+            "n": 3,
+            "minutes": 22.7,
+            "kind": "local"
+          },
+          {
+            "stack": "Qwen4-35B-A3B (local llama.cpp, $0)",
+            "models": [
+              "llamacpp/Qwen4-35B-A3B"
+            ],
+            "effort": "default",
+            "cost": 0.0,
+            "pass": 1.0,
+            "n": 1,
+            "minutes": 4.5,
+            "kind": "local"
+          },
+          {
+            "stack": "Claude Haiku 5.5",
+            "models": [
+              "claude-haiku-5-5"
+            ],
+            "effort": "low",
+            "cost": 0.011522381666666666,
+            "pass": 1.0,
+            "n": 6,
+            "minutes": 1.0,
+            "kind": "cloud"
+          },
+          {
+            "stack": "Claude Haiku 5.5",
+            "models": [
+              "claude-haiku-5-5"
+            ],
+            "effort": "medium",
+            "cost": 0.019544850000000002,
+            "pass": 1.0,
+            "n": 3,
+            "minutes": 1.7,
+            "kind": "cloud"
+          },
+          {
+            "stack": "Claude Haiku 5.5",
+            "models": [
+              "claude-haiku-5-5"
+            ],
+            "effort": "default",
+            "cost": 0.022017380000000003,
+            "pass": 1.0,
+            "n": 3,
+            "minutes": 2.0,
+            "kind": "cloud"
+          },
+          {
+            "stack": "Claude Haiku 5.5",
+            "models": [
+              "claude-haiku-5-5"
+            ],
+            "effort": "high",
+            "cost": 0.028700986666666668,
+            "pass": 1.0,
+            "n": 3,
+            "minutes": 2.4,
+            "kind": "cloud"
+          },
+          {
+            "stack": "Claude Haiku 5.5",
+            "models": [
+              "claude-haiku-5-5"
+            ],
+            "effort": "xhigh",
+            "cost": 0.05590625333333333,
+            "pass": 1.0,
+            "n": 3,
+            "minutes": 5.1,
+            "kind": "cloud"
+          },
+          {
+            "stack": "GPT-5.6 Luna (codex)",
+            "models": [
+              "gpt-5.6-luna"
+            ],
+            "effort": "default",
+            "cost": 0.06169993333333334,
+            "pass": 1.0,
+            "n": 3,
+            "minutes": 2.4,
+            "kind": "cloud"
+          },
+          {
+            "stack": "GPT-6.2 Sol (codex, low)",
+            "models": [
+              "gpt-6.2-sol"
+            ],
+            "effort": "low",
+            "cost": 0.0835716,
+            "pass": 1.0,
+            "n": 1,
+            "minutes": 1.5,
+            "kind": "cloud"
+          },
+          {
+            "stack": "GPT-5.6 Terra (codex)",
+            "models": [
+              "gpt-5.6-terra"
+            ],
+            "effort": "medium",
+            "cost": 0.11771225,
+            "pass": 1.0,
+            "n": 2,
+            "minutes": 1.4,
+            "kind": "cloud"
+          },
+          {
+            "stack": "GPT-5.6 Terra (codex)",
+            "models": [
+              "gpt-5.6-terra"
+            ],
+            "effort": "low",
+            "cost": 0.157048,
+            "pass": 1.0,
+            "n": 2,
+            "minutes": 1.5,
+            "kind": "cloud"
+          },
+          {
+            "stack": "GPT-5.6 Terra (codex)",
+            "models": [
+              "gpt-5.6-terra"
+            ],
+            "effort": "high",
+            "cost": 0.15862700000000002,
+            "pass": 1.0,
+            "n": 2,
+            "minutes": 1.9,
+            "kind": "cloud"
+          },
+          {
+            "stack": "GPT-5.6 Terra (codex)",
+            "models": [
+              "gpt-5.6-terra"
+            ],
+            "effort": "xhigh",
+            "cost": 0.168999,
+            "pass": 1.0,
+            "n": 2,
+            "minutes": 2.2,
+            "kind": "cloud"
+          },
+          {
+            "stack": "GPT-5.6 Terra (codex)",
+            "models": [
+              "gpt-5.6-terra"
+            ],
+            "effort": "max",
+            "cost": 0.2864455,
+            "pass": 1.0,
+            "n": 2,
+            "minutes": 3.5,
+            "kind": "cloud"
+          },
+          {
+            "stack": "Claude Haiku 5.5",
+            "models": [
+              "claude-haiku-5-5"
+            ],
+            "effort": "max",
+            "cost": 0.28757874,
+            "pass": 1.0,
+            "n": 3,
+            "minutes": 7.4,
+            "kind": "cloud"
+          },
+          {
+            "stack": "Claude Opus 5.5",
+            "models": [
+              "claude-opus-5-5"
+            ],
+            "effort": "low",
+            "cost": 0.3482304,
+            "pass": 1.0,
+            "n": 6,
+            "minutes": 0.9,
+            "kind": "cloud"
+          },
+          {
+            "stack": "Claude Opus 4.8",
+            "models": [
+              "claude-opus-4-8",
+              "opus-4.8"
+            ],
+            "effort": "default",
+            "cost": 0.47273197499999997,
+            "pass": 1.0,
+            "n": 10,
+            "minutes": 1.8,
+            "kind": "cloud"
+          },
+          {
+            "stack": "Claude Opus 5.5",
+            "models": [
+              "claude-opus-5-5"
+            ],
+            "effort": "default",
+            "cost": 0.5162635,
+            "pass": 1.0,
+            "n": 6,
+            "minutes": 1.6,
+            "kind": "cloud"
+          },
+          {
+            "stack": "Claude Opus 5.5",
+            "models": [
+              "claude-opus-5-5"
+            ],
+            "effort": "medium",
+            "cost": 0.5212818,
+            "pass": 1.0,
+            "n": 6,
+            "minutes": 1.6,
+            "kind": "cloud"
+          },
+          {
+            "stack": "Claude Opus 4.8",
+            "models": [
+              "claude-opus-4-8",
+              "opus-4.8"
+            ],
+            "effort": "low",
+            "cost": 0.5701508333333333,
+            "pass": 1.0,
+            "n": 3,
+            "minutes": 1.4,
+            "kind": "cloud"
+          },
+          {
+            "stack": "Claude Opus 4.8",
+            "models": [
+              "claude-opus-4-8",
+              "opus-4.8"
+            ],
+            "effort": "high",
+            "cost": 0.6037495,
+            "pass": 1.0,
+            "n": 3,
+            "minutes": 2.0,
+            "kind": "cloud"
+          },
+          {
+            "stack": "Claude Opus 4.7",
+            "models": [
+              "claude-opus-4-7"
+            ],
+            "effort": "low",
+            "cost": 0.605969,
+            "pass": 1.0,
+            "n": 3,
+            "minutes": 0.9,
+            "kind": "cloud"
+          },
+          {
+            "stack": "Claude Opus 4.7",
+            "models": [
+              "claude-opus-4-7"
+            ],
+            "effort": "default",
+            "cost": 0.641351138888889,
+            "pass": 1.0,
+            "n": 9,
+            "minutes": 1.6,
+            "kind": "cloud"
+          },
+          {
+            "stack": "Claude Opus 4.8",
+            "models": [
+              "claude-opus-4-8",
+              "opus-4.8"
+            ],
+            "effort": "medium",
+            "cost": 0.6591775000000001,
+            "pass": 1.0,
+            "n": 3,
+            "minutes": 1.6,
+            "kind": "cloud"
+          },
+          {
+            "stack": "Claude Opus 4.7",
+            "models": [
+              "claude-opus-4-7"
+            ],
+            "effort": "medium",
+            "cost": 0.6682941666666666,
+            "pass": 1.0,
+            "n": 3,
+            "minutes": 1.1,
+            "kind": "cloud"
+          },
+          {
+            "stack": "Claude Opus 5",
+            "models": [
+              "claude-opus-5"
+            ],
+            "effort": "low",
+            "cost": 0.7500688,
+            "pass": 1.0,
+            "n": 5,
+            "minutes": 2.0,
+            "kind": "cloud"
+          },
+          {
+            "stack": "Claude Opus 4.7",
+            "models": [
+              "claude-opus-4-7"
+            ],
+            "effort": "high",
+            "cost": 0.7936440000000001,
+            "pass": 1.0,
+            "n": 3,
+            "minutes": 1.6,
+            "kind": "cloud"
+          },
+          {
+            "stack": "Claude Sonnet 5",
+            "models": [
+              "sonnet-5"
+            ],
+            "effort": "default",
+            "cost": 0.8314460666666669,
+            "pass": 1.0,
+            "n": 3,
+            "minutes": 2.7,
+            "kind": "cloud"
+          },
+          {
+            "stack": "Claude Opus 5.5",
+            "models": [
+              "claude-opus-5-5"
+            ],
+            "effort": "high",
+            "cost": 0.8365683,
+            "pass": 1.0,
+            "n": 6,
+            "minutes": 3.0,
+            "kind": "cloud"
+          },
+          {
+            "stack": "Claude Fable 5",
+            "models": [
+              "claude-fable-5"
+            ],
+            "effort": "low",
+            "cost": 0.908716,
+            "pass": 1.0,
+            "n": 3,
+            "minutes": 0.8,
+            "kind": "cloud"
+          },
+          {
+            "stack": "Claude Opus 5",
+            "models": [
+              "claude-opus-5"
+            ],
+            "effort": "medium",
+            "cost": 0.9289156000000001,
+            "pass": 1.0,
+            "n": 5,
+            "minutes": 2.6,
+            "kind": "cloud"
+          },
+          {
+            "stack": "Claude Fable 5",
+            "models": [
+              "claude-fable-5"
+            ],
+            "effort": "default",
+            "cost": 0.9827513333333333,
+            "pass": 1.0,
+            "n": 6,
+            "minutes": 1.7,
+            "kind": "cloud"
+          },
+          {
+            "stack": "Claude Opus 4.7",
+            "models": [
+              "claude-opus-4-7"
+            ],
+            "effort": "max",
+            "cost": 1.1323740000000002,
+            "pass": 1.0,
+            "n": 3,
+            "minutes": 2.9,
+            "kind": "cloud"
+          },
+          {
+            "stack": "Claude Fable 5",
+            "models": [
+              "claude-fable-5"
+            ],
+            "effort": "high",
+            "cost": 1.1340686666666666,
+            "pass": 1.0,
+            "n": 3,
+            "minutes": 1.8,
+            "kind": "cloud"
+          },
+          {
+            "stack": "Claude Fable 5",
+            "models": [
+              "claude-fable-5"
+            ],
+            "effort": "medium",
+            "cost": 1.1583663333333334,
+            "pass": 1.0,
+            "n": 3,
+            "minutes": 1.3,
+            "kind": "cloud"
+          },
+          {
+            "stack": "Claude Opus 4.8",
+            "models": [
+              "claude-opus-4-8",
+              "opus-4.8"
+            ],
+            "effort": "max",
+            "cost": 1.4513953333333334,
+            "pass": 1.0,
+            "n": 3,
+            "minutes": 5.4,
+            "kind": "cloud"
+          },
+          {
+            "stack": "Claude Opus 5",
+            "models": [
+              "claude-opus-5"
+            ],
+            "effort": "default",
+            "cost": 1.49533875,
+            "pass": 1.0,
+            "n": 4,
+            "minutes": 5.0,
+            "kind": "cloud"
+          },
+          {
+            "stack": "Claude Opus 5",
+            "models": [
+              "claude-opus-5"
+            ],
+            "effort": "high",
+            "cost": 1.7357167,
+            "pass": 1.0,
+            "n": 5,
+            "minutes": 6.3,
+            "kind": "cloud"
+          },
+          {
+            "stack": "Claude Fable 5",
+            "models": [
+              "claude-fable-5"
+            ],
+            "effort": "max",
+            "cost": 2.2806036666666665,
+            "pass": 1.0,
+            "n": 3,
+            "minutes": 4.0,
+            "kind": "cloud"
+          },
+          {
+            "stack": "Claude Opus 5",
+            "models": [
+              "claude-opus-5"
+            ],
+            "effort": "xhigh",
+            "cost": 2.5471495000000006,
+            "pass": 1.0,
+            "n": 2,
+            "minutes": 11.9,
+            "kind": "cloud"
+          },
+          {
+            "stack": "Claude Opus 5.5",
+            "models": [
+              "claude-opus-5-5"
+            ],
+            "effort": "xhigh",
+            "cost": 3.039925333333334,
+            "pass": 1.0,
+            "n": 3,
+            "minutes": 11.3,
+            "kind": "cloud"
+          },
+          {
+            "stack": "Claude Opus 5.5",
+            "models": [
+              "claude-opus-5-5"
+            ],
+            "effort": "max",
+            "cost": 10.2558014,
+            "pass": 1.0,
+            "n": 3,
+            "minutes": 33.6,
+            "kind": "cloud"
+          },
+          {
+            "stack": "Claude Opus 5",
+            "models": [
+              "claude-opus-5"
+            ],
+            "effort": "max",
+            "cost": 11.73183505,
+            "pass": 1.0,
+            "n": 5,
+            "minutes": 25.1,
+            "kind": "cloud"
+          }
+        ]
       },
       "rust": {
         "cloud": {
@@ -463,11 +2336,136 @@
             "claude-haiku-5-5"
           ],
           "effort": "low",
-          "cost": 0.013987916,
+          "cost": 0.015197173333333333,
           "pass": 1.0,
-          "n": 5
+          "n": 6,
+          "minutes": 1.2,
+          "kind": "cloud"
         },
-        "local": null
+        "local": null,
+        "candidates": [
+          {
+            "stack": "Claude Haiku 5.5",
+            "models": [
+              "claude-haiku-5-5"
+            ],
+            "effort": "low",
+            "cost": 0.015197173333333333,
+            "pass": 1.0,
+            "n": 6,
+            "minutes": 1.2,
+            "kind": "cloud"
+          },
+          {
+            "stack": "GPT-6.1 Terra (codex, low)",
+            "models": [
+              "gpt-6.1-terra"
+            ],
+            "effort": "low",
+            "cost": 0.038611,
+            "pass": 1.0,
+            "n": 1,
+            "minutes": 1.5,
+            "kind": "cloud"
+          },
+          {
+            "stack": "GPT-6.2 Sol (codex, low)",
+            "models": [
+              "gpt-6.2-sol"
+            ],
+            "effort": "low",
+            "cost": 0.09643560000000001,
+            "pass": 1.0,
+            "n": 1,
+            "minutes": 1.7,
+            "kind": "cloud"
+          },
+          {
+            "stack": "GPT-5.6 Terra (codex)",
+            "models": [
+              "gpt-5.6-terra"
+            ],
+            "effort": "default",
+            "cost": 0.1419695,
+            "pass": 1.0,
+            "n": 1,
+            "minutes": 1.6,
+            "kind": "cloud"
+          },
+          {
+            "stack": "Claude Opus 5.5",
+            "models": [
+              "claude-opus-5-5"
+            ],
+            "effort": "low",
+            "cost": 0.38910473333333334,
+            "pass": 1.0,
+            "n": 6,
+            "minutes": 1.1,
+            "kind": "cloud"
+          },
+          {
+            "stack": "Claude Opus 4.8",
+            "models": [
+              "claude-opus-4-8",
+              "opus-4.8"
+            ],
+            "effort": "default",
+            "cost": 0.7134874583333334,
+            "pass": 1.0,
+            "n": 6,
+            "minutes": 3.1,
+            "kind": "cloud"
+          },
+          {
+            "stack": "Claude Opus 4.7",
+            "models": [
+              "claude-opus-4-7"
+            ],
+            "effort": "default",
+            "cost": 0.857040875,
+            "pass": 1.0,
+            "n": 6,
+            "minutes": 2.9,
+            "kind": "cloud"
+          },
+          {
+            "stack": "Claude Fable 5",
+            "models": [
+              "claude-fable-5"
+            ],
+            "effort": "default",
+            "cost": 0.9950981666666667,
+            "pass": 1.0,
+            "n": 3,
+            "minutes": 2.4,
+            "kind": "cloud"
+          },
+          {
+            "stack": "Claude Sonnet 5",
+            "models": [
+              "sonnet-5"
+            ],
+            "effort": "default",
+            "cost": 1.250987833333333,
+            "pass": 1.0,
+            "n": 3,
+            "minutes": 5.1,
+            "kind": "cloud"
+          },
+          {
+            "stack": "Claude Opus 5",
+            "models": [
+              "claude-opus-5"
+            ],
+            "effort": "default",
+            "cost": 1.466624,
+            "pass": 1.0,
+            "n": 1,
+            "minutes": 5.2,
+            "kind": "cloud"
+          }
+        ]
       },
       "swift": {
         "cloud": {
@@ -476,9 +2474,11 @@
             "claude-haiku-5-5"
           ],
           "effort": "low",
-          "cost": 0.018547695,
+          "cost": 0.019454996,
           "pass": 1.0,
-          "n": 4
+          "n": 5,
+          "minutes": 2.4,
+          "kind": "cloud"
         },
         "local": {
           "stack": "Qwen4-35B-A3B (local llama.cpp, $0)",
@@ -488,8 +2488,121 @@
           "effort": "default",
           "cost": 0.0,
           "pass": 1.0,
-          "n": 2
-        }
+          "n": 2,
+          "minutes": 41.8,
+          "kind": "local"
+        },
+        "candidates": [
+          {
+            "stack": "Qwen4-35B-A3B (local llama.cpp, $0)",
+            "models": [
+              "llamacpp/Qwen4-35B-A3B"
+            ],
+            "effort": "default",
+            "cost": 0.0,
+            "pass": 1.0,
+            "n": 2,
+            "minutes": 41.8,
+            "kind": "local"
+          },
+          {
+            "stack": "Claude Haiku 5.5",
+            "models": [
+              "claude-haiku-5-5"
+            ],
+            "effort": "low",
+            "cost": 0.019454996,
+            "pass": 1.0,
+            "n": 5,
+            "minutes": 2.4,
+            "kind": "cloud"
+          },
+          {
+            "stack": "GPT-6.1 Terra (codex, low)",
+            "models": [
+              "gpt-6.1-terra"
+            ],
+            "effort": "low",
+            "cost": 0.05838993333333333,
+            "pass": 1.0,
+            "n": 3,
+            "minutes": 2.5,
+            "kind": "cloud"
+          },
+          {
+            "stack": "GPT-6.2 Sol (codex, low)",
+            "models": [
+              "gpt-6.2-sol"
+            ],
+            "effort": "low",
+            "cost": 0.1355516,
+            "pass": 1.0,
+            "n": 1,
+            "minutes": 2.9,
+            "kind": "cloud"
+          },
+          {
+            "stack": "GPT-5.6 Terra (codex)",
+            "models": [
+              "gpt-5.6-terra"
+            ],
+            "effort": "default",
+            "cost": 0.21515700000000001,
+            "pass": 1.0,
+            "n": 1,
+            "minutes": 2.7,
+            "kind": "cloud"
+          },
+          {
+            "stack": "Claude Opus 5.5",
+            "models": [
+              "claude-opus-5-5"
+            ],
+            "effort": "low",
+            "cost": 0.5892468666666667,
+            "pass": 1.0,
+            "n": 6,
+            "minutes": 4.0,
+            "kind": "cloud"
+          },
+          {
+            "stack": "Claude Opus 4.8",
+            "models": [
+              "claude-opus-4-8",
+              "opus-4.8"
+            ],
+            "effort": "default",
+            "cost": 1.2517565000000002,
+            "pass": 1.0,
+            "n": 1,
+            "minutes": 5.2,
+            "kind": "cloud"
+          },
+          {
+            "stack": "Claude Opus 5",
+            "models": [
+              "claude-opus-5"
+            ],
+            "effort": "default",
+            "cost": 3.150616500000001,
+            "pass": 1.0,
+            "n": 1,
+            "minutes": 12.5,
+            "kind": "cloud"
+          },
+          {
+            "stack": "Claude Fable 5",
+            "models": [
+              "claude-fable-5"
+            ],
+            "effort": "default",
+            "cost": 4.05274,
+            "pass": 1.0,
+            "n": 1,
+            "minutes": 8.8,
+            "kind": "cloud"
+          }
+        ]
       },
       "typescript": {
         "cloud": {
@@ -500,7 +2613,9 @@
           "effort": "low",
           "cost": 0.012112402500000001,
           "pass": 1.0,
-          "n": 4
+          "n": 4,
+          "minutes": 0.9,
+          "kind": "cloud"
         },
         "local": {
           "stack": "Qwen4-35B-A3B (local llama.cpp, $0)",
@@ -510,8 +2625,133 @@
           "effort": "default",
           "cost": 0.0,
           "pass": 1.0,
-          "n": 4
-        }
+          "n": 5,
+          "minutes": 9.9,
+          "kind": "local"
+        },
+        "candidates": [
+          {
+            "stack": "Qwen4-35B-A3B (local llama.cpp, $0)",
+            "models": [
+              "llamacpp/Qwen4-35B-A3B"
+            ],
+            "effort": "default",
+            "cost": 0.0,
+            "pass": 1.0,
+            "n": 5,
+            "minutes": 9.9,
+            "kind": "local"
+          },
+          {
+            "stack": "Claude Haiku 5.5",
+            "models": [
+              "claude-haiku-5-5"
+            ],
+            "effort": "low",
+            "cost": 0.012112402500000001,
+            "pass": 1.0,
+            "n": 4,
+            "minutes": 0.9,
+            "kind": "cloud"
+          },
+          {
+            "stack": "GPT-6.1 Terra (codex, low)",
+            "models": [
+              "gpt-6.1-terra"
+            ],
+            "effort": "low",
+            "cost": 0.0451522,
+            "pass": 1.0,
+            "n": 1,
+            "minutes": 2.0,
+            "kind": "cloud"
+          },
+          {
+            "stack": "GPT-6.2 Sol (codex, low)",
+            "models": [
+              "gpt-6.2-sol"
+            ],
+            "effort": "low",
+            "cost": 0.15625080000000002,
+            "pass": 1.0,
+            "n": 1,
+            "minutes": 2.6,
+            "kind": "cloud"
+          },
+          {
+            "stack": "Claude Opus 5.5",
+            "models": [
+              "claude-opus-5-5"
+            ],
+            "effort": "low",
+            "cost": 0.36445016666666663,
+            "pass": 1.0,
+            "n": 6,
+            "minutes": 1.0,
+            "kind": "cloud"
+          },
+          {
+            "stack": "Claude Opus 4.8",
+            "models": [
+              "claude-opus-4-8",
+              "opus-4.8"
+            ],
+            "effort": "default",
+            "cost": 0.6518629285714285,
+            "pass": 1.0,
+            "n": 7,
+            "minutes": 2.6,
+            "kind": "cloud"
+          },
+          {
+            "stack": "Claude Opus 4.7",
+            "models": [
+              "claude-opus-4-7"
+            ],
+            "effort": "default",
+            "cost": 0.7522578750000001,
+            "pass": 1.0,
+            "n": 6,
+            "minutes": 2.6,
+            "kind": "cloud"
+          },
+          {
+            "stack": "Claude Sonnet 5",
+            "models": [
+              "sonnet-5"
+            ],
+            "effort": "default",
+            "cost": 1.1237592666666665,
+            "pass": 1.0,
+            "n": 3,
+            "minutes": 4.4,
+            "kind": "cloud"
+          },
+          {
+            "stack": "Claude Fable 5",
+            "models": [
+              "claude-fable-5"
+            ],
+            "effort": "default",
+            "cost": 1.549774,
+            "pass": 1.0,
+            "n": 1,
+            "minutes": 2.2,
+            "kind": "cloud"
+          },
+          {
+            "stack": "Claude Opus 5",
+            "models": [
+              "claude-opus-5"
+            ],
+            "effort": "default",
+            "cost": 1.605258,
+            "pass": 1.0,
+            "n": 1,
+            "minutes": 4.7,
+            "kind": "cloud"
+          }
+        ]
       }
     },
     "brazil-soccer-mcp": {
@@ -524,9 +2764,61 @@
           "effort": "low",
           "cost": 0.5219141333333334,
           "pass": 1.0,
-          "n": 3
+          "n": 3,
+          "minutes": 10.0,
+          "kind": "cloud"
         },
-        "local": null
+        "local": null,
+        "candidates": [
+          {
+            "stack": "GPT-6.2 Sol (codex, low)",
+            "models": [
+              "gpt-6.2-sol"
+            ],
+            "effort": "low",
+            "cost": 0.5219141333333334,
+            "pass": 1.0,
+            "n": 3,
+            "minutes": 10.0,
+            "kind": "cloud"
+          },
+          {
+            "stack": "Claude Opus 5.5",
+            "models": [
+              "claude-opus-5-5"
+            ],
+            "effort": "low",
+            "cost": 3.0040997999999997,
+            "pass": 1.0,
+            "n": 2,
+            "minutes": 11.3,
+            "kind": "cloud"
+          },
+          {
+            "stack": "Claude Fable 5",
+            "models": [
+              "claude-fable-5"
+            ],
+            "effort": "default",
+            "cost": 10.587464999999998,
+            "pass": 1.0,
+            "n": 1,
+            "minutes": 16.6,
+            "kind": "cloud"
+          },
+          {
+            "stack": "Claude Opus 5",
+            "models": [
+              "claude-opus-5"
+            ],
+            "effort": "default",
+            "cost": 24.114924500000008,
+            "pass": 1.0,
+            "n": 1,
+            "minutes": 53.2,
+            "kind": "cloud"
+          }
+        ]
       },
       "clojure": {
         "cloud": {
@@ -537,9 +2829,61 @@
           "effort": "low",
           "cost": 0.30456040600000006,
           "pass": 1.0,
-          "n": 5
+          "n": 5,
+          "minutes": 7.8,
+          "kind": "cloud"
         },
-        "local": null
+        "local": null,
+        "candidates": [
+          {
+            "stack": "Claude Haiku 5.5",
+            "models": [
+              "claude-haiku-5-5"
+            ],
+            "effort": "low",
+            "cost": 0.30456040600000006,
+            "pass": 1.0,
+            "n": 5,
+            "minutes": 7.8,
+            "kind": "cloud"
+          },
+          {
+            "stack": "GPT-6.2 Sol (codex, low)",
+            "models": [
+              "gpt-6.2-sol"
+            ],
+            "effort": "low",
+            "cost": 0.3876212,
+            "pass": 1.0,
+            "n": 1,
+            "minutes": 6.2,
+            "kind": "cloud"
+          },
+          {
+            "stack": "Claude Opus 5.5",
+            "models": [
+              "claude-opus-5-5"
+            ],
+            "effort": "low",
+            "cost": 2.0396893,
+            "pass": 1.0,
+            "n": 2,
+            "minutes": 7.6,
+            "kind": "cloud"
+          },
+          {
+            "stack": "Claude Fable 5",
+            "models": [
+              "claude-fable-5"
+            ],
+            "effort": "default",
+            "cost": 9.48869,
+            "pass": 1.0,
+            "n": 3,
+            "minutes": 19.4,
+            "kind": "cloud"
+          }
+        ]
       },
       "cpp": {
         "cloud": {
@@ -550,9 +2894,73 @@
           "effort": "low",
           "cost": 0.456642014,
           "pass": 1.0,
-          "n": 5
+          "n": 5,
+          "minutes": 8.9,
+          "kind": "cloud"
         },
-        "local": null
+        "local": null,
+        "candidates": [
+          {
+            "stack": "Claude Haiku 5.5",
+            "models": [
+              "claude-haiku-5-5"
+            ],
+            "effort": "low",
+            "cost": 0.456642014,
+            "pass": 1.0,
+            "n": 5,
+            "minutes": 8.9,
+            "kind": "cloud"
+          },
+          {
+            "stack": "GPT-6.2 Sol (codex, low)",
+            "models": [
+              "gpt-6.2-sol"
+            ],
+            "effort": "low",
+            "cost": 0.5182744,
+            "pass": 1.0,
+            "n": 1,
+            "minutes": 8.7,
+            "kind": "cloud"
+          },
+          {
+            "stack": "Claude Opus 5.5",
+            "models": [
+              "claude-opus-5-5"
+            ],
+            "effort": "low",
+            "cost": 2.9822625999999994,
+            "pass": 1.0,
+            "n": 2,
+            "minutes": 11.7,
+            "kind": "cloud"
+          },
+          {
+            "stack": "Claude Opus 5",
+            "models": [
+              "claude-opus-5"
+            ],
+            "effort": "default",
+            "cost": 17.496295500000002,
+            "pass": 1.0,
+            "n": 1,
+            "minutes": 42.3,
+            "kind": "cloud"
+          },
+          {
+            "stack": "Claude Fable 5",
+            "models": [
+              "claude-fable-5"
+            ],
+            "effort": "default",
+            "cost": 22.476373,
+            "pass": 1.0,
+            "n": 1,
+            "minutes": 30.0,
+            "kind": "cloud"
+          }
+        ]
       },
       "csharp": {
         "cloud": {
@@ -563,9 +2971,73 @@
           "effort": "low",
           "cost": 0.289629724,
           "pass": 1.0,
-          "n": 5
+          "n": 5,
+          "minutes": 6.7,
+          "kind": "cloud"
         },
-        "local": null
+        "local": null,
+        "candidates": [
+          {
+            "stack": "Claude Haiku 5.5",
+            "models": [
+              "claude-haiku-5-5"
+            ],
+            "effort": "low",
+            "cost": 0.289629724,
+            "pass": 1.0,
+            "n": 5,
+            "minutes": 6.7,
+            "kind": "cloud"
+          },
+          {
+            "stack": "Claude Opus 5.5",
+            "models": [
+              "claude-opus-5-5"
+            ],
+            "effort": "low",
+            "cost": 2.6661386,
+            "pass": 1.0,
+            "n": 2,
+            "minutes": 9.8,
+            "kind": "cloud"
+          },
+          {
+            "stack": "Claude Sonnet 5",
+            "models": [
+              "sonnet-5"
+            ],
+            "effort": "default",
+            "cost": 9.964222999999999,
+            "pass": 1.0,
+            "n": 3,
+            "minutes": 23.3,
+            "kind": "cloud"
+          },
+          {
+            "stack": "Claude Fable 5",
+            "models": [
+              "claude-fable-5"
+            ],
+            "effort": "default",
+            "cost": 11.225293,
+            "pass": 1.0,
+            "n": 1,
+            "minutes": 16.7,
+            "kind": "cloud"
+          },
+          {
+            "stack": "Claude Opus 5",
+            "models": [
+              "claude-opus-5"
+            ],
+            "effort": "default",
+            "cost": 39.051736749999996,
+            "pass": 1.0,
+            "n": 1,
+            "minutes": 56.4,
+            "kind": "cloud"
+          }
+        ]
       },
       "elixir": {
         "cloud": {
@@ -576,9 +3048,73 @@
           "effort": "low",
           "cost": 0.4737596,
           "pass": 1.0,
-          "n": 3
+          "n": 3,
+          "minutes": 8.7,
+          "kind": "cloud"
         },
-        "local": null
+        "local": null,
+        "candidates": [
+          {
+            "stack": "GPT-6.2 Sol (codex, low)",
+            "models": [
+              "gpt-6.2-sol"
+            ],
+            "effort": "low",
+            "cost": 0.4737596,
+            "pass": 1.0,
+            "n": 3,
+            "minutes": 8.7,
+            "kind": "cloud"
+          },
+          {
+            "stack": "Claude Haiku 5.5",
+            "models": [
+              "claude-haiku-5-5"
+            ],
+            "effort": "low",
+            "cost": 0.7080355799999999,
+            "pass": 1.0,
+            "n": 3,
+            "minutes": 12.7,
+            "kind": "cloud"
+          },
+          {
+            "stack": "Claude Opus 5.5",
+            "models": [
+              "claude-opus-5-5"
+            ],
+            "effort": "low",
+            "cost": 2.108376,
+            "pass": 1.0,
+            "n": 2,
+            "minutes": 7.5,
+            "kind": "cloud"
+          },
+          {
+            "stack": "Claude Fable 5",
+            "models": [
+              "claude-fable-5"
+            ],
+            "effort": "default",
+            "cost": 13.207735000000003,
+            "pass": 1.0,
+            "n": 1,
+            "minutes": 21.3,
+            "kind": "cloud"
+          },
+          {
+            "stack": "Claude Opus 5",
+            "models": [
+              "claude-opus-5"
+            ],
+            "effort": "default",
+            "cost": 33.60930575,
+            "pass": 1.0,
+            "n": 1,
+            "minutes": 58.3,
+            "kind": "cloud"
+          }
+        ]
       },
       "erlang": {
         "cloud": {
@@ -589,9 +3125,73 @@
           "effort": "low",
           "cost": 0.485624,
           "pass": 1.0,
-          "n": 2
+          "n": 2,
+          "minutes": 10.0,
+          "kind": "cloud"
         },
-        "local": null
+        "local": null,
+        "candidates": [
+          {
+            "stack": "GPT-6.2 Sol (codex, low)",
+            "models": [
+              "gpt-6.2-sol"
+            ],
+            "effort": "low",
+            "cost": 0.485624,
+            "pass": 1.0,
+            "n": 2,
+            "minutes": 10.0,
+            "kind": "cloud"
+          },
+          {
+            "stack": "Claude Haiku 5.5",
+            "models": [
+              "claude-haiku-5-5"
+            ],
+            "effort": "low",
+            "cost": 0.6373575825000001,
+            "pass": 1.0,
+            "n": 4,
+            "minutes": 15.2,
+            "kind": "cloud"
+          },
+          {
+            "stack": "Claude Opus 5.5",
+            "models": [
+              "claude-opus-5-5"
+            ],
+            "effort": "low",
+            "cost": 2.8814836999999995,
+            "pass": 1.0,
+            "n": 2,
+            "minutes": 12.8,
+            "kind": "cloud"
+          },
+          {
+            "stack": "Claude Fable 5",
+            "models": [
+              "claude-fable-5"
+            ],
+            "effort": "default",
+            "cost": 12.062622000000001,
+            "pass": 1.0,
+            "n": 1,
+            "minutes": 18.0,
+            "kind": "cloud"
+          },
+          {
+            "stack": "Claude Opus 5",
+            "models": [
+              "claude-opus-5"
+            ],
+            "effort": "default",
+            "cost": 23.010975,
+            "pass": 1.0,
+            "n": 1,
+            "minutes": 52.8,
+            "kind": "cloud"
+          }
+        ]
       },
       "go": {
         "cloud": {
@@ -602,7 +3202,9 @@
           "effort": "low",
           "cost": 0.396111,
           "pass": 1.0,
-          "n": 2
+          "n": 2,
+          "minutes": 4.0,
+          "kind": "cloud"
         },
         "local": {
           "stack": "Qwen4-35B-A3B (local llama.cpp, $0)",
@@ -612,8 +3214,241 @@
           "effort": "default",
           "cost": 0.0,
           "pass": 1.0,
-          "n": 2
-        }
+          "n": 2,
+          "minutes": 71.6,
+          "kind": "local"
+        },
+        "candidates": [
+          {
+            "stack": "Qwen4-35B-A3B (local llama.cpp, $0)",
+            "models": [
+              "llamacpp/Qwen4-35B-A3B"
+            ],
+            "effort": "default",
+            "cost": 0.0,
+            "pass": 1.0,
+            "n": 2,
+            "minutes": 71.6,
+            "kind": "local"
+          },
+          {
+            "stack": "GPT-5.6 Terra (codex)",
+            "models": [
+              "gpt-5.6-terra"
+            ],
+            "effort": "low",
+            "cost": 0.396111,
+            "pass": 1.0,
+            "n": 2,
+            "minutes": 4.0,
+            "kind": "cloud"
+          },
+          {
+            "stack": "Claude Haiku 5.5",
+            "models": [
+              "claude-haiku-5-5"
+            ],
+            "effort": "low",
+            "cost": 0.4006788666666667,
+            "pass": 1.0,
+            "n": 3,
+            "minutes": 8.1,
+            "kind": "cloud"
+          },
+          {
+            "stack": "GPT-5.6 Terra (codex)",
+            "models": [
+              "gpt-5.6-terra"
+            ],
+            "effort": "medium",
+            "cost": 0.45752149999999997,
+            "pass": 1.0,
+            "n": 1,
+            "minutes": 4.6,
+            "kind": "cloud"
+          },
+          {
+            "stack": "GPT-6.2 Sol (codex, low)",
+            "models": [
+              "gpt-6.2-sol"
+            ],
+            "effort": "low",
+            "cost": 0.6353384000000001,
+            "pass": 1.0,
+            "n": 1,
+            "minutes": 9.8,
+            "kind": "cloud"
+          },
+          {
+            "stack": "GPT-5.6 Terra (codex)",
+            "models": [
+              "gpt-5.6-terra"
+            ],
+            "effort": "high",
+            "cost": 0.686553,
+            "pass": 1.0,
+            "n": 1,
+            "minutes": 7.5,
+            "kind": "cloud"
+          },
+          {
+            "stack": "GPT-5.6 Terra (codex)",
+            "models": [
+              "gpt-5.6-terra"
+            ],
+            "effort": "xhigh",
+            "cost": 1.4278645,
+            "pass": 1.0,
+            "n": 1,
+            "minutes": 12.0,
+            "kind": "cloud"
+          },
+          {
+            "stack": "Claude Opus 5.5",
+            "models": [
+              "claude-opus-5-5"
+            ],
+            "effort": "low",
+            "cost": 2.1191228,
+            "pass": 1.0,
+            "n": 4,
+            "minutes": 7.8,
+            "kind": "cloud"
+          },
+          {
+            "stack": "GPT-5.6 Terra (codex)",
+            "models": [
+              "gpt-5.6-terra"
+            ],
+            "effort": "max",
+            "cost": 3.35602,
+            "pass": 1.0,
+            "n": 1,
+            "minutes": 28.5,
+            "kind": "cloud"
+          },
+          {
+            "stack": "Claude Opus 4.8",
+            "models": [
+              "claude-opus-4-8",
+              "opus-4.8"
+            ],
+            "effort": "default",
+            "cost": 5.303661833333332,
+            "pass": 1.0,
+            "n": 6,
+            "minutes": 16.2,
+            "kind": "cloud"
+          },
+          {
+            "stack": "Claude Opus 5.5",
+            "models": [
+              "claude-opus-5-5"
+            ],
+            "effort": "high",
+            "cost": 5.489250199999999,
+            "pass": 1.0,
+            "n": 2,
+            "minutes": 18.6,
+            "kind": "cloud"
+          },
+          {
+            "stack": "Claude Sonnet 5",
+            "models": [
+              "sonnet-5"
+            ],
+            "effort": "default",
+            "cost": 5.963157566666667,
+            "pass": 1.0,
+            "n": 3,
+            "minutes": 16.8,
+            "kind": "cloud"
+          },
+          {
+            "stack": "Claude Opus 5",
+            "models": [
+              "claude-opus-5"
+            ],
+            "effort": "low",
+            "cost": 7.025300500000002,
+            "pass": 1.0,
+            "n": 1,
+            "minutes": 16.2,
+            "kind": "cloud"
+          },
+          {
+            "stack": "Claude Fable 5",
+            "models": [
+              "claude-fable-5"
+            ],
+            "effort": "default",
+            "cost": 8.586455166666667,
+            "pass": 1.0,
+            "n": 3,
+            "minutes": 16.6,
+            "kind": "cloud"
+          },
+          {
+            "stack": "Claude Opus 5",
+            "models": [
+              "claude-opus-5"
+            ],
+            "effort": "default",
+            "cost": 22.3500555,
+            "pass": 1.0,
+            "n": 1,
+            "minutes": 42.2,
+            "kind": "cloud"
+          },
+          {
+            "stack": "Claude Opus 5",
+            "models": [
+              "claude-opus-5"
+            ],
+            "effort": "high",
+            "cost": 22.382461499999998,
+            "pass": 1.0,
+            "n": 1,
+            "minutes": 40.0,
+            "kind": "cloud"
+          },
+          {
+            "stack": "Claude Opus 5",
+            "models": [
+              "claude-opus-5"
+            ],
+            "effort": "xhigh",
+            "cost": 26.010599500000005,
+            "pass": 1.0,
+            "n": 1,
+            "minutes": 50.7,
+            "kind": "cloud"
+          },
+          {
+            "stack": "Claude Opus 5",
+            "models": [
+              "claude-opus-5"
+            ],
+            "effort": "max",
+            "cost": 85.45383049999997,
+            "pass": 1.0,
+            "n": 1,
+            "minutes": 98.2,
+            "kind": "cloud"
+          },
+          {
+            "stack": "Claude Opus 5",
+            "models": [
+              "claude-opus-5"
+            ],
+            "effort": "medium",
+            "cost": null,
+            "pass": 1.0,
+            "n": 1,
+            "minutes": 23.8,
+            "kind": "cloud"
+          }
+        ]
       },
       "java": {
         "cloud": {
@@ -624,9 +3459,73 @@
           "effort": "low",
           "cost": 0.30308510600000005,
           "pass": 1.0,
-          "n": 5
+          "n": 5,
+          "minutes": 7.0,
+          "kind": "cloud"
         },
-        "local": null
+        "local": null,
+        "candidates": [
+          {
+            "stack": "Claude Haiku 5.5",
+            "models": [
+              "claude-haiku-5-5"
+            ],
+            "effort": "low",
+            "cost": 0.30308510600000005,
+            "pass": 1.0,
+            "n": 5,
+            "minutes": 7.0,
+            "kind": "cloud"
+          },
+          {
+            "stack": "GPT-6.2 Sol (codex, low)",
+            "models": [
+              "gpt-6.2-sol"
+            ],
+            "effort": "low",
+            "cost": 0.5171948,
+            "pass": 1.0,
+            "n": 1,
+            "minutes": 8.7,
+            "kind": "cloud"
+          },
+          {
+            "stack": "Claude Opus 5.5",
+            "models": [
+              "claude-opus-5-5"
+            ],
+            "effort": "low",
+            "cost": 1.8850508,
+            "pass": 1.0,
+            "n": 2,
+            "minutes": 6.5,
+            "kind": "cloud"
+          },
+          {
+            "stack": "Claude Fable 5",
+            "models": [
+              "claude-fable-5"
+            ],
+            "effort": "default",
+            "cost": 12.011324000000002,
+            "pass": 1.0,
+            "n": 1,
+            "minutes": 19.2,
+            "kind": "cloud"
+          },
+          {
+            "stack": "Claude Opus 5",
+            "models": [
+              "claude-opus-5"
+            ],
+            "effort": "default",
+            "cost": 20.17866099999999,
+            "pass": 1.0,
+            "n": 1,
+            "minutes": 41.4,
+            "kind": "cloud"
+          }
+        ]
       },
       "objc": {
         "cloud": {
@@ -637,9 +3536,73 @@
           "effort": "low",
           "cost": 0.316164122,
           "pass": 1.0,
-          "n": 5
+          "n": 5,
+          "minutes": 7.6,
+          "kind": "cloud"
         },
-        "local": null
+        "local": null,
+        "candidates": [
+          {
+            "stack": "Claude Haiku 5.5",
+            "models": [
+              "claude-haiku-5-5"
+            ],
+            "effort": "low",
+            "cost": 0.316164122,
+            "pass": 1.0,
+            "n": 5,
+            "minutes": 7.6,
+            "kind": "cloud"
+          },
+          {
+            "stack": "GPT-6.2 Sol (codex, low)",
+            "models": [
+              "gpt-6.2-sol"
+            ],
+            "effort": "low",
+            "cost": 0.464204,
+            "pass": 1.0,
+            "n": 1,
+            "minutes": 8.8,
+            "kind": "cloud"
+          },
+          {
+            "stack": "Claude Opus 5.5",
+            "models": [
+              "claude-opus-5-5"
+            ],
+            "effort": "low",
+            "cost": 2.8308538999999993,
+            "pass": 1.0,
+            "n": 2,
+            "minutes": 11.0,
+            "kind": "cloud"
+          },
+          {
+            "stack": "Claude Fable 5",
+            "models": [
+              "claude-fable-5"
+            ],
+            "effort": "default",
+            "cost": 13.297392999999994,
+            "pass": 1.0,
+            "n": 1,
+            "minutes": 23.5,
+            "kind": "cloud"
+          },
+          {
+            "stack": "Claude Opus 5",
+            "models": [
+              "claude-opus-5"
+            ],
+            "effort": "default",
+            "cost": 31.305827499999992,
+            "pass": 1.0,
+            "n": 1,
+            "minutes": 64.0,
+            "kind": "cloud"
+          }
+        ]
       },
       "python": {
         "cloud": {
@@ -650,9 +3613,230 @@
           "effort": "low",
           "cost": 0.20743045000000002,
           "pass": 1.0,
-          "n": 4
+          "n": 4,
+          "minutes": 6.1,
+          "kind": "cloud"
         },
-        "local": null
+        "local": null,
+        "candidates": [
+          {
+            "stack": "Claude Haiku 5.5",
+            "models": [
+              "claude-haiku-5-5"
+            ],
+            "effort": "low",
+            "cost": 0.20743045000000002,
+            "pass": 1.0,
+            "n": 4,
+            "minutes": 6.1,
+            "kind": "cloud"
+          },
+          {
+            "stack": "GPT-5.6 Terra (codex)",
+            "models": [
+              "gpt-5.6-terra"
+            ],
+            "effort": "high",
+            "cost": 0.305717,
+            "pass": 1.0,
+            "n": 1,
+            "minutes": 4.1,
+            "kind": "cloud"
+          },
+          {
+            "stack": "GPT-5.6 Terra (codex)",
+            "models": [
+              "gpt-5.6-terra"
+            ],
+            "effort": "medium",
+            "cost": 0.31650749999999994,
+            "pass": 1.0,
+            "n": 1,
+            "minutes": 3.3,
+            "kind": "cloud"
+          },
+          {
+            "stack": "GPT-6.2 Sol (codex, low)",
+            "models": [
+              "gpt-6.2-sol"
+            ],
+            "effort": "low",
+            "cost": 0.3601772,
+            "pass": 1.0,
+            "n": 1,
+            "minutes": 6.3,
+            "kind": "cloud"
+          },
+          {
+            "stack": "GPT-5.6 Terra (codex)",
+            "models": [
+              "gpt-5.6-terra"
+            ],
+            "effort": "low",
+            "cost": 0.383492,
+            "pass": 1.0,
+            "n": 1,
+            "minutes": 4.4,
+            "kind": "cloud"
+          },
+          {
+            "stack": "GPT-5.6 Terra (codex)",
+            "models": [
+              "gpt-5.6-terra"
+            ],
+            "effort": "xhigh",
+            "cost": 1.076774,
+            "pass": 1.0,
+            "n": 1,
+            "minutes": 14.3,
+            "kind": "cloud"
+          },
+          {
+            "stack": "Claude Opus 5.5",
+            "models": [
+              "claude-opus-5-5"
+            ],
+            "effort": "low",
+            "cost": 1.4824130500000001,
+            "pass": 1.0,
+            "n": 4,
+            "minutes": 5.2,
+            "kind": "cloud"
+          },
+          {
+            "stack": "GPT-5.6 Terra (codex)",
+            "models": [
+              "gpt-5.6-terra"
+            ],
+            "effort": "max",
+            "cost": 2.1825615,
+            "pass": 1.0,
+            "n": 1,
+            "minutes": 21.6,
+            "kind": "cloud"
+          },
+          {
+            "stack": "Claude Opus 5.5",
+            "models": [
+              "claude-opus-5-5"
+            ],
+            "effort": "high",
+            "cost": 4.2344969,
+            "pass": 1.0,
+            "n": 2,
+            "minutes": 15.1,
+            "kind": "cloud"
+          },
+          {
+            "stack": "Claude Opus 4.7",
+            "models": [
+              "claude-opus-4-7"
+            ],
+            "effort": "default",
+            "cost": 4.64231875,
+            "pass": 1.0,
+            "n": 3,
+            "minutes": 12.7,
+            "kind": "cloud"
+          },
+          {
+            "stack": "Claude Opus 4.8",
+            "models": [
+              "claude-opus-4-8",
+              "opus-4.8"
+            ],
+            "effort": "default",
+            "cost": 5.1374643,
+            "pass": 1.0,
+            "n": 5,
+            "minutes": 15.4,
+            "kind": "cloud"
+          },
+          {
+            "stack": "Claude Sonnet 5",
+            "models": [
+              "sonnet-5"
+            ],
+            "effort": "default",
+            "cost": 5.178955300000001,
+            "pass": 1.0,
+            "n": 3,
+            "minutes": 17.2,
+            "kind": "cloud"
+          },
+          {
+            "stack": "Claude Opus 5",
+            "models": [
+              "claude-opus-5"
+            ],
+            "effort": "low",
+            "cost": 8.138929999999998,
+            "pass": 1.0,
+            "n": 1,
+            "minutes": 18.7,
+            "kind": "cloud"
+          },
+          {
+            "stack": "Claude Fable 5",
+            "models": [
+              "claude-fable-5"
+            ],
+            "effort": "default",
+            "cost": 8.196321499999998,
+            "pass": 1.0,
+            "n": 3,
+            "minutes": 15.5,
+            "kind": "cloud"
+          },
+          {
+            "stack": "Claude Opus 5",
+            "models": [
+              "claude-opus-5"
+            ],
+            "effort": "medium",
+            "cost": 13.937039500000004,
+            "pass": 1.0,
+            "n": 1,
+            "minutes": 25.9,
+            "kind": "cloud"
+          },
+          {
+            "stack": "Claude Opus 5",
+            "models": [
+              "claude-opus-5"
+            ],
+            "effort": "xhigh",
+            "cost": 29.36775199999999,
+            "pass": 1.0,
+            "n": 1,
+            "minutes": 53.0,
+            "kind": "cloud"
+          },
+          {
+            "stack": "Claude Opus 5",
+            "models": [
+              "claude-opus-5"
+            ],
+            "effort": "high",
+            "cost": 45.33738299999998,
+            "pass": 1.0,
+            "n": 1,
+            "minutes": 59.9,
+            "kind": "cloud"
+          },
+          {
+            "stack": "Claude Opus 5",
+            "models": [
+              "claude-opus-5"
+            ],
+            "effort": "max",
+            "cost": 58.42432100000004,
+            "pass": 1.0,
+            "n": 1,
+            "minutes": 67.1,
+            "kind": "cloud"
+          }
+        ]
       },
       "rust": {
         "cloud": {
@@ -663,9 +3847,73 @@
           "effort": "low",
           "cost": 0.24435967200000003,
           "pass": 1.0,
-          "n": 5
+          "n": 5,
+          "minutes": 6.2,
+          "kind": "cloud"
         },
-        "local": null
+        "local": null,
+        "candidates": [
+          {
+            "stack": "Claude Haiku 5.5",
+            "models": [
+              "claude-haiku-5-5"
+            ],
+            "effort": "low",
+            "cost": 0.24435967200000003,
+            "pass": 1.0,
+            "n": 5,
+            "minutes": 6.2,
+            "kind": "cloud"
+          },
+          {
+            "stack": "GPT-6.2 Sol (codex, low)",
+            "models": [
+              "gpt-6.2-sol"
+            ],
+            "effort": "low",
+            "cost": 0.4620384,
+            "pass": 1.0,
+            "n": 1,
+            "minutes": 8.0,
+            "kind": "cloud"
+          },
+          {
+            "stack": "Claude Opus 5.5",
+            "models": [
+              "claude-opus-5-5"
+            ],
+            "effort": "low",
+            "cost": 2.0962511,
+            "pass": 1.0,
+            "n": 2,
+            "minutes": 7.6,
+            "kind": "cloud"
+          },
+          {
+            "stack": "Claude Fable 5",
+            "models": [
+              "claude-fable-5"
+            ],
+            "effort": "default",
+            "cost": 9.629584833333332,
+            "pass": 1.0,
+            "n": 3,
+            "minutes": 17.7,
+            "kind": "cloud"
+          },
+          {
+            "stack": "Claude Opus 5",
+            "models": [
+              "claude-opus-5"
+            ],
+            "effort": "default",
+            "cost": 20.084743999999997,
+            "pass": 1.0,
+            "n": 1,
+            "minutes": 38.2,
+            "kind": "cloud"
+          }
+        ]
       },
       "swift": {
         "cloud": {
@@ -676,9 +3924,73 @@
           "effort": "low",
           "cost": 0.272979238,
           "pass": 1.0,
-          "n": 5
+          "n": 5,
+          "minutes": 7.3,
+          "kind": "cloud"
         },
-        "local": null
+        "local": null,
+        "candidates": [
+          {
+            "stack": "Claude Haiku 5.5",
+            "models": [
+              "claude-haiku-5-5"
+            ],
+            "effort": "low",
+            "cost": 0.272979238,
+            "pass": 1.0,
+            "n": 5,
+            "minutes": 7.3,
+            "kind": "cloud"
+          },
+          {
+            "stack": "GPT-6.2 Sol (codex, low)",
+            "models": [
+              "gpt-6.2-sol"
+            ],
+            "effort": "low",
+            "cost": 0.7266064000000001,
+            "pass": 1.0,
+            "n": 1,
+            "minutes": 11.9,
+            "kind": "cloud"
+          },
+          {
+            "stack": "Claude Opus 5.5",
+            "models": [
+              "claude-opus-5-5"
+            ],
+            "effort": "low",
+            "cost": 1.8389414999999998,
+            "pass": 1.0,
+            "n": 2,
+            "minutes": 7.7,
+            "kind": "cloud"
+          },
+          {
+            "stack": "Claude Fable 5",
+            "models": [
+              "claude-fable-5"
+            ],
+            "effort": "default",
+            "cost": 9.243886,
+            "pass": 1.0,
+            "n": 1,
+            "minutes": 15.9,
+            "kind": "cloud"
+          },
+          {
+            "stack": "Claude Opus 5",
+            "models": [
+              "claude-opus-5"
+            ],
+            "effort": "default",
+            "cost": 16.865453000000006,
+            "pass": 1.0,
+            "n": 1,
+            "minutes": 39.4,
+            "kind": "cloud"
+          }
+        ]
       },
       "typescript": {
         "cloud": {
@@ -689,7 +4001,9 @@
           "effort": "low",
           "cost": 0.1334975075,
           "pass": 1.0,
-          "n": 4
+          "n": 4,
+          "minutes": 5.5,
+          "kind": "cloud"
         },
         "local": {
           "stack": "Qwen4-35B-A3B (local llama.cpp, $0)",
@@ -699,8 +4013,133 @@
           "effort": "default",
           "cost": 0.0,
           "pass": 1.0,
-          "n": 2
-        }
+          "n": 2,
+          "minutes": 45.5,
+          "kind": "local"
+        },
+        "candidates": [
+          {
+            "stack": "Qwen4-35B-A3B (local llama.cpp, $0)",
+            "models": [
+              "llamacpp/Qwen4-35B-A3B"
+            ],
+            "effort": "default",
+            "cost": 0.0,
+            "pass": 1.0,
+            "n": 2,
+            "minutes": 45.5,
+            "kind": "local"
+          },
+          {
+            "stack": "Claude Haiku 5.5",
+            "models": [
+              "claude-haiku-5-5"
+            ],
+            "effort": "low",
+            "cost": 0.1334975075,
+            "pass": 1.0,
+            "n": 4,
+            "minutes": 5.5,
+            "kind": "cloud"
+          },
+          {
+            "stack": "GPT-6.2 Sol (codex, low)",
+            "models": [
+              "gpt-6.2-sol"
+            ],
+            "effort": "low",
+            "cost": 0.4964712,
+            "pass": 1.0,
+            "n": 1,
+            "minutes": 9.0,
+            "kind": "cloud"
+          },
+          {
+            "stack": "Claude Opus 5.5",
+            "models": [
+              "claude-opus-5-5"
+            ],
+            "effort": "low",
+            "cost": 1.7302162,
+            "pass": 1.0,
+            "n": 4,
+            "minutes": 6.1,
+            "kind": "cloud"
+          },
+          {
+            "stack": "Claude Opus 4.7",
+            "models": [
+              "claude-opus-4-7"
+            ],
+            "effort": "default",
+            "cost": 4.141262416666668,
+            "pass": 1.0,
+            "n": 3,
+            "minutes": 10.6,
+            "kind": "cloud"
+          },
+          {
+            "stack": "Claude Opus 5.5",
+            "models": [
+              "claude-opus-5-5"
+            ],
+            "effort": "high",
+            "cost": 4.1513224000000015,
+            "pass": 1.0,
+            "n": 2,
+            "minutes": 14.3,
+            "kind": "cloud"
+          },
+          {
+            "stack": "Claude Opus 4.8",
+            "models": [
+              "claude-opus-4-8",
+              "opus-4.8"
+            ],
+            "effort": "default",
+            "cost": 6.2773514375,
+            "pass": 1.0,
+            "n": 4,
+            "minutes": 18.5,
+            "kind": "cloud"
+          },
+          {
+            "stack": "Claude Sonnet 5",
+            "models": [
+              "sonnet-5"
+            ],
+            "effort": "default",
+            "cost": 7.317569066666667,
+            "pass": 1.0,
+            "n": 3,
+            "minutes": 21.0,
+            "kind": "cloud"
+          },
+          {
+            "stack": "Claude Fable 5",
+            "models": [
+              "claude-fable-5"
+            ],
+            "effort": "default",
+            "cost": 8.099904,
+            "pass": 1.0,
+            "n": 1,
+            "minutes": 12.7,
+            "kind": "cloud"
+          },
+          {
+            "stack": "Claude Opus 5",
+            "models": [
+              "claude-opus-5"
+            ],
+            "effort": "default",
+            "cost": null,
+            "pass": 1.0,
+            "n": 1,
+            "minutes": 59.9,
+            "kind": "cloud"
+          }
+        ]
       }
     }
   }
