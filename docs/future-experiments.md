@@ -21,6 +21,16 @@ DWQ in 0%, at the same 16 GB. See [optimal-blog.md](../optimal-blog.md).
 
 ---
 
+## 0. exp-103 deepen — does Qwen4 + MTP hold its speed at n=2?  — PLANNED 2026-12-07
+
+**Intent.** exp-103 (n=1) ran c, clojure, swift, elixir and erlang in 0.57× the plain time. About half of
+that was fewer turns, which may be luck. **Design:** the identical MTP stack, +1 run on each of those five
+languages (→ n=2, the router's `min_n`). The driver runs one language at a time and never starts a cell in the
+daily scan's 07:50–08:20 window.
+**Hypothesis:** all pass. The per-turn speedup (~1.3×) repeats. The turn-count saving partly regresses, so
+the mean lands near 0.7× plain (~30 min). If ≥ 4 languages average under 30 min, feature the MTP stack and
+re-run exp-102's budgeted routing with it in the feed.
+
 ## Toolchain update 2026-11-06 (macOS 27.2) — what every later run is on
 
 **macOS 27.2 broke git silently.** After the OS upgrade, every `git` call failed with "You have not
