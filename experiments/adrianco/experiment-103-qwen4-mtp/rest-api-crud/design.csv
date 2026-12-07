@@ -1,0 +1,7 @@
+run,language,agent,prompt,stack,model
+0,c,hermes-local,neutral,q4mtp,llamacpp/Qwen4-35B-A3B-mtp
+1,clojure,hermes-local,neutral,q4mtp,llamacpp/Qwen4-35B-A3B-mtp
+2,swift,hermes-local,neutral,q4mtp,llamacpp/Qwen4-35B-A3B-mtp
+3,elixir,hermes-local,neutral,q4mtp,llamacpp/Qwen4-35B-A3B-mtp
+4,erlang,hermes-local,neutral,q4mtp,llamacpp/Qwen4-35B-A3B-mtp
+5,typescript,hermes-local,neutral,q4mtp,llamacpp/Qwen4-35B-A3B-mtp

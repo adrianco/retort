@@ -3000,3 +3000,40 @@ is fixed by min_n in practice, but it is still structural: Router breaks equal-c
 recommended setting), harness, model, experiments (counts, Routing row), tasks (four cheapest-table rows
 drifted, refreshed). levels / versions / prompt unaffected.
 
+## exp-103 — does MTP speculative decoding make Qwen4 fast enough for the time budget?  — COMPLETE, 2026-12-07
+
+**Intent.** exp-102 showed the router's remaining cost is wall-clock: Qwen4 takes 30–80 min on c, clojure,
+swift, elixir and erlang, so a 30-min budget sends them to cloud. Its official GGUF ships an MTP sidecar
+for llama.cpp's `--spec-type draft-mtp`. **Smoke (2026-12-07):** decode about 1.2× faster (greedy 56.7 → 69.7
+tok/s; sampled 1.0–1.4×; 38–60% of drafts accepted); no runaway loops in 12 generations; greedy output
+deterministic across restarts both ways, but NOT identical to plain decoding. So MTP changes the
+numerics and must be measured as its own stack (served as `Qwen4-35B-A3B-mtp`, never pooled with the
+featured one).
+**Design:** c, clojure, swift, elixir, erlang, typescript; n=1; 120-min wall; otherwise exp-100's featured
+config. Comparators: the same stack without MTP (2–4 runs per language).
+**Hypothesis:** pass rate unchanged, wall-clock down 10–20% (decode is only part of an agent's time).
+Not enough to bring the 40–55-min languages under 30 min, but possibly cpp/objc (24–28 min means).
+
+**RESULT (2026-12-07 01:58 → 04:31): 6/6 pass, all first attempt; the five slow languages ran in 0.57× the time.**
+MTP was live throughout: the server loaded the sidecar, and 47% of 558K drafted tokens were accepted.
+
+| language | MTP min (n=1) | plain min (mean, n=2) | MTP turns | plain turns | MTP Mtok | plain Mtok |
+|---|---|---|---|---|---|---|
+| c | 27.5 | 43.2 | 61 | 43 | 5.5 | 4.4 |
+| clojure | 17.0 | 34.4 | 41 | 58 | 2.7 | 4.8 |
+| swift | 25.2 | 41.8 | 30 | 59 | 2.5 | 5.3 |
+| elixir | 24.2 | 40.9 | 56 | 53 | 4.9 | 6.0 |
+| erlang | 34.3 | 65.5 | 90 | 157 | 10.0 | 19.4 |
+| typescript | 9.8 | 9.9 (n=5) | 15 | 18 | 0.6 | 0.7 |
+
+**Two effects, about half each.** Over the five slow languages MTP took 128 min against 226, and 278 turns
+against 370. Per turn it was 0.76× the time (about 1.3× faster, in line with the smoke's decode gain).
+The rest is fewer turns. That part is n=1 run-to-run variance, and the next runs may not repeat it.
+TypeScript is short and prompt-bound, and it gained nothing.
+**Hypothesis:** pass rate held. Wall-clock fell far more than the predicted 10–20%. Four of the five slow
+languages came in under 30 min (erlang 34). If that survives deepening, a 30-min budget could route them locally for \$0.
+**Not yet featured.** n=1, and MTP changes the numerics. It stays a separate stack
+(`llamacpp/Qwen4-35B-A3B-mtp`) until it has n ≥ 2 per cell. Next: deepen those five languages to n=2, then
+re-run exp-102's budgeted routing with MTP in the feed.
+`retort recover`: nothing to fix. Blogs reviewed: optimal (Qwen4 config: MTP option), experiments (Local
+models row), harness, metaharness (what's next), model. levels / versions / prompt / tasks unaffected.

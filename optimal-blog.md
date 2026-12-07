@@ -315,6 +315,7 @@ Reliability is a property of the *stack*, not the model. A leading model on a ba
 | **Sampling** | **Qwen's own thinking settings: `temperature 1.0`, `top_p 0.95`, `top_k 20`, `min_p 0`** (llama.cpp's own `min_p` default is 0.05; set it). This model is the exception to the temperature rule below. |
 | **Hermes** | `agent.verify_on_stop: false`. With it on, Hermes writes a protected `.hermes/environment.json`; Qwen4 edits it and the unattended run stops to ask for approval. |
 | **Wall** | **120 minutes.** Python, Go, TypeScript and C# take 4–14 min, but C, Clojure, Swift, Elixir and Erlang take 30–80; a 60-minute wall truncated three cells that had working code. |
+| **Speed (optional, not yet featured)** | MTP speculative decoding with the official sidecar: `--spec-type draft-mtp --spec-draft-model mtp-Qwen4-35B-A3B-Q8_0.gguf --spec-draft-n-max 3 -ngld 999`. In exp-103 (n=1) C, Clojure, Swift, Elixir and Erlang passed in **0.57× the time** (17–34 min against 34–66). About half of that is a ~1.3× faster turn; the other half is fewer turns, which may be luck. TypeScript gained nothing. MTP changes the output (greedy text differs from plain decoding), so it is measured as its own stack and stays unfeatured until it has two runs per cell. |
 
 Measured (exp-100/101): all 13 routine languages pass, typescript / csharp / cpp / objc at n=4 and rust at 2/3; on the **hard task** python, go and typescript pass (n=1) — the first local passes there.
 
