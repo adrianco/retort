@@ -601,7 +601,7 @@ invest in the solver dependency, master.db merge, and first-class docs.
 <!-- SCAN-HEARTBEAT: the daily scan rewrites the next line on EVERY run, including
      days it finds nothing. Do not hand-edit it. If the date is more than ~2 days
      stale, the scan is not running — see "when the heartbeat goes stale" below. -->
-**Daily scan last completed: 2026-12-07** (scanning for new coding models: 64GB-fittable open weights, and frontier cloud models/versions)
+**Daily scan last completed: 2026-12-08** (scanning for new coding models: 64GB-fittable open weights, and frontier cloud models/versions)
 
 - 2026-09-08 — **GPT-6 Astra (OpenAI) — `gpt-6-astra`** — *the "new codex model"; added by hand
   because the daily scan's scope was open-weights-only until today (widened the same day, see the
@@ -2289,6 +2289,18 @@ survives the toggle, restart the Claude desktop app, which clears the in-memory 
   [nocode.mba tracker](https://www.nocode.mba/ai-release-tracker/2026/12),
   [LLM Gateway timeline](https://llmgateway.io/timeline/2026),
   [Step 5](https://llmgateway.io/models/step-5).
+
+*Excluded 2026-12-08, recorded so they are not re-investigated:* **Ling-3.2-air** (inclusionAI / Ant Group,
+~2026-11-23, MIT, `inclusionAI/Ling-3.2-air`) — 124B-total / ~5.5B-active MoE, roughly 62 GB at 4-bit, which is the
+Ling-3.0-flash verdict (no room for context or KV cache); no offloadable n-gram table like Qwen3.8-Flash-Next's, and
+its coding evidence is vendor-only (SWE-bench Pro 58.28). **MiniMax M4** (2026-12-03) — 2.74T-total / 66B-active
+multimodal MoE, weights "soon", far oversized; API and MiniMax Code only, not reachable via `claude` or `codex`.
+**GPT-6.2 Cyber** (OpenAI, ~2026-12-01) — limited-access security model, same class as GPT-6 Cyber. **Gemini 4 Live /
+Live Translate** (Google, 2026-12-02) — real-time audio models, not coders. **MedGemma 2** (Google, 2026-12-03) — a
+medical model. No new 64GB-fittable open-weight coder and no new Track B model or version since GPT-6.2 Astra/Sol,
+Gemini 4 Neon and Fable 5.2. The New Stack AI category returned HTTP 403 this run; covered via trackers. Sources:
+https://www.nocode.mba/ai-release-tracker/2026/12 · https://ai-tldr.dev/models/ling-3-2-air/ ·
+https://minimax.io/blog/m4 · https://llmgateway.io/timeline
 
 *Excluded 2026-12-02, recorded so they are not re-investigated:* **Amazon Ergo** (AWS re:Invent, 2026-12-01,
 open weights under the Amazon Ergo Open-Weights License, coding/agent-targeted) — 1.1T-total / 55B-active MoE,
