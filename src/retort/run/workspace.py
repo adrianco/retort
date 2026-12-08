@@ -157,6 +157,53 @@ def _harness_failure(rep_dir: Path) -> str | None:
     return why
 
 
+# How an agent's session ENDED, read from the archived agent log. These are model
+# behaviours under a serving limit, not harness faults -- the agent ran and produced
+# work -- so they stay GENUINE, but naming them says which knob moves the result.
+# Patterns are Hermes' own end-of-turn copy (agent/turn_truncation.py).
+_AGENT_STOP_PATTERNS = (
+    (("No visible answer was produced", "Reasoning exhausted the output token budget",
+      "Thinking Budget Exhausted"),
+     "output-token limit: the model's reasoning used the whole output budget on every "
+     "continuation and it never produced an answer (raise max_tokens or lower reasoning "
+     "effort; a reasoning runaway, not a harness fault)"),
+    (("Repetition Detected", "Model output entered a repetition loop"),
+     "repetition loop: the agent cut the session when output degenerated into repeated text "
+     "(suspect the serving layer/sampling first -- see exp-100's oMLX 0.8.5 loops)"),
+)
+
+
+def _agent_stop_cause(rep_dir: Path) -> str | None:
+    """Why did the agent's session end early, if its log says? None when it doesn't.
+
+    Reads ``_agent_stdout.log`` / ``_agent_stderr.log`` for a known end-of-session
+    message and, when Hermes left ``.hermes_usage.json``, adds the API-call and
+    output-token counts so the cause can be checked against the budget.
+    """
+    import json
+
+    text = ""
+    for name in ("_agent_stdout.log", "_agent_stderr.log"):
+        p = rep_dir / name
+        if p.is_file():
+            try:
+                text += p.read_text(errors="replace")
+            except OSError:
+                pass
+    cause = next((why for needles, why in _AGENT_STOP_PATTERNS
+                  if any(n in text for n in needles)), None)
+    if cause is None:
+        return None
+    try:
+        usage = json.loads((rep_dir / ".hermes_usage.json").read_text())
+    except (OSError, ValueError):
+        usage = {}
+    calls, out = usage.get("api_calls"), usage.get("output_tokens")
+    if calls or out:
+        cause += f" [{calls or '?'} API calls, {out or '?'} output tokens]"
+    return cause
+
+
 def _archive_run_workspace(
     archive_root: Path,
     run_config: dict[str, str],

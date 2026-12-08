@@ -603,10 +603,16 @@ def diagnose(experiment_dir, as_json):
                                      "tests do not run / do not pass on the "
                                      "archived code"))
         elif req_cov is not None and req_cov < 1.0:
+            stop = cli._agent_stop_cause(rep_dir)
             findings.append((label, "GENUINE",
-                             f"spec shortfall: requirement_coverage={req_cov}"))
+                             f"spec shortfall: requirement_coverage={req_cov}"
+                             + (f"; agent stopped on {stop}" if stop else "")))
         else:
-            findings.append((label, "GENUINE", err or "failed (no recorded reason)"))
+            stop = cli._agent_stop_cause(rep_dir)
+            cause = err or "failed (no recorded reason)"
+            if stop:
+                cause = f"agent stopped on {stop}" + (f" ({err})" if err else "")
+            findings.append((label, "GENUINE", cause))
     con.close()
 
     if as_json:

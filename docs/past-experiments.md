@@ -3104,8 +3104,8 @@ three local cells running past 150 min, as python did in exp-101.
 c (Sol) 8.3 min; Haiku cells 6.0–14.9 min, \$0.20–0.77 each. Local cells: python (MTP) passed in 71.7 min, go (plain) passed in
 108.6 min against a 71.6 mean, and **typescript (plain) failed at 83.3 min**. Over 37 calls, Qwen4's reasoning used up the
 output-token limit on every continuation, Hermes printed "No visible answer was produced", and nothing was finished. This is
-the first such failure in 92 Qwen4 runs. `retort diagnose`: GENUINE, "no recorded reason", because diagnose does not yet name
-this mode. Not re-run, consistent with exp-101's python timeout. Cost against the prediction: \$4.23 vs \$3.70. All of it is the
+the first such failure in 92 Qwen4 runs. `retort diagnose`: GENUINE, "no recorded reason". **Fixed afterwards:** diagnose now reads the agent's end-of-session
+message and reports "agent stopped on output-token limit ... [37 API calls, 212784 output tokens]". Not re-run, consistent with exp-101's python timeout. Cost against the prediction: \$4.23 vs \$3.70. All of it is the
 ten cloud cells, with clojure \$0.77 and objc \$0.63 against about \$0.36 means.
 **Verdict:** the hypothesis failed on both counts (12/13, and \$4.23 is barely under exp-99's \$4.83). Fixed Haiku 5.5 low is
 12/13 for \$4.28 in 102 min. On the hard task a free cell is worth about \$0.36 and costs an hour or more, with real variance:

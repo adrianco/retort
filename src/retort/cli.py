@@ -46,6 +46,7 @@ from retort.run.workspace import (  # noqa: F401
     _ignore_archive_noise,
     _gitignore_for,
     _harness_failure,
+    _agent_stop_cause,
     _archive_run_workspace,
     _seed_repair_workspace,
     _repair_prior_run,

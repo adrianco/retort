@@ -1399,6 +1399,46 @@ def test_diagnose_classifies_tooling_false_failure(tmp_path: Path):
     assert "[TOOLING" in result.output
 
 
+def test_diagnose_names_an_output_token_limit_stop(tmp_path: Path):
+    """exp-105b: Qwen4's reasoning used the whole output budget on every continuation.
+    diagnose said "failed (no recorded reason)"; it must name the stop and its counts."""
+    import json
+
+    exp = tmp_path
+    rep = exp / "runs" / "language=typescript_model=q4" / "rep1-failed"
+    rep.mkdir(parents=True)
+    (rep / "index.ts").write_text("export {}\n")            # it wrote code: not HARNESS
+    (rep / "_agent_stdout.log").write_text(
+        "⚠️ **No visible answer was produced.** The model hit its output-token limit on "
+        "every continuation attempt\n")
+    (rep / ".hermes_usage.json").write_text(json.dumps({"api_calls": 37, "output_tokens": 212784}))
+    con = sqlite3.connect(exp / "retort.db")
+    con.execute("CREATE TABLE experiment_runs (id INTEGER PRIMARY KEY, run_config_json TEXT, "
+                "replicate INTEGER, status TEXT, error_message TEXT)")
+    con.execute("CREATE TABLE run_results (run_id INTEGER, metric_name TEXT, value REAL)")
+    con.execute("INSERT INTO experiment_runs (run_config_json, replicate, status, error_message) "
+                "VALUES (?,?,?,?)",
+                (json.dumps({"language": "typescript", "model": "q4"}), 1, "crashed", None))
+    con.executemany("INSERT INTO run_results VALUES (1, ?, ?)",
+                    [("_cost_usd", 0.0), ("_duration_seconds", 4995.0), ("test_coverage", 1.0)])
+    con.commit()
+    con.close()
+    result = CliRunner().invoke(cli, ["diagnose", "--experiment-dir", str(exp)])
+    assert result.exit_code == 0, result.output
+    assert "1 GENUINE" in result.output
+    assert "output-token limit" in result.output
+    assert "37 API calls, 212784 output tokens" in result.output
+    assert "no recorded reason" not in result.output
+
+
+def test_agent_stop_cause_is_none_without_a_known_message(tmp_path: Path):
+    from retort.cli import _agent_stop_cause
+    (tmp_path / "_agent_stdout.log").write_text("all done\n")
+    assert _agent_stop_cause(tmp_path) is None
+    (tmp_path / "_agent_stderr.log").write_text("🔁 ... Repetition Detected ...")
+    assert _agent_stop_cause(tmp_path).startswith("repetition loop")
+
+
 def test_diagnose_flags_interrupted_usage_casualty(tmp_path: Path):
     """A failed run that burned ~$0 and finished instantly is classified
     INTERRUPTED (usage limit / kill), not a GENUINE model failure."""
