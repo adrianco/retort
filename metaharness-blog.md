@@ -6,7 +6,9 @@ Every new model release asks the same question: which one should I use? I've spe
 
 So I stopped picking. I handed the decision to a router, let it choose a stack for every language, and measured what happened. **All 26 runs passed on the first attempt** (13 languages × 2 benchmarks), for **\$0.72** on the routine benchmark and **\$4.83** on the hard one. The cheapest single model that also passes every language, Claude Opus 5.5 at low effort, costs **\$6.26** and **\$29.66** to do the same work. That's about **a ninth and a sixth** of the price. Against Fable 5.2 it's **1/17 and 1/15**.
 
-This post explains how the router works, what it chose, and where the result is weaker than that headline.
+**Update 2026-12-07: three more turns of the loop brought the routine benchmark down to \$0.08.** Every routed run goes back into the data the router trains on, so I ran it again. Each time, a free local model on my Mac took over more languages from the cloud. First a new local model, Qwen4-35B-A3B, made the routine benchmark nearly free (\$0.02) but slow (6 hours). Then a budget of at least two runs of evidence and at most 30 minutes per language brought it back to \$0.25 and 131 minutes. Then serving the local model with MTP speculative decoding made it fast enough to come in under that budget: **13/13 for \$0.08 in 207 minutes**, with 10 of 13 languages free. That is 1/78 of the fixed Opus 5.5 price for the same result. The hard benchmark has not had the same treatment yet, and that is the next experiment.
+
+This post explains how the router works, what it chose, how the routes moved over four turns, and where the result is weaker than the headline.
 
 ## The router: ruvnet's metaharness
 

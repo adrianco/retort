@@ -21,6 +21,19 @@ DWQ in 0%, at the same 16 GB. See [optimal-blog.md](../optimal-blog.md).
 
 ---
 
+## 0. exp-105 — the hard task through metaharness, with Qwen4 + MTP as a free candidate  — PLANNED 2026-12-07
+
+**Intent.** On the routine benchmark the loop went \$0.72 → \$0.08 (exp-99 → exp-104). The hard benchmark (brazil-soccer-mcp)
+has only had exp-99 (\$4.83, all cloud) and exp-101. In exp-101, the router trusted three one-run \$0 Qwen4 routes and lost python
+to a 150-min timeout. Two stages:
+**exp-105a (evidence):** Qwen4 + MTP (q4mtp, as in exp-103/104) on brazil python / go / typescript, n=2, 150-min wall.
+These are the languages plain Qwen4 has passed: go 2/2 in 72 min, typescript 2/2 in 46, python 1/2 in 90.
+**exp-105b (routed):** regenerate optimal.json, then `retort metaharness route --task brazil-soccer-mcp --min-n 2` plus a time
+budget chosen from 105a's means (likely `--max-minutes 60`). One run per language. Compare with exp-99 / exp-101 hard and with
+the fixed stacks.
+**Hypothesis:** MTP keeps the ~0.6× wall-clock on the hard task: go ~45, ts ~28, py ~55 min. go and ts pass 2/2 and python ≥ 1/2.
+The routed hard benchmark is 13/13 for less than exp-99's \$4.83: each local cell saves \$0.2–0.4 of Haiku/Sol spend.
+
 ## Toolchain update 2026-11-06 (macOS 27.2) — what every later run is on
 
 **macOS 27.2 broke git silently.** After the OS upgrade, every `git` call failed with "You have not

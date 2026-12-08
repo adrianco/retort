@@ -1,0 +1,30 @@
+# exp-105a HARD-TASK MTP EVIDENCE: Qwen4-35B-A3B + MTP (q4mtp, exactly as in exp-103/104) on brazil-soccer-mcp,
+# python/go/typescript, n=2 -- the languages plain Qwen4 has passed (go 2/2 72 min, ts 2/2 46 min, py 1/2 90 min).
+# Gives the router min_n=2 evidence for a routed hard benchmark (exp-105b).
+experiment:
+  name: experiment-105-metaharness-hard-mtp-brazil-mtp-screen
+  visibility: public
+factors:
+  language: { levels: [python, go, typescript] }
+  agent: { levels: [hermes-local, hermes-unused] }
+  prompt: { levels: [neutral, none] }
+  stack: { levels: [q4mtp, unused] }
+  model: { levels: [llamacpp/Qwen4-35B-A3B-mtp, llamacpp/unused] }
+responses: [code_quality, token_efficiency, test_coverage, defect_rate, maintainability, idiomatic]
+tasks:
+  - source: github://brazil-bench/benchmark-template/brazilian-soccer-mcp-guide.md
+playpen:
+  runner: local
+  replicates: 2
+  timeout_minutes: 150
+  stall_minutes: 40
+  max_turns: 400
+  stack_presets: stacks.yaml
+  prompts_dir: prompts
+  local_agents:
+    hermes-local:
+      harness: hermes
+      bin: /Users/adriancockcroft/code/hermes-agent/.venv/bin/hermes
+design: { screening_resolution: 3, significance_threshold: 0.10 }
+promotion: { screening_to_trial: { p_value: 0.10 }, trial_to_production: { posterior_confidence: 0.80 } }
+evaluation: { enabled: true, model: opus-4.8 }
