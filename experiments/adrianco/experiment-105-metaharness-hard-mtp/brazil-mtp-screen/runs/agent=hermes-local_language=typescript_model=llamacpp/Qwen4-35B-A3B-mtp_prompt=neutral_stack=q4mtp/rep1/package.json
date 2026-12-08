@@ -1,0 +1,31 @@
+{
+  "name": "brazilian-soccer-mcp",
+  "version": "1.0.0",
+  "description": "MCP server exposing a Brazilian soccer knowledge graph (players, teams, matches, competitions) built from Kaggle datasets",
+  "main": "dist/server.js",
+  "scripts": {
+    "build": "tsc -p tsconfig.build.json",
+    "typecheck": "tsc -p tsconfig.json --noEmit",
+    "test": "npm run build && node --test tests/",
+    "start": "node dist/server.js",
+    "demo": "node dist/demo.js"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "type": "module",
+  "dependencies": {
+    "@modelcontextprotocol/sdk": "^1.32.2",
+    "zod": "^4.6.7"
+  },
+  "devDependencies": {
+    "@types/node": "^26.6.11",
+    "typescript": "^7.0.2"
+  },
+  "bin": {
+    "brazilian-soccer-mcp": "dist/server.js"
+  },
+  "engines": {
+    "node": ">=22.6"
+  }
+}

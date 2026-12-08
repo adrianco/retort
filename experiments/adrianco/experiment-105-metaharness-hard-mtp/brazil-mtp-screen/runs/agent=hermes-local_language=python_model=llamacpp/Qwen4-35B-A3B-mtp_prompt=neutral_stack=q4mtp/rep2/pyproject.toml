@@ -1,0 +1,23 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "brazilian-soccer-mcp"
+version = "1.0.0"
+description = "MCP server exposing a knowledge-graph interface over Brazilian soccer datasets"
+readme = "README.md"
+requires-python = ">=3.10"
+dependencies = []
+
+[project.optional-dependencies]
+dev = ["pytest>=7", "pytest-cov"]
+
+[project.scripts]
+soccer-mcp = "soccer_mcp.server:main"
+
+[tool.setuptools]
+packages = ["soccer_mcp"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]

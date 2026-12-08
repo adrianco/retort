@@ -1,0 +1,5 @@
+# Runtime dependency: official MCP Python SDK (v2.x, MCPServer API)
+mcp>=2.0
+
+# Development / testing
+pytest>=8

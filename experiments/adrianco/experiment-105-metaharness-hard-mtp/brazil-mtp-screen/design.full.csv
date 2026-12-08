@@ -1,0 +1,4 @@
+run,language,agent,prompt,stack,model
+0,python,hermes-local,neutral,q4mtp,llamacpp/Qwen4-35B-A3B-mtp
+1,go,hermes-local,neutral,q4mtp,llamacpp/Qwen4-35B-A3B-mtp
+2,typescript,hermes-local,neutral,q4mtp,llamacpp/Qwen4-35B-A3B-mtp

@@ -1,0 +1,1429 @@
+{
+ "task": "brazil-soccer-mcp",
+ "router": {
+  "package": "@metaharness/router",
+  "version": "0.4.1",
+  "k": 1,
+  "qualityBar": 1,
+  "minN": 2,
+  "maxMinutes": 90,
+  "via": "retort-route (packages/retort-route)"
+ },
+ "trained_on": {
+  "source": "/Users/adriancockcroft/code/retort/optimal.json",
+  "sha256": "0dd11896d8714d42ad4ebe0ca8d86c9b7d04d7f5c35bc796bbfb253a904c48b8",
+  "generated_at": "2026-12-08T08:02:39Z",
+  "master_db_runs": 1972
+ },
+ "settings": {
+  "k": 1,
+  "quality_bar": 1,
+  "embedding": "one-hot(language)",
+  "languages": [
+   "c",
+   "clojure",
+   "cpp",
+   "csharp",
+   "elixir",
+   "erlang",
+   "go",
+   "java",
+   "objc",
+   "python",
+   "rust",
+   "swift",
+   "typescript"
+  ],
+  "cost": "candidate's mean optimal.json cost (USD/run) over its routed cells"
+ },
+ "cells": [
+  {
+   "language": "c",
+   "candidate": "GPT-6.2 Sol (codex, low)@low",
+   "stack": "GPT-6.2 Sol (codex, low)",
+   "kind": "cloud",
+   "effort": "low",
+   "agent": "codex",
+   "model": "gpt-6.2-sol",
+   "preset": "none",
+   "predicted_quality": 1,
+   "met_bar": true,
+   "router_cost": 0.4937659111111112,
+   "evidence": {
+    "n": 3,
+    "pass": 1,
+    "cost": 0.5219141333333334,
+    "minutes": 10
+   },
+   "considered": [
+    {
+     "id": "Qwen4-35B-A3B (local llama.cpp, $0)@default",
+     "cost": 0,
+     "predictedQuality": 0,
+     "evidence": null
+    },
+    {
+     "id": "Qwen4-35B-A3B + MTP (local llama.cpp, $0)@default",
+     "cost": 0,
+     "predictedQuality": 0,
+     "evidence": null
+    },
+    {
+     "id": "Claude Haiku 5.5@low",
+     "cost": 0.35620168905555555,
+     "predictedQuality": 0,
+     "evidence": null
+    },
+    {
+     "id": "GPT-5.6 Terra (codex)@low",
+     "cost": 0.396111,
+     "predictedQuality": 0,
+     "evidence": null
+    },
+    {
+     "id": "GPT-6.2 Sol (codex, low)@low",
+     "cost": 0.4937659111111112,
+     "predictedQuality": 1,
+     "evidence": {
+      "n": 3,
+      "pass": 1,
+      "cost": 0.5219141333333334,
+      "minutes": 10
+     }
+    },
+    {
+     "id": "Claude Opus 5.5@low",
+     "cost": 2.281915334615385,
+     "predictedQuality": 1,
+     "evidence": {
+      "n": 2,
+      "pass": 1,
+      "cost": 3.0040997999999997,
+      "minutes": 11.3
+     }
+    },
+    {
+     "id": "Claude Opus 4.7@default",
+     "cost": 4.391790583333334,
+     "predictedQuality": 0,
+     "evidence": null
+    },
+    {
+     "id": "Claude Opus 5.5@high",
+     "cost": 4.625023166666667,
+     "predictedQuality": 0,
+     "evidence": null
+    },
+    {
+     "id": "Claude Opus 4.8@default",
+     "cost": 5.572825856944444,
+     "predictedQuality": 0,
+     "evidence": null
+    },
+    {
+     "id": "Claude Sonnet 5@default",
+     "cost": 7.105976233333334,
+     "predictedQuality": 0,
+     "evidence": null
+    },
+    {
+     "id": "Claude Fable 5@default",
+     "cost": 8.975262874999999,
+     "predictedQuality": 0,
+     "evidence": null
+    }
+   ]
+  },
+  {
+   "language": "clojure",
+   "candidate": "Claude Haiku 5.5@low",
+   "stack": "Claude Haiku 5.5",
+   "kind": "cloud",
+   "effort": "low",
+   "agent": "claude-code",
+   "model": "claude-haiku-5-5",
+   "preset": "none",
+   "predicted_quality": 1,
+   "met_bar": true,
+   "router_cost": 0.35620168905555555,
+   "evidence": {
+    "n": 5,
+    "pass": 1,
+    "cost": 0.30456040600000006,
+    "minutes": 7.8
+   },
+   "considered": [
+    {
+     "id": "Qwen4-35B-A3B (local llama.cpp, $0)@default",
+     "cost": 0,
+     "predictedQuality": 0,
+     "evidence": null
+    },
+    {
+     "id": "Qwen4-35B-A3B + MTP (local llama.cpp, $0)@default",
+     "cost": 0,
+     "predictedQuality": 0,
+     "evidence": null
+    },
+    {
+     "id": "Claude Haiku 5.5@low",
+     "cost": 0.35620168905555555,
+     "predictedQuality": 1,
+     "evidence": {
+      "n": 5,
+      "pass": 1,
+      "cost": 0.30456040600000006,
+      "minutes": 7.8
+     }
+    },
+    {
+     "id": "GPT-5.6 Terra (codex)@low",
+     "cost": 0.396111,
+     "predictedQuality": 0,
+     "evidence": null
+    },
+    {
+     "id": "GPT-6.2 Sol (codex, low)@low",
+     "cost": 0.4937659111111112,
+     "predictedQuality": 0,
+     "evidence": null
+    },
+    {
+     "id": "Claude Opus 5.5@low",
+     "cost": 2.281915334615385,
+     "predictedQuality": 1,
+     "evidence": {
+      "n": 2,
+      "pass": 1,
+      "cost": 2.0396893,
+      "minutes": 7.6
+     }
+    },
+    {
+     "id": "Claude Opus 4.7@default",
+     "cost": 4.391790583333334,
+     "predictedQuality": 0,
+     "evidence": null
+    },
+    {
+     "id": "Claude Opus 5.5@high",
+     "cost": 4.625023166666667,
+     "predictedQuality": 0,
+     "evidence": null
+    },
+    {
+     "id": "Claude Opus 4.8@default",
+     "cost": 5.572825856944444,
+     "predictedQuality": 0,
+     "evidence": null
+    },
+    {
+     "id": "Claude Sonnet 5@default",
+     "cost": 7.105976233333334,
+     "predictedQuality": 0,
+     "evidence": null
+    },
+    {
+     "id": "Claude Fable 5@default",
+     "cost": 8.975262874999999,
+     "predictedQuality": 1,
+     "evidence": {
+      "n": 3,
+      "pass": 1,
+      "cost": 9.48869,
+      "minutes": 19.4
+     }
+    }
+   ]
+  },
+  {
+   "language": "cpp",
+   "candidate": "Claude Haiku 5.5@low",
+   "stack": "Claude Haiku 5.5",
+   "kind": "cloud",
+   "effort": "low",
+   "agent": "claude-code",
+   "model": "claude-haiku-5-5",
+   "preset": "none",
+   "predicted_quality": 1,
+   "met_bar": true,
+   "router_cost": 0.35620168905555555,
+   "evidence": {
+    "n": 5,
+    "pass": 1,
+    "cost": 0.456642014,
+    "minutes": 8.9
+   },
+   "considered": [
+    {
+     "id": "Qwen4-35B-A3B (local llama.cpp, $0)@default",
+     "cost": 0,
+     "predictedQuality": 0,
+     "evidence": null
+    },
+    {
+     "id": "Qwen4-35B-A3B + MTP (local llama.cpp, $0)@default",
+     "cost": 0,
+     "predictedQuality": 0,
+     "evidence": null
+    },
+    {
+     "id": "Claude Haiku 5.5@low",
+     "cost": 0.35620168905555555,
+     "predictedQuality": 1,
+     "evidence": {
+      "n": 5,
+      "pass": 1,
+      "cost": 0.456642014,
+      "minutes": 8.9
+     }
+    },
+    {
+     "id": "GPT-5.6 Terra (codex)@low",
+     "cost": 0.396111,
+     "predictedQuality": 0,
+     "evidence": null
+    },
+    {
+     "id": "GPT-6.2 Sol (codex, low)@low",
+     "cost": 0.4937659111111112,
+     "predictedQuality": 0,
+     "evidence": null
+    },
+    {
+     "id": "Claude Opus 5.5@low",
+     "cost": 2.281915334615385,
+     "predictedQuality": 1,
+     "evidence": {
+      "n": 2,
+      "pass": 1,
+      "cost": 2.9822625999999994,
+      "minutes": 11.7
+     }
+    },
+    {
+     "id": "Claude Opus 4.7@default",
+     "cost": 4.391790583333334,
+     "predictedQuality": 0,
+     "evidence": null
+    },
+    {
+     "id": "Claude Opus 5.5@high",
+     "cost": 4.625023166666667,
+     "predictedQuality": 0,
+     "evidence": null
+    },
+    {
+     "id": "Claude Opus 4.8@default",
+     "cost": 5.572825856944444,
+     "predictedQuality": 0,
+     "evidence": null
+    },
+    {
+     "id": "Claude Sonnet 5@default",
+     "cost": 7.105976233333334,
+     "predictedQuality": 0,
+     "evidence": null
+    },
+    {
+     "id": "Claude Fable 5@default",
+     "cost": 8.975262874999999,
+     "predictedQuality": 0,
+     "evidence": null
+    }
+   ]
+  },
+  {
+   "language": "csharp",
+   "candidate": "Claude Haiku 5.5@low",
+   "stack": "Claude Haiku 5.5",
+   "kind": "cloud",
+   "effort": "low",
+   "agent": "claude-code",
+   "model": "claude-haiku-5-5",
+   "preset": "none",
+   "predicted_quality": 1,
+   "met_bar": true,
+   "router_cost": 0.35620168905555555,
+   "evidence": {
+    "n": 5,
+    "pass": 1,
+    "cost": 0.289629724,
+    "minutes": 6.7
+   },
+   "considered": [
+    {
+     "id": "Qwen4-35B-A3B (local llama.cpp, $0)@default",
+     "cost": 0,
+     "predictedQuality": 0,
+     "evidence": null
+    },
+    {
+     "id": "Qwen4-35B-A3B + MTP (local llama.cpp, $0)@default",
+     "cost": 0,
+     "predictedQuality": 0,
+     "evidence": null
+    },
+    {
+     "id": "Claude Haiku 5.5@low",
+     "cost": 0.35620168905555555,
+     "predictedQuality": 1,
+     "evidence": {
+      "n": 5,
+      "pass": 1,
+      "cost": 0.289629724,
+      "minutes": 6.7
+     }
+    },
+    {
+     "id": "GPT-5.6 Terra (codex)@low",
+     "cost": 0.396111,
+     "predictedQuality": 0,
+     "evidence": null
+    },
+    {
+     "id": "GPT-6.2 Sol (codex, low)@low",
+     "cost": 0.4937659111111112,
+     "predictedQuality": 0,
+     "evidence": null
+    },
+    {
+     "id": "Claude Opus 5.5@low",
+     "cost": 2.281915334615385,
+     "predictedQuality": 1,
+     "evidence": {
+      "n": 2,
+      "pass": 1,
+      "cost": 2.6661386,
+      "minutes": 9.8
+     }
+    },
+    {
+     "id": "Claude Opus 4.7@default",
+     "cost": 4.391790583333334,
+     "predictedQuality": 0,
+     "evidence": null
+    },
+    {
+     "id": "Claude Opus 5.5@high",
+     "cost": 4.625023166666667,
+     "predictedQuality": 0,
+     "evidence": null
+    },
+    {
+     "id": "Claude Opus 4.8@default",
+     "cost": 5.572825856944444,
+     "predictedQuality": 0,
+     "evidence": null
+    },
+    {
+     "id": "Claude Sonnet 5@default",
+     "cost": 7.105976233333334,
+     "predictedQuality": 1,
+     "evidence": {
+      "n": 3,
+      "pass": 1,
+      "cost": 9.964222999999999,
+      "minutes": 23.3
+     }
+    },
+    {
+     "id": "Claude Fable 5@default",
+     "cost": 8.975262874999999,
+     "predictedQuality": 0,
+     "evidence": null
+    }
+   ]
+  },
+  {
+   "language": "elixir",
+   "candidate": "Claude Haiku 5.5@low",
+   "stack": "Claude Haiku 5.5",
+   "kind": "cloud",
+   "effort": "low",
+   "agent": "claude-code",
+   "model": "claude-haiku-5-5",
+   "preset": "none",
+   "predicted_quality": 1,
+   "met_bar": true,
+   "router_cost": 0.35620168905555555,
+   "evidence": {
+    "n": 3,
+    "pass": 1,
+    "cost": 0.7080355799999999,
+    "minutes": 12.7
+   },
+   "considered": [
+    {
+     "id": "Qwen4-35B-A3B (local llama.cpp, $0)@default",
+     "cost": 0,
+     "predictedQuality": 0,
+     "evidence": null
+    },
+    {
+     "id": "Qwen4-35B-A3B + MTP (local llama.cpp, $0)@default",
+     "cost": 0,
+     "predictedQuality": 0,
+     "evidence": null
+    },
+    {
+     "id": "Claude Haiku 5.5@low",
+     "cost": 0.35620168905555555,
+     "predictedQuality": 1,
+     "evidence": {
+      "n": 3,
+      "pass": 1,
+      "cost": 0.7080355799999999,
+      "minutes": 12.7
+     }
+    },
+    {
+     "id": "GPT-5.6 Terra (codex)@low",
+     "cost": 0.396111,
+     "predictedQuality": 0,
+     "evidence": null
+    },
+    {
+     "id": "GPT-6.2 Sol (codex, low)@low",
+     "cost": 0.4937659111111112,
+     "predictedQuality": 1,
+     "evidence": {
+      "n": 3,
+      "pass": 1,
+      "cost": 0.4737596,
+      "minutes": 8.7
+     }
+    },
+    {
+     "id": "Claude Opus 5.5@low",
+     "cost": 2.281915334615385,
+     "predictedQuality": 1,
+     "evidence": {
+      "n": 2,
+      "pass": 1,
+      "cost": 2.108376,
+      "minutes": 7.5
+     }
+    },
+    {
+     "id": "Claude Opus 4.7@default",
+     "cost": 4.391790583333334,
+     "predictedQuality": 0,
+     "evidence": null
+    },
+    {
+     "id": "Claude Opus 5.5@high",
+     "cost": 4.625023166666667,
+     "predictedQuality": 0,
+     "evidence": null
+    },
+    {
+     "id": "Claude Opus 4.8@default",
+     "cost": 5.572825856944444,
+     "predictedQuality": 0,
+     "evidence": null
+    },
+    {
+     "id": "Claude Sonnet 5@default",
+     "cost": 7.105976233333334,
+     "predictedQuality": 0,
+     "evidence": null
+    },
+    {
+     "id": "Claude Fable 5@default",
+     "cost": 8.975262874999999,
+     "predictedQuality": 0,
+     "evidence": null
+    }
+   ]
+  },
+  {
+   "language": "erlang",
+   "candidate": "Claude Haiku 5.5@low",
+   "stack": "Claude Haiku 5.5",
+   "kind": "cloud",
+   "effort": "low",
+   "agent": "claude-code",
+   "model": "claude-haiku-5-5",
+   "preset": "none",
+   "predicted_quality": 1,
+   "met_bar": true,
+   "router_cost": 0.35620168905555555,
+   "evidence": {
+    "n": 4,
+    "pass": 1,
+    "cost": 0.6373575825000001,
+    "minutes": 15.2
+   },
+   "considered": [
+    {
+     "id": "Qwen4-35B-A3B (local llama.cpp, $0)@default",
+     "cost": 0,
+     "predictedQuality": 0,
+     "evidence": null
+    },
+    {
+     "id": "Qwen4-35B-A3B + MTP (local llama.cpp, $0)@default",
+     "cost": 0,
+     "predictedQuality": 0,
+     "evidence": null
+    },
+    {
+     "id": "Claude Haiku 5.5@low",
+     "cost": 0.35620168905555555,
+     "predictedQuality": 1,
+     "evidence": {
+      "n": 4,
+      "pass": 1,
+      "cost": 0.6373575825000001,
+      "minutes": 15.2
+     }
+    },
+    {
+     "id": "GPT-5.6 Terra (codex)@low",
+     "cost": 0.396111,
+     "predictedQuality": 0,
+     "evidence": null
+    },
+    {
+     "id": "GPT-6.2 Sol (codex, low)@low",
+     "cost": 0.4937659111111112,
+     "predictedQuality": 1,
+     "evidence": {
+      "n": 2,
+      "pass": 1,
+      "cost": 0.485624,
+      "minutes": 10
+     }
+    },
+    {
+     "id": "Claude Opus 5.5@low",
+     "cost": 2.281915334615385,
+     "predictedQuality": 1,
+     "evidence": {
+      "n": 2,
+      "pass": 1,
+      "cost": 2.8814836999999995,
+      "minutes": 12.8
+     }
+    },
+    {
+     "id": "Claude Opus 4.7@default",
+     "cost": 4.391790583333334,
+     "predictedQuality": 0,
+     "evidence": null
+    },
+    {
+     "id": "Claude Opus 5.5@high",
+     "cost": 4.625023166666667,
+     "predictedQuality": 0,
+     "evidence": null
+    },
+    {
+     "id": "Claude Opus 4.8@default",
+     "cost": 5.572825856944444,
+     "predictedQuality": 0,
+     "evidence": null
+    },
+    {
+     "id": "Claude Sonnet 5@default",
+     "cost": 7.105976233333334,
+     "predictedQuality": 0,
+     "evidence": null
+    },
+    {
+     "id": "Claude Fable 5@default",
+     "cost": 8.975262874999999,
+     "predictedQuality": 0,
+     "evidence": null
+    }
+   ]
+  },
+  {
+   "language": "go",
+   "candidate": "Qwen4-35B-A3B (local llama.cpp, $0)@default",
+   "stack": "Qwen4-35B-A3B (local llama.cpp, $0)",
+   "kind": "local",
+   "effort": "default",
+   "agent": "hermes-local",
+   "model": "llamacpp/Qwen4-35B-A3B",
+   "preset": "q4cpp",
+   "predicted_quality": 1,
+   "met_bar": true,
+   "router_cost": 0,
+   "evidence": {
+    "n": 2,
+    "pass": 1,
+    "cost": 0,
+    "minutes": 71.6
+   },
+   "considered": [
+    {
+     "id": "Qwen4-35B-A3B (local llama.cpp, $0)@default",
+     "cost": 0,
+     "predictedQuality": 1,
+     "evidence": {
+      "n": 2,
+      "pass": 1,
+      "cost": 0,
+      "minutes": 71.6
+     }
+    },
+    {
+     "id": "Qwen4-35B-A3B + MTP (local llama.cpp, $0)@default",
+     "cost": 0,
+     "predictedQuality": 0,
+     "evidence": null
+    },
+    {
+     "id": "Claude Haiku 5.5@low",
+     "cost": 0.35620168905555555,
+     "predictedQuality": 1,
+     "evidence": {
+      "n": 3,
+      "pass": 1,
+      "cost": 0.4006788666666667,
+      "minutes": 8.1
+     }
+    },
+    {
+     "id": "GPT-5.6 Terra (codex)@low",
+     "cost": 0.396111,
+     "predictedQuality": 1,
+     "evidence": {
+      "n": 2,
+      "pass": 1,
+      "cost": 0.396111,
+      "minutes": 4
+     }
+    },
+    {
+     "id": "GPT-6.2 Sol (codex, low)@low",
+     "cost": 0.4937659111111112,
+     "predictedQuality": 0,
+     "evidence": null
+    },
+    {
+     "id": "Claude Opus 5.5@low",
+     "cost": 2.281915334615385,
+     "predictedQuality": 1,
+     "evidence": {
+      "n": 4,
+      "pass": 1,
+      "cost": 2.1191228,
+      "minutes": 7.8
+     }
+    },
+    {
+     "id": "Claude Opus 4.7@default",
+     "cost": 4.391790583333334,
+     "predictedQuality": 0,
+     "evidence": null
+    },
+    {
+     "id": "Claude Opus 5.5@high",
+     "cost": 4.625023166666667,
+     "predictedQuality": 1,
+     "evidence": {
+      "n": 2,
+      "pass": 1,
+      "cost": 5.489250199999999,
+      "minutes": 18.6
+     }
+    },
+    {
+     "id": "Claude Opus 4.8@default",
+     "cost": 5.572825856944444,
+     "predictedQuality": 1,
+     "evidence": {
+      "n": 6,
+      "pass": 1,
+      "cost": 5.303661833333332,
+      "minutes": 16.2
+     }
+    },
+    {
+     "id": "Claude Sonnet 5@default",
+     "cost": 7.105976233333334,
+     "predictedQuality": 1,
+     "evidence": {
+      "n": 3,
+      "pass": 1,
+      "cost": 5.963157566666667,
+      "minutes": 16.8
+     }
+    },
+    {
+     "id": "Claude Fable 5@default",
+     "cost": 8.975262874999999,
+     "predictedQuality": 1,
+     "evidence": {
+      "n": 3,
+      "pass": 1,
+      "cost": 8.586455166666667,
+      "minutes": 16.6
+     }
+    }
+   ]
+  },
+  {
+   "language": "java",
+   "candidate": "Claude Haiku 5.5@low",
+   "stack": "Claude Haiku 5.5",
+   "kind": "cloud",
+   "effort": "low",
+   "agent": "claude-code",
+   "model": "claude-haiku-5-5",
+   "preset": "none",
+   "predicted_quality": 1,
+   "met_bar": true,
+   "router_cost": 0.35620168905555555,
+   "evidence": {
+    "n": 5,
+    "pass": 1,
+    "cost": 0.30308510600000005,
+    "minutes": 7
+   },
+   "considered": [
+    {
+     "id": "Qwen4-35B-A3B (local llama.cpp, $0)@default",
+     "cost": 0,
+     "predictedQuality": 0,
+     "evidence": null
+    },
+    {
+     "id": "Qwen4-35B-A3B + MTP (local llama.cpp, $0)@default",
+     "cost": 0,
+     "predictedQuality": 0,
+     "evidence": null
+    },
+    {
+     "id": "Claude Haiku 5.5@low",
+     "cost": 0.35620168905555555,
+     "predictedQuality": 1,
+     "evidence": {
+      "n": 5,
+      "pass": 1,
+      "cost": 0.30308510600000005,
+      "minutes": 7
+     }
+    },
+    {
+     "id": "GPT-5.6 Terra (codex)@low",
+     "cost": 0.396111,
+     "predictedQuality": 0,
+     "evidence": null
+    },
+    {
+     "id": "GPT-6.2 Sol (codex, low)@low",
+     "cost": 0.4937659111111112,
+     "predictedQuality": 0,
+     "evidence": null
+    },
+    {
+     "id": "Claude Opus 5.5@low",
+     "cost": 2.281915334615385,
+     "predictedQuality": 1,
+     "evidence": {
+      "n": 2,
+      "pass": 1,
+      "cost": 1.8850508,
+      "minutes": 6.5
+     }
+    },
+    {
+     "id": "Claude Opus 4.7@default",
+     "cost": 4.391790583333334,
+     "predictedQuality": 0,
+     "evidence": null
+    },
+    {
+     "id": "Claude Opus 5.5@high",
+     "cost": 4.625023166666667,
+     "predictedQuality": 0,
+     "evidence": null
+    },
+    {
+     "id": "Claude Opus 4.8@default",
+     "cost": 5.572825856944444,
+     "predictedQuality": 0,
+     "evidence": null
+    },
+    {
+     "id": "Claude Sonnet 5@default",
+     "cost": 7.105976233333334,
+     "predictedQuality": 0,
+     "evidence": null
+    },
+    {
+     "id": "Claude Fable 5@default",
+     "cost": 8.975262874999999,
+     "predictedQuality": 0,
+     "evidence": null
+    }
+   ]
+  },
+  {
+   "language": "objc",
+   "candidate": "Claude Haiku 5.5@low",
+   "stack": "Claude Haiku 5.5",
+   "kind": "cloud",
+   "effort": "low",
+   "agent": "claude-code",
+   "model": "claude-haiku-5-5",
+   "preset": "none",
+   "predicted_quality": 1,
+   "met_bar": true,
+   "router_cost": 0.35620168905555555,
+   "evidence": {
+    "n": 5,
+    "pass": 1,
+    "cost": 0.316164122,
+    "minutes": 7.6
+   },
+   "considered": [
+    {
+     "id": "Qwen4-35B-A3B (local llama.cpp, $0)@default",
+     "cost": 0,
+     "predictedQuality": 0,
+     "evidence": null
+    },
+    {
+     "id": "Qwen4-35B-A3B + MTP (local llama.cpp, $0)@default",
+     "cost": 0,
+     "predictedQuality": 0,
+     "evidence": null
+    },
+    {
+     "id": "Claude Haiku 5.5@low",
+     "cost": 0.35620168905555555,
+     "predictedQuality": 1,
+     "evidence": {
+      "n": 5,
+      "pass": 1,
+      "cost": 0.316164122,
+      "minutes": 7.6
+     }
+    },
+    {
+     "id": "GPT-5.6 Terra (codex)@low",
+     "cost": 0.396111,
+     "predictedQuality": 0,
+     "evidence": null
+    },
+    {
+     "id": "GPT-6.2 Sol (codex, low)@low",
+     "cost": 0.4937659111111112,
+     "predictedQuality": 0,
+     "evidence": null
+    },
+    {
+     "id": "Claude Opus 5.5@low",
+     "cost": 2.281915334615385,
+     "predictedQuality": 1,
+     "evidence": {
+      "n": 2,
+      "pass": 1,
+      "cost": 2.8308538999999993,
+      "minutes": 11
+     }
+    },
+    {
+     "id": "Claude Opus 4.7@default",
+     "cost": 4.391790583333334,
+     "predictedQuality": 0,
+     "evidence": null
+    },
+    {
+     "id": "Claude Opus 5.5@high",
+     "cost": 4.625023166666667,
+     "predictedQuality": 0,
+     "evidence": null
+    },
+    {
+     "id": "Claude Opus 4.8@default",
+     "cost": 5.572825856944444,
+     "predictedQuality": 0,
+     "evidence": null
+    },
+    {
+     "id": "Claude Sonnet 5@default",
+     "cost": 7.105976233333334,
+     "predictedQuality": 0,
+     "evidence": null
+    },
+    {
+     "id": "Claude Fable 5@default",
+     "cost": 8.975262874999999,
+     "predictedQuality": 0,
+     "evidence": null
+    }
+   ]
+  },
+  {
+   "language": "python",
+   "candidate": "Qwen4-35B-A3B + MTP (local llama.cpp, $0)@default",
+   "stack": "Qwen4-35B-A3B + MTP (local llama.cpp, $0)",
+   "kind": "local",
+   "effort": "default",
+   "agent": "hermes-local",
+   "model": "llamacpp/Qwen4-35B-A3B-mtp",
+   "preset": "q4mtp",
+   "predicted_quality": 1,
+   "met_bar": true,
+   "router_cost": 0,
+   "evidence": {
+    "n": 2,
+    "pass": 1,
+    "cost": 0,
+    "minutes": 57.8
+   },
+   "considered": [
+    {
+     "id": "Qwen4-35B-A3B (local llama.cpp, $0)@default",
+     "cost": 0,
+     "predictedQuality": 0,
+     "evidence": null
+    },
+    {
+     "id": "Qwen4-35B-A3B + MTP (local llama.cpp, $0)@default",
+     "cost": 0,
+     "predictedQuality": 1,
+     "evidence": {
+      "n": 2,
+      "pass": 1,
+      "cost": 0,
+      "minutes": 57.8
+     }
+    },
+    {
+     "id": "Claude Haiku 5.5@low",
+     "cost": 0.35620168905555555,
+     "predictedQuality": 1,
+     "evidence": {
+      "n": 4,
+      "pass": 1,
+      "cost": 0.20743045000000002,
+      "minutes": 6.1
+     }
+    },
+    {
+     "id": "GPT-5.6 Terra (codex)@low",
+     "cost": 0.396111,
+     "predictedQuality": 0,
+     "evidence": null
+    },
+    {
+     "id": "GPT-6.2 Sol (codex, low)@low",
+     "cost": 0.4937659111111112,
+     "predictedQuality": 0,
+     "evidence": null
+    },
+    {
+     "id": "Claude Opus 5.5@low",
+     "cost": 2.281915334615385,
+     "predictedQuality": 1,
+     "evidence": {
+      "n": 4,
+      "pass": 1,
+      "cost": 1.4824130500000001,
+      "minutes": 5.2
+     }
+    },
+    {
+     "id": "Claude Opus 4.7@default",
+     "cost": 4.391790583333334,
+     "predictedQuality": 1,
+     "evidence": {
+      "n": 3,
+      "pass": 1,
+      "cost": 4.64231875,
+      "minutes": 12.7
+     }
+    },
+    {
+     "id": "Claude Opus 5.5@high",
+     "cost": 4.625023166666667,
+     "predictedQuality": 1,
+     "evidence": {
+      "n": 2,
+      "pass": 1,
+      "cost": 4.2344969,
+      "minutes": 15.1
+     }
+    },
+    {
+     "id": "Claude Opus 4.8@default",
+     "cost": 5.572825856944444,
+     "predictedQuality": 1,
+     "evidence": {
+      "n": 5,
+      "pass": 1,
+      "cost": 5.1374643,
+      "minutes": 15.4
+     }
+    },
+    {
+     "id": "Claude Sonnet 5@default",
+     "cost": 7.105976233333334,
+     "predictedQuality": 1,
+     "evidence": {
+      "n": 3,
+      "pass": 1,
+      "cost": 5.178955300000001,
+      "minutes": 17.2
+     }
+    },
+    {
+     "id": "Claude Fable 5@default",
+     "cost": 8.975262874999999,
+     "predictedQuality": 1,
+     "evidence": {
+      "n": 3,
+      "pass": 1,
+      "cost": 8.196321499999998,
+      "minutes": 15.5
+     }
+    }
+   ]
+  },
+  {
+   "language": "rust",
+   "candidate": "Claude Haiku 5.5@low",
+   "stack": "Claude Haiku 5.5",
+   "kind": "cloud",
+   "effort": "low",
+   "agent": "claude-code",
+   "model": "claude-haiku-5-5",
+   "preset": "none",
+   "predicted_quality": 1,
+   "met_bar": true,
+   "router_cost": 0.35620168905555555,
+   "evidence": {
+    "n": 5,
+    "pass": 1,
+    "cost": 0.24435967200000003,
+    "minutes": 6.2
+   },
+   "considered": [
+    {
+     "id": "Qwen4-35B-A3B (local llama.cpp, $0)@default",
+     "cost": 0,
+     "predictedQuality": 0,
+     "evidence": null
+    },
+    {
+     "id": "Qwen4-35B-A3B + MTP (local llama.cpp, $0)@default",
+     "cost": 0,
+     "predictedQuality": 0,
+     "evidence": null
+    },
+    {
+     "id": "Claude Haiku 5.5@low",
+     "cost": 0.35620168905555555,
+     "predictedQuality": 1,
+     "evidence": {
+      "n": 5,
+      "pass": 1,
+      "cost": 0.24435967200000003,
+      "minutes": 6.2
+     }
+    },
+    {
+     "id": "GPT-5.6 Terra (codex)@low",
+     "cost": 0.396111,
+     "predictedQuality": 0,
+     "evidence": null
+    },
+    {
+     "id": "GPT-6.2 Sol (codex, low)@low",
+     "cost": 0.4937659111111112,
+     "predictedQuality": 0,
+     "evidence": null
+    },
+    {
+     "id": "Claude Opus 5.5@low",
+     "cost": 2.281915334615385,
+     "predictedQuality": 1,
+     "evidence": {
+      "n": 2,
+      "pass": 1,
+      "cost": 2.0962511,
+      "minutes": 7.6
+     }
+    },
+    {
+     "id": "Claude Opus 4.7@default",
+     "cost": 4.391790583333334,
+     "predictedQuality": 0,
+     "evidence": null
+    },
+    {
+     "id": "Claude Opus 5.5@high",
+     "cost": 4.625023166666667,
+     "predictedQuality": 0,
+     "evidence": null
+    },
+    {
+     "id": "Claude Opus 4.8@default",
+     "cost": 5.572825856944444,
+     "predictedQuality": 0,
+     "evidence": null
+    },
+    {
+     "id": "Claude Sonnet 5@default",
+     "cost": 7.105976233333334,
+     "predictedQuality": 0,
+     "evidence": null
+    },
+    {
+     "id": "Claude Fable 5@default",
+     "cost": 8.975262874999999,
+     "predictedQuality": 1,
+     "evidence": {
+      "n": 3,
+      "pass": 1,
+      "cost": 9.629584833333332,
+      "minutes": 17.7
+     }
+    }
+   ]
+  },
+  {
+   "language": "swift",
+   "candidate": "Claude Haiku 5.5@low",
+   "stack": "Claude Haiku 5.5",
+   "kind": "cloud",
+   "effort": "low",
+   "agent": "claude-code",
+   "model": "claude-haiku-5-5",
+   "preset": "none",
+   "predicted_quality": 1,
+   "met_bar": true,
+   "router_cost": 0.35620168905555555,
+   "evidence": {
+    "n": 5,
+    "pass": 1,
+    "cost": 0.272979238,
+    "minutes": 7.3
+   },
+   "considered": [
+    {
+     "id": "Qwen4-35B-A3B (local llama.cpp, $0)@default",
+     "cost": 0,
+     "predictedQuality": 0,
+     "evidence": null
+    },
+    {
+     "id": "Qwen4-35B-A3B + MTP (local llama.cpp, $0)@default",
+     "cost": 0,
+     "predictedQuality": 0,
+     "evidence": null
+    },
+    {
+     "id": "Claude Haiku 5.5@low",
+     "cost": 0.35620168905555555,
+     "predictedQuality": 1,
+     "evidence": {
+      "n": 5,
+      "pass": 1,
+      "cost": 0.272979238,
+      "minutes": 7.3
+     }
+    },
+    {
+     "id": "GPT-5.6 Terra (codex)@low",
+     "cost": 0.396111,
+     "predictedQuality": 0,
+     "evidence": null
+    },
+    {
+     "id": "GPT-6.2 Sol (codex, low)@low",
+     "cost": 0.4937659111111112,
+     "predictedQuality": 0,
+     "evidence": null
+    },
+    {
+     "id": "Claude Opus 5.5@low",
+     "cost": 2.281915334615385,
+     "predictedQuality": 1,
+     "evidence": {
+      "n": 2,
+      "pass": 1,
+      "cost": 1.8389414999999998,
+      "minutes": 7.7
+     }
+    },
+    {
+     "id": "Claude Opus 4.7@default",
+     "cost": 4.391790583333334,
+     "predictedQuality": 0,
+     "evidence": null
+    },
+    {
+     "id": "Claude Opus 5.5@high",
+     "cost": 4.625023166666667,
+     "predictedQuality": 0,
+     "evidence": null
+    },
+    {
+     "id": "Claude Opus 4.8@default",
+     "cost": 5.572825856944444,
+     "predictedQuality": 0,
+     "evidence": null
+    },
+    {
+     "id": "Claude Sonnet 5@default",
+     "cost": 7.105976233333334,
+     "predictedQuality": 0,
+     "evidence": null
+    },
+    {
+     "id": "Claude Fable 5@default",
+     "cost": 8.975262874999999,
+     "predictedQuality": 0,
+     "evidence": null
+    }
+   ]
+  },
+  {
+   "language": "typescript",
+   "candidate": "Qwen4-35B-A3B (local llama.cpp, $0)@default",
+   "stack": "Qwen4-35B-A3B (local llama.cpp, $0)",
+   "kind": "local",
+   "effort": "default",
+   "agent": "hermes-local",
+   "model": "llamacpp/Qwen4-35B-A3B",
+   "preset": "q4cpp",
+   "predicted_quality": 1,
+   "met_bar": true,
+   "router_cost": 0,
+   "evidence": {
+    "n": 2,
+    "pass": 1,
+    "cost": 0,
+    "minutes": 45.5
+   },
+   "considered": [
+    {
+     "id": "Qwen4-35B-A3B (local llama.cpp, $0)@default",
+     "cost": 0,
+     "predictedQuality": 1,
+     "evidence": {
+      "n": 2,
+      "pass": 1,
+      "cost": 0,
+      "minutes": 45.5
+     }
+    },
+    {
+     "id": "Qwen4-35B-A3B + MTP (local llama.cpp, $0)@default",
+     "cost": 0,
+     "predictedQuality": 1,
+     "evidence": {
+      "n": 2,
+      "pass": 1,
+      "cost": 0,
+      "minutes": 69.7
+     }
+    },
+    {
+     "id": "Claude Haiku 5.5@low",
+     "cost": 0.35620168905555555,
+     "predictedQuality": 1,
+     "evidence": {
+      "n": 4,
+      "pass": 1,
+      "cost": 0.1334975075,
+      "minutes": 5.5
+     }
+    },
+    {
+     "id": "GPT-5.6 Terra (codex)@low",
+     "cost": 0.396111,
+     "predictedQuality": 0,
+     "evidence": null
+    },
+    {
+     "id": "GPT-6.2 Sol (codex, low)@low",
+     "cost": 0.4937659111111112,
+     "predictedQuality": 0,
+     "evidence": null
+    },
+    {
+     "id": "Claude Opus 5.5@low",
+     "cost": 2.281915334615385,
+     "predictedQuality": 1,
+     "evidence": {
+      "n": 4,
+      "pass": 1,
+      "cost": 1.7302162,
+      "minutes": 6.1
+     }
+    },
+    {
+     "id": "Claude Opus 4.7@default",
+     "cost": 4.391790583333334,
+     "predictedQuality": 1,
+     "evidence": {
+      "n": 3,
+      "pass": 1,
+      "cost": 4.141262416666668,
+      "minutes": 10.6
+     }
+    },
+    {
+     "id": "Claude Opus 5.5@high",
+     "cost": 4.625023166666667,
+     "predictedQuality": 1,
+     "evidence": {
+      "n": 2,
+      "pass": 1,
+      "cost": 4.1513224000000015,
+      "minutes": 14.3
+     }
+    },
+    {
+     "id": "Claude Opus 4.8@default",
+     "cost": 5.572825856944444,
+     "predictedQuality": 1,
+     "evidence": {
+      "n": 4,
+      "pass": 1,
+      "cost": 6.2773514375,
+      "minutes": 18.5
+     }
+    },
+    {
+     "id": "Claude Sonnet 5@default",
+     "cost": 7.105976233333334,
+     "predictedQuality": 1,
+     "evidence": {
+      "n": 3,
+      "pass": 1,
+      "cost": 7.317569066666667,
+      "minutes": 21
+     }
+    },
+    {
+     "id": "Claude Fable 5@default",
+     "cost": 8.975262874999999,
+     "predictedQuality": 0,
+     "evidence": null
+    }
+   ]
+  }
+ ],
+ "differs_from_feed": [
+  {
+   "language": "elixir",
+   "metaharness": "Claude Haiku 5.5@low",
+   "optimal_json_cheapest": "GPT-6.2 Sol (codex, low)@low"
+  },
+  {
+   "language": "erlang",
+   "metaharness": "Claude Haiku 5.5@low",
+   "optimal_json_cheapest": "GPT-6.2 Sol (codex, low)@low"
+  }
+ ]
+}

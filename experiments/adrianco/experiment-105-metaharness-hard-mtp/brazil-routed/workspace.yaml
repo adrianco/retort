@@ -1,0 +1,36 @@
+# Experiment 105b (brazil) -- METAHARNESS ROUTING ON THE HARD TASK, WITH QWEN4 EVIDENCE AT n=2.
+# design.csv is the router's output: `retort metaharness route --task brazil-soccer-mcp --min-n 2 --max-minutes 90`
+# trained @metaharness/router 0.4.1 on optimal.json generated 2026-12-08T08:02:39Z (1972 master.db runs), which now
+# includes exp-105a (Qwen4-35B-A3B + MTP, brazil python/go/typescript, 6/6). Routes: go + typescript -> plain Qwen4
+# (q4cpp), python -> Qwen4 + MTP (q4mtp), c -> GPT-6.2 Sol low, the other nine -> Haiku 5.5 low.
+# Compare with exp-99 (all cloud, $4.83) and exp-101 (no budget, n>=1, 12/13 -- python timed out on a 1-run route).
+# Multi-backend stacks.yaml (oMLX + llama.cpp 1.1.1, per-preset serve_flags). n=1 per language.
+experiment:
+  name: experiment-105-metaharness-hard-mtp-brazil-routed
+  visibility: public
+factors:
+  language: { levels: [c, clojure, cpp, csharp, elixir, erlang, go, java, objc, python, rust, swift, typescript] }
+  agent: { levels: [claude-code, codex, hermes-local] }
+  prompt: { levels: [neutral, none] }
+  model: { levels: [claude-haiku-5-5, gpt-6.2-sol, llamacpp/Qwen4-35B-A3B, llamacpp/Qwen4-35B-A3B-mtp] }
+  effort: { levels: [default, low] }
+  stack: { levels: [none, q4cpp, q4mtp] }
+responses: [code_quality, token_efficiency, test_coverage, defect_rate, maintainability, idiomatic]
+tasks:
+  - source: github://brazil-bench/benchmark-template/brazilian-soccer-mcp-guide.md
+playpen:
+  runner: local
+  replicates: 1
+  timeout_minutes: 150
+  stall_minutes: 40
+  max_turns: 400
+  stack_presets: stacks.yaml
+  prompts_dir: prompts
+  local_agents:
+    hermes-local:
+      harness: hermes
+      bin: /Users/adriancockcroft/code/hermes-agent/.venv/bin/hermes
+    codex: { harness: codex }
+design: { screening_resolution: 3, significance_threshold: 0.10 }
+promotion: { screening_to_trial: { p_value: 0.10 }, trial_to_production: { posterior_confidence: 0.80 } }
+evaluation: { enabled: true, model: opus-4.8 }
