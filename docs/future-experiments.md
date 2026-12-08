@@ -21,32 +21,6 @@ DWQ in 0%, at the same 16 GB. See [optimal-blog.md](../optimal-blog.md).
 
 ---
 
-## 0. exp-105 — the hard task through metaharness, with Qwen4 + MTP as a free candidate  — PLANNED 2026-12-07
-
-**Intent.** On the routine benchmark the loop went \$0.72 → \$0.08 (exp-99 → exp-104). The hard benchmark (brazil-soccer-mcp)
-has only had exp-99 (\$4.83, all cloud) and exp-101. In exp-101, the router trusted three one-run \$0 Qwen4 routes and lost python
-to a 150-min timeout. Two stages:
-**exp-105a (evidence):** Qwen4 + MTP (q4mtp, as in exp-103/104) on brazil python / go / typescript, n=2, 150-min wall.
-These are the languages plain Qwen4 has passed: go 2/2 in 72 min, typescript 2/2 in 46, python 1/2 in 90.
-**exp-105b (routed):** regenerate optimal.json, then `retort metaharness route --task brazil-soccer-mcp --min-n 2` plus a time
-budget chosen from 105a's means (likely `--max-minutes 60`). One run per language. Compare with exp-99 / exp-101 hard and with
-the fixed stacks.
-**Hypothesis:** MTP keeps the ~0.6× wall-clock on the hard task: go ~45, ts ~28, py ~55 min. go and ts pass 2/2 and python ≥ 1/2.
-The routed hard benchmark is 13/13 for less than exp-99's \$4.83: each local cell saves \$0.2–0.4 of Haiku/Sol spend.
-
-**exp-105a RESULT (2026-12-08): 6/6 pass, but no speedup.** MTP python 57.8 min mean (77.4, 38.3), go 93.1 (81.9, 104.3),
-typescript 69.7 (62.1, 77.4). Plain Qwen4: python 90.0 (including a timeout), go 71.6, typescript 45.5. Per-turn time is about
-the same (MTP 32–43 s/turn, plain 23–45). On the hard task, turns run at roughly 130K tokens of context, so prompt processing,
-not decode, sets the pace, and the turn count varies 57–145 between runs. The ~0.6× from the routine task does not carry over.
-MTP's gain here is reliability (6/6 against plain 5/6), and n=2 is too small to separate the two stacks.
-
-**exp-105b routed design (fixed before launch).** `--min-n 2 --max-minutes 90` on optimal.json generated
-2026-12-08T08:02:39Z. A 60-min budget would keep only python and typescript local. 90 is chosen so the run tests what the user
-asked for, Qwen4 on the hard task. Routes: go and typescript go to plain Qwen4 (2/2 at 72 and 46 min), python to Qwen4 + MTP
-(2/2 at 58), c to GPT-6.2 Sol low, and the other nine to Haiku 5.5 low. **Prediction:** 13/13. Router-predicted cost is
-9 × \$0.356 + \$0.494 = **\$3.70** (exp-99: \$4.83). Wall-clock is about 175 min local plus about 2 h cloud. The risk is one of the
-three local cells running past 150 min, as python did in exp-101.
-
 ## Toolchain update 2026-11-06 (macOS 27.2) — what every later run is on
 
 **macOS 27.2 broke git silently.** After the OS upgrade, every `git` call failed with "You have not

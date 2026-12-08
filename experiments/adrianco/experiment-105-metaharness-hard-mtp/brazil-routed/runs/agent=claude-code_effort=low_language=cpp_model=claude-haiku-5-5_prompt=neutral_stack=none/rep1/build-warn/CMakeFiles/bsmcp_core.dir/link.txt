@@ -1,0 +1,2 @@
+/usr/bin/ar qc libbsmcp_core.a CMakeFiles/bsmcp_core.dir/src/json.cpp.o CMakeFiles/bsmcp_core.dir/src/csv.cpp.o CMakeFiles/bsmcp_core.dir/src/text.cpp.o CMakeFiles/bsmcp_core.dir/src/loaders.cpp.o CMakeFiles/bsmcp_core.dir/src/queries.cpp.o CMakeFiles/bsmcp_core.dir/src/tools.cpp.o CMakeFiles/bsmcp_core.dir/src/mcp_server.cpp.o
+/usr/bin/ranlib libbsmcp_core.a

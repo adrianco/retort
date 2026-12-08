@@ -1,0 +1,13 @@
+{
+  "replicate": 1,
+  "run_config": {
+    "agent": "claude-code",
+    "effort": "low",
+    "language": "objc",
+    "model": "claude-haiku-5-5",
+    "prompt": "neutral",
+    "stack": "none"
+  },
+  "succeeded": true,
+  "visibility": "public"
+}

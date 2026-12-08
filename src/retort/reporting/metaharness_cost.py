@@ -17,7 +17,9 @@ from retort.reporting import optimal
 
 # Every metaharness-routed experiment: exp-99 (`metaharness-router`) and later turns of the loop
 # (exp-101 `metaharness-loop2`, ...). Each one is its own row, so turns can be compared.
-ROUTED = "experiment LIKE '%metaharness-%'"
+# An arm whose slug ends `-screen` is an EVIDENCE screen run for the router to learn from (exp-105a:
+# Qwen4+MTP on three hard languages), not a routed benchmark -- it must not appear as a routed row.
+ROUTED = "(experiment LIKE '%metaharness-%' AND experiment NOT LIKE '%-screen')"
 
 
 def routed_experiments(conn, task: str) -> list[str]:

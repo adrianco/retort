@@ -1,0 +1,7 @@
+# Runtime dependency: the Model Context Protocol Python SDK (v2.x, where
+# FastMCP was renamed MCPServer). Verified with mcp 2.3.0 on Python 3.13.
+mcp>=2.0
+
+# Development / testing (already present in the provided venv):
+#   pytest>=8
+#   pytest-cov>=5

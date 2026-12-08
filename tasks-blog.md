@@ -1,6 +1,6 @@
 # The Tasks: What Gets Built, and How Differently a Run Can Pass
 
-*Published 2026-07-30 · updated 2026-12-07 — Adrian Cockcroft*
+*Published 2026-07-30 · updated 2026-12-08 — Adrian Cockcroft*
 
 What retort actually asks an agent to build, and — for each task — the fastest and the slowest run that fully passed. Both mean shortest/longest `duration_seconds` among runs scoring `requirement_coverage == 1.0`, restricted to runs whose **agent log was archived**, since a record with no log can't be shown.
 
@@ -82,7 +82,7 @@ It is hard for reasons that have nothing to do with algorithms: team names carry
 >
 > **Confirmed again 2026-10-04 (exp-83):** 24 more Opus 5.5 runs on the methodology-neutral variant of this task — Python, Go and TypeScript, `low` and `high` effort, with and without Dave Farley's ATDD skill — all 24 at 1.00. That experiment could only measure *how* the tests were built, not whether the method helps the model pass, because nothing here fails it.
 
-> **Update 2026-12-06: a free local model passes it.** Qwen4-35B-A3B on llama.cpp, on a 64 GB Mac, built the twelve-capability server in **python, go and typescript** (exp-100, 30–67 minutes each, \$0). No local stack had ever passed this task before (the 80B was 0/6). The second round (exp-101, routed there by metaharness) showed how variable it is: go passed again but took 110 minutes, typescript passed in 24, and python ran into the 150-minute wall with nothing finished. So local on the hard task is real but unreliable: 4 passes in 6 runs, with long and unpredictable wall-clock. Cloud remains the practical answer here.
+> **Update 2026-12-06: a free local model passes it.** Qwen4-35B-A3B on llama.cpp, on a 64 GB Mac, built the twelve-capability server in **python, go and typescript** (exp-100, 30–67 minutes each, \$0). No local stack had ever passed this task before (the 80B was 0/6). The second round (exp-101, routed there by metaharness) showed how variable it is: go passed again but took 110 minutes, typescript passed in 24, and python ran into the 150-minute wall with nothing finished. So local on the hard task is real but unreliable: 4 passes in 6 runs, with long and unpredictable wall-clock. Cloud remains the practical answer here. *(2026-12-08, exp-105: with MTP it passed 6 of 6, but no faster, at 38–104 minutes a run. A routed run that sent three hard languages local scored 12/13, and plain Qwen4 now stands at 6 of 8. It is still the practical answer.)*
 
 > **New record, 2026-10-04: 2 min 49 s.** Opus 5.5 at `effort=low`, python, with Dave Farley's ATDD skill (exp-83 rep2): 14 turns, \$0.86, 462 K tokens, 12/12 requirements, coverage 0.96 — on the methodology-neutral variant of this task (same spec, the BDD section stripped). Even with the four-layer acceptance scaffolding, it beat the previous record below by half a minute.
 

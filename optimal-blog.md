@@ -1,6 +1,6 @@
 # The Optimal Stack
 
-*Living document — last updated 2026-12-07 (first published 2026-07-14). This records **what to run today**: the leading stacks, and the exact configuration each one needs. It is not a history. Superseded stacks and rejected configurations are not discussed here; they are retired, and retirement is the point.*
+*Living document — last updated 2026-12-08 (first published 2026-07-14). This records **what to run today**: the leading stacks, and the exact configuration each one needs. It is not a history. Superseded stacks and rejected configurations are not discussed here; they are retired, and retirement is the point.*
 
 ---
 
@@ -65,18 +65,18 @@ The machine-readable form of the table below is committed at **[`optimal.json`](
 <!-- GEN:per-language-routing START -->
 | Language | Routine → cloud | pass | $ | Routine → local | Hard → cloud | pass | $ |
 |---|---|---:|---:|---|---|---:|---:|
-| **c** | GPT-6.1 Terra (codex, low) @ `low` <sub>n=2</sub> | 1.00 | $0.04 | Qwen4-35B-A3B + MTP (local llama.cpp, $0) @ `default` <sub>n=3</sub> | GPT-6.2 Sol (codex, low) @ `low` <sub>n=3</sub> | 1.00 | $0.52 |
-| **clojure** | Haiku 5.5 @ `low` <sub>n=5</sub> | 1.00 | $0.01 | Qwen4-35B-A3B + MTP (local llama.cpp, $0) @ `default` <sub>n=3</sub> | Haiku 5.5 @ `low` <sub>n=5</sub> | 1.00 | $0.30 |
-| **cpp** | Haiku 5.5 @ `low` <sub>n=4</sub> | 1.00 | $0.03 | Qwen4-35B-A3B (local llama.cpp, $0) @ `default` <sub>n=6</sub> | Haiku 5.5 @ `low` <sub>n=5</sub> | 1.00 | $0.46 |
-| **csharp** | GPT-5.6 Terra @ `default` <sub>n=2</sub> | 1.00 | $0.37 | Qwen4-35B-A3B (local llama.cpp, $0) @ `default` <sub>n=6</sub> | Haiku 5.5 @ `low` <sub>n=5</sub> | 1.00 | $0.29 |
+| **c** | GPT-6.1 Terra (codex, low) @ `low` <sub>n=2</sub> | 1.00 | $0.04 | Qwen4-35B-A3B + MTP (local llama.cpp, $0) @ `default` <sub>n=3</sub> | GPT-6.2 Sol (codex, low) @ `low` <sub>n=4</sub> | 1.00 | $0.50 |
+| **clojure** | Haiku 5.5 @ `low` <sub>n=5</sub> | 1.00 | $0.01 | Qwen4-35B-A3B + MTP (local llama.cpp, $0) @ `default` <sub>n=3</sub> | Haiku 5.5 @ `low` <sub>n=6</sub> | 1.00 | $0.38 |
+| **cpp** | Haiku 5.5 @ `low` <sub>n=4</sub> | 1.00 | $0.03 | Qwen4-35B-A3B (local llama.cpp, $0) @ `default` <sub>n=6</sub> | Haiku 5.5 @ `low` <sub>n=6</sub> | 1.00 | $0.44 |
+| **csharp** | GPT-5.6 Terra @ `default` <sub>n=2</sub> | 1.00 | $0.37 | Qwen4-35B-A3B (local llama.cpp, $0) @ `default` <sub>n=6</sub> | Haiku 5.5 @ `low` <sub>n=6</sub> | 1.00 | $0.30 |
 | **elixir** | Haiku 5.5 @ `low` <sub>n=5</sub> | 1.00 | $0.02 | Qwen4-35B-A3B + MTP (local llama.cpp, $0) @ `default` <sub>n=3</sub> | GPT-6.2 Sol (codex, low) @ `low` <sub>n=3</sub> | 1.00 | $0.47 |
 | **erlang** | Haiku 5.5 @ `low` <sub>n=6</sub> | 1.00 | $0.04 | Qwen4-35B-A3B (local llama.cpp, $0) @ `default` <sub>n=2</sub> | GPT-6.2 Sol (codex, low) @ `low` <sub>n=2</sub> | 1.00 | $0.49 |
 | **go** | Haiku 5.5 @ `low` <sub>n=6</sub> | 1.00 | $0.01 | Qwen3-Coder-Next 80B @ `default` <sub>n=3</sub> | GPT-5.6 Terra @ `low` <sub>n=2</sub> | 1.00 | $0.40 |
-| **java** | Haiku 5.5 @ `low` <sub>n=5</sub> | 1.00 | $0.02 | ThinkingCap-Qwen3.8-27B DWQ (local, $0, 21 GB) @ `default` <sub>n=5</sub> | Haiku 5.5 @ `low` <sub>n=5</sub> | 1.00 | $0.30 |
-| **objc** | Haiku 5.5 @ `low` <sub>n=3</sub> | 1.00 | $0.04 | Qwen4-35B-A3B (local llama.cpp, $0) @ `default` <sub>n=6</sub> | Haiku 5.5 @ `low` <sub>n=5</sub> | 1.00 | $0.32 |
+| **java** | Haiku 5.5 @ `low` <sub>n=5</sub> | 1.00 | $0.02 | ThinkingCap-Qwen3.8-27B DWQ (local, $0, 21 GB) @ `default` <sub>n=5</sub> | Haiku 5.5 @ `low` <sub>n=6</sub> | 1.00 | $0.34 |
+| **objc** | Haiku 5.5 @ `low` <sub>n=3</sub> | 1.00 | $0.04 | Qwen4-35B-A3B (local llama.cpp, $0) @ `default` <sub>n=6</sub> | Haiku 5.5 @ `low` <sub>n=6</sub> | 1.00 | $0.37 |
 | **python** | Haiku 5.5 @ `low` <sub>n=6</sub> | 1.00 | $0.01 | Qwen3-Coder-Next 80B @ `default` <sub>n=3</sub> | Haiku 5.5 @ `low` <sub>n=4</sub> | 1.00 | $0.21 |
-| **rust** | Haiku 5.5 @ `low` <sub>n=7</sub> | 1.00 | $0.02 | — | Haiku 5.5 @ `low` <sub>n=5</sub> | 1.00 | $0.24 |
-| **swift** | Haiku 5.5 @ `low` <sub>n=5</sub> | 1.00 | $0.02 | Qwen4-35B-A3B + MTP (local llama.cpp, $0) @ `default` <sub>n=3</sub> | Haiku 5.5 @ `low` <sub>n=5</sub> | 1.00 | $0.27 |
+| **rust** | Haiku 5.5 @ `low` <sub>n=7</sub> | 1.00 | $0.02 | — | Haiku 5.5 @ `low` <sub>n=6</sub> | 1.00 | $0.24 |
+| **swift** | Haiku 5.5 @ `low` <sub>n=5</sub> | 1.00 | $0.02 | Qwen4-35B-A3B + MTP (local llama.cpp, $0) @ `default` <sub>n=3</sub> | Haiku 5.5 @ `low` <sub>n=6</sub> | 1.00 | $0.27 |
 | **typescript** | Haiku 5.5 @ `low` <sub>n=4</sub> | 1.00 | $0.01 | Qwen4-35B-A3B (local llama.cpp, $0) @ `default` <sub>n=6</sub> | Haiku 5.5 @ `low` <sub>n=4</sub> | 1.00 | $0.13 |
 <!-- GEN:per-language-routing END -->
 
@@ -134,6 +134,7 @@ npx retort-route route --task rest-api-crud --language rust   # from any repo
 
 | stack | languages fully passed | mean pass | cost to run the benchmark | wall-clock (min) | runs behind it |
 |---|---|---|---|---|---|
+| **metaharness-routed, exp-105** | 12/13 | 0.92 | $4.23 | 356 | 13 |
 | claude-haiku-5-5 @ low | 12/13 | 0.97 | $4.28 | 102 | 39 |
 | **metaharness-routed, exp-101** | 12/13 | 0.92 | $4.50 | 371 | 13 |
 | **metaharness-routed, exp-99** | 13/13 | 1.00 | $4.83 | 106 | 13 |
@@ -175,7 +176,7 @@ _Cost = sum over languages of the cell's mean USD/run (list price; local stacks 
 
 **The second turn of the loop (exp-101, 2026-12-06).** Once Qwen4-35B-A3B's free local results were in the feed, the router sent 12 of the 13 routine languages to \$0 local models. Routine passed 13/13 for \$0.02 against turn 1's \$0.72, but took 361 minutes against 67. The hard task went 12/13: three cells went local on one-run evidence, and python ran into the 150-minute wall. The tables above carry both turns. The lesson for any cost-only router is that a \$0 route with one run behind it, on a slow and variable model, is not a sure thing. Weight by evidence, and budget for time.
 
-**Budgeted routing (exp-102, 2026-12-07).** `retort-route` now has opt-in filters `--min-n` and `--max-minutes`, and `optimal.json` lists every qualifying candidate per cell. Routed with `--min-n 2 --max-minutes 30`, the routine benchmark went to 6 free local cells and 7 Haiku cells and passed **13/13 for \$0.25 in 131 minutes**. That is a third of turn 1's cost and a third of turn 2's time. **Recommended setting for routine work on a local box:** `min_n: 2, max_minutes: 30` in `config/metaharness.yaml` (`routing_agent`). Leave them unset if dollars are all that matter and time is free. **With Qwen4 + MTP in the feed (exp-104),** the same setting sent four more languages to \$0 and passed **13/13 for \$0.08 in 207 minutes**. Ten languages ran locally and three on Haiku 5.5 `low`.
+**Budgeted routing (exp-102, 2026-12-07).** `retort-route` now has opt-in filters `--min-n` and `--max-minutes`, and `optimal.json` lists every qualifying candidate per cell. Routed with `--min-n 2 --max-minutes 30`, the routine benchmark went to 6 free local cells and 7 Haiku cells and passed **13/13 for \$0.25 in 131 minutes**. That is a third of turn 1's cost and a third of turn 2's time. **Recommended setting for routine work on a local box:** `min_n: 2, max_minutes: 30` in `config/metaharness.yaml` (`routing_agent`). Leave them unset if dollars are all that matter and time is free. **With Qwen4 + MTP in the feed (exp-104),** the same setting sent four more languages to \$0 and passed **13/13 for \$0.08 in 207 minutes**. Ten languages ran locally and three on Haiku 5.5 `low`. **On the hard task, don't route to local (exp-105, 2026-12-08).** With `--min-n 2 --max-minutes 90`, three hard languages went to Qwen4 and the run scored 12/13 for \$4.23 in 356 minutes. Fixed Haiku 5.5 `low` costs the same (\$4.28, 12/13) in 102 minutes. Each free hard cell saves only about \$0.36 and costs an hour or more, with real variance. For hard work keep `max_minutes: 30`, which keeps every hard cell in the cloud, or use `--cloud-only`.
 
 Four caveats, all visible in the data:
 
@@ -191,15 +192,15 @@ Reliability, cost and time are all reported **per task size** — routine and ha
 <!-- GEN:leading-stacks START -->
 | Stack | Reliability (routine · hard) | Cost (routine · hard) | Time (routine · hard) |
 |---|---:|---:|---:|
-| **Qwen4-35B-A3B (local llama.cpp, $0)** | 0.97 · 0.83 | $0.00 · $0.00 | 1521 s · 4141 s |
-| **Qwen4-35B-A3B + MTP (local llama.cpp, $0)** | 0.93 · — | $0.00 · — | 1751 s · — |
+| **Qwen4-35B-A3B (local llama.cpp, $0)** | 0.97 · 0.75 | $0.00 · $0.00 | 1521 s · 4544 s |
+| **Qwen4-35B-A3B + MTP (local llama.cpp, $0)** | 0.93 · 1.00 | $0.00 · $0.00 | 1751 s · 4398 s |
 | **Claude Opus 5.5** | 1.00 · 1.00 | $1.00 · $2.57 | 208 s · 567 s |
-| **Claude Haiku 5.5** | 0.99 · 0.98 | $0.05 · $0.35 | 156 s · 482 s |
+| **Claude Haiku 5.5** | 0.99 · 0.98 | $0.05 · $0.36 | 156 s · 493 s |
 | **Claude Opus 5** | 0.99 · 0.96 | $3.23 · $26.48 | 546 s · 2669 s |
 | **Claude Fable 5** | 1.00 · 1.00 | $1.58 · $10.47 | 166 s · 1090 s |
 | **GPT-5.6 Terra (codex)** | 0.98 · 0.56 | $0.25 · $0.99 | 171 s · 517 s |
 | **GPT-6.1 Terra (codex, low)** | 0.94 · — | $0.06 · — | 137 s · — |
-| **GPT-6.2 Sol (codex, low)** | 0.96 · 0.94 | $0.13 · $0.49 | 143 s · 519 s |
+| **GPT-6.2 Sol (codex, low)** | 0.96 · 0.95 | $0.13 · $0.48 | 143 s · 518 s |
 | **GPT-5.6 Luna (codex)** | 0.67 · 0.17 | $0.09 · $0.17 | 153 s · 170 s |
 | **Claude Sonnet 5** | 1.00 · 0.93 | $1.10 · $7.64 | 237 s · 1252 s |
 | **Claude Opus 4.8** | 0.98 · 0.59 | $0.93 · $3.27 | 258 s · 608 s |
@@ -318,9 +319,9 @@ Reliability is a property of the *stack*, not the model. A leading model on a ba
 | **Sampling** | **Qwen's own thinking settings: `temperature 1.0`, `top_p 0.95`, `top_k 20`, `min_p 0`** (llama.cpp's own `min_p` default is 0.05; set it). This model is the exception to the temperature rule below. |
 | **Hermes** | `agent.verify_on_stop: false`. With it on, Hermes writes a protected `.hermes/environment.json`; Qwen4 edits it and the unattended run stops to ask for approval. |
 | **Wall** | **120 minutes.** Python, Go, TypeScript and C# take 4–14 min, but C, Clojure, Swift, Elixir and Erlang take 30–80; a 60-minute wall truncated three cells that had working code. |
-| **Speed: MTP (featured as its own stack)** | MTP speculative decoding with the official sidecar: `--spec-type draft-mtp --spec-draft-model mtp-Qwen4-35B-A3B-Q8_0.gguf --spec-draft-n-max 3 -ngld 999`. Over two runs each (exp-103), C, Clojure, Swift and Elixir passed in **0.56× the time** (21–25 min against 34–47). That is about a 1.3× faster turn plus fewer turns. Erlang passed one of two (the other hit the 120-min wall; plain Qwen4 also misses there sometimes). TypeScript gained nothing. MTP changes the output (greedy text differs from plain decoding), so it is listed as a separate stack, `Qwen4-35B-A3B + MTP`. At equal \$0, the plain stack is preferred unless you have a time budget. |
+| **Speed: MTP (featured as its own stack)** | MTP speculative decoding with the official sidecar: `--spec-type draft-mtp --spec-draft-model mtp-Qwen4-35B-A3B-Q8_0.gguf --spec-draft-n-max 3 -ngld 999`. Over two runs each (exp-103), C, Clojure, Swift and Elixir passed in **0.56× the time** (21–25 min against 34–47). That is about a 1.3× faster turn plus fewer turns. Erlang passed one of two (the other hit the 120-min wall; plain Qwen4 also misses there sometimes). TypeScript gained nothing. **On the hard task MTP gave no speedup** (exp-105a: python 58, go 93, typescript 70 min mean, 6/6 pass), because hard turns at about 130K tokens of context are bound by prompt processing, not decode. MTP changes the output (greedy text differs from plain decoding), so it is listed as a separate stack, `Qwen4-35B-A3B + MTP`. At equal \$0, the plain stack is preferred unless you have a time budget. |
 
-Measured (exp-100/101): all 13 routine languages pass, typescript / csharp / cpp / objc at n=4 and rust at 2/3; on the **hard task** python, go and typescript pass (n=1) — the first local passes there.
+Measured (exp-100/101): all 13 routine languages pass, typescript / csharp / cpp / objc at n=4 and rust at 2/3; on the **hard task** python, go and typescript pass (n=1) — the first local passes there. Since then (exp-101/105), plain Qwen4 has passed 6 of 8 hard runs and Qwen4 + MTP 7 of 7, at 40–110 minutes a run. The latest hard failure was new: the model's reasoning used up its output-token limit on every continuation and it never answered.
 
 ### Local: Qwen3.6-35B-A3B
 

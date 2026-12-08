@@ -112,8 +112,12 @@ def test_benchmark_cost_table_prices_fixed_and_routed_stacks_separately():
               "mlxlocal/x", None, "neutral", 1.0, 0.0, 300.0),
              ("adrianco/experiment-99-metaharness-router-x", "rest-api-crud", "go",
               "dear", "low", "neutral", 1.0, 0.25, 60.0)]
+    # an evidence screen under a metaharness experiment is NOT a routed benchmark row (exp-105a)
+    rows += [("adrianco/experiment-105-metaharness-hard-mtp-brazil-mtp-screen", "rest-api-crud",
+              "python", "mlxlocal/x", None, "neutral", 1.0, 0.0, 300.0)]
     conn.executemany("INSERT INTO runs VALUES (?,?,?,?,?,?,?,?,?)", rows)
     table = mc.metaharness_cost_table(conn)
+    assert "exp-105" not in table
     assert "| dear @ low | 2/2 | 1.00 | $2.00 |" in table           # routed go run NOT counted
     assert "mlxlocal/x @ default" not in table                      # local is not a fixed row
     assert "| **metaharness-routed, exp-99** | 2/2 | 1.00 | $0.25 |" in table

@@ -1,12 +1,12 @@
 # Stop Choosing a Model: a Router Picked One per Language and Passed 26 of 26 for a Ninth of the Price
 
-*Published 2026-12-04 · updated 2026-12-07 — Adrian Cockcroft*
+*Published 2026-12-04 · updated 2026-12-08 — Adrian Cockcroft*
 
 Every new model release asks the same question: which one should I use? I've spent months answering it with [retort](https://github.com/adrianco/retort), a benchmark that measures whole coding *stacks* (model × thinking level × agent × serving layer) by how often an unattended run completely implements a spec, in thirteen programming languages. The answer it keeps giving is that there isn't one best model. The cheapest stack that reliably works is different for Rust than for C#, different for a routine REST API than for a twelve-capability MCP server, and sometimes it's a free model running on my laptop.
 
 So I stopped picking. I handed the decision to a router, let it choose a stack for every language, and measured what happened. **All 26 runs passed on the first attempt** (13 languages × 2 benchmarks), for **\$0.72** on the routine benchmark and **\$4.83** on the hard one. The cheapest single model that also passes every language, Claude Opus 5.5 at low effort, costs **\$6.26** and **\$29.66** to do the same work. That's about **a ninth and a sixth** of the price. Against Fable 5.2 it's **1/17 and 1/15**.
 
-**Update 2026-12-07: three more turns of the loop brought the routine benchmark down to \$0.08.** Every routed run goes back into the data the router trains on, so I ran it again. Each time, a free local model on my Mac took over more languages from the cloud. First a new local model, Qwen4-35B-A3B, made the routine benchmark nearly free (\$0.02) but slow (6 hours). Then a budget of at least two runs of evidence and at most 30 minutes per language brought it back to \$0.25 and 131 minutes. Then serving the local model with MTP speculative decoding made it fast enough to come in under that budget: **13/13 for \$0.08 in 207 minutes**, with 10 of 13 languages free. That is 1/78 of the fixed Opus 5.5 price for the same result. The hard benchmark has not had the same treatment yet, and that is the next experiment.
+**Update 2026-12-07: three more turns of the loop brought the routine benchmark down to \$0.08.** Every routed run goes back into the data the router trains on, so I ran it again. Each time, a free local model on my Mac took over more languages from the cloud. First a new local model, Qwen4-35B-A3B, made the routine benchmark nearly free (\$0.02) but slow (6 hours). Then a budget of at least two runs of evidence and at most 30 minutes per language brought it back to \$0.25 and 131 minutes. Then serving the local model with MTP speculative decoding made it fast enough to come in under that budget: **13/13 for \$0.08 in 207 minutes**, with 10 of 13 languages free. That is 1/78 of the fixed Opus 5.5 price for the same result. **The hard benchmark did not follow (exp-105, 2026-12-08).** With the same evidence rule and a 90-minute budget, the router sent three hard languages to the free model. It passed 12/13 for \$4.23 in 356 minutes, which is no cheaper than running Haiku 5.5 on everything (12/13, \$4.28, 102 minutes). On hard work the free model saves at most about a dollar and costs hours, and two runs of evidence are not enough to trust it.
 
 This post explains how the router works, what it chose, how the routes moved over four turns, and where the result is weaker than the headline.
 
@@ -100,6 +100,7 @@ What does it cost to run each benchmark once in every language? Every fixed clou
 
 | stack | languages fully passed | mean pass | cost to run the benchmark | wall-clock (min) | runs behind it |
 |---|---|---|---|---|---|
+| **metaharness-routed, exp-105** | 12/13 | 0.92 | $4.23 | 356 | 13 |
 | claude-haiku-5-5 @ low | 12/13 | 0.97 | $4.28 | 102 | 39 |
 | **metaharness-routed, exp-101** | 12/13 | 0.92 | $4.50 | 371 | 13 |
 | **metaharness-routed, exp-99** | 13/13 | 1.00 | $4.83 | 106 | 13 |
@@ -175,6 +176,17 @@ The "what's next" below came true faster than expected. Qwen4-35B-A3B, run free 
 
 **On the hard task it did not pay.** The router sent three hard cells to the local model on the strength of one passing run each. One passed again in 24 minutes, one passed but took 110, and Python ran for 150 minutes and hit the wall with nothing to show. It saved 33 cents, lost a language, and took 3.5× as long. This is the router's documented weakness, now visible: a cost-minimising router treats a one-run 1.00 at \$0 as a sure thing, and on a slow, variable stack it isn't. The fix belongs in the data, not the router. A pass-proportion needs enough runs behind it before a \$0 route should be trusted, and wall-clock needs to be part of the objective. I have asked ruvnet about evidence weighting ([#558](https://github.com/ruvnet/metaharness/issues/558)), and the regenerated feed has already moved hard Python back to cloud (1/2 now).
 
+**A fifth run: the hard benchmark with the budget (exp-105, 2026-12-08).** First I gave the router the evidence it lacked. Qwen4 + MTP ran hard Python, Go and TypeScript twice each and passed all six. MTP did not make these runs faster: 58, 93 and 70 minutes on average, about the same per turn as plain Qwen4. Hard-task turns carry about 130K tokens of context, so the time goes into reading the prompt, not into the generation MTP speeds up. Retrained with `--min-n 2 --max-minutes 90`, the router sent Go and TypeScript to plain Qwen4, Python to Qwen4 + MTP, C to GPT-6.2 Sol, and the other nine to Haiku. It predicted 13/13 for \$3.70. Result: **12/13, \$4.23, 356 minutes.** Python passed in 72 minutes. Go passed but took 109 minutes against a 72-minute average. TypeScript failed after 83 minutes: the model's reasoning used up its whole output budget on every continuation and it never produced an answer. That is a new failure mode, the first in 92 Qwen4 runs. The ten cloud cells cost \$4.23 alone, against a predicted \$3.70, because Haiku's Clojure and Objective-C runs cost about twice their means.
+
+| hard, metaharness-routed | pass | cost | wall-clock |
+|---|---|---|---|
+| cheapest only, all cloud (exp-99) | 13/13 | \$4.83 | 106 min |
+| cheapest only, one-run \$0 routes trusted (exp-101) | 12/13 | \$4.50 | 371 min |
+| `--min-n 2 --max-minutes 90` (exp-105) | 12/13 | \$4.23 | 356 min |
+| fixed Haiku 5.5 `low`, no router | 12/13 | \$4.28 | 102 min |
+
+**So on hard work, the free model is not worth routing to.** On the routine benchmark each local cell is worth a few cents and takes minutes. On the hard one each is worth about \$0.36 of Haiku and takes an hour or more. The best case, three free cells, saves about a dollar for three extra hours. Two passing runs out of two is also weak evidence: plain Qwen4 has now passed 6 of 8 hard runs, and a bar of 1.00 over two runs cannot tell a 0.75 stack from a 1.00 one. On hard work the router should stay on cloud, which `--max-minutes 30` already does, or it needs an objective that prices time.
+
 ## Try it
 
 The router, the translator and the routes are open source. From any repository with Node 20+ (until the package is on npm, run it from a retort checkout as `node packages/retort-route/bin/retort-route.mjs`):
@@ -202,6 +214,7 @@ Every answer says which feed it was trained on (path, SHA-256, generation time, 
 
 - **Make the free route faster, then re-route: done (exp-104).** MTP moved four languages from Haiku back to \$0, and the budgeted routine benchmark now costs eight cents. The remaining slow cell is Erlang: MTP passed it once in two, and plain Qwen4 twice in three, so it stays on Haiku.
 
+- **The hard benchmark with a budget: done (exp-105), and it did not pay.** 12/13 for \$4.23 in 356 minutes. Free local cells are worth too little on hard work to justify their time and variance. On hard work, route cloud-only or use a short budget.
 - **Weight by evidence and time: done, partly.** `--min-n` and `--max-minutes` (exp-102) are filters. The next step is a real objective that prices time, so "\$0 but two hours" can be weighed against "\$0.02 and two minutes" instead of cut off at a threshold.
 - **Fill the thin cells.** Run GPT-6.1 Terra on routine C# and hard Go, and repeat the single-run hard routes (Erlang, C, Elixir), so fewer routes rest on one run.
 - **Upstream.** I've offered the measured dataset to ruvnet as a seed corpus for metaharness, and asked about evidence weighting and per-example costs: [ruvnet/metaharness#558](https://github.com/ruvnet/metaharness/issues/558).

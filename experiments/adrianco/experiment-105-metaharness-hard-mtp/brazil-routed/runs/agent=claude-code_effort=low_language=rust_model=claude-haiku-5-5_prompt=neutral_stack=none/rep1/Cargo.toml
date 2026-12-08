@@ -1,0 +1,13 @@
+[package]
+name = "brazilian-soccer-mcp"
+version = "0.1.0"
+edition = "2021"
+description = "MCP server exposing natural-language-friendly queries over Brazilian soccer datasets"
+license = "MIT"
+
+# Dependency-free by design (std only) so it builds offline.
+
+[dependencies]
+
+[profile.release]
+opt-level = 3

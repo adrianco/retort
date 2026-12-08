@@ -3074,3 +3074,46 @@ The runner grouped cells by stack, so llama.cpp was restarted only twice.
 (budgeted-routing paragraph; GEN tables), harness (routing status), experiments (Routing row), model (GEN).
 levels / versions / prompt / tasks unaffected.
 
+## exp-105 — the hard task through metaharness, with Qwen4 + MTP as a free candidate  — COMPLETE, 2026-12-08
+
+**Intent.** On the routine benchmark the loop went \$0.72 → \$0.08 (exp-99 → exp-104). The hard benchmark (brazil-soccer-mcp)
+has only had exp-99 (\$4.83, all cloud) and exp-101. In exp-101, the router trusted three one-run \$0 Qwen4 routes and lost python
+to a 150-min timeout. Two stages:
+**exp-105a (evidence):** Qwen4 + MTP (q4mtp, as in exp-103/104) on brazil python / go / typescript, n=2, 150-min wall.
+These are the languages plain Qwen4 has passed: go 2/2 in 72 min, typescript 2/2 in 46, python 1/2 in 90.
+**exp-105b (routed):** regenerate optimal.json, then `retort metaharness route --task brazil-soccer-mcp --min-n 2` plus a time
+budget chosen from 105a's means (likely `--max-minutes 60`). One run per language. Compare with exp-99 / exp-101 hard and with
+the fixed stacks.
+**Hypothesis:** MTP keeps the ~0.6× wall-clock on the hard task: go ~45, ts ~28, py ~55 min. go and ts pass 2/2 and python ≥ 1/2.
+The routed hard benchmark is 13/13 for less than exp-99's \$4.83: each local cell saves \$0.2–0.4 of Haiku/Sol spend.
+
+**exp-105a RESULT (2026-12-08): 6/6 pass, but no speedup.** MTP python 57.8 min mean (77.4, 38.3), go 93.1 (81.9, 104.3),
+typescript 69.7 (62.1, 77.4). Plain Qwen4: python 90.0 (including a timeout), go 71.6, typescript 45.5. Per-turn time is about
+the same (MTP 32–43 s/turn, plain 23–45). On the hard task, turns run at roughly 130K tokens of context, so prompt processing,
+not decode, sets the pace, and the turn count varies 57–145 between runs. The ~0.6× from the routine task does not carry over.
+MTP's gain here is reliability (6/6 against plain 5/6), and n=2 is too small to separate the two stacks.
+
+**exp-105b routed design (fixed before launch).** `--min-n 2 --max-minutes 90` on optimal.json generated
+2026-12-08T08:02:39Z. A 60-min budget would keep only python and typescript local. 90 is chosen so the run tests what the user
+asked for, Qwen4 on the hard task. Routes: go and typescript go to plain Qwen4 (2/2 at 72 and 46 min), python to Qwen4 + MTP
+(2/2 at 58), c to GPT-6.2 Sol low, and the other nine to Haiku 5.5 low. **Prediction:** 13/13. Router-predicted cost is
+9 × \$0.356 + \$0.494 = **\$3.70** (exp-99: \$4.83). Wall-clock is about 175 min local plus about 2 h cloud. The risk is one of the
+three local cells running past 150 min, as python did in exp-101.
+
+**exp-105b RESULT (2026-12-08 00:04 → 09:44, paused 05:21–08:20 for the daily scan): 12/13, \$4.23, 356 min.**
+c (Sol) 8.3 min; Haiku cells 6.0–14.9 min, \$0.20–0.77 each. Local cells: python (MTP) passed in 71.7 min, go (plain) passed in
+108.6 min against a 71.6 mean, and **typescript (plain) failed at 83.3 min**. Over 37 calls, Qwen4's reasoning used up the
+output-token limit on every continuation, Hermes printed "No visible answer was produced", and nothing was finished. This is
+the first such failure in 92 Qwen4 runs. `retort diagnose`: GENUINE, "no recorded reason", because diagnose does not yet name
+this mode. Not re-run, consistent with exp-101's python timeout. Cost against the prediction: \$4.23 vs \$3.70. All of it is the
+ten cloud cells, with clojure \$0.77 and objc \$0.63 against about \$0.36 means.
+**Verdict:** the hypothesis failed on both counts (12/13, and \$4.23 is barely under exp-99's \$4.83). Fixed Haiku 5.5 low is
+12/13 for \$4.28 in 102 min. On the hard task a free cell is worth about \$0.36 and costs an hour or more, with real variance:
+plain Qwen4 is now 6/8 hard, and n=2 at bar 1.00 cannot tell 0.75 from 1.00. **Recommendation:** route hard work cloud-only, or
+keep `max_minutes: 30`, which does the same.
+Also fixed: `metaharness_cost` counted the exp-105a evidence screen (slug `...-screen`) as a routed benchmark row; screens are
+now excluded (test added). `retort recover`: nothing to fix. Blogs reviewed: metaharness (summary, fifth run + hard trade
+table, what's next), optimal (hard-routing advice, MTP row, Qwen4 hard tally; GEN), harness (MTP hard caveat, routing status,
+undiagnosed failure mode), tasks (hard-task local update), experiments (Local models + Routing rows), model (lead, MTP note,
+superseded box; GEN). levels / versions / prompt are unaffected: no effort, version or prompt claims moved.
+
