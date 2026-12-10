@@ -32,6 +32,7 @@ from retort.run.persist import (  # noqa: F401
     _iter_archive_cells,
     _run_row_exists,
     _run_has_requirement_coverage,
+    _run_requirement_coverage,
     _run_completed_exists,
     _factual_gate_failed,
     _init_database,

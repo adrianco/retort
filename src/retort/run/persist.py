@@ -151,6 +151,24 @@ def _run_has_requirement_coverage(db_path, run_config: dict, replicate: int) -> 
     return row is not None
 
 
+def _run_requirement_coverage(db_path, run_config: dict, replicate: int) -> float | None:
+    """The matching run's current requirement_coverage, or None if it has none."""
+    import sqlite3
+    where, params = _factor_match_sql(run_config, "er.run_config_json")
+    con = sqlite3.connect(f"file:{db_path}?mode=ro", uri=True)
+    try:
+        row = con.execute(
+            "SELECT rr.value FROM run_results rr JOIN experiment_runs er ON er.id=rr.run_id "
+            "WHERE rr.metric_name='requirement_coverage' AND er.replicate=? "
+            f"AND {where} LIMIT 1",
+            (replicate, *params),
+        ).fetchone()
+    except sqlite3.OperationalError:
+        row = None
+    con.close()
+    return None if row is None or row[0] is None else float(row[0])
+
+
 def _run_completed_exists(db_path, run_config: dict, replicate: int) -> bool:
     """True if a *completed* run matches these factors+replicate. A clean rep
     dir whose DB run is `failed` (or absent) can never receive coverage, so the

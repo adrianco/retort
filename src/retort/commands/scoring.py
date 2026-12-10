@@ -138,7 +138,13 @@ def evaluate(
     "--force", is_flag=True,
     help="Re-evaluate runs that already have requirement_coverage.",
 )
-def reevaluate(experiment_dir, config, eval_model, workers, languages, force):
+@click.option(
+    "--keep-passing", is_flag=True,
+    help="With --force, still skip runs already at requirement_coverage 1.0 — "
+         "a settled pass must not be re-rolled against judge variance (#60).",
+)
+def reevaluate(experiment_dir, config, eval_model, workers, languages, force,
+               keep_passing):
     """Re-evaluate archived runs with the second-opinion spec eval, persisting
     requirement_coverage into the experiment's retort.db.
 
@@ -224,6 +230,11 @@ def reevaluate(experiment_dir, config, eval_model, workers, languages, force):
         if not force and cli._run_has_requirement_coverage(db_path, run_config, replicate):
             already += 1
             continue
+        if keep_passing:
+            cov = cli._run_requirement_coverage(db_path, run_config, replicate)
+            if cov is not None and cov >= 1.0:
+                already += 1
+                continue
         work.append((rep, run_config, replicate))
 
     click.echo(
@@ -594,7 +605,13 @@ def diagnose(experiment_dir, as_json):
                                  "scorer false-failure (rescore recovers it)"))
             else:
                 rate = scorer._tests_pass_rate(rep_dir.resolve(), rc.get("language", ""))
-                if rate and rate > 0:
+                if rc.get("language") == "csharp" and not _csharp_has_test_framework(rep_dir):
+                    # #74: a hand-rolled `--test` runner leaves `dotnet test` exiting 0
+                    # with nothing discovered — coverage 0 is the true measurement.
+                    findings.append((label, "GENUINE",
+                                     "no test framework (xunit/nunit/MSTest) — "
+                                     "tests not discoverable by dotnet test"))
+                elif rate and rate > 0:
                     findings.append((label, "TOOLING",
                                      f"tests pass ({rate:.0%}) but the coverage "
                                      "tool measured 0"))
@@ -636,6 +653,24 @@ def diagnose(experiment_dir, as_json):
         click.echo(f"\n→ {len(interrupted)} interrupted run(s) just need re-running:\n"
                    f"    retort run … --config {experiment_dir}/workspace.yaml "
                    "--resume --retry-failed")
+
+
+_CSHARP_TEST_FRAMEWORKS = re.compile(
+    r'Include="(xunit|nunit|MSTest|Microsoft\.NET\.Test\.Sdk)', re.IGNORECASE)
+
+
+def _csharp_has_test_framework(rep_dir: Path) -> bool:
+    """True if any .csproj in the archive references a test framework that
+    `dotnet test` can discover tests through."""
+    for proj in rep_dir.rglob("*.csproj"):
+        if any(part in ("bin", "obj") for part in proj.parts):
+            continue
+        try:
+            if _CSHARP_TEST_FRAMEWORKS.search(proj.read_text(errors="ignore")):
+                return True
+        except OSError:
+            continue
+    return False
 
 
 def _nonpassing_languages(exp: Path) -> list[str]:
@@ -710,12 +745,13 @@ def recover(ctx, experiment_dir, run_reeval, eval_model, workers):
     ctx.invoke(rescore, experiment_dir=experiment_dir, only_failed=True, workers=workers)
 
     if run_reeval and langs:
-        click.echo(f"\n== reevaluate --force --languages {','.join(langs)} ==")
+        click.echo(f"\n== reevaluate --force --keep-passing --languages {','.join(langs)} ==")
         ctx.invoke(
             reevaluate,
             experiment_dir=experiment_dir,
             languages=",".join(langs),
             force=True,
+            keep_passing=True,
             workers=workers,
             eval_model=eval_model,
         )

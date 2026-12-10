@@ -1632,6 +1632,56 @@ def test_reevaluate_persists_coverage_offline(tmp_path: Path, monkeypatch):
     assert v is not None and v[0] == 1.0
 
 
+def test_reevaluate_keep_passing_never_rejudges_a_settled_pass(tmp_path: Path, monkeypatch):
+    """#60: `recover` re-judged a 1.00 run to 0.92 — judge variance overwrote a
+    pass. With --keep-passing a 1.0 run is skipped; a sub-1.0 run is still re-judged."""
+    import retort.cli as clic
+    from retort.cli import _persist_requirement_coverage
+
+    db = tmp_path / "retort.db"
+    _make_failed_run_db(db, {"language": "go", "model": "sonnet"}, 1, status="completed")
+    (tmp_path / "runs" / "language=go_model=sonnet" / "rep1").mkdir(parents=True)
+    (tmp_path / "workspace.yaml").write_text(
+        "experiment:\n  name: test\n  visibility: private\n"
+        "factors:\n  language:\n    levels: [go]\n"
+        "responses:\n  - code_quality\n"
+        "tasks:\n  - source: bundled://rest-api-crud\n")
+    monkeypatch.setattr(clic, "_eval_tooling_preflight", lambda *a, **k: (True, "ok"))
+    monkeypatch.setattr(clic, "_spec_conformance_passes", lambda *a, **k: (False, 0.92))
+
+    def cov():
+        return sqlite3.connect(db).execute(
+            "SELECT value FROM run_results WHERE metric_name='requirement_coverage'").fetchone()[0]
+
+    args = ["reevaluate", "--experiment-dir", str(tmp_path), "--force", "--keep-passing"]
+    _persist_requirement_coverage(db, {"language": "go", "model": "sonnet"}, 1, 1.0)
+    assert CliRunner().invoke(cli, args).exit_code == 0
+    assert cov() == 1.0  # settled pass left alone
+
+    _persist_requirement_coverage(db, {"language": "go", "model": "sonnet"}, 1, 0.5)
+    assert CliRunner().invoke(cli, args).exit_code == 0
+    assert cov() == 0.92  # a non-pass is still refreshed
+
+
+def test_csharp_without_test_framework_is_not_recoverable(tmp_path: Path):
+    """#74: a hand-rolled `--test` runner has no framework for `dotnet test` to
+    discover, so diagnose must not promise a rescore recovery for it."""
+    from retort.commands.scoring import _csharp_has_test_framework
+
+    (tmp_path / "App.csproj").write_text(
+        '<Project><Target Name="T" BeforeTargets="VSTest"><Exec Command="dotnet run -- --test"/>'
+        "</Target></Project>")
+    (tmp_path / "obj").mkdir()
+    (tmp_path / "obj" / "stale.csproj").write_text('<PackageReference Include="xunit" />')
+    assert _csharp_has_test_framework(tmp_path) is False
+
+    (tmp_path / "tests").mkdir()
+    (tmp_path / "tests" / "App.Tests.csproj").write_text(
+        '<Project><ItemGroup><PackageReference Include="xunit" Version="2.9.0" />'
+        "</ItemGroup></Project>")
+    assert _csharp_has_test_framework(tmp_path) is True
+
+
 def test_every_command_is_registered_and_imports():
     """Refactor guard: invoke --help on every command and subcommand. If the
     cli.py -> commands/ split ever fails to import or register one, its --help
