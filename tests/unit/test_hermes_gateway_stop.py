@@ -63,7 +63,6 @@ def test_a_killed_hermes_run_stops_the_gateway_too(tmp_path, monkeypatch):
 def test_hung_interpreter_is_detected(tmp_path):
     """A python3 that never starts is reported; a healthy one is not."""
     import os
-    import stat
 
     bad, good = tmp_path / "bad", tmp_path / "good"
     bad.mkdir(); good.mkdir()

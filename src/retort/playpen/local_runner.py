@@ -1382,6 +1382,15 @@ class LocalRunner:
         # Disable interactive features
         env["CLAUDE_CODE_NON_INTERACTIVE"] = "1"
 
+        # Never hand the agent retort's OWN venv: under `uv run` or an activated
+        # shell it is inherited here, and its bin dir would shadow the system
+        # python/pip for every language, not just python stacks.
+        inherited = env.pop("VIRTUAL_ENV", None)
+        if inherited:
+            inherited_bin = str(Path(inherited) / "bin")
+            env["PATH"] = os.pathsep.join(
+                p for p in env.get("PATH", "").split(os.pathsep) if p != inherited_bin)
+
         # Activate the provisioned python venv (see ensure_python_venv). This is
         # what makes a bare `python` and `pip` resolve at all — without it the
         # agent finds only Homebrew's `python3`, and pays a turn to discover that.
