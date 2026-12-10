@@ -156,8 +156,11 @@ def test_exclusion_table_prices_every_stack_over_the_same_languages():
     assert "****" not in table
 
 
-def test_evidence_and_time_filters_reach_the_package(monkeypatch):
+def test_evidence_and_time_filters_reach_the_package(monkeypatch, tmp_path):
     captured = {}
+    # Stand in for `npm ci` so this runs on a clean checkout, not just a dev box.
+    (tmp_path / "node_modules" / "@metaharness" / "router").mkdir(parents=True)
+    monkeypatch.setattr(mr, "PACKAGE", tmp_path)
 
     class P:
         returncode = 0
