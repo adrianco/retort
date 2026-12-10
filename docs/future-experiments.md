@@ -575,7 +575,7 @@ invest in the solver dependency, master.db merge, and first-class docs.
 <!-- SCAN-HEARTBEAT: the daily scan rewrites the next line on EVERY run, including
      days it finds nothing. Do not hand-edit it. If the date is more than ~2 days
      stale, the scan is not running — see "when the heartbeat goes stale" below. -->
-**Daily scan last completed: 2026-12-09** (scanning for new coding models: 64GB-fittable open weights, and frontier cloud models/versions)
+**Daily scan last completed: 2026-12-10** (scanning for new coding models: 64GB-fittable open weights, and frontier cloud models/versions)
 
 - 2026-09-08 — **GPT-6 Astra (OpenAI) — `gpt-6-astra`** — *the "new codex model"; added by hand
   because the daily scan's scope was open-weights-only until today (widened the same day, see the
@@ -2263,6 +2263,26 @@ survives the toggle, restart the Claude desktop app, which clears the in-memory 
   [nocode.mba tracker](https://www.nocode.mba/ai-release-tracker/2026/12),
   [LLM Gateway timeline](https://llmgateway.io/timeline/2026),
   [Step 5](https://llmgateway.io/models/step-5).
+- 2026-12-10 — **Muse Ember 1.1 (Meta) — API id unverified (likely `muse-ember-1.1`) — BLOCKED on reachability, same as
+  Muse Ember 1.0 / Muse Wonder.** *Released **2026-12-07** per the nocode.mba tracker, which links Meta's own post
+  introducing it "for coding and agent workflows"; a point release of the `muse-ember-1.0` entry above (2026-11-10).*
+  **Not verified this run:** the exact API id, price, context and effort ladder. No source found states 1.1 figures;
+  1.0 was $0.10 in / $0.50 out per 1M (cached ~$0.004), with a long-context rate at ≥200K input, a 1,048,576 context and
+  effort minimal … max with default `max`. Read Meta's docs before assuming 1.1 kept them. **Not runnable today:**
+  API-hosted with no open weights, reachable only through the Meta Model API and Muse Code, not `claude` or `codex`.
+  `src/retort/pricing.py` has no Meta entry, so a run would report $0. **Framing unchanged:** cheap tier at Haiku 5.5 /
+  Luna 6 list price; it joins that comparison only if a Muse Code runner is built. *(Also this cycle: **OpenThai 2.1
+  Bolt 74B-A9B / E4B** (2026-12-06) is a Thai-tuned derivative of the listed Nemotron 3.5 Bolt, not coding-targeted.
+  **Atlantic 27B / Lite 4B** (Krummholz, 2026-12-07, Apache 2.0) are evidence-search models, not coders. **Lumo 2.0
+  Max / Lumo Code** (Proton, 2026-12-10) is a product built on the excluded GLM-5.3. **Maximo Atlas 1.6** has no size or
+  weights stated. Cohere Transcribe 2, TranscribePsy2, Nano Banana 3, HappyWan, Vernier and Chronos-3 are not coding
+  models. The New Stack's 2026-12-10 Qwen4-35B-A3B vs Qwen3.8-27B piece reviews the listed 2026-12-04 release. No new
+  Anthropic, OpenAI or Gemini text model or version. The New Stack AI category returned HTTP 403, so it was read via its
+  RSS feed, which came back truncated: coverage for 2026-12-04 to 12-08 is partial.)*
+  Sources: [Meta blog](https://dev.meta.ai/resources/blog/build-with-muse-ember-1-1),
+  [nocode.mba tracker](https://www.nocode.mba/ai-release-tracker/2026/12),
+  [The New Stack (Qwen4 comparison)](https://thenewstack.io/qwen4-qwen38-coding-comparison/),
+  [OpenThai 2.1 Bolt](https://openthai.ai/en/blog/openthai2p1-bolt-launch).
 
 *Excluded 2026-12-08, recorded so they are not re-investigated:* **Ling-3.2-air** (inclusionAI / Ant Group,
 ~2026-11-23, MIT, `inclusionAI/Ling-3.2-air`) — 124B-total / ~5.5B-active MoE, roughly 62 GB at 4-bit, which is the
