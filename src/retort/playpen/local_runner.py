@@ -521,6 +521,25 @@ def _effort_cli_args(effort_level: str) -> list[str]:
     return ["--effort", effort_level]
 
 
+#: `upstream` factor levels that mean "let OpenRouter route" (no pin).
+_UNPINNED_UPSTREAM = frozenset({"", "any", "none", "default", "unpinned"})
+
+
+def _upstream_pin(stack: StackConfig) -> list[str]:
+    """The OpenRouter upstream(s) this cell pins, from the ``upstream`` factor (#47).
+
+    OpenRouter fans one model id out across upstreams at differing quantization
+    (kimi-k3: mxfp4 at some, fp8 at others), so an unpinned brokered run is a
+    mixture over an uncontrolled stack factor. ``upstream: fireworks`` pins one
+    provider slug; ``upstream: baseten|wafer`` allows exactly those. Pinning is
+    what turns quantization at fixed weights into a designable factor.
+    """
+    raw = str(stack.extra.get("upstream") or "").strip()
+    if raw.lower() in _UNPINNED_UPSTREAM:
+        return []
+    return [p.strip() for p in raw.split("|") if p.strip()]
+
+
 def _serving_death_message(death: dict[str, str]) -> str:
     """The error text for a run whose serving layer died under it (#59)."""
     msg = f"SERVING LAYER DIED mid-run ({death.get('serving_exit') or 'status unknown'})"
@@ -775,6 +794,26 @@ class LocalRunner:
         logger.info("Provisioned local env %s at %s", env_id, env_dir)
         return env_id
 
+    def upstream_pin_problem(self, stack: StackConfig) -> str | None:
+        """Why this cell's ``upstream`` pin cannot take effect, or None if it can.
+
+        Only opencode passes OpenRouter provider routing today (per-model options
+        in its opencode.json). Any other harness, or a model that is not an
+        ``openrouter/`` id, would silently run UNPINNED -- so it is refused.
+        """
+        pin = _upstream_pin(stack)
+        if not pin:
+            return None
+        model = self._model_for(stack)
+        if not model.startswith("openrouter/"):
+            return (f"upstream={'|'.join(pin)} pins an OpenRouter upstream, but model "
+                    f"{model!r} is not an openrouter/ id")
+        harness = self._resolve_harness(stack)
+        if harness != "opencode":
+            return (f"upstream={'|'.join(pin)} on {model}: harness {harness!r} cannot "
+                    "pass OpenRouter provider routing (only opencode can)")
+        return None
+
     def _serving_death(self, log_mark: int | None) -> dict[str, str] | None:
         """Metadata describing a dead serving layer, or None if it is alive (or
         there is no managed serving layer to ask)."""
@@ -820,6 +859,11 @@ class LocalRunner:
                     exit_code=1,
                 )
             self._write_effective_stack(info.workspace, preset)
+
+        pin_problem = self.upstream_pin_problem(stack)
+        if pin_problem:
+            return RunArtifacts(output_dir=info.workspace,
+                                stderr=f"HARNESS: {pin_problem}", exit_code=1)
 
         try:
             cmd = self._build_agent_command(stack, task, info.workspace)
@@ -931,6 +975,15 @@ class LocalRunner:
                 self._resolve_model(stack),
             )
             cost_usd = _parse_float(metadata.get("total_cost_usd"), 0.0)
+
+            # #47: a pinned run's upstream is known by construction (fallbacks
+            # off), so record it -- the harness may not report one (opencode's
+            # event stream carries no upstreamProvider). A harness-reported value
+            # wins: it is the observation, the pin is the intent.
+            pin = _upstream_pin(stack)
+            if pin:
+                metadata["upstream_pinned"] = "|".join(pin)
+                metadata.setdefault("upstream_provider", ",".join(pin))
 
             # repo-pr mode: the DELIVERABLE is a diff, so commit the agent's work
             # and write attempt.patch into the workspace (which becomes the archive).
@@ -1124,10 +1177,18 @@ class LocalRunner:
             t: "allow" for t in self._OPENCODE_PERMISSION_TOOLS
         }
         permission["external_directory"] = {"*": "allow"}
+        model_entry: dict[str, object] = {}
+        pin = _upstream_pin(stack)
+        if pin:
+            # #47: OpenRouter provider routing, passed through opencode's per-model
+            # options into the request body. allow_fallbacks=False is what makes it
+            # a pin: with fallbacks on, OpenRouter may still route elsewhere.
+            model_entry["options"] = {
+                "provider": {"only": pin, "allow_fallbacks": False}}
         config = {
             "$schema": "https://opencode.ai/config.json",
             "permission": permission,
-            "provider": {"openrouter": {"models": {bare: {}}}},
+            "provider": {"openrouter": {"models": {bare: model_entry}}},
         }
         (workspace / "opencode.json").write_text(json.dumps(config))
 

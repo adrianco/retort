@@ -30,6 +30,7 @@ Some factor names trigger special runner behaviour:
 | `model` | For `claude-code`, level value is resolved through the model alias table (e.g. `opus` -> `claude-opus-4-7`); for `harness: omp`, the value is passed through as `--model` |
 | `thinking` | For `harness: omp`, non-`off` levels are passed as `--thinking <level>` |
 | `prompt` | Level value selects a prompt file from `prompts/<name>.md`; level `none` injects nothing |
+| `upstream` | Pins the OpenRouter upstream for an `openrouter/...` model (#47): `fireworks` pins one provider slug, `baseten\|wafer` allows exactly those, `any` leaves OpenRouter to route. Written into opencode's per-workspace `opencode.json` as `provider: {only: [...], allow_fallbacks: false}` and recorded as the run's `upstream_provider`. **opencode only** — any other harness (or a non-OpenRouter model) is refused before the first cell, because it would silently run unpinned. Smoke-test a pin against the OpenRouter activity page before a full grid. |
 
 The built-in local runner supports `claude-code` directly. Additional local
 agent names are experiment-defined profiles under `playpen.local_agents`.

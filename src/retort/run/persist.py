@@ -651,6 +651,7 @@ def _store_run_result(
                 for k in (
                     "openrouter_generation_ids",
                     "upstream_provider",
+                    "upstream_pinned",
                     "omp_cost_sum_all_turns",
                     "omp_assistant_turns",
                     "cost_basis",

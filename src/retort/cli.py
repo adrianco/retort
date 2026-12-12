@@ -570,6 +570,26 @@ def run_experiments(
     collector = ScoreCollector(metrics=metric_names)
 
 
+    # #47: an `upstream` pin the harness cannot pass to OpenRouter would run the
+    # cell UNPINNED while the design says pinned -- the set-but-not-applied
+    # parameter this project exists to catch. Refuse before any cell runs.
+    from retort.playpen.local_runner import _upstream_pin
+    _pin_check = getattr(runner, "upstream_pin_problem", None)
+    _pin_problems = set()
+    for _rc in design.run_configs():
+        _st = StackConfig.from_run_config(_rc)
+        if _pin_check is not None:
+            _problem = _pin_check(_st)
+        elif _upstream_pin(_st):
+            _problem = f"runner {runner_type!r} cannot pin an OpenRouter upstream"
+        else:
+            _problem = None
+        if _problem:
+            _pin_problems.add(_problem)
+    if _pin_problems:
+        raise click.ClickException(
+            "upstream pin cannot take effect:\n  " + "\n  ".join(sorted(_pin_problems)))
+
     # Fail fast: validate agent types before any runs start.
     if runner_type == "local":
         _supported_agents = {"claude-code", *workspace_config.playpen.local_agents}
