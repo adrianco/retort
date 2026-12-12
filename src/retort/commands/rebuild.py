@@ -24,7 +24,7 @@ from pathlib import Path
 
 import click
 
-from retort.cli import main, report
+from retort.commands._group import main, report
 from retort.scoring.scorers import runtime as rt
 
 #: Commands whose output identifies the toolchain a rebuild actually used.

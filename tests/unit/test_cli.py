@@ -3,8 +3,10 @@
 from __future__ import annotations
 
 import sqlite3
+import sys
 from pathlib import Path
 
+import pytest
 from click.testing import CliRunner
 
 from retort.cli import main as cli
@@ -79,7 +81,7 @@ def test_bundled_tasks_ship_requirements_json():
 
 
 def test_ensure_requirements_json(tmp_path: Path):
-    from retort.cli import _ensure_requirements_json, _generate_requirements_from_prompt
+    from retort.run.evaluate import _ensure_requirements_json, _generate_requirements_from_prompt
     from retort.playpen.task_loader import load_task, task_requirements_path
     import json as _json
 
@@ -113,7 +115,7 @@ def test_archive_excludes_build_output(tmp_path: Path):
     # (runs/ is git-tracked) that committed third-party files which trip secret
     # scanners (a password fixture inside zod's node_modules), and the dangling
     # symlinks in erlang's _build aborted the copy. Only source + tests belong.
-    from retort.cli import _archive_run_workspace
+    from retort.run.workspace import _archive_run_workspace
     from retort.playpen.runner import RunArtifacts
 
     pp = tmp_path / "playpen"
@@ -149,11 +151,8 @@ def test_iter_archive_cells_handles_slashed_model_ids(tmp_path: Path):
     # truncated name, and so rescore/reevaluate/evaluate silently processed 0
     # runs. _iter_archive_cells must find the leaf cell dir at any depth and
     # yield a cell_name that round-trips through _run_config_from_cell_name.
-    from retort.cli import (
-        _archive_run_workspace,
-        _iter_archive_cells,
-        _run_config_from_cell_name,
-    )
+    from retort.run.workspace import _archive_run_workspace
+    from retort.run.persist import _iter_archive_cells, _run_config_from_cell_name
     from retort.playpen.runner import RunArtifacts
 
     runs = tmp_path / "runs"
@@ -186,7 +185,7 @@ def test_persist_rescore_recovers_failed_run(tmp_path: Path):
     # duration) and requirement_coverage — the recovery path for exp-9's
     # lein/CT/elixir false-failures.
     import json
-    from retort.cli import _persist_rescore
+    from retort.run.persist import _persist_rescore
     from retort.storage.database import create_tables, get_engine, get_session_factory
     from retort.storage.models import ExperimentRun, RunResult, RunStatus
 
@@ -229,7 +228,7 @@ def test_persist_metric_values_leaves_status_and_others(tmp_path: Path):
     # status and other metrics untouched (fixing a non-gating scorer gap, e.g.
     # BEAM maintainability, on a trimmed archive that can't rebuild).
     import json
-    from retort.cli import _persist_metric_values
+    from retort.run.persist import _persist_metric_values
     from retort.storage.database import create_tables, get_engine, get_session_factory
     from retort.storage.models import ExperimentRun, RunResult, RunStatus
 
@@ -309,7 +308,7 @@ class _StubWorkspaceConfig:
 
 
 def test_persist_design_matrix_creates_rows(tmp_path: Path):
-    from retort.cli import _persist_design_matrix
+    from retort.run.persist import _persist_design_matrix
     from retort.design.factors import FactorRegistry
     from retort.design.generator import generate_design
     from retort.storage.database import create_tables, get_engine, get_session_factory
@@ -371,7 +370,7 @@ def test_persist_design_matrix_rejects_row_collision(tmp_path: Path):
     import click
     import pytest
 
-    from retort.cli import _persist_design_matrix
+    from retort.run.persist import _persist_design_matrix
     from retort.design.factors import FactorRegistry
     from retort.design.generator import generate_design
     from retort.storage.database import create_tables, get_engine, get_session_factory
@@ -416,7 +415,7 @@ def test_persist_design_matrix_rejects_row_collision(tmp_path: Path):
 
 def test_persist_design_matrix_idempotent(tmp_path: Path):
     """Re-running --resume must not duplicate the matrix or its rows."""
-    from retort.cli import _persist_design_matrix
+    from retort.run.persist import _persist_design_matrix
     from retort.design.factors import FactorRegistry
     from retort.design.generator import generate_design
     from retort.storage.database import create_tables, get_engine, get_session_factory
@@ -596,7 +595,7 @@ class TestEvaluateCommand:
         def _fake_eval(run_dir, eval_config, visibility, *, force=False, local_agents=None):
             called.append(run_dir)
 
-        monkeypatch.setattr("retort.cli._run_auto_evaluation", _fake_eval)
+        monkeypatch.setattr("retort.commands.scoring._run_auto_evaluation", _fake_eval)
 
         runner = CliRunner()
         result = runner.invoke(
@@ -617,7 +616,7 @@ class TestEvaluateCommand:
         def _fake_eval(run_dir, eval_config, visibility, *, force=False, local_agents=None):
             called.append(run_dir)
 
-        monkeypatch.setattr("retort.cli._run_auto_evaluation", _fake_eval)
+        monkeypatch.setattr("retort.commands.scoring._run_auto_evaluation", _fake_eval)
 
         runner = CliRunner()
         result = runner.invoke(
@@ -637,7 +636,7 @@ class TestEvaluateCommand:
         def _fake_eval(run_dir, eval_config, visibility, *, force=False, local_agents=None):
             called.append(run_dir)
 
-        monkeypatch.setattr("retort.cli._run_auto_evaluation", _fake_eval)
+        monkeypatch.setattr("retort.commands.scoring._run_auto_evaluation", _fake_eval)
 
         runner = CliRunner()
         result = runner.invoke(cli, ["evaluate", str(run_a), "--config", str(cfg)])
@@ -1135,19 +1134,19 @@ class TestConformanceGate:
         )
 
     def test_tests_ran_passes(self):
-        from retort.cli import _tests_did_not_run
+        from retort.run.evaluate import _tests_did_not_run
         assert _tests_did_not_run(self._scores(test_coverage=1.0, code_quality=0.8)) is False
 
     def test_tests_did_not_run_fails(self):
-        from retort.cli import _tests_did_not_run
+        from retort.run.evaluate import _tests_did_not_run
         assert _tests_did_not_run(self._scores(test_coverage=0.0, code_quality=0.0)) is True
 
     def test_partial_coverage_is_not_gated(self):
-        from retort.cli import _tests_did_not_run
+        from retort.run.evaluate import _tests_did_not_run
         assert _tests_did_not_run(self._scores(test_coverage=0.46)) is False
 
     def test_no_test_coverage_metric_no_gate(self):
-        from retort.cli import _tests_did_not_run
+        from retort.run.evaluate import _tests_did_not_run
         assert _tests_did_not_run(self._scores(code_quality=0.8)) is False
 
 
@@ -1172,25 +1171,25 @@ class TestSecondOpinionGate:
         return calls
 
     def test_first_pass_short_circuits(self, monkeypatch, tmp_path):
-        from retort.cli import _spec_conformance_passes
+        from retort.run.evaluate import _spec_conformance_passes
         calls = self._patch(monkeypatch, [1.0])
         passed, cov = _spec_conformance_passes(tmp_path, object(), "public")
         assert passed is True and cov == 1.0 and calls["n"] == 1
 
     def test_second_opinion_rescues(self, monkeypatch, tmp_path):
-        from retort.cli import _spec_conformance_passes
+        from retort.run.evaluate import _spec_conformance_passes
         calls = self._patch(monkeypatch, [0.83, 1.0])
         passed, cov = _spec_conformance_passes(tmp_path, object(), "public")
         assert passed is True and cov == 1.0 and calls["n"] == 2
 
     def test_both_fail(self, monkeypatch, tmp_path):
-        from retort.cli import _spec_conformance_passes
+        from retort.run.evaluate import _spec_conformance_passes
         calls = self._patch(monkeypatch, [0.83, 0.92])
         passed, cov = _spec_conformance_passes(tmp_path, object(), "public")
         assert passed is False and cov == 0.92 and calls["n"] == 2  # best of the two
 
     def test_both_none_inconclusive(self, monkeypatch, tmp_path):
-        from retort.cli import _spec_conformance_passes
+        from retort.run.evaluate import _spec_conformance_passes
         calls = self._patch(monkeypatch, [None, None])
         verdict, cov = _spec_conformance_passes(tmp_path, object(), "public")
         assert verdict is None and cov is None and calls["n"] == 2
@@ -1198,7 +1197,7 @@ class TestSecondOpinionGate:
     def test_one_real_one_none_is_inconclusive(self, monkeypatch, tmp_path):
         # One real short eval + one that couldn't run -> inconclusive, NOT a fail
         # (the usage-limit case that must not record a false failure).
-        from retort.cli import _spec_conformance_passes
+        from retort.run.evaluate import _spec_conformance_passes
         calls = self._patch(monkeypatch, [0.83, None])
         verdict, cov = _spec_conformance_passes(tmp_path, object(), "public")
         assert verdict is None and cov == 0.83 and calls["n"] == 2
@@ -1222,7 +1221,7 @@ class TestReevaluatePersist:
         con.commit(); con.close()
 
     def test_persist_and_detect(self, tmp_path):
-        from retort.cli import _persist_requirement_coverage, _run_has_requirement_coverage
+        from retort.run.persist import _persist_requirement_coverage, _run_has_requirement_coverage
         db = tmp_path / "retort.db"
         self._make_db(db)
         cfg = {"language": "go", "model": "claude-opus-4-8", "tooling": "none"}
@@ -1235,7 +1234,7 @@ class TestReevaluatePersist:
         assert v == 0.917
 
     def test_persist_is_idempotent_replace(self, tmp_path):
-        from retort.cli import _persist_requirement_coverage
+        from retort.run.persist import _persist_requirement_coverage
         db = tmp_path / "retort.db"
         self._make_db(db)
         cfg = {"language": "go", "model": "claude-opus-4-8", "tooling": "none"}
@@ -1247,7 +1246,7 @@ class TestReevaluatePersist:
         assert rows == [(1.0,)]
 
     def test_persist_no_match_returns_false(self, tmp_path):
-        from retort.cli import _persist_requirement_coverage
+        from retort.run.persist import _persist_requirement_coverage
         db = tmp_path / "retort.db"
         self._make_db(db)
         cfg = {"language": "rust", "model": "x", "tooling": "none"}  # no such run
@@ -1275,9 +1274,11 @@ class TestReevaluatePersist:
         found 0 runs and persisted nothing for exp-7/8. The IS NULL fix restores
         matching.
         """
-        from retort.cli import (
-            _run_completed_exists, _run_has_requirement_coverage,
-            _persist_requirement_coverage, _factor_match_sql,
+        from retort.run.persist import (
+            _run_completed_exists,
+            _run_has_requirement_coverage,
+            _persist_requirement_coverage,
+            _factor_match_sql,
         )
         db = tmp_path / "retort.db"
         self._make_db_no_tooling(db)
@@ -1296,7 +1297,7 @@ class TestReevaluatePersist:
     def test_tooling_free_config_does_not_match_tooled_run(self, tmp_path):
         """A {language,model} query must NOT match a row that has tooling set
         (IS NULL only matches genuinely-absent tooling)."""
-        from retort.cli import _run_completed_exists
+        from retort.run.persist import _run_completed_exists
         db = tmp_path / "retort.db"
         self._make_db(db)  # this run HAS tooling=none
         cfg = {"language": "go", "model": "claude-opus-4-8"}  # no tooling key
@@ -1305,7 +1306,7 @@ class TestReevaluatePersist:
 
 def test_run_config_from_cell_name_parses_all_factors():
     """Cell-name parsing must generalise over factors (not just lang/model/tooling)."""
-    from retort.cli import _run_config_from_cell_name
+    from retort.run.persist import _run_config_from_cell_name
     assert _run_config_from_cell_name("language=go_model=sonnet_prompt=ATDD") == {
         "language": "go", "model": "sonnet", "prompt": "ATDD"}
     # model values with '-' and '.' must stay intact (not split on them)
@@ -1323,7 +1324,7 @@ def test_run_config_from_cell_name_parses_all_factors():
 
 def test_factor_match_sql_matches_every_factor():
     """The WHERE must constrain ALL factors, incl. prompt — not just lang/model/tooling."""
-    from retort.cli import _factor_match_sql
+    from retort.run.persist import _factor_match_sql
     where, params = _factor_match_sql(
         {"language": "go", "model": "sonnet", "prompt": "ATDD"})
     # prompt must appear (the bug: ignored -> matched all prompt variants)
@@ -1339,7 +1340,7 @@ def test_run_row_exists_distinguishes_orphan(tmp_path: Path):
     run must match its own row and NOT a different prompt's row."""
     import json
 
-    from retort.cli import _run_row_exists
+    from retort.run.persist import _run_row_exists
     db = tmp_path / "retort.db"
     con = sqlite3.connect(db)
     con.execute(
@@ -1432,7 +1433,7 @@ def test_diagnose_names_an_output_token_limit_stop(tmp_path: Path):
 
 
 def test_agent_stop_cause_is_none_without_a_known_message(tmp_path: Path):
-    from retort.cli import _agent_stop_cause
+    from retort.run.workspace import _agent_stop_cause
     (tmp_path / "_agent_stdout.log").write_text("all done\n")
     assert _agent_stop_cause(tmp_path) is None
     (tmp_path / "_agent_stderr.log").write_text("🔁 ... Repetition Detected ...")
@@ -1498,7 +1499,7 @@ def _make_failed_run_db(db_path: Path, cfg: dict, replicate: int, *, status="fai
 
 
 def test_repair_prior_run_finds_and_skips(tmp_path: Path):
-    from retort.cli import _repair_prior_run
+    from retort.run.workspace import _repair_prior_run
 
     cfg = {"language": "go", "model": "sonnet"}
     _make_failed_run_db(tmp_path / "retort.db", cfg, 1, status="failed", req_cov=0.9)
@@ -1524,7 +1525,7 @@ def test_repair_prior_run_finds_and_skips(tmp_path: Path):
 
 def test_seed_repair_workspace_seeds_code_and_feedback(tmp_path: Path):
     import json
-    from retort.cli import _seed_repair_workspace
+    from retort.run.workspace import _seed_repair_workspace
 
     prior_dir = tmp_path / "prior"
     prior_dir.mkdir()
@@ -1554,7 +1555,7 @@ def test_seed_repair_workspace_seeds_code_and_feedback(tmp_path: Path):
 
 
 def test_nonpassing_languages(tmp_path: Path):
-    from retort.cli import _nonpassing_languages
+    from retort.commands.scoring import _nonpassing_languages
     import json
     db = tmp_path / "retort.db"
     con = sqlite3.connect(db)
@@ -1608,7 +1609,7 @@ def test_recover_chains_diagnose_and_rescore(tmp_path: Path):
 def test_reevaluate_persists_coverage_offline(tmp_path: Path, monkeypatch):
     """`retort reevaluate` iterates archived cells, matches DB rows, and persists
     requirement_coverage — exercised with the judge model mocked out."""
-    import retort.cli as clic
+    import retort.commands.scoring as clic
 
     cfg = {"language": "go", "model": "sonnet"}
     _make_failed_run_db(tmp_path / "retort.db", cfg, 1, status="completed")  # completed, no coverage yet
@@ -1635,8 +1636,8 @@ def test_reevaluate_persists_coverage_offline(tmp_path: Path, monkeypatch):
 def test_reevaluate_keep_passing_never_rejudges_a_settled_pass(tmp_path: Path, monkeypatch):
     """#60: `recover` re-judged a 1.00 run to 0.92 — judge variance overwrote a
     pass. With --keep-passing a 1.0 run is skipped; a sub-1.0 run is still re-judged."""
-    import retort.cli as clic
-    from retort.cli import _persist_requirement_coverage
+    import retort.commands.scoring as clic
+    from retort.run.persist import _persist_requirement_coverage
 
     db = tmp_path / "retort.db"
     _make_failed_run_db(db, {"language": "go", "model": "sonnet"}, 1, status="completed")
@@ -1847,7 +1848,7 @@ def test_is_rep_dir_excludes_siblings():
     """Regression (issue #44): evaluate/reevaluate/rescore must select ONLY exact
     rep<N> dirs, never sibling dirs that merely start with 'rep' — else a preserved
     dead attempt gets judged and races its score onto the real replicate's row."""
-    from retort.cli import _is_rep_dir
+    from retort.run.persist import _is_rep_dir
     assert _is_rep_dir("rep1") and _is_rep_dir("rep12")
     for bad in ("rep3-failed", "rep3-failed-attempt1", "rep2-old", "rep1.bak", "reports", "rep"):
         assert not _is_rep_dir(bad), bad
@@ -1857,7 +1858,7 @@ def test_archive_replace_existing_preserves_prior_as_failed(tmp_path: Path):
     """Regression (issue #42): a retry/second-try must archive the workspace whose
     scores are persisted, preserving the prior attempt as rep<N>-failed — not keep
     the stale prior archive under rep<N>."""
-    from retort.cli import _archive_run_workspace
+    from retort.run.workspace import _archive_run_workspace
     from retort.playpen.runner import RunArtifacts
 
     runs = tmp_path / "runs"
@@ -1894,13 +1895,13 @@ def test_live_context_tokens_imports_turn_context(tmp_path):
     process detection was fixed to match by cwd, then `retort monitor` on an
     in-flight cloud cell crashed with NameError. Feed a claude stream-json
     assistant usage line and assert it computes context (prompt + both caches)."""
-    from retort import cli
+    from retort.run.liveness import _live_context_tokens
     (tmp_path / "_agent_stdout.log").write_text(
         '{"type":"assistant","message":{"usage":{"input_tokens":100,'
         '"cache_read_input_tokens":2000,"cache_creation_input_tokens":400,'
         '"output_tokens":50}}}\n'
     )
-    latest, peak = cli._live_context_tokens(tmp_path, None, None)
+    latest, peak = _live_context_tokens(tmp_path, None, None)
     # context = 100 + 2000 + 400 (output excluded); no NameError.
     assert latest == 2500 and peak == 2500
 
@@ -1910,7 +1911,7 @@ def test_retort_run_pids_matches_by_cwd(tmp_path, monkeypatch):
     the experiment nowhere in argv, so the old argv-only pgrep found nothing —
     `--watch` exited immediately and the running cell was hidden. Match by the
     process cwd instead."""
-    from retort import cli
+    from retort.run.liveness import _retort_run_pids_for
 
     exp_dir = tmp_path / "experiment-99-demo" / "bookshop"
     exp_dir.mkdir(parents=True)
@@ -1933,7 +1934,7 @@ def test_retort_run_pids_matches_by_cwd(tmp_path, monkeypatch):
         return subprocess.CompletedProcess(args, 0, out, "")
 
     monkeypatch.setattr("subprocess.run", fake_run)
-    assert cli._retort_run_pids_for(db) == ["4242"]
+    assert _retort_run_pids_for(db) == ["4242"]
 
     # A different experiment's run (cwd elsewhere, no slug in argv) must NOT match.
     other = tmp_path / "elsewhere"
@@ -1951,7 +1952,7 @@ def test_retort_run_pids_matches_by_cwd(tmp_path, monkeypatch):
         return subprocess.CompletedProcess(args, 0, out, "")
 
     monkeypatch.setattr("subprocess.run", fake_run_other)
-    assert cli._retort_run_pids_for(db) == []
+    assert _retort_run_pids_for(db) == []
 
 
 def test_repair_prior_run_finds_model_slash_nested_archive(tmp_path):
@@ -1961,7 +1962,7 @@ def test_repair_prior_run_finds_model_slash_nested_archive(tmp_path):
     seed nothing (a silent null). Recurse to find the nested archive."""
     import json as _json
     import sqlite3
-    from retort import cli
+    from retort.run.workspace import _repair_prior_run
 
     exp = tmp_path / "experiment-x" / "bookshop"
     runs = exp / "runs"
@@ -1982,34 +1983,53 @@ def test_repair_prior_run_finds_model_slash_nested_archive(tmp_path):
     db.execute("INSERT INTO run_results VALUES (1,'requirement_coverage',0.9167)")
     db.commit(); db.close()
 
-    pr = cli._repair_prior_run(str(exp), "rust", 2)
+    pr = _repair_prior_run(str(exp), "rust", 2)
     assert pr is not None, "nested archive not found"
     assert pr["dir"].name == "rep2" and abs(pr["req_cov"] - 0.9167) < 1e-6
     # a rep that already passed (req_cov 1.0) is not repairable
-    assert cli._repair_prior_run(str(exp), "rust", 9) is None  # no such rep
+    assert _repair_prior_run(str(exp), "rust", 9) is None  # no such rep
 
 
 def test_conformance_seams_must_be_patched_on_evaluate_not_cli(monkeypatch, tmp_path):
-    """A stub on retort.cli does not reach _spec_conformance_passes.
+    """A stub on a CALLER's binding does not reach _spec_conformance_passes.
 
-    cli.py only re-exports the evaluate helpers; the gate calls
-    _run_auto_evaluation and _read_requirement_coverage by bare name inside
-    retort.run.evaluate. Patching the re-export is the mistake that once let
-    a unit suite make billed judge calls. This pins the working seam.
+    The gate calls _run_auto_evaluation and _read_requirement_coverage by bare
+    name inside retort.run.evaluate. Commands import their own binding
+    (``from retort.run.evaluate import _run_auto_evaluation``), so patching
+    that copy — on retort.commands.scoring or retort.cli — never reaches the
+    gate. That mistake once let a unit suite make billed judge calls. This pins
+    the working seam.
     """
-    import retort.cli as cli
+    import retort.commands.scoring as scoring
     import retort.run.evaluate as evaluate
 
-    seen = {"evaluate": 0, "cli": 0}
+    seen = {"evaluate": 0, "scoring": 0}
     monkeypatch.setattr(evaluate, "_read_requirement_coverage", lambda run_dir: 1.0)
     monkeypatch.setattr(evaluate, "_run_auto_evaluation",
                         lambda *a, **k: seen.__setitem__("evaluate", seen["evaluate"] + 1))
-    monkeypatch.setattr(cli, "_run_auto_evaluation",
-                        lambda *a, **k: seen.__setitem__("cli", seen["cli"] + 1))
+    monkeypatch.setattr(scoring, "_run_auto_evaluation",
+                        lambda *a, **k: seen.__setitem__("scoring", seen["scoring"] + 1))
 
-    passed, cov = cli._spec_conformance_passes(tmp_path, object(), "public")
+    passed, cov = evaluate._spec_conformance_passes(tmp_path, object(), "public")
     assert passed is True and cov == 1.0
-    assert seen["cli"] == 0, "the gate must not read the cli re-export"
+    assert seen["scoring"] == 0, "the gate must not read a command module's binding"
+    assert seen["evaluate"] == 1
+
+
+def test_command_seams_must_be_patched_on_the_command_module(monkeypatch, tmp_path):
+    """The counterpart: a stub on the DEFINING module does not reach a command.
+
+    ``retort evaluate`` looks ``_run_auto_evaluation`` up in
+    retort.commands.scoring (its own import binding), so a test stubbing the
+    command must patch it there. Patching retort.run.evaluate leaves the
+    command calling the real judge.
+    """
+    import retort.commands.scoring as scoring
+    import retort.run.evaluate as evaluate
+
+    sentinel = object()
+    monkeypatch.setattr(evaluate, "_run_auto_evaluation", sentinel)
+    assert scoring._run_auto_evaluation is not sentinel
 
 
 class TestRunnerSelectionFailsClosed:
@@ -2078,7 +2098,7 @@ class TestRunnerSelectionFailsClosed:
 def test_failed_rerun_replaces_the_failed_archive_and_keeps_the_earlier_one(tmp_path):
     """#55: a cell that fails again on --resume archives the NEW attempt at rep<N>-failed
     (the one whose scores the DB records) and keeps the earlier failure as .prev1."""
-    from retort.cli import _archive_run_workspace
+    from retort.run.workspace import _archive_run_workspace
     from retort.playpen.runner import RunArtifacts
     runs = tmp_path / "runs"; cfg = {"language": "python"}
     def attempt(name, marker):
@@ -2119,36 +2139,23 @@ def test_analyze_runs_anova_on_csv(tmp_path: Path):
     assert "Significant" in result.output
 
 
-def test_cli_reexports_resolve():
-    """Every ``cli.<name>`` used in commands/ exists on ``retort.cli``.
+@pytest.mark.parametrize("module", [
+    "_group", "analysis", "metaharness", "monitoring", "rebuild",
+    "reporting", "scoring", "utility", "workspace",
+])
+def test_command_module_imports_on_its_own(module):
+    """Each command module imports cleanly in a fresh interpreter.
 
-    commands/ reaches shared helpers through the ``cli`` module, so the
-    re-exports in cli.py look unused to linters. A dead-code sweep pruned two
-    of them once and ``retort analyze`` crashed with AttributeError; --help
-    tests don't run command bodies, so nothing else caught it.
+    commands/ used to reach helpers through ``retort.cli`` re-exports, which
+    made ``import retort.commands.scoring`` alone a circular ImportError and let
+    a lint sweep silently prune names a command still used. They now import
+    from the defining module and take their group from commands._group, so a
+    missing name fails right here, at import.
     """
-    import ast
+    import subprocess
 
-    import retort.cli as cli_module
-
-    commands_dir = Path(cli_module.__file__).parent / "commands"
-    missing = []
-    for path in sorted(commands_dir.glob("*.py")):
-        tree = ast.parse(path.read_text())
-        binds_cli = any(
-            isinstance(node, ast.ImportFrom)
-            and node.module == "retort"
-            and any(a.name == "cli" and a.asname is None for a in node.names)
-            for node in ast.walk(tree)
-        )
-        if not binds_cli:
-            continue
-        for node in ast.walk(tree):
-            if (
-                isinstance(node, ast.Attribute)
-                and isinstance(node.value, ast.Name)
-                and node.value.id == "cli"
-                and not hasattr(cli_module, node.attr)
-            ):
-                missing.append(f"{path.name}:{node.lineno} cli.{node.attr}")
-    assert not missing, "retort.cli is missing re-exports: " + ", ".join(missing)
+    res = subprocess.run(
+        [sys.executable, "-c", f"import retort.commands.{module}"],
+        capture_output=True, text=True,
+    )
+    assert res.returncode == 0, res.stderr

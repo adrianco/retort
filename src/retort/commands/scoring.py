@@ -1,9 +1,8 @@
 """Score / evaluate / recover commands — extracted from cli.py.
 
-Registered on the shared ``main`` group; ``retort.cli`` imports this module at its
-very bottom (after ``main`` and every helper are defined), so it is not circular.
-Shared helpers are referenced through the ``cli`` module (``cli._helper(...)``) so
-that monkeypatching ``retort.cli._helper`` reaches these command bodies too.
+Registered on the shared ``main`` group from ``retort.commands._group``. Helpers are
+imported from the module that defines them, so a test that stubs one must patch it
+HERE (``retort.commands.scoring._helper``), where these bodies look the name up.
 """
 from __future__ import annotations
 
@@ -13,8 +12,26 @@ from pathlib import Path  # noqa: F401
 
 import click
 
-from retort import cli
-from retort.cli import main
+from retort.commands._group import main
+from retort.run.evaluate import (
+    _eval_tooling_preflight,
+    _run_auto_evaluation,
+    _spec_conformance_passes,
+)
+from retort.run.persist import (
+    _factor_match_sql,
+    _is_rep_dir,
+    _iter_archive_cells,
+    _persist_metric_values,
+    _persist_requirement_coverage,
+    _persist_rescore,
+    _run_completed_exists,
+    _run_config_from_cell_name,
+    _run_has_requirement_coverage,
+    _run_requirement_coverage,
+    _run_row_exists,
+)
+from retort.run.workspace import _agent_stop_cause, _harness_failure
 
 
 @main.command("evaluate")
@@ -62,6 +79,7 @@ def evaluate(
     auto-evaluation, or to re-evaluate after updating the skill.
     """
     import concurrent.futures
+
     from retort.config.loader import load_workspace
 
     if experiment_dir and run_dirs:
@@ -84,8 +102,8 @@ def evaluate(
         # leaf cell dirs regardless of depth; a rep dir's name starts with "rep".
         targets = sorted(
             rep
-            for _cell_name, cell in cli._iter_archive_cells(runs_root)
-            for rep in cell.iterdir() if rep.is_dir() and cli._is_rep_dir(rep.name)
+            for _cell_name, cell in _iter_archive_cells(runs_root)
+            for rep in cell.iterdir() if rep.is_dir() and _is_rep_dir(rep.name)
         )
         if not targets:
             raise click.ClickException(f"No rep directories found under {runs_root}")
@@ -96,7 +114,7 @@ def evaluate(
     visibility = workspace_config.experiment.visibility
 
     def _eval_one(run_dir: Path) -> None:
-        cli._run_auto_evaluation(
+        _run_auto_evaluation(
             run_dir,
             eval_cfg,
             visibility,
@@ -154,6 +172,7 @@ def reevaluate(experiment_dir, config, eval_model, workers, languages, force,
     unless --force. Use after `retort aggregate` to refresh the master DB.
     """
     import concurrent.futures
+
     from retort.config.loader import load_workspace
 
     exp = Path(experiment_dir)
@@ -172,7 +191,7 @@ def reevaluate(experiment_dir, config, eval_model, workers, languages, force,
     # Preflight: confirm the eval tooling actually works before spending a batch,
     # so a broken judge / missing skill fails loudly instead of silently
     # persisting nothing and reporting success.
-    ok, msg = cli._eval_tooling_preflight(eval_model, runs_root)
+    ok, msg = _eval_tooling_preflight(eval_model, runs_root)
     if not ok:
         raise click.ClickException(
             f"Eval tooling preflight FAILED: {msg}. "
@@ -182,9 +201,9 @@ def reevaluate(experiment_dir, config, eval_model, workers, languages, force,
 
     reps = sorted(
         rep
-        for _cell_name, cell in cli._iter_archive_cells(runs_root)
+        for _cell_name, cell in _iter_archive_cells(runs_root)
         for rep in cell.iterdir()
-        if rep.is_dir() and cli._is_rep_dir(rep.name)
+        if rep.is_dir() and _is_rep_dir(rep.name)
     )
     lang_filter = {s.strip() for s in languages.split(",")} if languages else None
     work = []
@@ -199,7 +218,7 @@ def reevaluate(experiment_dir, config, eval_model, workers, languages, force,
         # rep.parent.name, so a model id with '/' (which nests the cell) is
         # reconstructed whole. Older experiments' stack.json omit `model`, so
         # deriving factors from stack.json silently fails to match the DB row.
-        run_config = cli._run_config_from_cell_name(str(rep.parent.relative_to(runs_root)))
+        run_config = _run_config_from_cell_name(str(rep.parent.relative_to(runs_root)))
         if not run_config:
             sj = rep / "stack.json"
             if not sj.exists():
@@ -217,21 +236,21 @@ def reevaluate(experiment_dir, config, eval_model, workers, languages, force,
             continue
         m = re.search(r"rep(\d+)", rep.name)
         replicate = int(m.group(1)) if m else 1
-        if not cli._run_completed_exists(db_path, run_config, replicate):
+        if not _run_completed_exists(db_path, run_config, replicate):
             # No completed DB row to attach coverage to. Distinguish a genuinely
             # incomplete run (a failed/running row exists) from an ORPHAN whose
             # factors match nothing — the latter means cell parsing/matching is
             # broken and the eval is silently skipping real runs.
-            if cli._run_row_exists(db_path, run_config, replicate):
+            if _run_row_exists(db_path, run_config, replicate):
                 incomplete += 1
             else:
                 orphaned.append(f"{rep.parent.name}/{rep.name}")
             continue
-        if not force and cli._run_has_requirement_coverage(db_path, run_config, replicate):
+        if not force and _run_has_requirement_coverage(db_path, run_config, replicate):
             already += 1
             continue
         if keep_passing:
-            cov = cli._run_requirement_coverage(db_path, run_config, replicate)
+            cov = _run_requirement_coverage(db_path, run_config, replicate)
             if cov is not None and cov >= 1.0:
                 already += 1
                 continue
@@ -244,7 +263,7 @@ def reevaluate(experiment_dir, config, eval_model, workers, languages, force,
 
     def _eval(item):
         rep, run_config, replicate = item
-        passed, cov = cli._spec_conformance_passes(
+        passed, cov = _spec_conformance_passes(
             rep,
             eval_cfg,
             visibility,
@@ -267,7 +286,7 @@ def reevaluate(experiment_dir, config, eval_model, workers, languages, force,
             counts["inconclusive"] += 1
             click.echo(f"  {label}: inconclusive (eval didn't run) — retry later")
             return
-        if cli._persist_requirement_coverage(db_path, run_config, replicate, cov):
+        if _persist_requirement_coverage(db_path, run_config, replicate, cov):
             counts["persisted"] += 1
         click.echo(f"  {label}: ReqCov={cov} [{'PASS' if verdict else 'fail'}]")
 
@@ -361,6 +380,7 @@ def rescore(experiment_dir, config, languages, only_failed, metrics_only, worker
     """
     import concurrent.futures
     import sqlite3
+
     from retort.config.loader import load_workspace
     from retort.playpen.runner import RunArtifacts, StackConfig
     from retort.scoring.collector import ScoreCollector
@@ -380,7 +400,7 @@ def rescore(experiment_dir, config, languages, only_failed, metrics_only, worker
     lang_filter = {s.strip() for s in languages.split(",")} if languages else None
 
     def _telemetry(run_config, replicate):
-        where, params = cli._factor_match_sql(run_config)
+        where, params = _factor_match_sql(run_config)
         con = sqlite3.connect(db_path)
         row = con.execute(
             f"SELECT id, status FROM experiment_runs WHERE replicate=? AND {where} "
@@ -395,14 +415,14 @@ def rescore(experiment_dir, config, languages, only_failed, metrics_only, worker
 
     runs_root = exp / "runs"
     work = []
-    for cell_name, cell in sorted(cli._iter_archive_cells(runs_root)):
-        run_config = cli._run_config_from_cell_name(cell_name)
+    for cell_name, cell in sorted(_iter_archive_cells(runs_root)):
+        run_config = _run_config_from_cell_name(cell_name)
         if not run_config:
             continue
         if lang_filter and run_config.get("language") not in lang_filter:
             continue
         for rep in sorted(cell.iterdir()):
-            if not rep.is_dir() or not cli._is_rep_dir(rep.name):
+            if not rep.is_dir() or not _is_rep_dir(rep.name):
                 continue
             m = re.search(r"rep(\d+)", rep.name)
             replicate = int(m.group(1)) if m else 1
@@ -453,7 +473,7 @@ def rescore(experiment_dir, config, languages, only_failed, metrics_only, worker
             return
         if subset:
             # Update only the named metrics; leave status and other metrics alone.
-            cli._persist_metric_values(db_path, run_config, replicate, scores)
+            _persist_metric_values(db_path, run_config, replicate, scores)
             try:
                 sj = rep / "scores.json"
                 existing = json.loads(sj.read_text()) if sj.exists() else {}
@@ -465,7 +485,7 @@ def rescore(experiment_dir, config, languages, only_failed, metrics_only, worker
             click.echo(f"  {label}: " + " ".join(f"{k}={v:.2f}" for k, v in scores.items())
                        + " (metrics-only)")
             return
-        new_status = cli._persist_rescore(db_path, run_config, replicate, scores)
+        new_status = _persist_rescore(db_path, run_config, replicate, scores)
         try:
             (rep / "scores.json").write_text(json.dumps(scores))
         except OSError:
@@ -586,7 +606,7 @@ def diagnose(experiment_dir, as_json):
         # happened: a blocked file tool (or an agent that wrote nothing) scores a
         # zero indistinguishable from an incapable model, which is how a harness
         # bug once masqueraded as a language "capability wall".
-        _harness = cli._harness_failure(rep_dir)
+        _harness = _harness_failure(rep_dir)
         if _harness:
             findings.append((label, "HARNESS", _harness))
             continue
@@ -620,12 +640,12 @@ def diagnose(experiment_dir, as_json):
                                      "tests do not run / do not pass on the "
                                      "archived code"))
         elif req_cov is not None and req_cov < 1.0:
-            stop = cli._agent_stop_cause(rep_dir)
+            stop = _agent_stop_cause(rep_dir)
             findings.append((label, "GENUINE",
                              f"spec shortfall: requirement_coverage={req_cov}"
                              + (f"; agent stopped on {stop}" if stop else "")))
         else:
-            stop = cli._agent_stop_cause(rep_dir)
+            stop = _agent_stop_cause(rep_dir)
             cause = err or "failed (no recorded reason)"
             if stop:
                 cause = f"agent stopped on {stop}" + (f" ({err})" if err else "")

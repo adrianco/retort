@@ -212,11 +212,11 @@ def test_rescore_status_honours_the_factual_gate():
     gate rejected is worse than no recovery path — it silently launders failures
     into the primary dataset.
     """
-    from retort import cli
+    from retort.run.persist import _factual_gate_failed
 
     def status(scores):
         tests_ran = scores.get("test_coverage", 0.0) > 0.0
-        facts_ok = not cli._factual_gate_failed(scores)
+        facts_ok = not _factual_gate_failed(scores)
         return "completed" if (tests_ran and facts_ok) else "failed"
 
     assert status({"test_coverage": 0.9, "factual_accuracy": 1.0}) == "completed"

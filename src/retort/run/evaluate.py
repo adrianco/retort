@@ -12,9 +12,9 @@ requirements generation (`_ensure_requirements_json`,
 THE MONKEYPATCH SEAM -- read before adding a test. `_spec_conformance_passes`
 calls `_run_auto_evaluation` and `_read_requirement_coverage` by bare name,
 so they resolve in THIS module's globals. A test that stubs them must patch
-`retort.run.evaluate.<name>`, not `retort.cli.<name>`: `cli` only re-exports
-the bindings, and patching a re-export does not reach a caller that lives
-here. This is exactly how an earlier suite ended up making billed
+`retort.run.evaluate.<name>`, not a caller's copy (`retort.cli.<name>`,
+`retort.commands.scoring.<name>`): each `from ... import` makes its own
+binding, and patching one does not reach a caller that lives here. This is exactly how an earlier suite ended up making billed
 `claude -p` calls -- stubs patched a module the code path no longer read.
 The autouse `_no_billed_cli_subprocesses` fixture is the backstop; the
 guard test beside the conformance tests is the documentation.
@@ -22,7 +22,7 @@ guard test beside the conformance tests is the documentation.
 Graphify set the boundary: the cluster calls no other cli helper, imports
 one thing from persist (`_persist_judge_attempt`, the right direction),
 and every external caller is `run_experiments` or a `commands/` module
-reaching in via `cli.<name>`. `cli.py` re-exports all sixteen.
+importing what it uses directly from here.
 `_invoke_claude_skill_prompt` has no caller anywhere and is moved as-is
 so this commit stays a pure move; it is a separate deletion.
 """

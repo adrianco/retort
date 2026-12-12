@@ -93,7 +93,7 @@ def test_claude_judge_preserves_existing_skill_invocation(tmp_path: Path):
 
 
 def test_judge_invocation_persists_each_attempt(tmp_path: Path):
-    from retort.cli import _invoke_judge_prompt
+    from retort.run.evaluate import _invoke_judge_prompt
     from retort.evaluation.judges import JudgeSpec
 
     judge = JudgeSpec(harness="codex", model="gpt-5.6-terra")

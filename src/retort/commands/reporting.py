@@ -6,14 +6,13 @@ are referenced through the ``cli`` module so monkeypatching still reaches them.
 """
 from __future__ import annotations
 
-from pathlib import Path
-
 import sys  # noqa: F401  (used inside moved bodies)
+from pathlib import Path
 
 import click  # noqa: F401
 
-from retort import cli
-from retort.cli import report
+from retort.commands._group import _load_factors, report
+from retort.run.evaluate import _find_skill, _invoke_claude_skill
 
 
 @report.command("effects")
@@ -339,6 +338,7 @@ def report_pareto(
             --metric -_duration_seconds --metric -_tokens
     """
     import json as _json
+
     import pandas as pd
 
     from retort.analysis.pareto import pareto_analysis
@@ -472,7 +472,7 @@ def report_aliasing(
     from retort.design.aliasing import compute_aliasing
     from retort.reporting.aliasing_report import render_json, render_text
 
-    registry = cli._load_factors(config)
+    registry = _load_factors(config)
 
     if len(registry) < 2:
         click.echo("Error: need at least 2 factors for aliasing analysis.", err=True)
@@ -531,7 +531,7 @@ def report_compare(
     workspace_config = load_workspace(config)
     exp_dir = Path(experiment_dir).resolve()
 
-    skill = cli._find_skill("compare-runs", start=exp_dir)
+    skill = _find_skill("compare-runs", start=exp_dir)
     if skill is None:
         raise click.ClickException("skills/compare-runs not found")
 
@@ -542,7 +542,7 @@ def report_compare(
         params["group_by"] = group_by
 
     click.echo(f"Running compare-runs (model={workspace_config.evaluation.model})...")
-    rc, out = cli._invoke_claude_skill(skill, params, workspace_config.evaluation.model, timeout=600)
+    rc, out = _invoke_claude_skill(skill, params, workspace_config.evaluation.model, timeout=600)
     if rc != 0:
         raise click.ClickException(f"compare-runs failed rc={rc}: {out[:500]}")
     click.echo(out.strip() or "(compare-runs completed)")

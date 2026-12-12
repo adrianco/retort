@@ -5,149 +5,29 @@ from __future__ import annotations
 import json
 import os
 import shutil
-import sys
 from pathlib import Path
 
 import click
 
-from retort import __version__
+from retort.commands._group import main
 from retort.design.factors import FactorRegistry
 from retort.design.generator import DesignMatrix, generate_design
-# Split out of this file by concern (see retort/run/). Re-exported so the
-# `cli._name` references in commands/ and tests -- and monkeypatching through
-# this module -- keep resolving. Same pattern as the commands/ imports below.
-from retort.analysis.anova import run_all_responses  # noqa: F401
-from retort.analysis.residuals import check_residuals  # noqa: F401
-from retort.run.liveness import (  # noqa: F401
-    _etime_to_seconds,
-    _retort_run_pids_for,
-    _live_context_tokens,
-    _discover_active_runs,
-    _run_in_flight,
+from retort.run.evaluate import (
+    _ensure_requirements_json,
+    _eval_tooling_preflight,
+    _spec_conformance_passes,
+    _tests_did_not_run,
 )
-from retort.run.persist import (  # noqa: F401
-    _factor_match_sql,
-    _is_rep_dir,
-    _run_config_from_cell_name,
-    _iter_archive_cells,
-    _run_row_exists,
-    _run_has_requirement_coverage,
-    _run_requirement_coverage,
-    _run_completed_exists,
+from retort.run.persist import (
     _factual_gate_failed,
-    _init_database,
     _persist_design_matrix,
-    _persist_metric_values,
-    _persist_requirement_coverage,
-    _persist_judge_attempt,
-    _persist_rescore,
     _store_run_result,
 )
-from retort.run.workspace import (  # noqa: F401
-    _ignore_archive_noise,
-    _gitignore_for,
-    _harness_failure,
-    _agent_stop_cause,
+from retort.run.workspace import (
     _archive_run_workspace,
-    _seed_repair_workspace,
     _repair_prior_run,
+    _seed_repair_workspace,
 )
-from retort.run.evaluate import (  # noqa: F401
-    _is_auth_failure,
-    _find_skill,
-    _evaluation_is_current,
-    _shortfalls_claimed,
-    _tests_did_not_run,
-    _read_requirement_coverage,
-    _declutter_for_eval,
-    _build_challenge,
-    _eval_tooling_preflight,
-    _generate_requirements_from_prompt,
-    _ensure_requirements_json,
-    _invoke_claude_skill_prompt,
-    _invoke_claude_skill,
-    _invoke_judge_prompt,
-    _run_auto_evaluation,
-    _spec_conformance_passes,
-)
-
-WORKSPACE_TEMPLATE = """\
-# Retort workspace configuration
-# See docs/configuration.md for full reference
-
-experiment:
-  name: __NAME__
-  # visibility: public  -> runs/ and reports/web/ are git-tracked and safe to publish
-  # visibility: private -> all artifacts stay local; nothing leaks
-  # Default is "private" (fail-closed). Opt into public explicitly.
-  visibility: __VISIBILITY__
-
-factors:
-  language:
-    levels: [python, typescript, go]
-  agent:
-    levels: [claude-code, qwen-local, pi-dense]
-  thinking:
-    levels: [off, minimal]
-  framework:
-    levels: [fastapi, nextjs, stdlib]
-
-responses:
-  - code_quality
-  - token_efficiency
-  - test_coverage
-  # Starts the produced program and times it, for every language that has a
-  # probe. Runs inline while the playpen is still built — archives have
-  # build/target/node_modules stripped, so this cannot be recovered afterwards
-  # by re-scoring. Runs it cannot measure are recorded as NULL, not 0.
-  # See docs/runtime-measurement.md.
-  - runtime
-  # Asks the finished server questions with externally-verifiable answers and
-  # GATES on them: a run can implement every checklist item and still get the
-  # numbers wrong. Failures are fed to the self-repair second chance with the
-  # specific wrong figure. No-op (1.0) for tasks that have no golden answers.
-  - factual_accuracy
-  # NOTE: `build_time` was removed — use the `_duration_seconds` telemetry
-  # written automatically by every run instead.
-
-tasks:
-  - source: bundled://rest-api-crud
-
-playpen:
-  runner: local
-  replicates: 3
-  timeout_minutes: 30
-  local_agents:
-    qwen-local:
-      harness: omp
-      model: moe
-    pi-dense:
-      harness: omp
-      model: dense
-
-design:
-  screening_resolution: 3
-  significance_threshold: 0.10
-
-promotion:
-  screening_to_trial: { p_value: 0.10 }
-  trial_to_production: { posterior_confidence: 0.80 }
-
-evaluation:
-  enabled: true
-  model: haiku
-  min_severity_to_file: high
-  issue_tracker: beads
-"""
-
-
-@click.group()
-@click.version_option(version=__version__, prog_name="retort")
-def main() -> None:
-    """Retort — Platform Evolution Engine.
-
-    Distill the best from the combinatorial mess.
-    """
 
 
 def _ordered_runs(run_configs, reps, reload_key_fn=None):
@@ -177,69 +57,6 @@ def _ordered_runs(run_configs, reps, reload_key_fn=None):
         for rep in range(1, reps + 1):
             for run_idx, run_config in members:
                 yield rep, run_idx, run_config
-
-
-# Paths whose contents are sensitive in private mode (must be ignored).
-_PRIVATE_SENSITIVE_PATHS = (
-    "runs",
-    "reports",
-    "evaluation.md",
-    "findings.jsonl",
-    "TASK.md",
-)
-
-
-@main.group()
-def design() -> None:
-    """Design matrix generation commands."""
-
-
-def _load_factors(config_path: str | None) -> FactorRegistry:
-    """Load factors from a YAML config file or JSON stdin."""
-    if config_path is not None:
-        return _load_from_yaml(config_path)
-    else:
-        return _load_from_stdin()
-
-
-def _load_from_yaml(path: str) -> FactorRegistry:
-    """Load factors from a workspace YAML file."""
-    try:
-        import yaml
-    except ImportError:
-        click.echo(
-            "Error: pyyaml required for --config. Install with: pip install pyyaml",
-            err=True,
-        )
-        sys.exit(1)
-
-    with open(path) as f:
-        data = yaml.safe_load(f)
-
-    factors_spec = data.get("factors", {})
-    if not factors_spec:
-        click.echo(f"Error: no 'factors' key found in {path}", err=True)
-        sys.exit(1)
-
-    registry = FactorRegistry()
-    for name, spec in factors_spec.items():
-        levels = spec if isinstance(spec, list) else spec.get("levels", [])
-        registry.add(name, levels)
-    return registry
-
-
-def _load_from_stdin() -> FactorRegistry:
-    """Load factors from JSON on stdin."""
-    if sys.stdin.isatty():
-        click.echo(
-            "Error: no --config provided and stdin is a TTY. "
-            "Pipe JSON factor spec or use --config.",
-            err=True,
-        )
-        sys.exit(1)
-
-    data = json.load(sys.stdin)
-    return FactorRegistry.from_dict(data)
 
 
 @main.command("run")
@@ -1302,39 +1119,18 @@ class _UsageLimitStop(Exception):
     cleanly without recording the interrupted (or remaining) cells as failures."""
 
 
-@main.group()
-def report() -> None:
-    """Analysis and reporting commands."""
-
-
-@main.group()
-def plugin() -> None:
-    """Plugin management commands."""
-
-
-@main.group()
-def export() -> None:
-    """Export experiment data for downstream analysis."""
-
-
-@main.group()
-def tasks() -> None:
-    """Task registry commands (the task sources retort can run)."""
-
+# --- command modules: imported so their commands register on the shared groups.
+# They import their groups from retort.commands._group, never from this module.
+from retort.commands import (  # noqa: E402,F401
+    analysis,
+    metaharness,
+    monitoring,
+    rebuild,
+    reporting,
+    scoring,
+    utility,
+    workspace,
+)
 
 if __name__ == "__main__":
     main()
-
-
-# --- extracted command modules (import LAST: main + all helpers are defined above) ---
-from retort.commands import scoring  # noqa: E402,F401
-from retort.commands import reporting  # noqa: E402,F401
-from retort.commands import utility  # noqa: E402,F401
-from retort.commands import workspace  # noqa: E402,F401
-from retort.commands import analysis  # noqa: E402,F401
-from retort.commands import monitoring  # noqa: E402,F401
-from retort.commands import rebuild  # noqa: E402,F401
-from retort.commands import metaharness  # noqa: E402,F401
-from retort.commands.scoring import (  # noqa: E402,F401  backward-compat re-exports
-    evaluate, reevaluate, rescore, diagnose, recover, _nonpassing_languages,
-)

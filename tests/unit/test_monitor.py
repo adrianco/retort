@@ -360,7 +360,7 @@ def test_render_text_includes_active_section(db_session):
 
 
 def test_etime_to_seconds():
-    from retort.cli import _etime_to_seconds
+    from retort.run.liveness import _etime_to_seconds
     assert _etime_to_seconds("05:30") == 330
     assert _etime_to_seconds("01:02:03") == 3723
     assert _etime_to_seconds("2-01:00:00") == 2 * 86400 + 3600

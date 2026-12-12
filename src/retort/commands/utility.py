@@ -10,7 +10,7 @@ from pathlib import Path  # noqa: F401
 
 import click  # noqa: F401
 
-from retort.cli import plugin, export, tasks  # noqa: F401
+from retort.commands._group import export, plugin, tasks  # noqa: F401
 
 
 @plugin.command("list")
@@ -23,7 +23,7 @@ from retort.cli import plugin, export, tasks  # noqa: F401
 )
 def plugin_list(fmt: str) -> None:
     """List installed retort plugins and their contributions."""
-    from retort.plugins import get_plugin_manager, discover_scorers, discover_runners
+    from retort.plugins import discover_runners, discover_scorers, get_plugin_manager
 
     pm = get_plugin_manager()
     scorers = discover_scorers(pm)
@@ -53,8 +53,8 @@ def plugin_list(fmt: str) -> None:
         click.echo("  (no plugin runners)")
 
     # Show built-in counts
-    from retort.scoring.registry import create_default_registry
     from retort.playpen.runner import create_default_runner_registry
+    from retort.scoring.registry import create_default_registry
 
     scorer_reg = create_default_registry()
     runner_reg = create_default_runner_registry()
@@ -70,8 +70,8 @@ def plugin_show(name: str) -> None:
 
     NAME is a scorer or runner name (e.g. 'build_time' or 'docker').
     """
-    from retort.scoring.registry import create_default_registry
     from retort.playpen.runner import create_default_runner_registry
+    from retort.scoring.registry import create_default_registry
 
     scorer_reg = create_default_registry()
     runner_reg = create_default_runner_registry()

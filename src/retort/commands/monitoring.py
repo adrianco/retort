@@ -3,8 +3,8 @@ from __future__ import annotations
 
 import click  # noqa: F401
 
-from retort import cli
-from retort.cli import main
+from retort.commands._group import main
+from retort.run.liveness import _discover_active_runs, _run_in_flight
 
 
 @main.command("monitor")
@@ -116,7 +116,7 @@ def monitor_cmd(
     try:
         while True:
             snap = _snapshot()
-            active = cli._discover_active_runs(db_path)
+            active = _discover_active_runs(db_path)
             if watch and not as_json:
                 click.echo("\033[2J\033[H", nl=False)  # clear screen + cursor home
             if as_json:
@@ -132,7 +132,7 @@ def monitor_cmd(
             # which made --watch exit early. The `retort run` process is alive for the
             # whole experiment, so its absence is the correct stop signal: a live run
             # keeps the loop going; a finished/abandoned DB renders once and exits.
-            if not cli._run_in_flight(db_path):
+            if not _run_in_flight(db_path):
                 break
             time.sleep(interval)
     except KeyboardInterrupt:

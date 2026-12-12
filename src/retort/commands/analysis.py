@@ -6,8 +6,9 @@ from pathlib import Path
 
 import click  # noqa: F401
 
-from retort import cli
-from retort.cli import main
+from retort.analysis.anova import run_all_responses
+from retort.analysis.residuals import check_residuals
+from retort.commands._group import main
 
 
 @main.command()
@@ -97,7 +98,7 @@ def analyze(
         click.echo(f"Error: response columns not found in data: {missing}", err=True)
         sys.exit(1)
 
-    results = cli.run_all_responses(
+    results = run_all_responses(
         df,
         responses=response_list,
         factors=factor_list,
@@ -121,7 +122,7 @@ def analyze(
             click.echo(f"\nNo factors significant at p < {significance}")
 
         if show_residuals:
-            diag = cli.check_residuals(result.model, resp_name)
+            diag = check_residuals(result.model, resp_name)
             click.echo(f"\n{diag.summary()}")
 
         if predict:
@@ -225,7 +226,9 @@ def maturity(db: str, metric: str, fmt: str, output: str | None, stack: str | No
     lifecycle phase (see retort promote).
     """
     from retort.analysis.maturity import (
-        compute_stack_maturity, render_json, render_text,
+        compute_stack_maturity,
+        render_json,
+        render_text,
     )
     from retort.storage.database import get_engine, get_session_factory
 

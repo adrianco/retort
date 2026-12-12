@@ -7,7 +7,7 @@ this ``LocalModelRunner`` **composes Retort's own local pipeline in-process**:
 
     LocalRunner (provision + Hermes drives the served model)
         → ScoreCollector.collect        (code_quality / test_coverage)
-        → cli._spec_conformance_passes   (requirement_coverage, Opus spec-gate)
+        → _spec_conformance_passes   (requirement_coverage, Opus spec-gate)
         → local_inference_cost           (cost_per_task ≈ $0)
 
 Foundation: oMLX returns OpenAI-format ``tool_calls`` for these models, so a local
@@ -32,7 +32,7 @@ import shutil
 import time
 from pathlib import Path
 
-from retort import cli
+from retort.run.evaluate import _spec_conformance_passes
 from retort.config.schema import EvaluationConfig, LocalAgentConfig
 from retort.playpen.local_runner import LocalRunner
 from retort.playpen.runner import StackConfig
@@ -175,7 +175,7 @@ class LocalModelRunner:
             except OSError:
                 pass
         try:
-            _verdict, rc = cli._spec_conformance_passes(out_dir, self._eval, "public")
+            _verdict, rc = _spec_conformance_passes(out_dir, self._eval, "public")
             req_cov = rc if rc is not None else 0.0
         except Exception as exc:  # noqa: BLE001 — a flaky judge shouldn't crash the grid
             logger.warning("local metaharness spec-gate failed: %s", exc)

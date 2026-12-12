@@ -7,8 +7,7 @@ agent? None of it touches the database schema or the run pipeline, and none
 of it is used by `run_experiments` itself -- its only production consumer is
 `monitor_cmd`, which is why it was the safe place to start.
 
-`cli.py` re-exports every name below, so `cli._discover_active_runs` and
-`from retort.cli import _etime_to_seconds` keep working unchanged.
+Callers import from here directly (`from retort.run.liveness import ...`).
 """
 from __future__ import annotations
 

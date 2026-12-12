@@ -10,12 +10,8 @@ import pytest
 import yaml
 from click.testing import CliRunner
 
-from retort.cli import (
-    _evaluation_is_current,
-    _find_skill,
-    _run_auto_evaluation,
-    main as cli,
-)
+from retort.run.evaluate import _evaluation_is_current, _find_skill, _run_auto_evaluation
+from retort.cli import main as cli
 from retort.config.schema import EvaluationConfig, JudgeConfig, WorkspaceConfig
 
 
@@ -345,7 +341,7 @@ def test_report_compare_invokes_compare_skill(tmp_path: Path):
         return 0, "ok"
 
     runner = CliRunner()
-    with patch("retort.cli._invoke_claude_skill", side_effect=fake_invoke):
+    with patch("retort.commands.reporting._invoke_claude_skill", side_effect=fake_invoke):
         result = runner.invoke(
             cli,
             [

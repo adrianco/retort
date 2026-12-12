@@ -11,9 +11,8 @@ classification (`_harness_failure`). None of it touches the database.
 
 Graphify set the boundary: three of these serve only `run_experiments`, one
 is called only by the other two, and the remaining two are reached by
-`commands/` via `cli.<name>`. `cli.py` re-exports the six functions. The
-constants are NOT re-exported -- their only code users are in this file
-(external mentions of `_ARCHIVE_NOISE` are comments, updated to point here).
+`commands/`, which import them directly from here. The constants' only code
+users are in this file (external mentions of `_ARCHIVE_NOISE` are comments).
 """
 from __future__ import annotations
 

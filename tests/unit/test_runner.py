@@ -1689,7 +1689,7 @@ def test_venv_is_not_archived(tmp_path):
     activating it during a rescore silently fails. Excluding it makes the scorer
     fall back to building a fresh, working one.
     """
-    from retort.cli import _ignore_archive_noise
+    from retort.run.workspace import _ignore_archive_noise
 
     skipped = _ignore_archive_noise("/w", ["venv", ".venv", "app.py", "node_modules"])
     assert "venv" in skipped and ".venv" in skipped
@@ -1704,7 +1704,7 @@ def test_hook_debris_is_not_archived():
     into the archive — where a scorer walking the tree sees files no agent wrote.
     49 such directories had accumulated across the experiments/ tree.
     """
-    from retort.cli import _ignore_archive_noise
+    from retort.run.workspace import _ignore_archive_noise
 
     names = [".swarm", ".claude-flow", "ruvector.db", ".hive-mind", "main.rs"]
     skipped = _ignore_archive_noise("/w", names)
@@ -1795,7 +1795,7 @@ def test_swift_build_dir_is_not_archived():
     'SwiftShims'". Same failure mode as a copied venv, and it slipped past both
     the name list and the startswith("_") rule because of the leading dot.
     """
-    from retort.cli import _ignore_archive_noise
+    from retort.run.workspace import _ignore_archive_noise
 
     skipped = _ignore_archive_noise("/w", [".build", "Sources", "Package.swift"])
     assert ".build" in skipped
@@ -1811,7 +1811,7 @@ def test_the_repair_attempt_is_not_seeded_with_a_poisoned_build_tree(tmp_path):
     metric recorded 0.0. The repair seeding now uses the same filter as
     archiving.
     """
-    from retort import cli
+    from retort.run.workspace import _seed_repair_workspace
 
     prior_dir = tmp_path / "prior"
     (prior_dir / ".build" / "ModuleCache").mkdir(parents=True)
@@ -1823,7 +1823,7 @@ def test_the_repair_attempt_is_not_seeded_with_a_poisoned_build_tree(tmp_path):
 
     env = tmp_path / "env"
     env.mkdir()
-    cli._seed_repair_workspace(
+    _seed_repair_workspace(
         env, {"dir": prior_dir, "status": "failed", "req_cov": 0.5}, None)
 
     assert (env / "Sources" / "main.swift").exists(), "source must be carried over"

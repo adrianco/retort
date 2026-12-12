@@ -3,7 +3,7 @@ from __future__ import annotations
 
 import pytest
 
-from retort import cli
+from retort_metaharness import local_runner
 from retort_metaharness import factors as fz
 from retort_metaharness.local_runner import LocalModelRunner
 from retort_metaharness.runner import CellSpec
@@ -19,7 +19,7 @@ def _spec(harness, scaffold="none", model="qwen-80b-local"):
 @pytest.fixture
 def runner(monkeypatch, tmp_path):
     r = LocalModelRunner(stacks_yaml=STACKS)
-    monkeypatch.setattr(cli, "_spec_conformance_passes", lambda *a, **k: (True, 1.0))
+    monkeypatch.setattr(local_runner, "_spec_conformance_passes", lambda *a, **k: (True, 1.0))
     calls = []
 
     def fake_attempt(model, language, scaffold):

@@ -11,7 +11,7 @@ from pathlib import Path
 
 import click
 
-from retort.cli import main
+from retort.commands._group import main
 
 
 @main.group("metaharness")

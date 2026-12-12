@@ -82,7 +82,7 @@ def test_taskspec_repo_pr_flag_and_loader():
 def test_archive_stores_only_the_patch_for_repo_pr(tmp_path):
     """A repo-pr workspace is a worktree of a big repo — archiving must store
     attempt.patch (+ logs), NOT a copy of the whole checked-out repo."""
-    from retort.cli import _archive_run_workspace
+    from retort.run.workspace import _archive_run_workspace
 
     ws = tmp_path / "ws"
     (ws / "lib").mkdir(parents=True)

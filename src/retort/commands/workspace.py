@@ -1,15 +1,96 @@
 """Workspace + lifecycle commands (init, visibility-check, design generate, promote, intake)."""
 from __future__ import annotations
 
-import shutil
 import json
+import shutil
 import sys
 from pathlib import Path
 
 import click  # noqa: F401
 
-from retort import cli
-from retort.cli import main, design
+from retort.commands._group import _load_factors, design, main
+from retort.design.generator import generate_design
+from retort.run.persist import _init_database
+from retort.run.workspace import _gitignore_for
+
+WORKSPACE_TEMPLATE = """\
+# Retort workspace configuration
+# See docs/configuration.md for full reference
+
+experiment:
+  name: __NAME__
+  # visibility: public  -> runs/ and reports/web/ are git-tracked and safe to publish
+  # visibility: private -> all artifacts stay local; nothing leaks
+  # Default is "private" (fail-closed). Opt into public explicitly.
+  visibility: __VISIBILITY__
+
+factors:
+  language:
+    levels: [python, typescript, go]
+  agent:
+    levels: [claude-code, qwen-local, pi-dense]
+  thinking:
+    levels: [off, minimal]
+  framework:
+    levels: [fastapi, nextjs, stdlib]
+
+responses:
+  - code_quality
+  - token_efficiency
+  - test_coverage
+  # Starts the produced program and times it, for every language that has a
+  # probe. Runs inline while the playpen is still built — archives have
+  # build/target/node_modules stripped, so this cannot be recovered afterwards
+  # by re-scoring. Runs it cannot measure are recorded as NULL, not 0.
+  # See docs/runtime-measurement.md.
+  - runtime
+  # Asks the finished server questions with externally-verifiable answers and
+  # GATES on them: a run can implement every checklist item and still get the
+  # numbers wrong. Failures are fed to the self-repair second chance with the
+  # specific wrong figure. No-op (1.0) for tasks that have no golden answers.
+  - factual_accuracy
+  # NOTE: `build_time` was removed — use the `_duration_seconds` telemetry
+  # written automatically by every run instead.
+
+tasks:
+  - source: bundled://rest-api-crud
+
+playpen:
+  runner: local
+  replicates: 3
+  timeout_minutes: 30
+  local_agents:
+    qwen-local:
+      harness: omp
+      model: moe
+    pi-dense:
+      harness: omp
+      model: dense
+
+design:
+  screening_resolution: 3
+  significance_threshold: 0.10
+
+promotion:
+  screening_to_trial: { p_value: 0.10 }
+  trial_to_production: { posterior_confidence: 0.80 }
+
+evaluation:
+  enabled: true
+  model: haiku
+  min_severity_to_file: high
+  issue_tracker: beads
+"""
+
+
+# Paths whose contents are sensitive in private mode (must be ignored).
+_PRIVATE_SENSITIVE_PATHS = (
+    "runs",
+    "reports",
+    "evaluation.md",
+    "findings.jsonl",
+    "TASK.md",
+)
 
 
 @main.command()
@@ -43,16 +124,16 @@ def init(name: str, force: bool, visibility: str):
     # Write config template
     config_path = workspace / "workspace.yaml"
     config_path.write_text(
-        cli.WORKSPACE_TEMPLATE.replace("__NAME__", name).replace("__VISIBILITY__", visibility)
+        WORKSPACE_TEMPLATE.replace("__NAME__", name).replace("__VISIBILITY__", visibility)
     )
 
     # Write visibility-aware .gitignore
     gitignore_path = workspace / ".gitignore"
-    gitignore_path.write_text(cli._gitignore_for(visibility))
+    gitignore_path.write_text(_gitignore_for(visibility))
 
     # Initialize database
     db_path = workspace / "retort.db"
-    cli._init_database(db_path)
+    _init_database(db_path)
 
     click.echo(f"Initialized Retort workspace in {workspace}")
     click.echo(f"  Config:     {config_path}")
@@ -111,7 +192,7 @@ def visibility_check(config: str) -> None:
         ignored = name in ignored_lines or f"{name}/" in ignored_lines or name.rstrip("/") in ignored_lines
         status = "LOCAL " if ignored else "PUBLISH"
         click.echo(f"  {status}  {name}")
-        if visibility == "private" and not ignored and name in cli._PRIVATE_SENSITIVE_PATHS:
+        if visibility == "private" and not ignored and name in _PRIVATE_SENSITIVE_PATHS:
             leaks.append(name)
 
     if leaks:
@@ -154,7 +235,7 @@ def design_generate(phase: str, config: str | None, output: str | None) -> None:
     """
     import math
 
-    registry = cli._load_factors(config)
+    registry = _load_factors(config)
 
     if len(registry) < 2:
         click.echo("Error: need at least 2 factors for design generation.", err=True)
@@ -167,7 +248,7 @@ def design_generate(phase: str, config: str | None, output: str | None) -> None:
         ws = load_workspace(config)
         fraction = ws.design.fraction
 
-    result = cli.generate_design(registry, phase, fraction=fraction)
+    result = generate_design(registry, phase, fraction=fraction)
 
     full_n = result.full_factorial_size or math.prod(f.num_levels for f in registry.factors)
     frac_label = f"{result.num_runs}/{full_n}" if result.num_runs != full_n else f"{full_n} (full factorial)"
@@ -281,8 +362,8 @@ def promote(
     # `promote` evaluated a gate and echoed the verdict, so no stack ever had a
     # recorded state and no transition was ever logged. Evaluating a gate is not
     # promoting; this is the other half.
-    from retort.promotion.lifecycle import InvalidTransition, LifecycleState
     from retort.promotion import store as _store
+    from retort.promotion.lifecycle import InvalidTransition, LifecycleState
 
     life = _store.load(_store.DEFAULT_PATH)
     if stack_id not in life.stacks:

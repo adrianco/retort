@@ -170,8 +170,11 @@ Mechanical aids, which check form and not content — they do **not** discharge 
 
 `src/retort/cli.py` holds the **`run` command** (`run_experiments`, the core experiment
 pipeline) with its own orchestration helpers (`_ordered_runs`, `_shard_owns`,
-`_estimate_run_timeout`, `_load_*`, …), the click **group definitions** (`main`, `report`,
-`design`, `export`, `tasks`, `plugin`), and **re-exports** of everything that was split out of it.
+`_estimate_run_timeout`, `_parse_shard`, …). It imports the helpers `run` calls from the
+module that defines them, and nothing else. The click **group definitions** (`main`, `report`,
+`design`, `export`, `tasks`, `plugin`) and `_load_factors` live in
+**`src/retort/commands/_group.py`**, which every command module and cli.py import — so there is
+no circular import and no re-export hub (#73).
 
 The pipeline's shared helpers were split out of cli.py by concern into **`src/retort/run/`**
 (2026-09-08, four cuts, each landed green — graphify picked every boundary):
@@ -191,27 +194,33 @@ Dependency direction is `cli -> evaluate -> persist`; `run/` modules never impor
 Every **other command lives in `src/retort/commands/<area>.py`** — `scoring` (evaluate/
 reevaluate/rescore/diagnose/recover), `reporting` (report *), `analysis` (analyze/aggregate/
 maturity), `workspace` (init/visibility-check/design generate/promote/intake), `monitoring`,
-`utility` (plugin/export/tasks), `rebuild` (rebuild/report runtime). cli.py imports these at its
-**bottom** (after the groups are defined, so it isn't circular).
+`utility` (plugin/export/tasks), `rebuild` (rebuild/report runtime), `metaharness`. cli.py
+imports them at its bottom only so their commands register on the shared groups.
 
-**Adding a command: put it in the matching `commands/` module, not cli.py.** Register it on the
-shared group (`from retort.cli import <group>`). If it needs a helper, reference it through the
-module — `cli._helper(...)` (do `from retort import cli`) — which works for every split-out name
-because cli.py re-exports them. The `test_every_command_is_registered_and_imports` guard invokes
-`--help` on every command, so a broken import/registration fails loudly.
+**Adding a command: put it in the matching `commands/` module, not cli.py.** Take its group from
+`retort.commands._group` (`from retort.commands._group import main`) — never from `retort.cli`.
+**Import every helper from the module that defines it** (`from retort.run.persist import
+_is_rep_dir`), not through another module that happens to have imported it: linters can see a
+direct import, so a missing or pruned name fails at import time instead of crashing a command
+body at runtime. `test_command_module_imports_on_its_own` imports each command module in a fresh
+interpreter, and `test_every_command_is_registered_and_imports` invokes `--help` on every
+command.
 
 **Monkeypatching a helper in a test: patch the module where the CALLER looks the name up, not
-where it is defined.** This is the one rule the split makes easy to get wrong, and getting it
-wrong is how a unit suite once made billed `claude -p` calls — the stubs patched a module the
-code path no longer read.
+where it is defined.** Getting this wrong is how a unit suite once made billed `claude -p` calls
+— the stubs patched a module the code path no longer read. Each `from X import name` makes a
+separate binding in the importing module, so:
 
-- If the code under test reaches the helper *through* `cli` — `run_experiments` and every
-  `commands/` module do — patch `retort.cli.<name>`.
-- If the code under test lives *inside* `run/<module>.py` and calls a sibling by bare name
-  (e.g. `_spec_conformance_passes` calling `_run_auto_evaluation`), patch
-  `retort.run.<module>.<name>`. A patch on the `cli` re-export never reaches it.
+- Code in a **`commands/` module** looks helpers up in *that* module — patch
+  `retort.commands.<area>.<name>` (e.g. `retort.commands.scoring._run_auto_evaluation` for
+  `retort evaluate`, `retort.commands.reporting._invoke_claude_skill` for `report compare`).
+- **`run_experiments`** looks them up in cli — patch `retort.cli.<name>`.
+- Code *inside* `run/<module>.py` calling a sibling by bare name (e.g. `_spec_conformance_passes`
+  calling `_run_auto_evaluation`) — patch `retort.run.<module>.<name>`. A patch on a caller's
+  copy (cli, commands/) never reaches it.
 
-`test_conformance_seams_must_be_patched_on_evaluate_not_cli` pins this, and the autouse
+`test_conformance_seams_must_be_patched_on_evaluate_not_cli` and
+`test_command_seams_must_be_patched_on_the_command_module` pin both directions, and the autouse
 `_no_billed_cli_subprocesses` fixture is the backstop that turns a mis-targeted stub into a
 loud failure instead of a real API call.
 

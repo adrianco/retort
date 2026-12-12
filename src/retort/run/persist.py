@@ -12,10 +12,9 @@ persist -> evaluate import, which is the wrong direction.
 
 Graphify chose the boundary: every external caller is either
 `run_experiments` (which stays in cli.py) or a `commands/` module reaching in
-via `cli.<name>`. `cli.py` re-exports every function below, so both keep
-resolving unchanged. Not moved: `_read_requirement_coverage`, whose only
-caller is `_spec_conformance_passes` and which tests monkeypatch on `cli` --
-it goes to run/evaluate.py with that caller.
+importing directly from here. Not moved: `_read_requirement_coverage`, whose
+only caller is `_spec_conformance_passes` -- it lives in run/evaluate.py with
+that caller.
 """
 from __future__ import annotations
 

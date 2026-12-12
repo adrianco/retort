@@ -14,10 +14,11 @@ from __future__ import annotations
 import inspect
 
 from retort import cli
+from retort.run import persist
 
 
 def _error_message_expr() -> str:
-    src = inspect.getsource(cli._store_run_result)
+    src = inspect.getsource(persist._store_run_result)
     start = src.index("error_message=(")
     return src[start:start + 400]
 
@@ -29,7 +30,7 @@ def test_the_message_is_not_hardcoded_to_the_tests_gate():
 
 
 def test_store_accepts_a_reason():
-    sig = inspect.signature(cli._store_run_result)
+    sig = inspect.signature(persist._store_run_result)
     assert "conformance_reason" in sig.parameters
 
 
