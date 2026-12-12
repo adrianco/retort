@@ -255,6 +255,10 @@ class _BaseStackManager:
         #: The command line(s) of the CURRENT stack's server(s), as launched -- the
         #: effective serving flags (e.g. MTP) for each run's _effective_stack.json.
         self.launch_cmds: list[list[str]] = []
+        #: The process(es) serving the CURRENT stack (reset on each reload), so a
+        #: dead server's exit status can be reported without confusing it with an
+        #: earlier stack's server that a reload killed on purpose.
+        self._current_procs: list[subprocess.Popen] = []
         self._atexit_registered = False
 
     # -- public API ---------------------------------------------------------
@@ -286,6 +290,7 @@ class _BaseStackManager:
             )
         logger.info("reloading serving stack -> preset %s (%s)", preset_name, sig)
         self.launch_cmds = []
+        self._current_procs = []
         self._apply(preset)
         self._loaded_sig = sig
 
@@ -305,6 +310,53 @@ class _BaseStackManager:
                 return True
         except Exception:  # noqa: BLE001 — any failure means "not serving"
             return False
+
+    def serving_death_report(self, since_offset: int | None = None) -> dict | None:
+        """None if the server is answering; else what is known about its death.
+
+        Called after an agent exits abnormally (#59). In exp-91 llama-server exited
+        mid-session -- its log ends ``cleaning up before exit...`` -- and the cell
+        was recorded as a model ``crashed`` with an EMPTY error, which ``diagnose``
+        then called GENUINE. A run whose server died is not a measurement of the
+        model, so the caller leaves it unrecorded; this report is what gets kept.
+
+        ``server_exit`` names the exit status of the process retort launched for
+        this stack when it has exited -- a negative status is the signal that
+        killed it, which is the first clue to *who* stopped it.
+        """
+        if self._serving():
+            return None
+        exits = []
+        for proc in self._current_procs:
+            rc = proc.poll()
+            if rc is None:
+                exits.append(f"pid {proc.pid} still running but not answering")
+            elif rc < 0:
+                try:
+                    name = signal.Signals(-rc).name
+                except ValueError:
+                    name = f"signal {-rc}"
+                exits.append(f"pid {proc.pid} killed by {name}")
+            else:
+                exits.append(f"pid {proc.pid} exited with status {rc}")
+        return {
+            "server_exit": "; ".join(exits) or "not launched by retort (status unknown)",
+            "log_tail": self.serving_log_tail(since_offset),
+        }
+
+    def serving_log_tail(self, since_offset: int | None = None, lines: int = 20) -> str:
+        """Last ``lines`` lines of the serving log (since ``since_offset`` if given)."""
+        path = Path(self.serving.get("log", "/tmp/serving.log"))
+        try:
+            with open(path, "rb") as f:
+                if since_offset is not None:
+                    f.seek(since_offset)
+                else:
+                    f.seek(max(0, path.stat().st_size - 64_000))
+                chunk = f.read()
+        except OSError:
+            return ""
+        return "\n".join(chunk.decode("utf-8", "replace").splitlines()[-lines:])
 
     def log_offset(self) -> int:
         """Current size of the serving log — a cursor to measure one run from."""
@@ -369,6 +421,7 @@ class _BaseStackManager:
         # Detached so it outlives this call; the port-kill above reclaims it next reload.
         proc = subprocess.Popen(cmd, stdout=log_f, stderr=log_f, start_new_session=True)
         self._launched.append(proc)
+        self._current_procs.append(proc)
         self.launch_cmds.append([str(c) for c in cmd])
         if not self._atexit_registered:
             atexit.register(self.shutdown)
@@ -937,6 +990,11 @@ class MultiStackManager:
 
     def peak_prompt_tokens(self, since_offset: int) -> int | None:
         return self._subs[self._active].peak_prompt_tokens(since_offset) if self._active else None
+
+    def serving_death_report(self, since_offset: int | None = None) -> dict | None:
+        if not self._active:
+            return None
+        return self._subs[self._active].serving_death_report(since_offset)
 
     def shutdown(self) -> list[int]:
         stopped: list[int] = []

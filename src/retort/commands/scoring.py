@@ -565,7 +565,7 @@ def diagnose(experiment_dir, as_json):
     scorer = TestCoverageScorer()
     con = sqlite3.connect(db_path)
     failed = con.execute(
-        "SELECT id, run_config_json, replicate, error_message FROM experiment_runs "
+        "SELECT id, run_config_json, replicate, error_message, status FROM experiment_runs "
         "WHERE status IN ('failed','crashed') ORDER BY run_config_json, replicate").fetchall()
 
     def _metric(run_id, name):
@@ -575,7 +575,7 @@ def diagnose(experiment_dir, as_json):
         return r[0] if r else None
 
     findings = []
-    for run_id, rc_json, rep, err in failed:
+    for run_id, rc_json, rep, err, status in failed:
         rc = _json.loads(rc_json)
         cell = "_".join(f"{k}={v}" for k, v in sorted(rc.items()))
         label = f"{cell}/rep{rep}"
@@ -597,6 +597,22 @@ def diagnose(experiment_dir, as_json):
             findings.append((label, "INTERRUPTED",
                              "~$0 cost / near-instant — a usage-limit or killed "
                              "run, not a model failure; re-run with --resume"))
+            continue
+        # The serving layer died under the agent (#59): not a model result.
+        if err and "SERVING LAYER DIED" in err:
+            findings.append((label, "INTERRUPTED",
+                             "the serving layer died mid-run — re-run with --resume"))
+            continue
+        # A crash with NO recorded reason is not evidence about the model either:
+        # exp-91's llama-server exit left exactly this (crashed, error_message='').
+        # Unless the archived log names how the agent's session ended -- an
+        # output-token limit or a repetition loop is the model's own behaviour.
+        if (status == "crashed" and not (err or "").strip()
+                and not (rep_dir.is_dir() and _agent_stop_cause(rep_dir))):
+            findings.append((label, "INTERRUPTED",
+                             "crashed with no recorded error — the agent did not "
+                             "finish and nothing says why (a serving-layer death "
+                             "looks like this); re-run, don't score it"))
             continue
         if not rep_dir.is_dir():
             findings.append((label, "UNKNOWN", "no archived run dir to inspect"))

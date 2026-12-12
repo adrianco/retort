@@ -652,6 +652,11 @@ def run_experiments(
     failed = 0
     crashed = 0
     skipped = 0
+    # Cells whose SERVING LAYER died under the agent (#59): not model results, so
+    # left unrecorded (re-run on --resume). Two in a row stops the run — a server
+    # that keeps dying would otherwise burn every remaining cell.
+    serving_deaths = 0
+    serving_death_streak = 0
     accumulated_cost = 0.0
     accumulated_tokens = 0
     # Harness self-check: consecutive runs where the agent wrote no files at all.
@@ -726,6 +731,12 @@ def run_experiments(
                         # against the same exhausted limit. (teardown via finally)
                         click.echo(" — usage limit (not recorded)", err=True)
                         raise _UsageLimitStop()
+                    if artifacts.metadata.get("serving_died") == "true":
+                        serving_deaths += 1
+                        serving_death_streak += 1
+                        _note_serving_death(config_dir, run_config, rep, artifacts,
+                                            serving_death_streak)
+                        continue  # teardown via finally; the cell stays unrecorded
 
                     # Harness self-check — STOP rather than record false zeros.
                     # A blocked file-write tool and a model that simply can't do
@@ -844,6 +855,7 @@ def run_experiments(
                     # cell is already a repair. A second-try PASS is recorded like
                     # any run but flagged `_second_try` → HALF credit in analysis.
                     second_try = False
+                    second_try_death = None
                     if (not run_ok and not run_crashed and not no_second_chance
                             and repair_from is None and archived is not None):
                         click.echo(" — 2nd chance…", nl=False)
@@ -862,7 +874,11 @@ def run_experiments(
                                 config_dir / "REQUIREMENTS.json",
                             )
                             a2 = runner.execute(env_id2, stack, task)
-                            if not a2.usage_limited:
+                            if a2.metadata.get("serving_died") == "true":
+                                # The server died under the REPAIR attempt: neither
+                                # attempt is a complete measurement of the cell.
+                                second_try_death = a2
+                            elif not a2.usage_limited:
                                 s2 = collector.collect(a2, stack)
                                 tf2 = _tests_did_not_run(s2)
                                 arch2 = _archive_run_workspace(
@@ -909,6 +925,14 @@ def run_experiments(
                                 second_try = True
                         finally:
                             runner.teardown(env_id2)
+
+                    if second_try_death is not None:
+                        serving_deaths += 1
+                        serving_death_streak += 1
+                        _note_serving_death(config_dir, run_config, rep,
+                                            second_try_death, serving_death_streak)
+                        continue
+                    serving_death_streak = 0
 
                     status = ("ok*" if (run_ok and second_try) else "ok" if run_ok
                               else "CRASH" if run_crashed else "FAIL")
@@ -1025,7 +1049,51 @@ def run_experiments(
         summary += f" ({crashed} crashed — retried on --resume)"
     if skipped:
         summary += f" ({skipped} skipped via resume)"
+    if serving_deaths:
+        summary += (f" ({serving_deaths} not recorded: the serving layer died — "
+                    "re-run with --resume; see serving-deaths.jsonl)")
     click.echo(summary)
+
+
+def _note_serving_death(config_dir: Path, run_config: dict, rep: int,
+                        artifacts, streak: int) -> None:
+    """Report a cell whose serving layer died under it, and keep the evidence.
+
+    The cell is deliberately NOT written to retort.db: it is not a measurement of
+    the model (#59 -- exp-91 recorded one as a model ``crashed`` with an empty
+    error, and ``diagnose`` then called it GENUINE). ``serving-deaths.jsonl`` in
+    the experiment directory keeps what is known -- the server's exit status
+    (a signal names who stopped it) and the end of its log. Raises on the second
+    death in a row: a server that keeps dying needs fixing, not more cells.
+    """
+    import datetime as _dt
+
+    meta = artifacts.metadata or {}
+    exit_desc = meta.get("serving_exit") or "status unknown"
+    click.echo(f" — SERVING LAYER DIED ({exit_desc}); not recorded, "
+               "re-run on --resume", err=True)
+    tail = meta.get("serving_log_tail") or ""
+    if tail:
+        click.echo("    serving log ends: " + tail.splitlines()[-1][:200], err=True)
+    try:
+        with open(config_dir / "serving-deaths.jsonl", "a") as f:
+            f.write(json.dumps({
+                "at": _dt.datetime.now(_dt.timezone.utc).isoformat(timespec="seconds"),
+                "run_config": run_config, "replicate": rep,
+                "duration_seconds": artifacts.duration_seconds,
+                "agent_exit_code": artifacts.exit_code,
+                "kill_reason": meta.get("kill_reason"),
+                "serving_exit": exit_desc, "serving_log_tail": tail,
+                "agent_stderr_tail": (artifacts.stderr or "")[-1000:],
+            }) + "\n")
+    except OSError as exc:
+        click.echo(f"    (could not write serving-deaths.jsonl: {exc})", err=True)
+    if streak >= 2:
+        raise click.ClickException(
+            f"the serving layer died under {streak} consecutive cells — stopping "
+            "rather than burning the rest of the design against it. Nothing was "
+            "recorded for those cells; fix the server (see serving-deaths.jsonl and "
+            "the serving log) and re-run with --resume.")
 
 
 def _parse_shard(spec: str | None) -> tuple[int, int]:

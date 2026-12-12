@@ -468,6 +468,26 @@ def _persist_rescore(db_path, run_config: dict, replicate: int,
     return new_status
 
 
+def _crash_message(artifacts) -> str:
+    """Why a run that did not complete stopped -- never an empty string (#59).
+
+    exp-91 recorded a crash with ``error_message=''`` because the agent wrote
+    nothing to stderr, and an empty reason reads to ``diagnose`` as a model
+    failure. Fall back to what IS known: the exit code, any guard kill, and the
+    tail of the agent's stdout.
+    """
+    if artifacts.stderr and artifacts.stderr.strip():
+        return artifacts.stderr
+    meta = artifacts.metadata or {}
+    parts = [f"agent exited {artifacts.exit_code} with no stderr"]
+    if meta.get("kill_reason"):
+        parts.append(f"killed by guard: {meta['kill_reason']}")
+    out = (artifacts.stdout or "").strip()
+    if out:
+        parts.append("stdout ends: " + out[-300:])
+    return "; ".join(parts)
+
+
 def _store_run_result(
     session,
     run_config: dict[str, str],
@@ -552,7 +572,7 @@ def _store_run_result(
         # error_message="tests did not run". The console had it right all along;
         # only the DB lied.
         error_message=(
-            artifacts.stderr if not artifacts.succeeded
+            _crash_message(artifacts) if not artifacts.succeeded
             else (conformance_reason or "conformance gate failed")
             if conformance_failed else None
         ),

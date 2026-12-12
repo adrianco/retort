@@ -521,6 +521,15 @@ def _effort_cli_args(effort_level: str) -> list[str]:
     return ["--effort", effort_level]
 
 
+def _serving_death_message(death: dict[str, str]) -> str:
+    """The error text for a run whose serving layer died under it (#59)."""
+    msg = f"SERVING LAYER DIED mid-run ({death.get('serving_exit') or 'status unknown'})"
+    tail = death.get("serving_log_tail")
+    if tail:
+        msg += "; serving log ends:\n" + tail
+    return msg
+
+
 class LocalRunner:
     """Executes experiment runs in local temp directories.
 
@@ -766,6 +775,25 @@ class LocalRunner:
         logger.info("Provisioned local env %s at %s", env_id, env_dir)
         return env_id
 
+    def _serving_death(self, log_mark: int | None) -> dict[str, str] | None:
+        """Metadata describing a dead serving layer, or None if it is alive (or
+        there is no managed serving layer to ask)."""
+        probe = getattr(self.stack_manager, "serving_death_report", None)
+        if probe is None:
+            return None
+        try:
+            report = probe(log_mark)
+        except Exception:  # noqa: BLE001 — a failed probe must not mask the run
+            logger.warning("serving-health probe failed", exc_info=True)
+            return None
+        if not report:
+            return None
+        return {
+            "serving_died": "true",
+            "serving_exit": str(report.get("server_exit", "")),
+            "serving_log_tail": str(report.get("log_tail", ""))[-2000:],
+        }
+
     def execute(self, env_id: str, stack: StackConfig, task: TaskSpec) -> RunArtifacts:
         """Run the agent CLI in the workspace directory."""
         info = self._envs.get(env_id)
@@ -878,6 +906,10 @@ class LocalRunner:
                     # single llama-server slot. Stop it here too.
                     kill_meta["hermes_gateway_stopped"] = str(
                         _stop_hermes_gateway(self._hermes_bin_for(stack)))
+                death = self._serving_death(log_mark)
+                if death:
+                    kill_meta.update(death)
+                    msg += "\n" + _serving_death_message(death)
                 return RunArtifacts(
                     output_dir=info.workspace,
                     stderr=(stderr_text[-5000:] + "\n" + msg) if stderr_text else msg,
@@ -961,6 +993,17 @@ class LocalRunner:
                 peak = self.stack_manager.peak_prompt_tokens(log_mark)
                 if peak:
                     metadata["max_context_tokens"] = str(peak)
+
+            # The agent died: was it the SERVER that died under it? (#59) A
+            # server exit mid-session leaves the agent failing with an empty or
+            # generic error, recorded as a model crash. Name it instead, so the
+            # caller can leave the cell unrecorded rather than score it.
+            if returncode != 0:
+                death = self._serving_death(log_mark)
+                if death:
+                    metadata.update(death)
+                    stderr_text = ((stderr_text or "") + "\n"
+                                   + _serving_death_message(death)).lstrip("\n")
 
             artifacts = RunArtifacts(
                 output_dir=info.workspace,
