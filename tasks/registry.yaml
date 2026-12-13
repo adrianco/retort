@@ -33,6 +33,14 @@ tasks:
     source: github://adrianco/brazil-bench-neutral/brazilian-soccer-mcp-guide.md
     description: brazil-bench with all testing-methodology (BDD) guidance removed — methodology-neutral fork for prompt-factor experiments (neutral/TDD/ATDD), exp-13. Same functional requirements as brazil-bench.
 
+  - name: plausibility-from-docs
+    source: bundled://plausibility-from-docs
+    description: >-
+      Rebuild the Plausibility telemetry filter (adrianco/plausibility) from its
+      PRFAQ, DESIGN.md and 16 ADRs only, with implementation results removed from
+      the ADRs. Rust hot path + Go Collector port + simulator, then cold path,
+      control and model filters. The "design docs to system" task.
+
   - name: react-dashboard
     source: bundled://react-dashboard
     description: React analytics dashboard single-page app.

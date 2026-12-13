@@ -1,0 +1,40 @@
+# Experiment 106 -- BASELINE: Opus 5.5 at low on plausibility-from-docs, one run.
+#
+# plausibility-from-docs (new bundled task, 2026-12-13): rebuild github.com/adrianco/plausibility
+# from its PRFAQ, DESIGN.md and 16 ADRs only (implementation results stripped from the ADRs).
+# The docs fix the languages (ADR 3: Rust reference + Go Collector port), so this is ONE cell,
+# language=rust. Kani is prohibited in the task prompt (too big and slow).
+#
+# PURPOSE: the ceiling rung of the planned exp-107 metaharness ramp (Hermes > Luna > Haiku > Terra
+# > Sonnet > Opus). Before ramping we need to know what the top rung achieves and how long it takes:
+# full pass is expected to be out of reach for any stack, so the readouts are requirement_coverage
+# against the pinned 35-item REQUIREMENTS.json, wall-clock, turns and cost.
+#
+# HYPOTHESIS (recorded before the run): no full pass; coverage roughly R1-R26 (spec, simulator,
+# Rust core, Go port) at best, ~0.5-0.75; the 240-min cap may bind.
+#
+# Budget: timeout 240 min (task.yaml says 180; raised so the baseline measures how long the work
+# takes rather than the cap), stall guard 40 min, 600 turns. Agent: Claude Code 2.1.346
+# (upgraded from 2.1.341 for this run), claude-opus-5-5 at --effort low, the same stack as
+# exp-79/97's isolated Opus 5.5 runs, so model id and effort plumbing are already verified.
+experiment:
+  name: experiment-106-plausibility-baseline-opus
+  visibility: public
+factors:
+  language: { levels: [rust, go] }                       # design pins rust
+  prompt: { levels: [neutral, none] }                    # design pins neutral
+  model: { levels: [claude-opus-5-5, claude-haiku-5-5] } # design pins opus 5.5
+  effort: { levels: [low, default] }                     # design pins low
+responses: [code_quality, token_efficiency, test_coverage, defect_rate, maintainability, idiomatic]
+tasks:
+  - source: bundled://plausibility-from-docs
+playpen:
+  runner: local
+  replicates: 1
+  timeout_minutes: 240
+  stall_minutes: 40
+  max_turns: 600
+  prompts_dir: prompts
+design: { screening_resolution: 3, significance_threshold: 0.10 }
+promotion: { screening_to_trial: { p_value: 0.10 }, trial_to_production: { posterior_confidence: 0.80 } }
+evaluation: { enabled: true, model: opus-4.8 }
