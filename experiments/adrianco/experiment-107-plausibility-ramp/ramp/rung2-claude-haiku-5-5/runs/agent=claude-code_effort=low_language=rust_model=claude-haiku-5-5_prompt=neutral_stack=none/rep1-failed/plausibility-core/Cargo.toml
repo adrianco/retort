@@ -1,0 +1,8 @@
+[package]
+name = "plausibility-core"
+description = "Plausibility hot path: per-sample confidence verdicts (no dependencies)"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+
+[dependencies]

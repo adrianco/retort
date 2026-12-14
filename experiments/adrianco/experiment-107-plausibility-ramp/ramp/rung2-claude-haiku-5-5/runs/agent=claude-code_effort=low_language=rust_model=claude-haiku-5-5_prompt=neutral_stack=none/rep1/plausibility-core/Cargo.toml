@@ -1,0 +1,15 @@
+[package]
+name = "plausibility-core"
+description = "Plausibility hot path: per-sample confidence verdicts (no dependencies)"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+
+[dependencies]
+
+[[bench]]
+name = "observe"
+harness = false
+
+[dev-dependencies]
+serde_json = "1"

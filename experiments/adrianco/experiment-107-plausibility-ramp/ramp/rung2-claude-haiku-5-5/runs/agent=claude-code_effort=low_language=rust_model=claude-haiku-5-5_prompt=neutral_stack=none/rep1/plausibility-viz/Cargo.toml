@@ -1,0 +1,9 @@
+[package]
+name = "plausibility-viz"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+
+# No external dependencies: SHA-1, base64, WebSocket framing and HTTP are
+# implemented in this crate on std only.
+[dependencies]

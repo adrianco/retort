@@ -1,0 +1,9 @@
+[package]
+name = "plausibility-model"
+description = "Model filter: per-controller expected vs observed effects and prediction-error CUSUM (ADR 15)"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+
+[dependencies]
+plausibility-control = { path = "../plausibility-control" }

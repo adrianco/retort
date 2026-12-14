@@ -1,0 +1,55 @@
+{
+  "severity_counts": {
+    "critical": 0,
+    "high": 11,
+    "medium": 0,
+    "low": 0,
+    "info": 0
+  },
+  "penalty_score": 0.0,
+  "top_findings": [
+    {
+      "id": "R19",
+      "kind": "requirement_missing",
+      "severity": "high",
+      "title": "Cold-path hazards (2,4,9,10) are never flagged nor stamped UNCHECKED",
+      "evidence": "plausibility-core/src/lib.rs:440 sets UNCHECKED only when the series table is full; the COORDINATION (lib.rs:24) and DEGRADATION (lib.rs:25) consts are never set, and the check() function (lib.rs:709-754) never sets ZEROED \u2014 so hazards 2/4-cross-signal/9/10 silently pass instead of being reported UNCHECKED when no cold result is present",
+      "suggestion": "Stamp UNCHECKED for the cold-only hazard bits whenever no valid threshold table / cold result is present (ADR 7/8)"
+    },
+    {
+      "id": "R22",
+      "kind": "requirement_missing",
+      "severity": "high",
+      "title": "No latency benchmark for the hot path",
+      "evidence": "README.md:88 'Latency benchmark and allocation check (PRFAQ target). Not measured.'; no benches/ directory and no criterion/#[bench] anywhere",
+      "suggestion": "Add a benches/ harness measuring per-sample observe latency / allocations with many active series"
+    },
+    {
+      "id": "R26",
+      "kind": "requirement_missing",
+      "severity": "high",
+      "title": "No plausibility-ffi C ABI crate",
+      "evidence": "workspace Cargo.toml members = [\"plausibility-core\",\"plausibility-sim\"]; no cdylib/staticlib crate-type and no extern \"C\" / batch-observe anywhere in the tree",
+      "suggestion": "Add a cdylib/staticlib plausibility-ffi crate exposing observe + a batch observe via extern \"C\""
+    },
+    {
+      "id": "R27",
+      "kind": "requirement_missing",
+      "severity": "high",
+      "title": "No visualisation (viz/ SPA + plausibility-viz server)",
+      "evidence": "no viz/ directory, no plausibility-viz crate, no TypeScript/WebSocket/SVG/canvas in the tree; README.md 'Visualisation and Prometheus/Grafana (ADR 11). Not built.'",
+      "suggestion": "Implement the ADR 11 TypeScript SPA and the plausibility-viz WebSocket/replay server"
+    },
+    {
+      "id": "R28",
+      "kind": "requirement_missing",
+      "severity": "high",
+      "title": "No cold-path service plausibility-memory",
+      "evidence": "plausibility-memory crate absent from the tree; no bounded-ring consumer or versioned threshold-table publisher; README.md 'Cold path (ADRs 8,10,14): ... Not built.'",
+      "suggestion": "Implement the ADR 8 cold service: bounded ring (oldest dropped+counted) and versioned threshold-table publication with validity deadlines"
+    }
+  ],
+  "requirement_coverage": 0.6,
+  "model": "claude-haiku-5-5",
+  "evaluated_at": "2026-12-14T23:14:40Z"
+}

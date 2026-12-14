@@ -1,0 +1,13 @@
+[package]
+name = "plausibility-memory"
+description = "Cold path: consumes hot-path verdicts and publishes versioned threshold tables (ADRs 8, 10, 14)"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+
+[dependencies]
+plausibility-core = { path = "../plausibility-core" }
+
+[[bin]]
+name = "plausibility-memory"
+path = "src/main.rs"

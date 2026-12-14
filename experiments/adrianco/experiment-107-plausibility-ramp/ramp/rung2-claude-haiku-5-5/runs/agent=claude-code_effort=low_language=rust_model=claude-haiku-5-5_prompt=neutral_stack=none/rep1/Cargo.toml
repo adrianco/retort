@@ -1,0 +1,16 @@
+[workspace]
+resolver = "2"
+members = [
+  "plausibility-core",
+  "plausibility-sim",
+  "plausibility-ffi",
+  "plausibility-memory",
+  "plausibility-control",
+  "plausibility-model",
+  "plausibility-viz",
+]
+
+[workspace.package]
+version = "0.1.0"
+edition = "2021"
+license = "Apache-2.0"
