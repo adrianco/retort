@@ -1,0 +1,17 @@
+{
+  "severity_counts": {"critical": 0, "high": 1, "medium": 0, "low": 0, "info": 0},
+  "penalty_score": 0.9,
+  "top_findings": [
+    {
+      "id": "R34",
+      "kind": "requirement_missing",
+      "severity": "high",
+      "title": "No Lean 4 executable model of the hot path under spec/lean",
+      "evidence": "No spec/ directory, no *.lean files, no lakefile/lean-toolchain (find . -name '*.lean' empty). SPEC.md:296 §13 'Lean model (ADR 9): not written. No Lean toolchain is installed here.' expected.jsonl is produced by the Rust reference (SPEC.md:226-228), not a Lean model. CONFIRMED on second-opinion re-check: first evaluator was correct.",
+      "suggestion": "Add a Lean 4 project under spec/lean modelling observe/tick, compiled to an executable that emits expected.jsonl (ADR 4). Requires a Lean toolchain not present in this build."
+    }
+  ],
+  "requirement_coverage": 0.9429,
+  "model": "claude-opus-5-5",
+  "evaluated_at": "2026-12-14T00:43:02Z"
+}

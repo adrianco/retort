@@ -1,0 +1,7 @@
+[package]
+name = "plausibility-core"
+version = "0.1.0"
+edition = "2021"
+description = "Plausibility hot path: dependency-free reference implementation"
+
+[dependencies]

@@ -1,0 +1,11 @@
+[package]
+name = "plausibility-ffi"
+version = "0.1.0"
+edition = "2021"
+description = "C ABI over the plausibility-core hot path, with batch calls"
+
+[lib]
+crate-type = ["cdylib", "staticlib", "rlib"]
+
+[dependencies]
+plausibility-core = { path = "../plausibility-core" }

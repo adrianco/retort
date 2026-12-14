@@ -1,0 +1,20 @@
+[workspace]
+resolver = "2"
+members = [
+  "crates/plausibility-core",
+  "crates/plausibility-corpus",
+  "crates/plausibility-sim",
+  "crates/plausibility-memory",
+  "crates/plausibility-control",
+  "crates/plausibility-model",
+  "crates/plausibility-viz",
+]
+
+[workspace.dependencies]
+serde = { version = "1", features = ["derive"] }
+serde_json = { version = "1", features = ["float_roundtrip"] }
+toml = "0.8"
+sha2 = "0.10"
+
+[profile.release]
+debug = false

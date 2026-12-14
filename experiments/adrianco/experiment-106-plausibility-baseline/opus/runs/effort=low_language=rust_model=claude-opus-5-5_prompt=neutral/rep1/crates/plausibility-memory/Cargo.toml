@@ -1,0 +1,11 @@
+[package]
+name = "plausibility-memory"
+version = "0.1.0"
+edition = "2021"
+description = "Plausibility cold path: cross-signal checks, drift, canaries, clustering, state memory"
+
+[dependencies]
+plausibility-core = { path = "../plausibility-core" }
+# ADR 10: ruVector pinned to commit 36563ff (24 November 2026). Upgrades are
+# explicit commits that re-run the scored scenarios.
+ruvector-perception = { git = "https://github.com/ruvnet/ruvector", rev = "36563ffdc72bccdfcc7560093b5bf740e5bcc9fe" }

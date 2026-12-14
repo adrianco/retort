@@ -1,0 +1,31 @@
+{
+  "severity_counts": {
+    "critical": 0,
+    "high": 2,
+    "medium": 0,
+    "low": 0,
+    "info": 0
+  },
+  "penalty_score": 0.8,
+  "top_findings": [
+    {
+      "id": "R29",
+      "kind": "requirement_partial",
+      "severity": "high",
+      "title": "Cold path does not use ruVector pinned at 36563ff, and hazard 4 cross-signal disagreement is not detected",
+      "evidence": "crates/plausibility-memory/Cargo.toml lists only plausibility-core (no ruvector dep, no git pin); lib.rs:3-6 and SPEC.md:269 state ruVector is 'not fetched in this build'; SPEC.md:267-268 states cross-signal CORRUPTED (hazard 4) 'is not implemented in v1'. Hazards 2 and 9 are detected via local trait impls.",
+      "suggestion": "Add ruVector pinned at 36563ff behind the traits (or descope the pin), and implement hazard 4 cross-signal disagreement."
+    },
+    {
+      "id": "R26",
+      "kind": "requirement_missing",
+      "severity": "high",
+      "title": "No plausibility-ffi C ABI crate with batch calls",
+      "evidence": "No plausibility-ffi crate in crates/ or workspace members; no extern \"C\"/no_mangle/cdylib/staticlib across crates/ or go/.",
+      "suggestion": "Add a cdylib/staticlib crate exposing the hot path via extern \"C\" including a batch observe."
+    }
+  ],
+  "requirement_coverage": 0.8571,
+  "model": "claude-opus-5-5",
+  "evaluated_at": "2026-12-14T00:31:16Z"
+}

@@ -1,0 +1,9 @@
+[package]
+name = "plausibility-viz"
+version = "0.1.0"
+edition = "2021"
+
+[dependencies]
+plausibility-core = { path = "../plausibility-core" }
+serde_json = { workspace = true }
+plausibility-corpus = { path = "../plausibility-corpus" }

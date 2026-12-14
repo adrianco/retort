@@ -1,0 +1,9 @@
+[package]
+name = "plausibility-corpus"
+version = "0.1.0"
+edition = "2021"
+description = "JSON Lines codec for hot-path input streams and output records (ADR 4)"
+
+[dependencies]
+plausibility-core = { path = "../plausibility-core" }
+serde_json = { workspace = true }
