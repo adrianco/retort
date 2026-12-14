@@ -1,0 +1,6 @@
+[package]
+name = "plausibility-sim"
+version = "0.1.0"
+edition = "2021"
+[dependencies]
+plausibility-core = { path = "../plausibility-core" }

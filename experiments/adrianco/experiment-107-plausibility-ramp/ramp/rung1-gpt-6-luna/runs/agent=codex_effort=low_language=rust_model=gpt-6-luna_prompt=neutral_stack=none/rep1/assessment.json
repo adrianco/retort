@@ -1,0 +1,55 @@
+{
+  "severity_counts": {
+    "critical": 0,
+    "high": 6,
+    "medium": 0,
+    "low": 0,
+    "info": 0
+  },
+  "penalty_score": 0.4,
+  "top_findings": [
+    {
+      "id": "R26",
+      "kind": "requirement_missing",
+      "severity": "high",
+      "title": "No plausibility-ffi C ABI crate",
+      "evidence": "Cargo.toml:2 workspace members are only plausibility-core, plausibility-sim, plausibility-memory; grep for extern \"C\"/cdylib/staticlib/no_mangle across *.rs,*.toml returns nothing",
+      "suggestion": "Add a plausibility-ffi cdylib/staticlib crate exposing observe and a batch-observe through extern \"C\""
+    },
+    {
+      "id": "R27",
+      "kind": "requirement_missing",
+      "severity": "high",
+      "title": "No plausibility-viz server; viz is a 5-line static HTML, not the specified SPA",
+      "evidence": "viz/index.html:1-5 is minified HTML+JS with a flag scoreboard and file loader only; no *.ts, no SVG topology, no canvas timeline; no plausibility-viz crate and no WebSocket/streaming server anywhere",
+      "suggestion": "Build a no-framework TypeScript SPA (SVG topology, canvas timeline) and a plausibility-viz Rust server streaming events over WebSocket with replay"
+    },
+    {
+      "id": "R32",
+      "kind": "requirement_missing",
+      "severity": "high",
+      "title": "No plausibility-control MCP proxy with ten control-hazard checks",
+      "evidence": "plausibility-memory/src/lib.rs:61-80 control_filter() returns Allow/Hold/Deny from one confidence<min_confidence check; no plausibility-control crate, no MCP proxy, no mcp-gate mapping, none of the ten control-hazard checks",
+      "suggestion": "Add plausibility-control as an MCP proxy mapping tool calls to contract actions, running the ten control-hazard checks, and mapping gate permit/defer/deny to allow/hold/deny"
+    },
+    {
+      "id": "R34",
+      "kind": "requirement_missing",
+      "severity": "high",
+      "title": "Lean model does not model observe/tick nor produce expected.jsonl",
+      "evidence": "spec/lean/Plausibility.lean:1-27 defines Verdict, wireSize=16 and failOpen with two trivial theorems; no observe/tick model, no Lake executable target, no expected.jsonl generation",
+      "suggestion": "Model observe/tick in Lean 4, compile to an executable that emits expected.jsonl for the corpus"
+    },
+    {
+      "id": "R25",
+      "kind": "requirement_partial",
+      "severity": "high",
+      "title": "Go processor is a bare batch loop, not an OTel Collector processor emitting OTLP attributes",
+      "evidence": "go/processor/processor.go:14-20 Process() just calls Core.Observe per sample and returns {Input,Verdict}; no OTLP attributes, no Collector factory, no panic recovery passing data UNCHECKED",
+      "suggestion": "Attach plausibility.* attributes to data points/log records and recover from panics by passing data through UNCHECKED"
+    }
+  ],
+  "requirement_coverage": 0.5143,
+  "model": "gpt-6-luna",
+  "evaluated_at": "2026-12-14T22:50:53Z"
+}

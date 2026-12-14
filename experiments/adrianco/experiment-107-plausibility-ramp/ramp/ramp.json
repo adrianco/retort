@@ -34,6 +34,24 @@
     }
    ],
    "retort_exit": 0
+  },
+  {
+   "rung": 1,
+   "stack": "codex:gpt-6-luna@low",
+   "dir": "rung1-gpt-6-luna",
+   "cells": [
+    {
+     "language": "rust",
+     "succeeded": false,
+     "reason": "failed a gate",
+     "cost_usd": 0.06303322,
+     "duration_s": 760.2318295420264,
+     "turns": null,
+     "tokens": 3476307.0,
+     "requirement_coverage": 0.5143
+    }
+   ],
+   "retort_exit": 0
   }
  ],
  "minimum": {}

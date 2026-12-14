@@ -1,0 +1,12 @@
+{
+  "severity_counts": {"critical": 0, "high": 3, "medium": 0, "low": 0, "info": 0},
+  "penalty_score": 0.7,
+  "top_findings": [
+    {"id": "R4", "kind": "requirement_missing", "severity": "high", "title": "Simulator is a fixed 16-step loop, not a discrete-event sim with priority queue + xoshiro256**", "evidence": "plausibility-sim/src/lib.rs:98 `for n in 0..16` with no (time,sequence) priority queue; the only PRNG is SplitMix64 `mix` at lib.rs:80, not the xoshiro256** required by R4/ADR 12. SPEC.md:11 admits only SplitMix64.", "suggestion": "Add an event priority queue ordered by (time_ns, sequence) and an in-crate xoshiro256** seeded via SplitMix64; drive scenarios off the queue rather than a fixed loop."},
+    {"id": "R5", "kind": "requirement_missing", "severity": "high", "title": "Three-zone payment system / observability path / controllers not modeled", "evidence": "plausibility-sim/src/lib.rs:94 uses a single `id = 1` series; no customer-load/API/fraud-gateway/payment-service components, no zones a/b/c, no agent/gateway observability path, no diurnal load or noise. scenarios/*.toml carry one injection on `payment.requests` only.", "suggestion": "Model the four components replicated across zones a/b/c with correlated metrics and diurnal load; route them through an observability path before the hot path."},
+    {"id": "R21", "kind": "requirement_missing", "severity": "high", "title": "No committed golden corpus and no test replaying it against the Rust core", "evidence": "corpus/ holds only manifest.csv (corpus/manifest.csv:1-11, scenarios 'generated deterministically at runtime'); no input.jsonl/expected.jsonl are committed and no test or script replays a corpus against plausibility-core. The sim tests (plausibility-sim/src/lib.rs:260-282) assert detection, not a fixed golden corpus.", "suggestion": "Generate input.jsonl + expected.jsonl per scenario (or hash them in the manifest) and add a test that feeds input.jsonl through plausibility-core and compares verdicts to expected.jsonl."}
+  ],
+  "requirement_coverage": 0.4,
+  "model": "gpt-6-luna",
+  "evaluated_at": "2026-12-14T22:40:00Z"
+}
