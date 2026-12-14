@@ -70,6 +70,24 @@
     }
    ],
    "retort_exit": 0
+  },
+  {
+   "rung": 3,
+   "stack": "codex:gpt-6.1-terra@low",
+   "dir": "rung3-gpt-6.1-terra",
+   "cells": [
+    {
+     "language": "rust",
+     "succeeded": false,
+     "reason": "failed a gate",
+     "cost_usd": 0.11883845,
+     "duration_s": 196.60000708396547,
+     "turns": null,
+     "tokens": 525086.0,
+     "requirement_coverage": 0.4571
+    }
+   ],
+   "retort_exit": 0
   }
  ],
  "minimum": {}

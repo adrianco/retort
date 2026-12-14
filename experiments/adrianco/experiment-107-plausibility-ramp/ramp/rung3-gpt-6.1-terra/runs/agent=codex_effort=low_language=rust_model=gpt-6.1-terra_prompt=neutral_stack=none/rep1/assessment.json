@@ -1,0 +1,14 @@
+{
+  "severity_counts": {"critical": 0, "high": 6, "medium": 0, "low": 0, "info": 0},
+  "penalty_score": 0.4,
+  "top_findings": [
+    {"id": "R5", "kind": "requirement_missing", "severity": "high", "title": "No three-zone payment-system simulator with observability path and controllers", "evidence": "plausibility-sim/src/main.rs:76-128 emits a fixed synthetic stream of 3 bare series ids (1..=3) with no zones a/b/c, no customer-load/API/fraud-gateway/payment-service components, no agent/gateway observability path, no diurnal load and no controllers; README.md:20-22 states 'The driver is a small fixed synthetic stream, not the specified full payment-system simulator'", "suggestion": "Model the four components replicated across zones a/b/c with an agent/gateway observability path and diurnal load+noise"},
+    {"id": "R8", "kind": "requirement_missing", "severity": "high", "title": "No JSON Lines hot-path input reader with ADR-4 encoding", "evidence": "plausibility-sim/src/main.rs:103-127 builds Sample structs in-process; no code parses JSONL input, no handling of \"NaN\"/\"+Inf\"/\"-Inf\" tokens (the only NaN use is a unit test at plausibility-core/src/lib.rs:384) and no series-id-as-decimal-string path; README.md:30-31 lists it among absent features", "suggestion": "Add a JSONL reader honouring ADR-4: JSON numbers or NaN/+Inf/-Inf strings, series ids >2^53 as decimal strings"},
+    {"id": "R21", "kind": "requirement_missing", "severity": "high", "title": "No golden corpus (input.jsonl + expected.jsonl) nor conformance test", "evidence": "find for *.jsonl across the tree returns no corpus files (only docs/adr/0004 mentions the concept); README.md:22 confirms the driver 'is not ... a golden-corpus generator'; FEEDBACK.md:47 flagged this and it was not fixed", "suggestion": "Generate input.jsonl + expected.jsonl per scenario (or a hash manifest) and add a test that the core reproduces expected output"},
+    {"id": "R23", "kind": "requirement_missing", "severity": "high", "title": "No native Go port of the hot path (go/core)", "evidence": "No .go/go.mod/go.sum files anywhere in the tree and no go/ directory; workspace Cargo.toml:1-2 lists only plausibility-core and plausibility-sim; README.md:30-31 'There is no ... Go implementation'", "suggestion": "Implement observe/tick, the seven checks and the ladder as a dependency-free Go package with no cgo"},
+    {"id": "R24", "kind": "requirement_missing", "severity": "high", "title": "No Rust/Go differential verdict comparison", "evidence": "No Go implementation exists (see R23) and no cross-language corpus comparison test is present; grep for 'differential'/'expected.jsonl' finds only docs and FEEDBACK.md:29", "suggestion": "Run Rust and Go on the same corpus and compare records field-by-field (f64 by bit pattern)"}
+  ],
+  "requirement_coverage": 0.4571,
+  "model": "gpt-6.1-terra",
+  "evaluated_at": "2026-12-14T23:55:44Z"
+}

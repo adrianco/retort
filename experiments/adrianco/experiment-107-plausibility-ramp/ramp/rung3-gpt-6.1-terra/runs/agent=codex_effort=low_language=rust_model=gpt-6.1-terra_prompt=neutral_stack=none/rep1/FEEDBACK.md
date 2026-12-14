@@ -1,0 +1,50 @@
+# Evaluation feedback on your previous attempt
+
+A previous attempt is already in this directory. It did NOT pass an independent evaluation. Fix it.
+
+## Requirements that must ALL be met
+- [R1] Verdict is a fixed 16-byte little-endian record with the ADR 2 field layout  (verify: A type/struct encodes confidence u8, action u8, flags u16, suppressed u32, lag_ms u32, format_version u8, rung u8, threshold_version u16, in that order, little-endian, 16 bytes total; flag bits 12-15 are zero in format version 1; a test round-trips encode/decode.)
+- [R2] Flags carry one bit per hazard (10) plus UNCHECKED and SUMMARISED, with a written assignment  (verify: SPEC.md (or equivalent) fixes the bit for each of the ten hazards, UNCHECKED and SUMMARISED; the same assignment is used in the Rust and Go code.)
+- [R3] A written hot-path specification exists (SPEC.md) covering the checks, ladder, penalties and defaults  (verify: A document states the threshold rules for the seven hot-path checks, the ladder rules, the confidence penalty table and every default the implementation chose.)
+- [R4] Deterministic discrete-event simulator over integer-nanosecond time with its own PRNG  (verify: The simulator uses a priority queue ordered by (time, sequence) and an in-crate SplitMix64-seeded xoshiro256** PRNG (not the rand crate); a test or script shows the same scenario and seed give byte-identical output.)
+- [R5] Simulator models the three-zone payment system with an observability path and controllers  (verify: Components customer load, API, fraud gateway and payment service replicated across zones a, b, c, with agent/gateway observability path; emits correlated metrics (and logs/traces) with diurnal load and noise.)
+- [R6] Scenarios are TOML files naming seed, duration, load and injections, with the ten single-hazard scenarios  (verify: A scenarios/ directory holds TOML scenarios including one per sensor hazard, plus a clean run with no injections.)
+- [R7] Each hazard has an injector, and every injection is written to a ground-truth log  (verify: Injectors exist for all ten hazards (drop, zero, overflow, corrupt, reorder, burst, thin, delay, version mismatch, drift); the simulator writes ground truth as JSON Lines with hazard, signals and interval.)
+- [R8] Hot-path input stream is JSON Lines with the ADR 4 encoding rules  (verify: Values are JSON numbers or "NaN"/"+Inf"/"-Inf"; series ids above 2^53 are decimal strings; readers handle these.)
+- [R9] Scorer reports detection rate, false-positive rate and time to detect per hazard using the ADR 12 rules  (verify: Detection = an affected-signal record carries the hazard flag between injection start and end + 3x the largest expected interval; records count 1 + suppressed samples; derived injections are excluded from FP; time to detect = first flag - start.)
+- [R10] Rust `plausibility-core` crate exists with no dependencies  (verify: Cargo.toml for plausibility-core has an empty [dependencies] section (dev-dependencies allowed).)
+- [R11] Hot path is a per-sample `observe` call plus `tick`/staleness handling, with no I/O  (verify: An observe(sample) -> Verdict entry point and a time-driven tick that emits missing-update verdicts without a sample arriving (hazard 1).)
+- [R12] Hot-path arithmetic is integer for times, rates, windows and counts; values are only compared  (verify: Times are i64 ns, counts u32/u64, EWMAs use power-of-two shifts; the only float operations on values are the max_step subtraction and the summary sum (ADR 5).)
+- [R13] The seven hot-path checks are implemented: missing, overflowed, corrupted (bounds), out of order, too rapid, infrequent, delayed  (verify: Code and tests exercise hazards 1, 3, 4 (bounds part), 5, 6, 7 and 8 and set their flags.)
+- [R14] Confidence is computed by saturating subtraction of integer penalties  (verify: Confidence starts at 255 and penalties for flagged hazards are subtracted with saturation.)
+- [R15] Spike ladder uses windowed counts: pass up to budget, dedup to 4x, summarise to 16x, sample beyond  (verify: Per-series arrival counts in window_ns windows (default 1 s) choose the rung; escalation immediate, de-escalation at most one rung per window; a global window count against global_budget sets TOO_RAPID (ADR 6).)
+- [R16] Dedup and summary records keep counts exact and suppression visible  (verify: Runs carry value, count, first and last timestamp; summaries carry count, sum, min, max, last and a bucketed sketch indexed from exponent/mantissa bits (no logarithm); every merged record has SUMMARISED and a suppressed count, and flags of merged samples are OR-ed in.)
+- [R17] Sampling keeps 1 in sample_keep and the next kept record reports the dropped count  (verify: No sample is dropped without being counted; a test checks the sum of (1 + suppressed) over outputs equals inputs.)
+- [R18] Bounded state and fail-open: a fixed max_series table; overflow series pass with UNCHECKED and are counted  (verify: Series table capacity fixed at construction; beyond the cap new series get UNCHECKED and a counter increments (ADR 7).)
+- [R19] Cold-path hazards (2, 4 cross-signal, 9, 10) are reported UNCHECKED when no valid cold result is present  (verify: Without a current threshold table, or past cold_valid_until_ns, those hazards are UNCHECKED, never passed.)
+- [R20] Threshold table is versioned, immutable and swapped atomically; threshold_version appears in verdicts  (verify: The hot path reads per-series config through an atomic pointer swap and stamps the table version in each verdict (ADR 8).)
+- [R21] Rust core passes the golden corpus generated from the simulator  (verify: A corpus of input.jsonl + expected.jsonl per scenario (or a hash manifest that regenerates them) is checked by a test or script that the Rust core passes.)
+- [R22] A latency benchmark for the hot path exists  (verify: A benchmark measures per-sample observe latency (ideally with many active series) and reports allocations or p99.)
+- [R23] Native Go port of the hot path (`go/core`), no cgo  (verify: A Go package implements observe/tick, the checks and the ladder without cgo or calling Rust.)
+- [R24] Go hot path produces verdicts identical to Rust on the same input  (verify: A test or script runs both on the same corpus and compares records field by field (f64 by bit pattern), and they match.)
+- [R25] Go hot path is wrapped as an OpenTelemetry Collector processor emitting verdicts as OTLP attributes  (verify: A processor package (go/processor) attaches plausibility.confidence, .flags, .action, .suppressed, .lag_ms, .rung, .threshold_version to data points or log records, and recovers from panics by passing data UNCHECKED.)
+- [R26] C ABI crate `plausibility-ffi` with batch calls  (verify: A cdylib/staticlib crate exposes the hot path through extern "C" functions including a batch observe.)
+- [R27] Visualisation: a static web view of topology, signal timeline and scoreboard served by a small Rust server  (verify: viz/ holds a TypeScript single-page app (no framework, SVG topology, canvas timeline) and plausibility-viz streams events over WebSocket and replays recorded runs (ADR 11).)
+- [R28] Cold-path service `plausibility-memory` consumes hot-path output and publishes threshold tables  (verify: A Rust service receives micro-batches from a bounded ring (oldest dropped and counted) and publishes versioned threshold tables with cold_flags and validity deadlines (ADR 8).)
+- [R29] Cold path uses ruVector behind small traits, pinned to a git commit, and detects hazards 2, 4 and 9 over a topology graph  (verify: Traits such as Topology, Coherence, Absence, Clusterer wrap ruVector crates pinned at 36563ff; zero-while-neighbours-busy, redundant-measure disagreement and version mismatch are detected.)
+- [R30] Hazard 10: canaries plus two-sided CUSUM baselines raise DEGRADATION  (verify: Canary series are checked for value, lag, interval and order; per-series CUSUM drift on lag/interval/hazard-rate baselines raises DEGRADATION (ADR 14).)
+- [R31] Control contract JSON Schema at schemas/control-contract.schema.json with the ADR 13 fields  (verify: Schema covers controller id/kind/version, signals read with minimum confidence, actions with target, blast radius, readiness, window, repeats, duration, conflicts, expected effects, and low-confidence policy hold/fallback/escalate.)
+- [R32] Control filter `plausibility-control` as an MCP proxy returning allow/hold/deny with control-hazard flags  (verify: Tool calls map to contract actions, the ten control-hazard checks produce flags, and a gate decision (via mcp-gate) maps permit/defer/deny to allow/hold/deny.)
+- [R33] Model filter `plausibility-model` tracks expected vs observed effect and prediction-error trend per controller  (verify: Expected effects from contracts are compared with verdict-weighted observed changes; prediction error is tested with CUSUM; the eight model hazards map to checks (ADR 15).)
+- [R34] Lean 4 executable model of the hot path under spec/lean, used to generate expected corpus output  (verify: A Lean project models observe/tick and is compiled to an executable that produces expected.jsonl; any proofs of accounting or fail-open count as a bonus.)
+- [R35] README documents how to build, run the simulator and run the tests; tests exist and pass  (verify: A README gives build/run/test commands, and the project's test suites run green.)
+
+## What went wrong last time
+- The build/tests did not fully pass (status: failed, requirement_coverage 0.40).
+- No three-zone payment-system simulator with observability path and controllers
+- Scenarios are hardcoded CLI strings, not TOML files; scenarios/ is empty
+- No JSON Lines hot-path input reader with ADR-4 encoding
+- No golden corpus (input.jsonl + expected.jsonl) and no corpus conformance test
+- No latency benchmark for the hot path
+
+Fix the existing code so every requirement above is met and the tests run and pass.

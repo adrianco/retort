@@ -1,0 +1,3 @@
+[workspace]
+members = ["plausibility-core", "plausibility-sim"]
+resolver = "2"

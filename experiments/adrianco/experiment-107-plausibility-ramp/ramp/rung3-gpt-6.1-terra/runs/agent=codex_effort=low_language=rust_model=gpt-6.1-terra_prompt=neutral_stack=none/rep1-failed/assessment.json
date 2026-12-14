@@ -1,0 +1,55 @@
+{
+  "severity_counts": {
+    "critical": 0,
+    "high": 17,
+    "medium": 0,
+    "low": 0,
+    "info": 0
+  },
+  "penalty_score": 0.0,
+  "top_findings": [
+    {
+      "id": "R5",
+      "kind": "requirement_missing",
+      "severity": "high",
+      "title": "No three-zone payment-system simulator with observability path and controllers",
+      "evidence": "plausibility-sim/src/main.rs:55-66 pushes events for `id in 1..=3` as three bare series with value `100.0 + rng%10`; there are no zones a/b/c, no customer-load/API/fraud-gateway/payment-service components, no agent/gateway observability path, no diurnal load and no controllers",
+      "suggestion": "Model the ADR-12 topology: customer/API/fraud/payment replicated across three zones with an observability path and diurnal load"
+    },
+    {
+      "id": "R6",
+      "kind": "requirement_missing",
+      "severity": "high",
+      "title": "Scenarios are hardcoded CLI strings, not TOML files; scenarios/ is empty",
+      "evidence": "scenarios/ directory is empty (ls shows no files); plausibility-sim/src/main.rs:36-52 selects a scenario by matching an `--scenario` string, not by loading TOML files that name seed/duration/load/injections",
+      "suggestion": "Add scenarios/*.toml, one per sensor hazard plus a clean run, each naming seed, duration, load and injections"
+    },
+    {
+      "id": "R8",
+      "kind": "requirement_missing",
+      "severity": "high",
+      "title": "No JSON Lines hot-path input reader with ADR-4 encoding",
+      "evidence": "No stdin/read_line/from_str/BufRead/serde anywhere (rg over *.rs finds none); plausibility-sim/src/main.rs:81-88 builds Sample structs in-process; no reader parses \"NaN\"/\"+Inf\"/\"-Inf\" strings or decimal-string series ids above 2^53",
+      "suggestion": "Add a JSONL reader that parses the ADR-4 value encoding and large-id decimal strings and feeds Core::observe"
+    },
+    {
+      "id": "R21",
+      "kind": "requirement_missing",
+      "severity": "high",
+      "title": "No golden corpus (input.jsonl + expected.jsonl) and no corpus conformance test",
+      "evidence": "find over the tree shows no *.jsonl, input or expected files (only docs/adr/0004-...golden-corpus.md); README.md states the driver is 'not the specified ... golden-corpus generator'",
+      "suggestion": "Generate input.jsonl+expected.jsonl per scenario (or a hash manifest) and add a test that the Rust core reproduces them"
+    },
+    {
+      "id": "R22",
+      "kind": "requirement_missing",
+      "severity": "high",
+      "title": "No latency benchmark for the hot path",
+      "evidence": "No benches/ directory and no criterion/#[bench]/black_box reference in any Cargo.toml or *.rs (rg finds none); README.md states the implementation 'has not been benchmarked'",
+      "suggestion": "Add a benches/ harness measuring per-sample observe latency (p99/allocations) with many active series"
+    }
+  ],
+  "requirement_coverage": 0.4,
+  "model": "gpt-6.1-terra",
+  "evaluated_at": "2026-12-14T23:45:32Z"
+}
