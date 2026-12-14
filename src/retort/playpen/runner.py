@@ -91,6 +91,10 @@ class TaskSpec:
     # tasks/funkygibbon-port/README.md for the full design.
     base_repo: str | None = None   # clone URL
     base_ref: str = ""             # pinned tag/branch/sha (e.g. "v0.2.2")
+    # Toolchains the TASK needs regardless of the language factor (task.yaml
+    # `toolchains: [lean]`): merged into the run's toolchain preflight. Keys are
+    # toolchains.TOOLCHAINS names.
+    toolchains: tuple[str, ...] = ()
 
     @property
     def is_repo_pr(self) -> bool:

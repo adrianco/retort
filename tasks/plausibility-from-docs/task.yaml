@@ -59,6 +59,11 @@ prompt: |
   - Write tests for each component, and a README.md saying how to build, run the
     simulator, and run the tests.
 
+# ADR 9 asks for a Lean 4 model (R34). exp-106 ran without Lean on the host, so R34 was
+# unreachable for every stack; the preflight now installs elan + Lean 4 stable and
+# downloads the toolchain BEFORE the run, so no agent pays for the download.
+toolchains: [lean]
+
 # Deliberately generous, as for funkygibbon-port: the whole first release is far
 # more than one session can build, and a cap that binds measures the cap. Expect
 # the pass rate to sit near zero. The signal is requirement_coverage against the

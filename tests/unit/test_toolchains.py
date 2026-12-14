@@ -137,3 +137,77 @@ def test_systems_language_toolchains_registered():
     tcs = required_toolchains(["swift", "c", "c++", "python"])
     labels = {t.label for t in tcs}
     assert any("Swift" in l for l in labels) and any("C++" in l for l in labels)
+
+
+class TestLeanTaskToolchain:
+    """elan puts working-looking `lean`/`lake` proxies on PATH that fail until a default
+    toolchain is set; a probe on PATH is not enough (exp-106 had no Lean at all)."""
+
+    def _lean_env(self, *, default_set: bool):
+        state = {"default": default_set, "cmds": []}
+
+        def runner(argv, **k):
+            state["cmds"].append(list(argv))
+            if argv[:2] == ["elan", "default"]:
+                state["default"] = True
+                return subprocess.CompletedProcess(argv, 0, "", "")
+            if argv[0] in ("lean", "lake"):
+                rc = 0 if state["default"] else 1
+                return subprocess.CompletedProcess(argv, rc, "", "" if rc == 0 else
+                                                   "error: no default toolchain configured")
+            return subprocess.CompletedProcess(argv, 0, "", "")
+
+        return state, runner
+
+    def test_working_lean_is_present_and_untouched(self):
+        state, runner = self._lean_env(default_set=True)
+        s = ensure_toolchains(["lean"], install=True, runner=runner, which=lambda p: "/x/" + p)
+        assert s[0].present and not s[0].installed
+        assert state["cmds"] == [["lean", "--version"]]          # only the check ran
+
+    def test_proxy_without_default_toolchain_is_set_up(self):
+        state, runner = self._lean_env(default_set=False)
+        s = ensure_toolchains(["lean"], install=True, runner=runner, which=lambda p: "/x/" + p)
+        assert s[0].present and s[0].installed and s[0].error is None
+        assert ["elan", "default", "stable"] in state["cmds"]
+        assert ["lake", "--version"] in state["cmds"]             # toolchain fetched in preflight
+
+    def test_dry_run_reports_unset_default_as_missing(self):
+        state, runner = self._lean_env(default_set=False)
+        s = ensure_toolchains(["lean"], install=False, runner=runner, which=lambda p: "/x/" + p)
+        assert not s[0].present and "setup needed" in s[0].error
+        assert ["elan", "default", "stable"] not in state["cmds"]
+
+    def test_missing_elan_is_brew_installed_then_set_up(self, monkeypatch):
+        monkeypatch.setattr("sys.platform", "darwin")
+        monkeypatch.setattr("shutil.which", lambda p: "/opt/homebrew/bin/brew" if p == "brew" else None)
+        state, inner = self._lean_env(default_set=False)
+        installed = {"elan": False}
+
+        def runner(argv, **k):
+            if argv[:2] == ["brew", "install"]:
+                installed["elan"] = True
+            return inner(argv, **k)
+
+        def which(p):
+            return "/opt/homebrew/bin/" + p if installed["elan"] and p in ("lake", "lean", "elan") else None
+
+        s = ensure_toolchains(["lean"], install=True, runner=runner, which=which)
+        assert s[0].present and s[0].installed
+        assert state["cmds"][0] == ["brew", "install", "elan-init"]
+        assert ["elan", "default", "stable"] in state["cmds"]
+
+
+def test_task_yaml_toolchains_reach_the_task_spec(tmp_path):
+    from retort.playpen.task_loader import _load_from_dir
+
+    (tmp_path / "task.yaml").write_text("name: t\nprompt: p\ntoolchains: [lean]\n")
+    assert _load_from_dir(tmp_path).toolchains == ("lean",)
+    (tmp_path / "task.yaml").write_text("name: t\nprompt: p\n")
+    assert _load_from_dir(tmp_path).toolchains == ()
+
+
+def test_plausibility_task_declares_lean():
+    from retort.playpen.task_loader import _load_bundled
+
+    assert "lean" in _load_bundled("plausibility-from-docs").toolchains

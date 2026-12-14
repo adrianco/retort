@@ -222,6 +222,7 @@ def _load_from_dir(task_dir: Path) -> TaskSpec:
         support_dir=support_dir,
         base_repo=base_repo,
         base_ref=base_ref,
+        toolchains=tuple(str(t) for t in (data.get("toolchains") or ())),
     )
 
 

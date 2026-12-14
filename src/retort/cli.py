@@ -241,6 +241,9 @@ def run_experiments(
         task_source = workspace_config.tasks[0].source
     task = load_task(task_source)
     click.echo(f"Task: {task.name}")
+    # A task can need a toolchain no language level implies (plausibility's Lean
+    # model): check/install it in the same preflight as the language toolchains.
+    languages += [t for t in task.toolchains if t not in languages]
 
     # Determine replicates
     reps = replicates or workspace_config.playpen.replicates

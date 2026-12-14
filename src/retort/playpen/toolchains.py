@@ -42,6 +42,14 @@ class Toolchain:
     brew: tuple[str, ...]  # Homebrew formula(e) that provide it
     apt: tuple[str, ...]  # Debian/Ubuntu package(s) that provide it
     label: str  # human-friendly name for messages
+    # A probe on PATH is not always a working toolchain: elan puts `lean`/`lake`
+    # proxies on PATH that fail until a default toolchain is configured. When set,
+    # `check` must EXIT 0 for the toolchain to count as present, and `setup` runs
+    # (after any package install, or when the probe exists but the check fails) to
+    # make it work -- e.g. download the toolchain HERE, in the preflight, so the
+    # download is never charged to the first agent run's wall-clock.
+    check: tuple[str, ...] = ()
+    setup: tuple[tuple[str, ...], ...] = ()
 
 
 # ``language`` factor level -> toolchain it needs. Keys are matched
@@ -66,6 +74,12 @@ TOOLCHAINS: dict[str, Toolchain] = {
     "cpp": Toolchain("cpp", "clang++", ("llvm", "cmake", "lcov"), ("clang", "cmake", "lcov"), "C++ (clang++ + CMake)"),
     "objc": Toolchain("objc", "clang", ("llvm",), (), "Objective-C (clang + Foundation, macOS)"),
     "swift": Toolchain("swift", "swift", ("swift",), (), "Swift (SwiftPM)"),
+    # Not a `language` level: a TASK-level toolchain (task.yaml `toolchains: [lean]`),
+    # for plausibility-from-docs, whose ADR 9 asks for a Lean 4 model. exp-106 had no
+    # Lean, so its Lean requirement was unreachable for every stack.
+    "lean": Toolchain("lean", "lake", ("elan-init",), (), "Lean 4 (elan)",
+                      check=("lean", "--version"),
+                      setup=(("elan", "default", "stable"), ("lake", "--version"))),
 }
 # Common aliases for the same toolchain.
 for _alias, _canon in {"ts": "typescript", "js": "javascript", "c#": "csharp",
@@ -137,9 +151,42 @@ def ensure_toolchains(
     statuses: list[ToolchainStatus] = []
     mgr_name, build_argv = _installer()
 
+    def works(tc: Toolchain) -> bool:
+        if which(tc.probe) is None:
+            return False
+        if not tc.check:
+            return True
+        try:
+            return runner(list(tc.check), capture_output=True, text=True, timeout=120).returncode == 0
+        except (OSError, subprocess.SubprocessError):
+            return False
+
+    def set_up(tc: Toolchain) -> str | None:
+        """Run ``tc.setup``; return an error string, or None when it now works."""
+        for argv in tc.setup:
+            logger.info("Setting up %s toolchain: %s", tc.label, " ".join(argv))
+            try:
+                proc = runner(list(argv), capture_output=True, text=True, timeout=_INSTALL_TIMEOUT_S)
+            except (OSError, subprocess.SubprocessError) as exc:
+                return str(exc)
+            if proc.returncode != 0:
+                tail = ((getattr(proc, "stderr", "") or getattr(proc, "stdout", "")) or "").strip()
+                return tail.splitlines()[-1] if tail else f"{argv[0]} exited {proc.returncode}"
+        return None if works(tc) else f"`{' '.join(tc.check)}` still fails after setup"
+
     for tc in required_toolchains(languages):
-        if which(tc.probe) is not None:
+        if works(tc):
             statuses.append(ToolchainStatus(tc.language, tc.label, tc.probe, present=True))
+            continue
+        if which(tc.probe) is not None and tc.setup:
+            # Installed but not working (elan with no default toolchain): set it up.
+            if not install:
+                statuses.append(ToolchainStatus(tc.language, tc.label, tc.probe, present=False,
+                                                error=f"`{' '.join(tc.check)}` fails (setup needed)"))
+                continue
+            err = set_up(tc)
+            statuses.append(ToolchainStatus(tc.language, tc.label, tc.probe, present=err is None,
+                                            installed=err is None, error=err))
             continue
 
         if not install:
@@ -167,13 +214,14 @@ def ensure_toolchains(
         except (OSError, subprocess.SubprocessError) as exc:
             rc, tail = 1, str(exc)
 
-        now_present = which(tc.probe) is not None
+        setup_err = set_up(tc) if (which(tc.probe) is not None and tc.setup) else None
+        now_present = works(tc)
         if now_present:
             statuses.append(
                 ToolchainStatus(tc.language, tc.label, tc.probe, present=True, installed=True)
             )
         else:
-            last = tail.splitlines()[-1] if tail else f"exit code {rc}"
+            last = setup_err or (tail.splitlines()[-1] if tail else f"exit code {rc}")
             statuses.append(
                 ToolchainStatus(tc.language, tc.label, tc.probe, present=False, error=last)
             )
