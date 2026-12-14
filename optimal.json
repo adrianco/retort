@@ -1,7 +1,7 @@
 {
   "source": "retort report optimal (master.db)",
-  "generated_at": "2026-12-08T17:45:39Z",
-  "master_db_runs": 1985,
+  "generated_at": "2026-12-14T18:54:20Z",
+  "master_db_runs": 1986,
   "objective": "cheapest featured stack per language/task that clears its pass-bar",
   "notes": {
     "generated_at": "UTC timestamp of this file's last regeneration, and the master.db run count behind it. Regenerate with `retort report optimal --routing-json optimal.json`. If this is old, the routes are too: nothing recomputes them automatically.",
@@ -79,12 +79,12 @@
       "routine": {
         "pass": 0.99,
         "n": 47,
-        "cost": 3.23
+        "cost": 3.29
       },
       "hard": {
         "pass": 0.96,
         "n": 23,
-        "cost": 26.48
+        "cost": 28.71
       }
     },
     {
@@ -114,7 +114,7 @@
       "hard": {
         "pass": 0.56,
         "n": 50,
-        "cost": 0.99
+        "cost": 1.39
       }
     },
     {
@@ -124,7 +124,7 @@
       "routine": {
         "pass": 0.94,
         "n": 25,
-        "cost": 0.06
+        "cost": 0.07
       },
       "hard": null
     },
@@ -135,12 +135,12 @@
       "routine": {
         "pass": 0.96,
         "n": 13,
-        "cost": 0.13
+        "cost": 0.15
       },
       "hard": {
         "pass": 0.95,
         "n": 19,
-        "cost": 0.48
+        "cost": 0.51
       }
     },
     {
@@ -155,7 +155,7 @@
       "hard": {
         "pass": 0.17,
         "n": 6,
-        "cost": 0.17
+        "cost": 0.34
       }
     },
     {

@@ -48,6 +48,13 @@ TELEMETRY = {
     # 1.0 when the run only reached its outcome on the self-repair SECOND attempt.
     # A `second_try` pass counts at HALF credit toward pass-proportion.
     "_second_try": "second_try",
+    # A second-try run's cost/duration/tokens/turns are BOTH attempts' totals
+    # (run/attempts.py; older rows backfilled by scripts/backfill_second_try_spend.py).
+    # Attempt 1's share, so either attempt can still be read on its own.
+    "_attempt1_cost_usd": "attempt1_cost_usd",
+    "_attempt1_duration_seconds": "attempt1_duration_seconds",
+    "_attempt1_tokens": "attempt1_tokens",
+    "_attempt1_turns": "attempt1_turns",
     # Turn-like measure for harnesses that report no turn count. Codex fires one
     # `turn.completed` per exec regardless of work done, so `turns` stays NULL for
     # it while `agent_steps` carries its item.completed count (12-27/run vs
