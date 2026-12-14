@@ -1,0 +1,13 @@
+[package]
+name = "plausibility-spec"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+authors.workspace = true
+repository.workspace = true
+description = "Executable model of the hot-path specification; golden-corpus generation and verification (ADR 4, 9)."
+
+[dependencies]
+plausibility-core = { path = "../plausibility-core", version = "0.1.0" }
+plausibility-sim = { path = "../plausibility-sim", version = "0.1.0" }
+plausibility-util = { path = "../plausibility-util", version = "0.1.0" }

@@ -1,0 +1,10 @@
+[package]
+name = "plausibility-memory"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+authors.workspace = true
+repository.workspace = true
+description = "Cold path: topology, cross-signal checks, clustering, canaries, feedback (ADR 8, 10, 14)."
+
+[dependencies]

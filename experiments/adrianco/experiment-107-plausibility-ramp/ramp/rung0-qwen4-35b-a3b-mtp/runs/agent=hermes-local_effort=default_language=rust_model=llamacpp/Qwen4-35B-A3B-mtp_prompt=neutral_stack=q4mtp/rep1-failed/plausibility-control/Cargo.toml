@@ -1,0 +1,10 @@
+[package]
+name = "plausibility-control"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+authors.workspace = true
+repository.workspace = true
+description = "Control contract and control filter with coherence-gate decisions and receipts (ADR 13)."
+
+[dependencies]

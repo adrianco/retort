@@ -1,0 +1,10 @@
+[package]
+name = "plausibility-ffi"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+authors.workspace = true
+repository.workspace = true
+description = "C ABI with batch calls for languages without a native port (ADR 3)."
+
+[dependencies]

@@ -1,0 +1,10 @@
+[package]
+name = "plausibility-model"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+authors.workspace = true
+repository.workspace = true
+description = "Model filter: expected effects vs observed, prediction error (ADR 15)."
+
+[dependencies]

@@ -1,0 +1,40 @@
+{
+ "started_at": "2026-12-14T19:10:30+00:00",
+ "ladder": [
+  "hermes-local:llamacpp/Qwen4-35B-A3B-mtp@default[q4mtp]",
+  "codex:gpt-6-luna@low",
+  "claude-code:claude-haiku-5-5@low",
+  "codex:gpt-6.1-terra@low",
+  "claude-code:claude-sonnet-5-5@low",
+  "claude-code:claude-opus-5-5@low"
+ ],
+ "success": {
+  "rule": "pass",
+  "min": null
+ },
+ "languages": [
+  "rust"
+ ],
+ "fresh_workspace_per_rung": true,
+ "rungs": [
+  {
+   "rung": 0,
+   "stack": "hermes-local:llamacpp/Qwen4-35B-A3B-mtp@default[q4mtp]",
+   "dir": "rung0-qwen4-35b-a3b-mtp",
+   "cells": [
+    {
+     "language": "rust",
+     "succeeded": false,
+     "reason": "crashed, agent did not complete (agent exited 2 with no stderr; stdout ends:  prompt used 261,711 of this model's 262,144-token context window, leaving n): check the harness",
+     "cost_usd": 0.0,
+     "duration_s": 11027.168838208017,
+     "turns": 203.0,
+     "tokens": 32282923.0,
+     "requirement_coverage": null
+    }
+   ],
+   "retort_exit": 0
+  }
+ ],
+ "minimum": {}
+}

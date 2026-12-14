@@ -1,0 +1,2 @@
+run,language,agent,prompt,model,effort,stack
+0,rust,hermes-local,neutral,llamacpp/Qwen4-35B-A3B-mtp,default,q4mtp
