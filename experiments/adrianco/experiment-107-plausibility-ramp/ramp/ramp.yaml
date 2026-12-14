@@ -1,0 +1,17 @@
+# exp-107 ladder: cheapest first, all at low effort except the local rung (Hermes has no
+# effort dial; `default` as featured). `retort metaharness ramp` runs rung N only on the
+# cells rung N-1 failed, each from a fresh workspace (the task seed).
+#
+# SUCCESS BAR: PROVISIONAL. Set from exp-106 (Opus 5.5 baseline) BEFORE launch and recorded
+# in docs/future-experiments.md: `pass` if Opus fully passes, otherwise
+# {rule: coverage, min: <derived from the baseline's requirement_coverage>}.
+languages: [rust]
+prompt: neutral
+success: {rule: pass}
+rungs:
+  - {agent: hermes-local, model: llamacpp/Qwen4-35B-A3B-mtp, effort: default, stack: q4mtp}  # local, $0
+  - {agent: codex,        model: gpt-6-luna,        effort: low}
+  - {agent: claude-code,  model: claude-haiku-5-5,  effort: low}
+  - {agent: codex,        model: gpt-6.1-terra,     effort: low}
+  - {agent: claude-code,  model: claude-sonnet-5-5, effort: low}
+  - {agent: claude-code,  model: claude-opus-5-5,   effort: low}   # ceiling (= exp-106's stack)

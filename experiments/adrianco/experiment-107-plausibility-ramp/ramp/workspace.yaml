@@ -1,0 +1,41 @@
+# Experiment 107 -- METAHARNESS RAMP on plausibility-from-docs: the cold start.
+#
+# No history for this task, so nothing to route from. `retort metaharness ramp` climbs ramp.yaml's
+# ladder (Hermes Qwen4-35B-A3B+MTP > GPT-6 Luna > Haiku 5.5 > GPT-6.1 Terra > Sonnet 5.5 > Opus 5.5),
+# rerunning only cells that failed, each rung from a FRESH workspace, until a rung succeeds. The first
+# success is the minimum stack; the failures below it are the evidence. n=1 per rung, one cell (rust:
+# the docs fix Rust + Go, ADR 3). Pattern: metaharness LEARNINGS.md §5 (escalate only the residual),
+# gated on retort's verdict as ground truth (§25).
+#
+# Budget per rung as exp-106 (240 min, stall 40, 600 turns) so the ceiling rung is comparable with the
+# baseline. q4mtp preset copied verbatim from exp-105 (as measured in exp-103; temp 1.0 is that
+# stack's measured setting). Launch only after exp-106 lands and the success bar is recorded.
+experiment:
+  name: experiment-107-plausibility-ramp
+  visibility: public
+factors:
+  language: { levels: [rust, go] }
+  agent: { levels: [hermes-local, codex, claude-code] }
+  prompt: { levels: [neutral, none] }
+  model: { levels: [llamacpp/Qwen4-35B-A3B-mtp, gpt-6-luna, claude-haiku-5-5, gpt-6.1-terra, claude-sonnet-5-5, claude-opus-5-5] }
+  effort: { levels: [default, low] }
+  stack: { levels: [none, q4mtp] }
+responses: [code_quality, token_efficiency, test_coverage, defect_rate, maintainability, idiomatic]
+tasks:
+  - source: bundled://plausibility-from-docs
+playpen:
+  runner: local
+  replicates: 1
+  timeout_minutes: 240
+  stall_minutes: 40
+  max_turns: 600
+  stack_presets: stacks.yaml
+  prompts_dir: prompts
+  local_agents:
+    hermes-local:
+      harness: hermes
+      bin: /Users/adriancockcroft/code/hermes-agent/.venv/bin/hermes
+    codex: { harness: codex }
+design: { screening_resolution: 3, significance_threshold: 0.10 }
+promotion: { screening_to_trial: { p_value: 0.10 }, trial_to_production: { posterior_confidence: 0.80 } }
+evaluation: { enabled: true, model: opus-4.8 }

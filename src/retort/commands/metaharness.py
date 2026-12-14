@@ -3,6 +3,10 @@
 `route` asks @metaharness/router which stack runs each language cell and writes the
 routed design + its receipt into an experiment directory; `retort run --design` then
 executes it. See src/retort/metaharness_router.py for what is trained on what.
+
+`ramp` is the cold start, for a task with no history to route from: climb a ladder of
+stacks from the cheapest, rerunning only the cells that failed, until each succeeds. See
+src/retort/metaharness_ramp.py.
 """
 from __future__ import annotations
 
@@ -71,3 +75,32 @@ def route_cmd(task: str, languages: tuple[str, ...], feeds: tuple[str, ...], out
         click.echo(f"  note: {d['language']}: metaharness picked {d['metaharness']}, "
                    f"optimal.json's cheapest is {d['optimal_json_cheapest']}")
     click.echo(f"Wrote {out / 'design.csv'} and {out / mr.ROUTES_FILE}")
+
+
+@metaharness.command("ramp")
+@click.option("--dir", "exp_dir", type=click.Path(file_okay=False, exists=True), default=".",
+              show_default=True, help="Experiment directory holding workspace.yaml and ramp.yaml.")
+@click.option("--dry-run", is_flag=True, help="Write each rung's design and print the plan; run nothing.")
+@click.option("--start-rung", type=int, default=0, show_default=True,
+              help="Resume an interrupted ramp: rungs below this are judged from retort.db, not rerun.")
+def ramp_cmd(exp_dir: str, dry_run: bool, start_rung: int) -> None:
+    """Climb ramp.yaml's ladder (cheapest first) until each language cell succeeds.
+
+    Each rung is its own sub-experiment (rung<N>-<model>/, a copy of workspace.yaml) run
+    by an ordinary `retort run --design design.csv --resume`, from a fresh workspace;
+    only cells that failed the rung below move up. The receipt (ramp.json) is rewritten
+    after every rung.
+    """
+    from retort import metaharness_ramp as ramp
+
+    try:
+        receipt = ramp.ramp(Path(exp_dir), dry_run=dry_run, start_rung=start_rung, echo=click.echo)
+    except ramp.RampError as exc:
+        raise click.ClickException(str(exc)) from exc
+    if dry_run:
+        return
+    click.echo("Minimum stack per language:")
+    for lang, stack in receipt["minimum"].items():
+        click.echo(f"  {lang:11} {stack or 'NOTHING ON THE LADDER SUCCEEDED'}")
+    click.echo(f"Total ${receipt['cost_usd_total']:.2f}, {receipt['duration_s_total'] / 60:.0f} min "
+               f"agent time. Receipt: {Path(exp_dir) / ramp.RECEIPT_FILE}")
