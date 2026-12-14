@@ -1,6 +1,6 @@
 # How Reliable Is Your AI Coding Stack? I Measured It
 
-*Published 2026-06-11 · updated 2026-12-08 — Adrian Cockcroft*
+*Published 2026-06-11 · updated 2026-12-14 — Adrian Cockcroft*
 
 ---
 
@@ -89,12 +89,12 @@ Here is the full board, every model measured on the two tasks — **pass-proport
 | **Qwen4-35B-A3B + MTP (local llama.cpp, $0)** | **local · $0** | 0.93 (15) | $0 | **1.00 (7)** | $0 |
 | Claude Opus 5.5 | cloud | **1.00 (126)** | $1.00 | **1.00 (38)** | $2.57 |
 | Claude Haiku 5.5 | cloud | 0.99 (93) | $0.05 | 0.98 (65) | $0.36 |
-| Claude Opus 5 | cloud | 0.99 (47) | $3.23 | 0.96 (23) | $26.48 |
+| Claude Opus 5 | cloud | 0.99 (47) | $3.29 | 0.96 (23) | $28.71 |
 | Claude Fable 5 | cloud | **1.00 (36)** | $1.58 | **1.00 (21)** | $10.47 |
-| GPT-5.6 Terra (codex) | cloud | 0.98 (32) | $0.25 | 0.56 (50) | $0.99 |
-| GPT-6.1 Terra (codex, low) | cloud | 0.94 (25) | $0.06 | *not run* | — |
-| GPT-6.2 Sol (codex, low) | cloud | 0.96 (13) | $0.13 | 0.95 (19) | $0.48 |
-| GPT-5.6 Luna (codex) | cloud | 0.67 (9) | $0.09 | 0.17 (6) | $0.17 |
+| GPT-5.6 Terra (codex) | cloud | 0.98 (32) | $0.25 | 0.56 (50) | $1.39 |
+| GPT-6.1 Terra (codex, low) | cloud | 0.94 (25) | $0.07 | *not run* | — |
+| GPT-6.2 Sol (codex, low) | cloud | 0.96 (13) | $0.15 | 0.95 (19) | $0.51 |
+| GPT-5.6 Luna (codex) | cloud | 0.67 (9) | $0.09 | 0.17 (6) | $0.34 |
 | Claude Sonnet 5 | cloud | **1.00 (15)** | $1.10 | 0.93 (15) | $7.64 |
 | Claude Opus 4.8 | cloud | 0.98 (65) | $0.93 | 0.59 (44) | $3.27 |
 | Claude Opus 4.7 | cloud | **1.00 (57)** | $0.92 | 0.40 (42) | $2.95 |
@@ -105,7 +105,7 @@ Here is the full board, every model measured on the two tasks — **pass-proport
 
 *Table generated from `master.db` by `retort report optimal --write model-blog.md` — do not hand-edit between the markers. The same numbers are published machine-readably in [`optimal.json`](optimal.json) under `models`, so the table and the JSON cannot drift apart. Retired/legacy stacks that no longer lead on any axis (Opus 4.6, Qwen3-Coder-30B, Devstral-24B) are covered in the footnotes rather than the board.*
 
-**Terra is the cheapest 1.00 on the board — by a factor of 4 to 15 against every Claude stack that also scores 1.00 on the routine task.** \$0.22 a run against Fable 5's \$1.58, Opus 5's \$3.23, and Opus 4.7's \$0.92, all at the same verified reliability. On matched thinking levels the gap runs from 4.3× to 40× (see [versions-blog](versions-blog.md)). If your work looks like the routine task, that is not a close call.
+**Terra is the cheapest 1.00 on the board — by a factor of 4 to 15 against every Claude stack that also scores 1.00 on the routine task.** \$0.22 a run against Fable 5's \$1.58, Opus 5's \$3.29, and Opus 4.7's \$0.92, all at the same verified reliability. On matched thinking levels the gap runs from 4.3× to 40× (see [versions-blog](versions-blog.md)). If your work looks like the routine task, that is not a close call.
 
 **But "Codex is the better model" is not what this table says yet, and it is worth being precise about why.** Terra's hard-task row reads *not run* — not 0.00, not a failure, simply unmeasured. Claude's advantage on this board is entirely in a column Terra has not entered. And Luna, the tier that *has* been pushed a little further, sits at 0.67, having shipped TypeScript whose tests it had watched fail.
 

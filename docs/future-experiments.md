@@ -21,38 +21,40 @@ DWQ in 0%, at the same 16 GB. See [optimal-blog.md](../optimal-blog.md).
 
 ---
 
-## exp-106 / exp-107 — metaharness RAMP on a new, unknown codebase (plausibility-from-docs)  — PLANNED 2026-12-13
+## exp-107 — metaharness RAMP on a new, unknown codebase (plausibility-from-docs)  — READY 2026-12-14
 
 **Intent.** Every metaharness experiment so far (exp-99, 101, 104, 105) routed from `optimal.json`,
 so it needed earlier measurements of the task. The case that matters when onboarding a new codebase
 is the cold start: no history at all. The pattern to build tooling for is a **ramp**: start on the
 cheapest stack, and when a run fails, rerun on the next stronger one until something works. The
 first rung that succeeds is the minimum stack for that work, and the failures below it are the
-evidence.
+evidence. It is metaharness's own escalate-the-residual pattern (darwin-mode LEARNINGS.md §5, §25),
+built as `retort metaharness ramp`.
 
-**Task.** `plausibility-from-docs` (new bundled task): rebuild github.com/adrianco/plausibility from
-its PRFAQ, DESIGN.md and 16 ADRs only, with the ADR amendments that recorded the reference build's
-results removed. ADR 3 fixes the languages (Rust reference + Go Collector port), so it is one cell,
-`language=rust`. Kani is prohibited in the prompt (too big and slow). 35 pinned requirements in
-milestone order.
+**Task.** `plausibility-from-docs`: rebuild github.com/adrianco/plausibility from its PRFAQ,
+DESIGN.md and 16 ADRs. One cell, `language=rust` (ADR 3 fixes Rust + Go). Kani banned. **Lean 4
+now installed by the preflight** (exp-106 had none, so R34 was unreachable).
 
-**exp-106: baseline, Opus 5.5 `low`, n=1.** The ramp's ceiling rung, run first to learn what the
-top achieves and how long it takes before designing the ramp's success bar. 240-min cap (task says
-180; raised so the run measures the work, not the cap), stall guard 40 min, 600 turns.
-*Hypothesis:* no full pass (the whole first release is more than one session); requirement coverage
-~0.5–0.75, roughly the spec, simulator, Rust core and Go port; the cap may bind.
+**Baseline, exp-106 (past-experiments):** Opus 5.5 `low` reached 0.857 unattended and 0.943 after
+self-repair, $6.90 and 26.8 min. It failed the gate on R34 (no Lean) and on R27 partly (no
+TypeScript SPA or WebSocket).
 
-**exp-107: the ramp, n=1 per rung, fresh workspace per rung.** Ladder, all at `low` (every effort
-sweep found `low` sufficient): Hermes Qwen4-35B-A3B + MTP (local, $0) → GPT-6 Luna (codex) → Haiku
-5.5 → GPT-6.1 Terra (codex) → Sonnet 5.5 → Opus 5.5 (ceiling). A failing rung escalates. Each rung
-starts from the docs alone (not the previous rung's workspace), so a rung's result measures that
-stack and "minimum that works" is well defined. *Success bar:* set from exp-106. If Opus does not
-fully pass, the bar becomes a requirement-coverage threshold derived from the baseline, recorded
-here before exp-107 launches. *Hypothesis:* the local and Luna rungs fail; the minimum is Terra
-or Sonnet. Tooling: a ramp driver around `retort run --design` (one design row per rung, verdict
-read from the run archive, stop at first success), so every rung gets the normal gates, scoring and
-provenance.
+**Design.** n=1 per rung, fresh workspace per rung, each rung its own sub-experiment
+(`experiments/adrianco/experiment-107-plausibility-ramp/ramp/rung<N>-<model>/`). Ladder, all `low`
+except the local rung: Hermes Qwen4-35B-A3B + MTP (local, $0) → GPT-6 Luna (codex) → Haiku 5.5 →
+GPT-6.1 Terra (codex) → Sonnet 5.5 → Opus 5.5. Budget per rung as exp-106: 240 min, stall 40,
+600 turns.
 
+**Success bar (recorded before launch): FULL UNATTENDED PASS.** That means requirement_coverage ≥ 1.0
+with no wrong answers, on the first attempt; a self-repair pass is half credit and does not stop the
+ramp (user decision, 2026-12-14). The status alone is not trusted, per exp-106's recover defect.
+
+**Hypothesis.** The local and Luna rungs fail early. Given exp-106, the most likely outcome is that
+**no rung passes**: the ceiling scored 0.857 unattended, and Lean adds a requirement no stack has
+met yet. A pass on any rung would be the surprise. In that case the ramp still reports each rung's
+coverage, cost and time, which is the curve the tooling exists to produce. Expected spend: about
+$15–20, mostly the Sonnet and Opus rungs; wall-clock up to about 8 h if the local rung uses its
+full cap.
 ---
 
 ## Toolchain update 2026-11-06 (macOS 27.2) — what every later run is on

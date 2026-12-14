@@ -181,6 +181,14 @@ def verdict(cell: dict[str, Any] | None, success: Success) -> tuple[bool, str]:
     if success.rule == "pass":
         if status != "completed":
             return False, "failed a gate"
+        # The headline pass is a METRIC, not the status (optimal.PASS_SQL): coverage
+        # >= 1.0 and no wrong answers. Status alone can disagree -- `retort recover`
+        # flipped exp-106 (coverage 0.94) to `completed` after its rescore step.
+        cov, facts = m.get("requirement_coverage"), m.get("factual_accuracy")
+        if cov is None or cov < 1.0:
+            return False, f"status completed but requirement_coverage {cov} < 1.0"
+        if facts is not None and facts < 1.0:
+            return False, f"factual_accuracy {facts:.2f} < 1.0"
         if m.get("_second_try") == 1.0:
             return False, "passed only on the self-repair second try (half credit)"
         return True, "passed unattended"

@@ -2,9 +2,11 @@
 # effort dial; `default` as featured). `retort metaharness ramp` runs rung N only on the
 # cells rung N-1 failed, each from a fresh workspace (the task seed).
 #
-# SUCCESS BAR: PROVISIONAL. Set from exp-106 (Opus 5.5 baseline) BEFORE launch and recorded
-# in docs/future-experiments.md: `pass` if Opus fully passes, otherwise
-# {rule: coverage, min: <derived from the baseline's requirement_coverage>}.
+# SUCCESS BAR (decided 2026-12-14, recorded in docs/future-experiments.md before launch):
+# FULL UNATTENDED PASS -- requirement_coverage >= 1.0, no wrong answers, first attempt (a
+# self-repair pass is half credit and does not stop the ramp). exp-106's Opus baseline
+# reached 0.857 unattended / 0.943 with repair, before Lean was installed, so "nothing on
+# the ladder passes" is a live outcome.
 languages: [rust]
 prompt: neutral
 success: {rule: pass}

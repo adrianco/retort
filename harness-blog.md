@@ -1,6 +1,6 @@
 # The Stack Under the Model: oMLX, llama.cpp, Hermes, and Why There Are So Many
 
-*Published 2026-07-22 · updated 2026-12-08 — Adrian Cockcroft*
+*Published 2026-07-22 · updated 2026-12-14 — Adrian Cockcroft*
 
 Most benchmarks answer "which *model* is best?" Retort insists that's the wrong unit. A coding result is produced by a whole **stack** — and the model is only one layer of it:
 
@@ -238,7 +238,17 @@ That emits, for each language and each of the two task sizes, **the cheapest sta
 
 This routes *before* each run, per (task, language), rather than as a `tooling: metaharness` level escalating inside a run. That form, and agreeing the dataset schema upstream ([ruvnet/metaharness#558](https://github.com/ruvnet/metaharness/issues/558)), are still open. The interface spec is in [`docs/metaharness.md`](docs/metaharness.md).
 
+**Cold start: the ramp (2026-12-14).** Routing from `optimal.json` needs earlier results for the task. A new codebase has none. For that case retort now has `retort metaharness ramp`: run every cell on the cheapest stack of a ladder, rerun only the cells that failed on the next stronger stack, and stop at the first that passes. It is metaharness's own recommendation, escalating only what the cheaper tier failed and gating escalation on a pass/fail result rather than a predicted difficulty, applied across whole stacks rather than inside one agent loop. Each rung is an ordinary retort sub-experiment, so it gets the same gates and scoring as any run. The first ladder (exp-107) runs on the new design-docs task, from a free local model up to Opus 5.5.
+
 One more caveat worth keeping: the real orchestration logic for the *OpenRouter* path lives in an **external solver** the adapter shells out to. Without it that path runs a \$0 stub — which is deliberately labelled a fixture, not a benchmark, so nobody quotes its numbers as a model result.
+
+### Three measurement fixes a new task turned up (2026-12-14)
+
+The first run of the design-docs task (exp-106) exposed three harness defects. None changed a published route.
+
+* **A second-try run recorded only the repair's spend.** When a run fails a gate, retort gives it one self-repair attempt, seeded with its own code. The repair's result is recorded, but so was only the repair's cost, time and turns. Opus 5.5's run was stored as \$0.76 and 18 turns. It had actually spent \$6.90 over 92 turns. Runs now record both attempts, with the first attempt's share kept separately. 166 older second-try runs were corrected from their archived agent logs, adding \$115 to the \$50 they had recorded. No route changed, but seven routed cells' costs rose, and some fixed-stack totals rose sharply (GPT-5.6 Terra's hard total nearly doubled).
+* **A toolchain the language does not imply.** The task asks for a Lean model, and the machine had no Lean, so that requirement was out of reach for every stack, silently. Tasks can now declare their own toolchains. The preflight also checks that a toolchain actually works, not just that its binary is on the path: Lean's installer puts `lean` on the path before it can run anything.
+* **`retort recover` could mark a spec failure as completed.** Its rescore step passes a run whose mechanical scorers pass, and the re-judge then confirmed the 0.94 coverage without flipping the status back. Published pass rates were unaffected, because a pass is defined by coverage, not by status. The ramp now reads coverage too, so a wrong status cannot stop it early.
 
 ---
 

@@ -44,6 +44,8 @@ def _fake_runner(outcomes):
             "CREATE TABLE IF NOT EXISTS run_results (run_id INTEGER, metric_name TEXT, value REAL);")
         for r in rows:
             status, metrics = outcomes[(r["model"], r["language"])]
+            if status == "completed":   # a real completed run carries its coverage
+                metrics = {"requirement_coverage": 1.0, **metrics}
             cfg = {k: r[k] for k in ramp.DESIGN_COLUMNS[1:]}
             cur = con.execute("INSERT INTO experiment_runs (status, error_message, run_config_json)"
                               " VALUES (?, ?, ?)", (status, "Timeout after 9000s", json.dumps(cfg)))
@@ -163,3 +165,19 @@ def test_each_rung_is_its_own_sub_experiment(tmp_path):
         assert (exp / d / "stacks.yaml").is_file() and (exp / d / "prompts" / "neutral.md").is_file()
         assert [x["run"] for x in csv.DictReader((exp / d / "design.csv").open())] == ["0"]
         assert (exp / d / "retort.db").is_file()
+
+
+def test_completed_status_with_short_coverage_is_not_a_pass(tmp_path):
+    # exp-106: `retort recover` left a 0.94-coverage run marked `completed`; the
+    # headline pass (optimal.PASS_SQL) is coverage >= 1.0, and so is the ramp's
+    exp = _exp(tmp_path, languages=("rust",))
+    run, seen = _fake_runner({
+        ("llamacpp/Qwen4-35B-A3B-mtp", "rust"): ("completed", {"requirement_coverage": 0.9429}),
+        ("gpt-6-luna", "rust"): ("completed", {"factual_accuracy": 0.5}),
+        ("claude-haiku-5-5", "rust"): ("completed", {}),
+    })
+    r = ramp.ramp(exp, runner=run, echo=lambda *_: None)
+    assert len(seen) == 3
+    assert "0.9429 < 1.0" in r["rungs"][0]["cells"][0]["reason"]
+    assert "factual_accuracy" in r["rungs"][1]["cells"][0]["reason"]
+    assert r["minimum"]["rust"] == "claude-code:claude-haiku-5-5@low"

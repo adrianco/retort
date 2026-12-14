@@ -1,6 +1,6 @@
 # The Optimal Stack
 
-*Living document — last updated 2026-12-08 (first published 2026-07-14). This records **what to run today**: the leading stacks, and the exact configuration each one needs. It is not a history. Superseded stacks and rejected configurations are not discussed here; they are retired, and retirement is the point.*
+*Living document — last updated 2026-12-14 (first published 2026-07-14). This records **what to run today**: the leading stacks, and the exact configuration each one needs. It is not a history. Superseded stacks and rejected configurations are not discussed here; they are retired, and retirement is the point.*
 
 ---
 
@@ -8,9 +8,9 @@
 
 > **Updated 2026-12-06 — a free local model now clears every routine language and the hard task.** Qwen4-35B-A3B on llama.cpp, served on a 64 GB Mac, passed **all 13 routine languages** on the first attempt (exp-100). Deepened, typescript, csharp, cpp and objc are 4/4 and rust is 2/3. On the **hard task** it passed python, go and typescript, the first local passes there ever. It is featured as a \$0 local stack, and it is slow: 4–14 minutes on the common languages, 30–80 on the niche ones. Two traps came with it. On **oMLX 0.8.5** the same model looped (every failure was a repetition loop, and the incumbent 35B looped too), so the serving layer stays on 0.5.0rc1. And it wants its vendor's **temperature 1.0**, which the old "never 1.0" rule would have forbidden. Fed back into `optimal.json`, it gave the metaharness router a \$0 route in 12 of 13 routine languages: the routed routine benchmark (exp-101) passed **13/13 for \$0.02**, down from \$0.72, in **6 hours instead of 67 minutes**. On the hard task the same loop trusted three one-run local passes, and one of them timed out at 150 minutes (12/13). See [Configuration](#local-qwen4-35b-a3b-on-llamacpp--the-first-local-stack-to-clear-every-language).
 
-> **Updated 2026-12-04 — metaharness can now pick the stack for you, and it beats every fixed stack that passes everywhere.** ruvnet's `@metaharness/router`, trained only on [`optimal.json`](optimal.json), routed each of the 13 languages to the cheapest stack measured to pass: a \$0 local Hermes model where one qualifies, otherwise a cloud model at a measured thinking level (exp-99, one run per language per task). **It passed 26/26: 13/13 routine for \$0.72 and 13/13 hard for \$4.83.** The cheapest single fixed stack that also passes all 13 is Opus 5.5 at `low`, at \$6.26 and \$29.66, so routing costs **1/9 and 1/6** of that. Haiku 5.5 at `low` is cheaper still (\$0.32 and \$4.28) but misses one language per task. Most of the routine bill is one outlier: csharp, which no cheap stack clears, cost \$0.49 of the \$0.72. **Leave csharp out and the routed stack is the cheapest stack that passes all 12 remaining languages: \$0.23, against \$0.31 for Haiku 5.5 and \$5.87 for Opus 5.5.** See [Or let metaharness route it](#or-let-metaharness-route-it).
+> **Updated 2026-12-04 — metaharness can now pick the stack for you, and it beats every fixed stack that passes everywhere.** ruvnet's `@metaharness/router`, trained only on [`optimal.json`](optimal.json), routed each of the 13 languages to the cheapest stack measured to pass: a \$0 local Hermes model where one qualifies, otherwise a cloud model at a measured thinking level (exp-99, one run per language per task). **It passed 26/26: 13/13 routine for \$0.72 and 13/13 hard for \$4.83.** The cheapest single fixed stack that also passes all 13 is Opus 5.5 at `low`, at \$6.26 and \$29.66, so routing costs **1/9 and 1/6** of that. Haiku 5.5 at `low` is cheaper still (\$0.33 and \$4.30) but misses one language per task. Most of the routine bill is one outlier: csharp, which no cheap stack clears, cost \$0.49 of the \$0.72. **Leave csharp out and the routed stack is the cheapest stack that passes all 12 remaining languages: \$0.23, against \$0.31 for Haiku 5.5 and \$5.87 for Opus 5.5.** See [Or let metaharness route it](#or-let-metaharness-route-it).
 
-> **Updated 2026-11-22 — GPT-6.2 Sol joins at `low` for two hard-task cells; GPT-6.2 Astra is the fastest hard-task stack but not yet featured.** Both ran through Codex at `low` on all thirteen languages and both tasks (exp-98; one run per cell). **Sol** (\$2/\$10) passed 13/13 routine at \$0.13 and 12/13 hard at \$0.49. On routine work it costs more than Haiku 5.5 and Terra 6.1. On the hard task, though, it is now the cheapest stack at 1.00 in **c** (\$0.52, against Opus 5.5's \$3.00, because Haiku 5.5 is 0.67 there) and **elixir** (\$0.47, against Haiku's \$0.71). It is featured for those two cells, on the same one-run footing as GPT-6.1 Terra's routine c. **Astra** (\$8/\$40) passed 13/13 routine at \$0.32 and 12/13 hard at \$0.83 and **255 s a run**. That is the fastest hard-task mean of any stack measured at ≥0.9 across all thirteen languages (Opus 5.5 at `low` averages 448 s and Haiku 5.5 472 s). On all sixteen cells it shares with isolated Opus 5.5 `low` runs, Astra was both faster and cheaper: **1.1–4.1× faster and 1.3–5.2× cheaper**. The range is wide because the two Opus baselines differ: the gap is large against exp-79 and narrow against exp-83's three languages. Both models missed only C# on the hard task, and for the same reason: they wrote hand-rolled tests with no test framework, so `dotnet test` found nothing to measure (#74). That one miss keeps Astra below Opus 5.5's 1.00, and Sol or Haiku 5.5 is cheaper in every hard cell. Astra is the speed pick to watch.
+> **Updated 2026-11-22 — GPT-6.2 Sol joins at `low` for two hard-task cells; GPT-6.2 Astra is the fastest hard-task stack but not yet featured.** Both ran through Codex at `low` on all thirteen languages and both tasks (exp-98; one run per cell). **Sol** (\$2/\$10) passed 13/13 routine at \$0.13 and 12/13 hard at \$0.49. On routine work it costs more than Haiku 5.5 and Terra 6.1. On the hard task, though, it is now the cheapest stack at 1.00 in **c** (\$0.52, against Opus 5.5's \$3.00, because Haiku 5.5 is 0.67 there) and **elixir** (\$0.47, against Haiku's \$0.71). It is featured for those two cells, on the same one-run footing as GPT-6.1 Terra's routine c. **Astra** (\$8/\$40) passed 13/13 routine at \$0.34 and 12/13 hard at \$0.83 and **255 s a run**. That is the fastest hard-task mean of any stack measured at ≥0.9 across all thirteen languages (Opus 5.5 at `low` averages 448 s and Haiku 5.5 472 s). On all sixteen cells it shares with isolated Opus 5.5 `low` runs, Astra was both faster and cheaper: **1.1–4.1× faster and 1.3–5.2× cheaper**. The range is wide because the two Opus baselines differ: the gap is large against exp-79 and narrow against exp-83's three languages. Both models missed only C# on the hard task, and for the same reason: they wrote hand-rolled tests with no test framework, so `dotnet test` found nothing to measure (#74). That one miss keeps Astra below Opus 5.5's 1.00, and Sol or Haiku 5.5 is cheaper in every hard cell. Astra is the speed pick to watch.
 
 > **Updated 2026-11-14 — Fable 5.2 measured on both tasks, not featured.** Fable 5.2 at `low` passed all thirteen languages on both tasks, every run on the first attempt (exp-94/95 routine, exp-97 hard; n=1 per cell). On the hard task it cost \$4.10–6.88 a run, about half of Fable 5 (which ran at default effort), but **1.3–2.7× Opus 5.5** on every matched cell for the same 1.00 (against the isolated exp-79 runs; 2.0–4.7× against exp-75). Opus 5.5 clears every hard cell more cheaply, and Haiku 5.5 and the GPT Terras clear the routine cells for less, so nothing below changes.
 
@@ -118,33 +118,33 @@ npx retort-route route --task rest-api-crud --language rust   # from any repo
 |---|---|---|---|---|---|
 | **metaharness-routed, exp-101** | 13/13 | 1.00 | $0.02 | 361 | 13 |
 | **metaharness-routed, exp-104** | 13/13 | 1.00 | $0.08 | 207 | 13 |
-| gpt-6-luna @ low | 3/13 | 0.64 | $0.11 | 15 | 39 |
+| gpt-6-luna @ low | 3/13 | 0.64 | $0.16 | 21 | 39 |
 | **metaharness-routed, exp-102** | 13/13 | 1.00 | $0.25 | 131 | 13 |
-| claude-haiku-5-5 @ low | 12/13 | 0.99 | $0.32 | 26 | 45 |
-| gpt-6.1-terra @ low | 11/13 | 0.94 | $0.68 | 27 | 23 |
+| claude-haiku-5-5 @ low | 12/13 | 0.99 | $0.33 | 26 | 45 |
 | **metaharness-routed, exp-99** | 13/13 | 1.00 | $0.72 | 67 | 13 |
-| gpt-6.2-sol @ low | 12/13 | 0.96 | $1.67 | 31 | 13 |
-| gpt-6.2-astra @ low | 12/13 | 0.96 | $4.12 | 21 | 13 |
+| gpt-6.1-terra @ low | 11/13 | 0.94 | $0.76 | 30 | 23 |
+| gpt-6.2-sol @ low | 12/13 | 0.96 | $1.90 | 35 | 13 |
+| gpt-6.2-astra @ low | 12/13 | 0.96 | $4.47 | 23 | 13 |
 | claude-opus-5-5 @ low | 13/13 | 1.00 | $6.26 | 22 | 78 |
 | claude-fable-5-2 @ low | 13/13 | 1.00 | $12.17 | 23 | 13 |
 | claude-fable-5 @ default | 13/13 | 1.00 | $28.53 | 52 | 24 |
-| claude-opus-5 @ default | 12/13 | 0.96 | $37.43 (partly unpriced) | 130 | 16 |
+| claude-opus-5 @ default | 12/13 | 0.96 | $40.05 (partly unpriced) | 136 | 16 |
 
 **brazil-soccer-mcp (hard)** — one run in each of 13 languages
 
 | stack | languages fully passed | mean pass | cost to run the benchmark | wall-clock (min) | runs behind it |
 |---|---|---|---|---|---|
 | **metaharness-routed, exp-105** | 12/13 | 0.92 | $4.23 | 356 | 13 |
-| claude-haiku-5-5 @ low | 12/13 | 0.97 | $4.28 | 102 | 39 |
+| claude-haiku-5-5 @ low | 12/13 | 0.97 | $4.30 | 104 | 39 |
 | **metaharness-routed, exp-101** | 12/13 | 0.92 | $4.50 | 371 | 13 |
 | **metaharness-routed, exp-99** | 13/13 | 1.00 | $4.83 | 106 | 13 |
-| gpt-5.6-terra @ low | 2/13 | 0.23 | $5.15 | 45 | 13 |
-| gpt-6.2-sol @ low | 12/13 | 0.92 | $6.35 | 110 | 13 |
+| gpt-6.2-sol @ low | 12/13 | 0.92 | $6.86 | 120 | 13 |
+| gpt-5.6-terra @ low | 2/13 | 0.23 | $9.82 | 77 | 13 |
 | gpt-6.2-astra @ low | 12/13 | 0.92 | $10.80 | 55 | 13 |
 | claude-opus-5-5 @ low | 13/13 | 1.00 | $29.66 | 112 | 32 |
 | claude-fable-5-2 @ low | 13/13 | 1.00 | $70.59 | 165 | 13 |
 | claude-fable-5 @ default | 13/13 | 1.00 | $148.11 | 243 | 21 |
-| claude-opus-5 @ default | 11/13 | 0.92 | $260.00 (partly unpriced) | 570 | 13 |
+| claude-opus-5 @ default | 11/13 | 0.92 | $306.86 (partly unpriced) | 646 | 13 |
 
 **rest-api-crud (routine), without csharp** — one run in each of 12 languages
 
@@ -152,18 +152,18 @@ npx retort-route route --task rest-api-crud --language rust   # from any repo
 |---|---|---|---|---|---|
 | **metaharness-routed, exp-101** | 12/12 | 1.00 | $0.02 | 352 | 12 |
 | **metaharness-routed, exp-104** | 12/12 | 1.00 | $0.08 | 159 | 12 |
-| gpt-6-luna @ low | 3/12 | 0.64 | $0.11 | 13 | 36 |
+| gpt-6-luna @ low | 3/12 | 0.64 | $0.14 | 18 | 36 |
 | **metaharness-routed, exp-99** | 12/12 | 1.00 | $0.23 | 60 | 12 |
 | **metaharness-routed, exp-102** | 12/12 | 1.00 | $0.25 | 117 | 12 |
 | claude-haiku-5-5 @ low | 12/12 | 1.00 | $0.31 | 25 | 42 |
-| gpt-6.1-terra @ low | 11/12 | 0.96 | $0.56 | 22 | 20 |
+| gpt-6.1-terra @ low | 11/12 | 0.96 | $0.58 | 23 | 20 |
 | gpt-6.2-sol @ low | 12/12 | 1.00 | $1.52 | 29 | 12 |
-| gpt-6.2-astra @ low | 11/12 | 0.96 | $3.57 | 18 | 12 |
+| gpt-6.2-astra @ low | 11/12 | 0.96 | $3.93 | 20 | 12 |
 | claude-opus-5-5 @ low | 12/12 | 1.00 | $5.87 | 20 | 72 |
 | claude-fable-5-2 @ low | 12/12 | 1.00 | $11.42 | 22 | 12 |
 | claude-opus-4-8 @ default | 11/12 | 0.99 | $13.14 | 59 | 49 |
 | claude-fable-5 @ default | 12/12 | 1.00 | $25.27 | 48 | 23 |
-| claude-opus-5 @ default | 11/12 | 0.96 | $35.26 (partly unpriced) | 123 | 15 |
+| claude-opus-5 @ default | 11/12 | 0.96 | $37.87 (partly unpriced) | 130 | 15 |
 
 _Left out because csharp is the one routine language no cheap stack clears unattended (Haiku 5.5 `low` is 0.83 there), so the router sends it to a far dearer cloud stack, and that one cell dominates the routed total._
 
@@ -176,7 +176,7 @@ _Cost = sum over languages of the cell's mean USD/run (list price; local stacks 
 
 **The second turn of the loop (exp-101, 2026-12-06).** Once Qwen4-35B-A3B's free local results were in the feed, the router sent 12 of the 13 routine languages to \$0 local models. Routine passed 13/13 for \$0.02 against turn 1's \$0.72, but took 361 minutes against 67. The hard task went 12/13: three cells went local on one-run evidence, and python ran into the 150-minute wall. The tables above carry both turns. The lesson for any cost-only router is that a \$0 route with one run behind it, on a slow and variable model, is not a sure thing. Weight by evidence, and budget for time.
 
-**Budgeted routing (exp-102, 2026-12-07).** `retort-route` now has opt-in filters `--min-n` and `--max-minutes`, and `optimal.json` lists every qualifying candidate per cell. Routed with `--min-n 2 --max-minutes 30`, the routine benchmark went to 6 free local cells and 7 Haiku cells and passed **13/13 for \$0.25 in 131 minutes**. That is a third of turn 1's cost and a third of turn 2's time. **Recommended setting for routine work on a local box:** `min_n: 2, max_minutes: 30` in `config/metaharness.yaml` (`routing_agent`). Leave them unset if dollars are all that matter and time is free. **With Qwen4 + MTP in the feed (exp-104),** the same setting sent four more languages to \$0 and passed **13/13 for \$0.08 in 207 minutes**. Ten languages ran locally and three on Haiku 5.5 `low`. **On the hard task, don't route to local (exp-105, 2026-12-08).** With `--min-n 2 --max-minutes 90`, three hard languages went to Qwen4 and the run scored 12/13 for \$4.23 in 356 minutes. Fixed Haiku 5.5 `low` costs the same (\$4.28, 12/13) in 102 minutes. Each free hard cell saves only about \$0.36 and costs an hour or more, with real variance. For hard work keep `max_minutes: 30`, which keeps every hard cell in the cloud, or use `--cloud-only`.
+**Budgeted routing (exp-102, 2026-12-07).** `retort-route` now has opt-in filters `--min-n` and `--max-minutes`, and `optimal.json` lists every qualifying candidate per cell. Routed with `--min-n 2 --max-minutes 30`, the routine benchmark went to 6 free local cells and 7 Haiku cells and passed **13/13 for \$0.25 in 131 minutes**. That is a third of turn 1's cost and a third of turn 2's time. **Recommended setting for routine work on a local box:** `min_n: 2, max_minutes: 30` in `config/metaharness.yaml` (`routing_agent`). Leave them unset if dollars are all that matter and time is free. **With Qwen4 + MTP in the feed (exp-104),** the same setting sent four more languages to \$0 and passed **13/13 for \$0.08 in 207 minutes**. Ten languages ran locally and three on Haiku 5.5 `low`. **On the hard task, don't route to local (exp-105, 2026-12-08).** With `--min-n 2 --max-minutes 90`, three hard languages went to Qwen4 and the run scored 12/13 for \$4.23 in 356 minutes. Fixed Haiku 5.5 `low` costs about the same (\$4.30, 12/13) in 104 minutes. Each free hard cell saves only about \$0.36 and costs an hour or more, with real variance. For hard work keep `max_minutes: 30`, which keeps every hard cell in the cloud, or use `--cloud-only`.
 
 Four caveats, all visible in the data:
 
@@ -195,13 +195,13 @@ Reliability, cost and time are all reported **per task size** — routine and ha
 | **Qwen4-35B-A3B (local llama.cpp, $0)** | 0.97 · 0.75 | $0.00 · $0.00 | 1521 s · 4544 s |
 | **Qwen4-35B-A3B + MTP (local llama.cpp, $0)** | 0.93 · 1.00 | $0.00 · $0.00 | 1751 s · 4398 s |
 | **Claude Opus 5.5** | 1.00 · 1.00 | $1.00 · $2.57 | 208 s · 567 s |
-| **Claude Haiku 5.5** | 0.99 · 0.98 | $0.05 · $0.36 | 156 s · 493 s |
-| **Claude Opus 5** | 0.99 · 0.96 | $3.23 · $26.48 | 546 s · 2669 s |
+| **Claude Haiku 5.5** | 0.99 · 0.98 | $0.05 · $0.36 | 157 s · 498 s |
+| **Claude Opus 5** | 0.99 · 0.96 | $3.29 · $28.71 | 554 s · 2868 s |
 | **Claude Fable 5** | 1.00 · 1.00 | $1.58 · $10.47 | 166 s · 1090 s |
-| **GPT-5.6 Terra (codex)** | 0.98 · 0.56 | $0.25 · $0.99 | 171 s · 517 s |
-| **GPT-6.1 Terra (codex, low)** | 0.94 · — | $0.06 · — | 137 s · — |
-| **GPT-6.2 Sol (codex, low)** | 0.96 · 0.95 | $0.13 · $0.48 | 143 s · 518 s |
-| **GPT-5.6 Luna (codex)** | 0.67 · 0.17 | $0.09 · $0.17 | 153 s · 170 s |
+| **GPT-5.6 Terra (codex)** | 0.98 · 0.56 | $0.25 · $1.39 | 178 s · 713 s |
+| **GPT-6.1 Terra (codex, low)** | 0.94 · — | $0.07 · — | 160 s · — |
+| **GPT-6.2 Sol (codex, low)** | 0.96 · 0.95 | $0.15 · $0.51 | 162 s · 548 s |
+| **GPT-5.6 Luna (codex)** | 0.67 · 0.17 | $0.09 · $0.34 | 153 s · 371 s |
 | **Claude Sonnet 5** | 1.00 · 0.93 | $1.10 · $7.64 | 237 s · 1252 s |
 | **Claude Opus 4.8** | 0.98 · 0.59 | $0.93 · $3.27 | 258 s · 608 s |
 | **Claude Opus 4.7** | 1.00 · 0.40 | $0.92 · $2.95 | 165 s · 500 s |
@@ -210,7 +210,7 @@ Reliability, cost and time are all reported **per task size** — routine and ha
 | **ThinkingCap-Qwen3.8-27B DWQ (local, $0, 21 GB)** | 1.00 · 0.00 | $0.00 · $0.00 | 1773 s · 5403 s |
 <!-- GEN:leading-stacks END -->
 
-> ⚠️ **The cost and time columns pool whatever effort levels each stack was measured at, and those differ between stacks — so do not read them against each other as like-for-like.** Opus 5's `$26.48` hard figure averages its entire exp-55 effort ladder including `max` cells that cost \$85; Opus 5.5's `$2.57` pools exp-75's `low` runs with exp-83's `low` and `high` neutral-prompt runs and with exp-79's isolated re-run, which ran on Claude Code 2.1.284 and wrote 59–77% more output for the same work (a CLI-release or day effect, not isolation — exp-83's later isolated runs match exp-75). Compared properly — same task, same language, same `low` effort — Opus 5.5 is **3.5–5.8×** cheaper than Opus 5 on the hard task (python \$1.40 vs \$8.14, go \$1.99 vs \$7.03), not 13.8×. The same distortion inflates Opus 5.5's own routine figure to \$1.00 (it was \$1.41 before the isolated `low`-effort re-runs pooled in) when its actual `low`-effort routine cost is **\$0.38–0.67**. The per-cell routing table above is filtered by effort and does not have this problem; this summary table is a sort key, not a quote.
+> ⚠️ **The cost and time columns pool whatever effort levels each stack was measured at, and those differ between stacks — so do not read them against each other as like-for-like.** Opus 5's `$28.71` hard figure averages its entire exp-55 effort ladder including `max` cells that cost \$85; Opus 5.5's `$2.57` pools exp-75's `low` runs with exp-83's `low` and `high` neutral-prompt runs and with exp-79's isolated re-run, which ran on Claude Code 2.1.284 and wrote 59–77% more output for the same work (a CLI-release or day effect, not isolation — exp-83's later isolated runs match exp-75). Compared properly — same task, same language, same `low` effort — Opus 5.5 is **3.5–5.8×** cheaper than Opus 5 on the hard task (python \$1.40 vs \$8.14, go \$1.99 vs \$7.03), not 13.8×. The same distortion inflates Opus 5.5's own routine figure to \$1.00 (it was \$1.41 before the isolated `low`-effort re-runs pooled in) when its actual `low`-effort routine cost is **\$0.38–0.67**. The per-cell routing table above is filtered by effort and does not have this problem; this summary table is a sort key, not a quote.
 
 *(Table generated from `master.db` by `retort report optimal` — do not hand-edit between the markers.)* Each local stack's routine number is scoped to the languages it is **recommended** for (35B: Python/Go; 80B: Python/Go/TypeScript) — the full per-language truth, including the languages they fail, is in the matrix below. **On the hard task local models are now measured and both do poorly** — 35B **0.25**, 80B **0.00** (see the per-stack bullets). Rust local is unqualified (80B 0.33, near-misses).
 

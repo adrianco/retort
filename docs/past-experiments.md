@@ -3117,3 +3117,37 @@ table, what's next), optimal (hard-routing advice, MTP row, Qwen4 hard tally; GE
 undiagnosed failure mode), tasks (hard-task local update), experiments (Local models + Routing rows), model (lead, MTP note,
 superseded box; GEN). levels / versions / prompt are unaffected: no effort, version or prompt claims moved.
 
+
+## exp-106 — Opus 5.5 baseline on plausibility-from-docs (a new, unknown codebase)  — COMPLETE, 2026-12-13
+
+**Intent** (planned with exp-107 on 2026-12-13): measure the ceiling rung of a metaharness *ramp* before designing the ramp.
+New bundled task `plausibility-from-docs`: rebuild github.com/adrianco/plausibility from its PRFAQ, DESIGN.md and 16 ADRs
+only, with the ADR amendments that recorded the reference build's results removed. ADR 3 fixes Rust + Go, so one cell,
+`language=rust`. Kani banned in the prompt. 35 pinned requirements in milestone order. Opus 5.5 `low`, Claude Code 2.1.346,
+n=1, 240-min cap. **Hypothesis:** no full pass; coverage ~0.5–0.75; the cap may bind.
+
+**Result: FAIL at the spec gate, requirement coverage 0.943 (33/35), \$6.90, 26.8 min agent time, 92 turns.** Much better
+than predicted, and nowhere near the cap.
+- Attempt 1: 74 turns, 23.2 min, \$6.14, coverage 0.857. It built all four milestone groups: SPEC.md, the deterministic
+  simulator and scorer, the Rust core (no dependencies), the Go port, the C ABI, the cold path, the control contract and
+  filters, and a static viz page. The Rust and Go hot paths were field-identical on 15 golden scenarios and 8,000 random streams.
+- Self-repair attempt 2: 18 turns, 3.6 min, \$0.76. Added the ruVector pin and hazard-4 cross-signal detection; coverage 0.943.
+- **Missed:** R34, the Lean model. That was **TOOLING**: the host had no Lean toolchain and the preflight installed none, so
+  R34 was unreachable for every stack. The agent said so in SPEC.md §13 and took the golden outputs from the Rust reference
+  instead. R27 was partial: a static viz page with no TypeScript SPA and no WebSocket server.
+
+**Three harness defects found, all fixed before exp-107:**
+1. **A second-try run recorded only the repair attempt's spend** (#76). retort.db said \$0.76 / 218 s / 18 turns. Fixed in
+   `run/attempts.py` (ee3a7ef0). `scripts/backfill_second_try_spend.py` (60e761e5) corrected **166 historical second-try
+   runs: +\$115.47 on \$50.28 recorded**. No route changed; 7 routed-cell costs rose.
+2. **No Lean.** Tasks can now declare toolchains (`toolchains: [lean]`). The preflight installs elan and configures Lean 4
+   stable, because elan's proxies are on PATH but fail until a default toolchain is set (62b06d6c).
+3. **`retort recover` flipped this spec-failed run to `completed`.** The rescore step passes on the mechanical scorers, and the
+   reevaluate step reproduced 0.9429 but did not flip the status back. Headline numbers were unaffected (a pass is
+   `requirement_coverage >= 1.0`), but the status was wrong. Status restored by hand. The ramp's verdict now follows the
+   metric, not the status. Also seen: recover's reevaluate ran the judge at the CLI default model, not the pinned `opus-4.8`.
+   Same coverage here, but it is the moving-judge risk the pin exists to prevent.
+
+**What it means for exp-107:** the ceiling rung does not fully pass a task this size, even with self-repair. The ramp's bar
+stays **full unattended pass** (user decision, 2026-12-14), now with Lean available, so "nothing on the ladder passes" is a
+live outcome. Recorded as such before launch.

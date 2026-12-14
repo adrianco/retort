@@ -1,12 +1,12 @@
 # Stop Choosing a Model: a Router Picked One per Language and Passed 26 of 26 for a Ninth of the Price
 
-*Published 2026-12-04 · updated 2026-12-08 — Adrian Cockcroft*
+*Published 2026-12-04 · updated 2026-12-14 — Adrian Cockcroft*
 
 Every new model release asks the same question: which one should I use? I've spent months answering it with [retort](https://github.com/adrianco/retort), a benchmark that measures whole coding *stacks* (model × thinking level × agent × serving layer) by how often an unattended run completely implements a spec, in thirteen programming languages. The answer it keeps giving is that there isn't one best model. The cheapest stack that reliably works is different for Rust than for C#, different for a routine REST API than for a twelve-capability MCP server, and sometimes it's a free model running on my laptop.
 
 So I stopped picking. I handed the decision to a router, let it choose a stack for every language, and measured what happened. **All 26 runs passed on the first attempt** (13 languages × 2 benchmarks), for **\$0.72** on the routine benchmark and **\$4.83** on the hard one. The cheapest single model that also passes every language, Claude Opus 5.5 at low effort, costs **\$6.26** and **\$29.66** to do the same work. That's about **a ninth and a sixth** of the price. Against Fable 5.2 it's **1/17 and 1/15**.
 
-**Update 2026-12-07: three more turns of the loop brought the routine benchmark down to \$0.08.** Every routed run goes back into the data the router trains on, so I ran it again. Each time, a free local model on my Mac took over more languages from the cloud. First a new local model, Qwen4-35B-A3B, made the routine benchmark nearly free (\$0.02) but slow (6 hours). Then a budget of at least two runs of evidence and at most 30 minutes per language brought it back to \$0.25 and 131 minutes. Then serving the local model with MTP speculative decoding made it fast enough to come in under that budget: **13/13 for \$0.08 in 207 minutes**, with 10 of 13 languages free. That is 1/78 of the fixed Opus 5.5 price for the same result. **The hard benchmark did not follow (exp-105, 2026-12-08).** With the same evidence rule and a 90-minute budget, the router sent three hard languages to the free model. It passed 12/13 for \$4.23 in 356 minutes, which is no cheaper than running Haiku 5.5 on everything (12/13, \$4.28, 102 minutes). On hard work the free model saves at most about a dollar and costs hours, and two runs of evidence are not enough to trust it.
+**Update 2026-12-07: three more turns of the loop brought the routine benchmark down to \$0.08.** Every routed run goes back into the data the router trains on, so I ran it again. Each time, a free local model on my Mac took over more languages from the cloud. First a new local model, Qwen4-35B-A3B, made the routine benchmark nearly free (\$0.02) but slow (6 hours). Then a budget of at least two runs of evidence and at most 30 minutes per language brought it back to \$0.25 and 131 minutes. Then serving the local model with MTP speculative decoding made it fast enough to come in under that budget: **13/13 for \$0.08 in 207 minutes**, with 10 of 13 languages free. That is 1/78 of the fixed Opus 5.5 price for the same result. **The hard benchmark did not follow (exp-105, 2026-12-08).** With the same evidence rule and a 90-minute budget, the router sent three hard languages to the free model. It passed 12/13 for \$4.23 in 356 minutes, which is no cheaper than running Haiku 5.5 on everything (12/13, \$4.30, 104 minutes). On hard work the free model saves at most about a dollar and costs hours, and two runs of evidence are not enough to trust it.
 
 This post explains how the router works, what it chose, how the routes moved over four turns, and where the result is weaker than the headline.
 
@@ -84,33 +84,33 @@ What does it cost to run each benchmark once in every language? Every fixed clou
 |---|---|---|---|---|---|
 | **metaharness-routed, exp-101** | 13/13 | 1.00 | $0.02 | 361 | 13 |
 | **metaharness-routed, exp-104** | 13/13 | 1.00 | $0.08 | 207 | 13 |
-| gpt-6-luna @ low | 3/13 | 0.64 | $0.11 | 15 | 39 |
+| gpt-6-luna @ low | 3/13 | 0.64 | $0.16 | 21 | 39 |
 | **metaharness-routed, exp-102** | 13/13 | 1.00 | $0.25 | 131 | 13 |
-| claude-haiku-5-5 @ low | 12/13 | 0.99 | $0.32 | 26 | 45 |
-| gpt-6.1-terra @ low | 11/13 | 0.94 | $0.68 | 27 | 23 |
+| claude-haiku-5-5 @ low | 12/13 | 0.99 | $0.33 | 26 | 45 |
 | **metaharness-routed, exp-99** | 13/13 | 1.00 | $0.72 | 67 | 13 |
-| gpt-6.2-sol @ low | 12/13 | 0.96 | $1.67 | 31 | 13 |
-| gpt-6.2-astra @ low | 12/13 | 0.96 | $4.12 | 21 | 13 |
+| gpt-6.1-terra @ low | 11/13 | 0.94 | $0.76 | 30 | 23 |
+| gpt-6.2-sol @ low | 12/13 | 0.96 | $1.90 | 35 | 13 |
+| gpt-6.2-astra @ low | 12/13 | 0.96 | $4.47 | 23 | 13 |
 | claude-opus-5-5 @ low | 13/13 | 1.00 | $6.26 | 22 | 78 |
 | claude-fable-5-2 @ low | 13/13 | 1.00 | $12.17 | 23 | 13 |
 | claude-fable-5 @ default | 13/13 | 1.00 | $28.53 | 52 | 24 |
-| claude-opus-5 @ default | 12/13 | 0.96 | $37.43 (partly unpriced) | 130 | 16 |
+| claude-opus-5 @ default | 12/13 | 0.96 | $40.05 (partly unpriced) | 136 | 16 |
 
 **brazil-soccer-mcp (hard)** — one run in each of 13 languages
 
 | stack | languages fully passed | mean pass | cost to run the benchmark | wall-clock (min) | runs behind it |
 |---|---|---|---|---|---|
 | **metaharness-routed, exp-105** | 12/13 | 0.92 | $4.23 | 356 | 13 |
-| claude-haiku-5-5 @ low | 12/13 | 0.97 | $4.28 | 102 | 39 |
+| claude-haiku-5-5 @ low | 12/13 | 0.97 | $4.30 | 104 | 39 |
 | **metaharness-routed, exp-101** | 12/13 | 0.92 | $4.50 | 371 | 13 |
 | **metaharness-routed, exp-99** | 13/13 | 1.00 | $4.83 | 106 | 13 |
-| gpt-5.6-terra @ low | 2/13 | 0.23 | $5.15 | 45 | 13 |
-| gpt-6.2-sol @ low | 12/13 | 0.92 | $6.35 | 110 | 13 |
+| gpt-6.2-sol @ low | 12/13 | 0.92 | $6.86 | 120 | 13 |
+| gpt-5.6-terra @ low | 2/13 | 0.23 | $9.82 | 77 | 13 |
 | gpt-6.2-astra @ low | 12/13 | 0.92 | $10.80 | 55 | 13 |
 | claude-opus-5-5 @ low | 13/13 | 1.00 | $29.66 | 112 | 32 |
 | claude-fable-5-2 @ low | 13/13 | 1.00 | $70.59 | 165 | 13 |
 | claude-fable-5 @ default | 13/13 | 1.00 | $148.11 | 243 | 21 |
-| claude-opus-5 @ default | 11/13 | 0.92 | $260.00 (partly unpriced) | 570 | 13 |
+| claude-opus-5 @ default | 11/13 | 0.92 | $306.86 (partly unpriced) | 646 | 13 |
 
 **rest-api-crud (routine), without csharp** — one run in each of 12 languages
 
@@ -118,18 +118,18 @@ What does it cost to run each benchmark once in every language? Every fixed clou
 |---|---|---|---|---|---|
 | **metaharness-routed, exp-101** | 12/12 | 1.00 | $0.02 | 352 | 12 |
 | **metaharness-routed, exp-104** | 12/12 | 1.00 | $0.08 | 159 | 12 |
-| gpt-6-luna @ low | 3/12 | 0.64 | $0.11 | 13 | 36 |
+| gpt-6-luna @ low | 3/12 | 0.64 | $0.14 | 18 | 36 |
 | **metaharness-routed, exp-99** | 12/12 | 1.00 | $0.23 | 60 | 12 |
 | **metaharness-routed, exp-102** | 12/12 | 1.00 | $0.25 | 117 | 12 |
 | claude-haiku-5-5 @ low | 12/12 | 1.00 | $0.31 | 25 | 42 |
-| gpt-6.1-terra @ low | 11/12 | 0.96 | $0.56 | 22 | 20 |
+| gpt-6.1-terra @ low | 11/12 | 0.96 | $0.58 | 23 | 20 |
 | gpt-6.2-sol @ low | 12/12 | 1.00 | $1.52 | 29 | 12 |
-| gpt-6.2-astra @ low | 11/12 | 0.96 | $3.57 | 18 | 12 |
+| gpt-6.2-astra @ low | 11/12 | 0.96 | $3.93 | 20 | 12 |
 | claude-opus-5-5 @ low | 12/12 | 1.00 | $5.87 | 20 | 72 |
 | claude-fable-5-2 @ low | 12/12 | 1.00 | $11.42 | 22 | 12 |
 | claude-opus-4-8 @ default | 11/12 | 0.99 | $13.14 | 59 | 49 |
 | claude-fable-5 @ default | 12/12 | 1.00 | $25.27 | 48 | 23 |
-| claude-opus-5 @ default | 11/12 | 0.96 | $35.26 (partly unpriced) | 123 | 15 |
+| claude-opus-5 @ default | 11/12 | 0.96 | $37.87 (partly unpriced) | 130 | 15 |
 
 _Left out because csharp is the one routine language no cheap stack clears unattended (Haiku 5.5 `low` is 0.83 there), so the router sends it to a far dearer cloud stack, and that one cell dominates the routed total._
 
@@ -183,7 +183,7 @@ The "what's next" below came true faster than expected. Qwen4-35B-A3B, run free 
 | cheapest only, all cloud (exp-99) | 13/13 | \$4.83 | 106 min |
 | cheapest only, one-run \$0 routes trusted (exp-101) | 12/13 | \$4.50 | 371 min |
 | `--min-n 2 --max-minutes 90` (exp-105) | 12/13 | \$4.23 | 356 min |
-| fixed Haiku 5.5 `low`, no router | 12/13 | \$4.28 | 102 min |
+| fixed Haiku 5.5 `low`, no router | 12/13 | \$4.30 | 104 min |
 
 **So on hard work, the free model is not worth routing to.** On the routine benchmark each local cell is worth a few cents and takes minutes. On the hard one each is worth about \$0.36 of Haiku and takes an hour or more. The best case, three free cells, saves about a dollar for three extra hours. Two passing runs out of two is also weak evidence: plain Qwen4 has now passed 6 of 8 hard runs, and a bar of 1.00 over two runs cannot tell a 0.75 stack from a 1.00 one. On hard work the router should stay on cloud, which `--max-minutes 30` already does, or it needs an objective that prices time.
 
@@ -217,6 +217,8 @@ Every answer says which feed it was trained on (path, SHA-256, generation time, 
 - **The hard benchmark with a budget: done (exp-105), and it did not pay.** 12/13 for \$4.23 in 356 minutes. Free local cells are worth too little on hard work to justify their time and variance. On hard work, route cloud-only or use a short budget.
 - **Weight by evidence and time: done, partly.** `--min-n` and `--max-minutes` (exp-102) are filters. The next step is a real objective that prices time, so "\$0 but two hours" can be weighed against "\$0.02 and two minutes" instead of cut off at a threshold.
 - **Fill the thin cells.** Run GPT-6.1 Terra on routine C# and hard Go, and repeat the single-run hard routes (Erlang, C, Elixir), so fewer routes rest on one run.
+- **Cold start: a ramp for a codebase with no history.** Everything above routes from earlier results, and a new codebase has none. `retort metaharness ramp` runs each cell on the cheapest stack of a ladder and escalates only the cells that fail, stopping at the first stack that passes. That is metaharness's own advice for cheap-to-frontier cascades, applied across whole stacks. The first test (exp-107) climbs from a free local model through GPT-6 Luna, Haiku 5.5, GPT-6.1 Terra and Sonnet 5.5 to Opus 5.5 on a new task: rebuilding a real system from its design documents. Opus 5.5 alone reached 33 of 35 requirements there and did not fully pass (exp-106), so the ladder may end with nothing passing. The per-rung cost and coverage are what the experiment is for.
+- **Costs corrected (2026-12-14).** Runs that needed the self-repair second attempt had recorded only the second attempt's cost. 166 such runs were corrected. No route changed; the fixed-stack comparison rows above rose slightly, and Haiku's hard total is now \$4.30, not \$4.28.
 - **Upstream.** I've offered the measured dataset to ruvnet as a seed corpus for metaharness, and asked about evidence weighting and per-example costs: [ruvnet/metaharness#558](https://github.com/ruvnet/metaharness/issues/558).
 
 The full write-up, raw data and every run's archived workspace are in the retort repo: [the optimal stack](https://github.com/adrianco/retort/blob/main/optimal-blog.md#or-let-metaharness-route-it), [experiment 99](https://github.com/adrianco/retort/tree/main/experiments/adrianco/experiment-99-metaharness-router), and [how the routing works](https://github.com/adrianco/retort/blob/main/docs/metaharness.md).
