@@ -18,7 +18,7 @@ import numpy as np
 import pandas as pd
 import pyDOE3
 
-from retort.design.factors import FactorRegistry
+from retort.design.factors import Factor, FactorRegistry
 
 
 class DesignPhase(Enum):
@@ -235,8 +235,8 @@ def _expand_for_mixed_levels(
 
 
 def _one_per_primary_level(
-    primary_factor: "retort.design.factors.Factor",  # type: ignore[name-defined]
-    secondary_factors: list["retort.design.factors.Factor"],  # type: ignore[name-defined]
+    primary_factor: Factor,
+    secondary_factors: list[Factor],
     factor_names: list[str],
 ) -> pd.DataFrame:
     """Generate one run per primary factor level with balanced secondary assignments.
@@ -289,8 +289,8 @@ def _one_per_primary_level(
 
 
 def _multi_run_per_primary_level(
-    primary_factor: "retort.design.factors.Factor",  # type: ignore[name-defined]
-    secondary_factors: list["retort.design.factors.Factor"],  # type: ignore[name-defined]
+    primary_factor: Factor,
+    secondary_factors: list[Factor],
     factor_names: list[str],
     runs_per_level: int,
 ) -> pd.DataFrame:

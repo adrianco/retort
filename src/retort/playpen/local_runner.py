@@ -20,6 +20,7 @@ import tempfile
 import time
 import uuid
 from pathlib import Path
+from typing import TYPE_CHECKING
 
 from retort.config.schema import LocalAgentConfig, LocalInferenceCost
 from retort.playpen.prompt_plugins import claude_isolation_args
@@ -29,6 +30,9 @@ from retort.playpen.runner import (
     TaskSpec,
     stack_metadata,
 )
+
+if TYPE_CHECKING:
+    from retort.playpen.stack_reload import OmlxStackManager
 
 logger = logging.getLogger(__name__)
 
@@ -570,7 +574,7 @@ class LocalRunner:
         eval_model: str | None = None,
         local_inference_cost: LocalInferenceCost | None = None,
         prompts_dir: Path | None = None,
-        stack_manager: "OmlxStackManager | None" = None,
+        stack_manager: OmlxStackManager | None = None,
     ) -> None:
         self.timeout_minutes = timeout_minutes
         # Stall guard: kill a run that makes no progress for this many minutes
@@ -623,6 +627,8 @@ class LocalRunner:
         archived run carries the stack it actually executed on. Best-effort: a
         failure here must never abort a run (the whole point is bookkeeping).
         """
+        if self.stack_manager is None:
+            return
         try:
             data: dict = {"preset": preset}
             cfg_path = (self.stack_manager.serving or {}).get("hermes_config")
