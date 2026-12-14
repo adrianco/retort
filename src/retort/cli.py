@@ -12,6 +12,7 @@ import click
 from retort.commands._group import main
 from retort.design.factors import FactorRegistry
 from retort.design.generator import DesignMatrix, generate_design
+from retort.run.attempts import combine_attempts
 from retort.run.evaluate import (
     _ensure_requirements_json,
     _eval_tooling_preflight,
@@ -933,7 +934,12 @@ def run_experiments(
                                 if first_kill:
                                     a2.metadata = dict(a2.metadata or {})
                                     a2.metadata["first_attempt_kill_reason"] = first_kill
-                                artifacts, scores = a2, s2
+                                # ...and record the RUN's spend, not just the repair's:
+                                # the repair continues attempt 1's work, so cost, time,
+                                # tokens and turns are the sum of both (exp-106: $6.90,
+                                # not the repair's $0.76). Attempt 1's share is kept as
+                                # _attempt1_* metrics.
+                                artifacts, scores = combine_attempts(artifacts, a2), s2
                                 tests_failed, spec_failed, req_cov, archived = tf2, sf2, rc2, arch2
                                 # Reassign factual_failed too — it is stored, and
                                 # leaving attempt 1's value here would record the

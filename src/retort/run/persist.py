@@ -26,10 +26,10 @@ from pathlib import Path
 
 import click
 
-_REP_DIR_RE = re.compile(r"rep\d+$")
+# VERIFIED_COST_BASES: cost_basis values that mean "priced at list" (#57); re-exported.
+from retort.run.attempts import VERIFIED_COST_BASES, attempt1_metrics
 
-#: cost_basis values that mean "priced at list" (#57).
-VERIFIED_COST_BASES = frozenset({"list", "list-price-per-token"})
+_REP_DIR_RE = re.compile(r"rep\d+$")
 
 
 def _factor_match_sql(run_config: dict, col: str = "run_config_json") -> tuple[str, list]:
@@ -666,6 +666,10 @@ def _store_run_result(
             ))
         except (TypeError, ValueError):
             pass
+    # A self-repair run's totals above are BOTH attempts (run/attempts.py); attempt 1's
+    # own share is kept here so either attempt can still be read on its own.
+    for metric, value in attempt1_metrics(artifacts.metadata):
+        session.add(RunResult(run_id=run.id, metric_name=metric, value=value))
     # #56: the stall / hard-wall guard's verdict, for this attempt and for a first
     # attempt the self-repair second chance superseded — so stall rate is queryable.
     md = artifacts.metadata or {}
