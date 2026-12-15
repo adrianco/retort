@@ -128,7 +128,7 @@ def analyze(
         if predict:
             from retort.analysis.predict import predict_unmeasured, render_predictions
             preds = predict_unmeasured(result, df, factor_list)
-            click.echo(f"\n--- Predictions for unmeasured cells ---")
+            click.echo("\n--- Predictions for unmeasured cells ---")
             click.echo(render_predictions(preds, transform=result.transform))
 
 

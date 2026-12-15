@@ -145,7 +145,7 @@ def runtime_report_cmd(experiment_dir: Path, task: str, languages: str,
                    err=True)
 
     ok = [r for r in rows if r.ok]
-    click.echo(f"\n| language | cold start | steady median | min | max | n |")
+    click.echo("\n| language | cold start | steady median | min | max | n |")
     click.echo("|---|---:|---:|---:|---:|---:|")
     for r in sorted(ok, key=lambda x: x.steady_median_ms or 9e9):
         click.echo(f"| {r.language} | {r.cold_start_ms:.0f} ms | "

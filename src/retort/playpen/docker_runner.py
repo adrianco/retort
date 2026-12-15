@@ -172,7 +172,7 @@ class DockerRunner:
             "cat /workspace/TASK.md",
         ]
         if task.validation_script:
-            parts.append(f"python /workspace/validate.py")
+            parts.append("python /workspace/validate.py")
         parts.append("echo 'Retort playpen run complete'")
         return " && ".join(parts)
 

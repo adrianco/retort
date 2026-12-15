@@ -670,7 +670,7 @@ def run_experiments(
     except Exception as _exc:  # noqa: BLE001 — provenance must never block a run
         click.echo(f"  (provenance capture failed: {_exc})", err=True)
 
-    click.echo(f"\nStarting experiment runs...")
+    click.echo("\nStarting experiment runs...")
 
     completed = 0
     failed = 0

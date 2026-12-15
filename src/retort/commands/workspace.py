@@ -493,7 +493,7 @@ def intake(
     click.echo(f"  Total design: {result.augmentation.full_design.num_runs} runs")
 
     if result.num_new_runs > 0:
-        click.echo(f"\nAugmentation rows:")
+        click.echo("\nAugmentation rows:")
         click.echo(result.new_rows.to_string(index=False))
 
     if output:
