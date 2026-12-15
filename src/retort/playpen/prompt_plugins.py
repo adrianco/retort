@@ -85,16 +85,24 @@ def _installed_commit(pdir: Path) -> str | None:
     return None
 
 
-def claude_isolation_args(prompt_level: str | None, base: tuple[str, ...]) -> list[str]:
-    """``base`` isolation args, with a plugin level's plugin + MCP servers added back."""
+def claude_isolation_args(prompt_level: str | None, base: tuple[str, ...],
+                          tooling: str | None = None) -> list[str]:
+    """``base`` isolation args, with a plugin level's plugin + MCP servers added
+    back, and a tooling level's MCP server (tooling_mcp) merged in."""
+    from retort.playpen.tooling_mcp import claude_servers, server_for
+
     plugin = plugin_for(prompt_level)
-    if plugin is None:
+    tool_servers = claude_servers(server_for(tooling))
+    if plugin is None and not tool_servers:
         return list(base)
     args = list(base)
     i = args.index("--mcp-config") + 1
     assert args[i] == _EMPTY_MCP, "isolation base must start from an empty mcp-config"
-    args[i] = json.dumps({"mcpServers": plugin["mcp_servers"]}, separators=(",", ":"))
-    return [*args, "--plugin-dir", plugin["plugin_dir"]]
+    servers = {**(plugin["mcp_servers"] if plugin else {}), **tool_servers}
+    args[i] = json.dumps({"mcpServers": servers}, separators=(",", ":"))
+    if plugin is not None:
+        args += ["--plugin-dir", plugin["plugin_dir"]]
+    return args
 
 
 def provenance(prompt_levels: list[str]) -> dict[str, dict]:

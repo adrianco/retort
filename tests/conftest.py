@@ -176,4 +176,4 @@ def _no_host_hermes_config_writes(request, monkeypatch):
     from pathlib import Path
     from retort.playpen import local_runner
     monkeypatch.setattr(local_runner, "_pin_hermes_toolchain",
-                        lambda env: Path("/nonexistent/hermes-toolchain.sh"))
+                        lambda env, tooling=None: Path("/nonexistent/hermes-toolchain.sh"))

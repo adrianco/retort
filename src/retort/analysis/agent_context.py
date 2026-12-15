@@ -44,8 +44,8 @@ _HEAD_BYTES = 400_000
 _TREATMENT_PREFIXES = tuple(f"mcp__{s}__" for s in TREATMENT_MCP_SERVERS)
 
 
-def _is_host_mcp(name: str) -> bool:
-    return name.startswith("mcp__") and not name.startswith(_TREATMENT_PREFIXES)
+def _is_host_mcp(name: str, extra: tuple[str, ...] = ()) -> bool:
+    return name.startswith("mcp__") and not name.startswith(_TREATMENT_PREFIXES + extra)
 
 
 def run_archive_dir(exp_dir: Path, run_config: dict, replicate: int) -> Path | None:
@@ -68,8 +68,16 @@ def isolated_by_provenance(exp_dir: Path) -> bool:
     return any(isinstance(v, dict) and v.get("isolation_args") for v in cfg.values())
 
 
-def classify_transcript(stdout_log: Path) -> dict:
-    """``{agent_context, mcp_tools_loaded, mcp_calls, first_turn_prompt_tokens}``."""
+def classify_transcript(stdout_log: Path,
+                        treatment_servers: frozenset[str] = frozenset()) -> dict:
+    """``{agent_context, mcp_tools_loaded, mcp_calls, first_turn_prompt_tokens}``.
+
+    ``treatment_servers`` are MCP servers the run's own ``tooling`` level gave the
+    agent (tooling_mcp): their tools and calls are the treatment, not a host leak.
+    Passed per run, never global, so exp-57..60's LEAKED ruvnet-brain calls still
+    count as host context.
+    """
+    extra = tuple(f"mcp__{s}__" for s in sorted(treatment_servers))
     out = {"agent_context": UNVERIFIED, "mcp_tools_loaded": None,
            "mcp_calls": None, "first_turn_prompt_tokens": None}
     try:
@@ -86,7 +94,8 @@ def classify_transcript(stdout_log: Path) -> dict:
             if out["mcp_tools_loaded"] is None and '"subtype":"init"' in compact:
                 try:
                     tools = json.loads(line).get("tools") or []
-                    out["mcp_tools_loaded"] = sum(1 for t in tools if _is_host_mcp(str(t)))
+                    out["mcp_tools_loaded"] = sum(1 for t in tools
+                                                  if _is_host_mcp(str(t), extra))
                 except ValueError:
                     pass
             elif out["first_turn_prompt_tokens"] is None and '"type":"assistant"' in compact:
@@ -102,9 +111,10 @@ def classify_transcript(stdout_log: Path) -> dict:
             # Claude: an MCP tool_use block. Codex: a completed mcp_tool_call item.
             if '"type":"tool_use"' in compact and '"name":"mcp__' in compact:
                 calls += compact.count('"name":"mcp__') - sum(
-                    compact.count(f'"name":"{p}') for p in _TREATMENT_PREFIXES)
+                    compact.count(f'"name":"{p}') for p in _TREATMENT_PREFIXES + extra)
             elif '"item.completed"' in compact and '"mcp_tool_call"' in compact:
-                calls += 1
+                if not any(f'"server":"{s}"' in compact for s in treatment_servers):
+                    calls += 1
     if out["mcp_tools_loaded"] is None and not saw_codex:
         return out  # no recognisable transcript
     out["mcp_calls"] = calls
@@ -121,7 +131,9 @@ def agent_context_for(exp_dir: Path, run_config: dict, replicate: int) -> dict:
         return {"agent_context": LOCAL, "mcp_tools_loaded": None,
                 "mcp_calls": None, "first_turn_prompt_tokens": None}
     d = run_archive_dir(exp_dir, run_config, replicate)
-    res = classify_transcript(d / "_agent_stdout.log") if d else classify_transcript(Path("/nonexistent"))
+    from retort.playpen.tooling_mcp import TOOLING_TREATMENT_SERVERS
+    treat = TOOLING_TREATMENT_SERVERS.get(str(run_config.get("tooling") or ""), frozenset())
+    res = classify_transcript(d / "_agent_stdout.log" if d else Path("/nonexistent"), treat)
     if isolated_by_provenance(exp_dir) and res["agent_context"] != ENABLED:
         res["agent_context"] = CLEARED
     return res

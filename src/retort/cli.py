@@ -662,6 +662,8 @@ def run_experiments(
                            for rc in design.run_configs()}),
             prompt_levels=sorted({str(rc["prompt"]) for rc in design.run_configs()
                                   if rc.get("prompt")}),
+            tooling_levels=sorted({str(rc["tooling"]) for rc in design.run_configs()
+                                   if rc.get("tooling")}),
         )
         _path = _prov.write(_manifest, config_dir)
         click.echo("\nStack provenance (recorded to %s):" % _path.name)

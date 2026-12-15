@@ -101,6 +101,10 @@ class RampSpec:
     languages: list[str]
     prompt: str = "neutral"
     success: Success = field(default_factory=Success)
+    #: A `tooling` factor level applied to EVERY rung (e.g. ruvnet-brain: an MCP
+    #: server, playpen/tooling_mcp.py). "none" writes no column, so a ramp without
+    #: it produces exactly the designs it always did.
+    tooling: str = "none"
 
 
 def load_spec(path: Path) -> RampSpec:
@@ -125,22 +129,29 @@ def load_spec(path: Path) -> RampSpec:
         isinstance(success.min, (int, float)) and 0 < success.min <= 1
     ):
         raise RampError(f"{path}: success.rule coverage needs 0 < success.min <= 1")
-    return RampSpec(rungs, langs, str(raw.get("prompt", "neutral")), success)
+    return RampSpec(rungs, langs, str(raw.get("prompt", "neutral")), success,
+                    str(raw.get("tooling", "none")))
 
 
-def run_config(rung: Rung, language: str, prompt: str) -> dict[str, str]:
+def run_config(rung: Rung, language: str, prompt: str,
+               tooling: str = "none") -> dict[str, str]:
     """The run_config retort stores for a design row (design columns minus ``run``)."""
-    return {"language": language, "agent": rung.agent, "prompt": prompt,
-            "model": rung.model, "effort": rung.effort, "stack": rung.stack}
+    cfg = {"language": language, "agent": rung.agent, "prompt": prompt,
+           "model": rung.model, "effort": rung.effort, "stack": rung.stack}
+    if tooling != "none":
+        cfg["tooling"] = tooling
+    return cfg
 
 
-def write_design(path: Path, rung: Rung, languages: list[str], prompt: str) -> Path:
+def write_design(path: Path, rung: Rung, languages: list[str], prompt: str,
+                 tooling: str = "none") -> Path:
+    cols = DESIGN_COLUMNS + (["tooling"] if tooling != "none" else [])
     with path.open("w", newline="") as fh:
         w = csv.writer(fh)
-        w.writerow(DESIGN_COLUMNS)
+        w.writerow(cols)
         for i, lang in enumerate(languages):
-            cfg = run_config(rung, lang, prompt)
-            w.writerow([i, *(cfg[c] for c in DESIGN_COLUMNS[1:])])
+            cfg = run_config(rung, lang, prompt, tooling)
+            w.writerow([i, *(cfg[c] for c in cols[1:])])
     return path
 
 
@@ -213,7 +224,8 @@ def rung_dir_name(i: int, rung: Rung) -> str:
     return f"rung{i}-{slug}"
 
 
-def prepare_rung(exp_dir: Path, i: int, rung: Rung, languages: list[str], prompt: str) -> Path:
+def prepare_rung(exp_dir: Path, i: int, rung: Rung, languages: list[str], prompt: str,
+                 tooling: str = "none") -> Path:
     """Create (or reuse) rung ``i``'s sub-experiment directory with its design."""
     d = exp_dir / rung_dir_name(i, rung)
     d.mkdir(exist_ok=True)
@@ -229,7 +241,7 @@ def prepare_rung(exp_dir: Path, i: int, rung: Rung, languages: list[str], prompt
             shutil.copytree(src, dst, dirs_exist_ok=True)
         elif src.is_file():
             shutil.copy2(src, dst)
-    write_design(d / "design.csv", rung, languages, prompt)
+    write_design(d / "design.csv", rung, languages, prompt, tooling)
     return d
 
 
@@ -262,7 +274,8 @@ def ramp(exp_dir: Path, *, dry_run: bool = False, start_rung: int = 0,
     receipt: dict[str, Any] = {
         "started_at": datetime.now(UTC).isoformat(timespec="seconds"),
         "ladder": [r.id for r in spec.rungs], "success": asdict(spec.success),
-        "languages": spec.languages, "fresh_workspace_per_rung": True,
+        "languages": spec.languages, "tooling": spec.tooling,
+        "fresh_workspace_per_rung": True,
         "rungs": [], "minimum": {},
     }
     remaining = list(spec.languages)
@@ -274,7 +287,7 @@ def ramp(exp_dir: Path, *, dry_run: bool = False, start_rung: int = 0,
             db = exp_dir / rung_dir_name(i, rung) / "retort.db"
             remaining = _judge_rung(receipt, db, i, rung, remaining, spec, echo)
             continue
-        rung_dir = prepare_rung(exp_dir, i, rung, remaining, spec.prompt)
+        rung_dir = prepare_rung(exp_dir, i, rung, remaining, spec.prompt, spec.tooling)
         echo(f"rung {i} {rung.id}: {len(remaining)} cell(s) {remaining} -> {rung_dir.name}/")
         if dry_run:
             receipt["rungs"].append({"rung": i, "stack": rung.id, "dir": rung_dir.name,
@@ -299,7 +312,7 @@ def _judge_rung(receipt: dict[str, Any], db: Path, i: int, rung: Rung, remaining
     """Record rung ``i``'s verdict per language; return the languages still unsolved."""
     cells, still = [], []
     for lang in remaining:
-        cell = read_cell(db, run_config(rung, lang, spec.prompt))
+        cell = read_cell(db, run_config(rung, lang, spec.prompt, spec.tooling))
         ok, why = verdict(cell, spec.success)
         cells.append({"language": lang, "succeeded": ok, "reason": why, **summarise(cell)})
         echo(f"  {lang:11} {'OK  ' if ok else 'FAIL'} {why}")

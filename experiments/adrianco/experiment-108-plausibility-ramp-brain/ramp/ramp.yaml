@@ -1,0 +1,27 @@
+# exp-108 = exp-107's ladder, unchanged, with ONE change: `tooling: ruvnet-brain` on every rung
+# (the ruvnet-brain MCP server + a prompt paragraph telling the agent to use search_ruvnet and to
+# leverage and extend ruVector rather than reimplement it; src/retort/playpen/tooling_mcp.py).
+# Plan + hypothesis: docs/future-experiments.md "exp-108", recorded 2026-12-15 before launch.
+#
+# exp-107 ladder: cheapest first, all at low effort except the local rung (Hermes has no
+# effort dial; `default` as featured). `retort metaharness ramp` runs rung N only on the
+# cells rung N-1 failed, each from a fresh workspace (the task seed).
+#
+# SUCCESS BAR (decided 2026-12-14, recorded in docs/future-experiments.md before launch):
+# FULL UNATTENDED PASS -- requirement_coverage >= 1.0, no wrong answers, first attempt (a
+# self-repair pass is half credit and does not stop the ramp). exp-106's Opus baseline
+# reached 0.857 unattended / 0.943 with repair, before Lean was installed, so "nothing on
+# the ladder passes" is a live outcome.
+languages: [rust]
+prompt: neutral
+tooling: ruvnet-brain
+success: {rule: pass}
+rungs:
+  # Hermes rung DROPPED for exp-108 (2026-12-15): its MCP smoke passed (14 searches, grounded),
+  # but exp-107's rung 0 died at a full 262K context after 184 min (suspected lcm compaction
+  # fault, undiagnosed). Rerunning it before that is fixed buys ~3 h for an unreadable result.
+  - {agent: codex,        model: gpt-6-luna,        effort: low}
+  - {agent: claude-code,  model: claude-haiku-5-5,  effort: low}
+  - {agent: codex,        model: gpt-6.1-terra,     effort: low}
+  - {agent: claude-code,  model: claude-sonnet-5-5, effort: low}
+  - {agent: claude-code,  model: claude-opus-5-5,   effort: low}   # ceiling (= exp-106's stack)

@@ -292,6 +292,7 @@ def capture(
     model_ids: list[str] | None = None,
     agents: list[str] | None = None,
     prompt_levels: list[str] | None = None,
+    tooling_levels: list[str] | None = None,
 ) -> dict[str, Any]:
     """Collect the stack manifest for an experiment run.
 
@@ -374,6 +375,16 @@ def capture(
             if plugins:
                 # The ONLY host config a plugin level adds back, per level.
                 agent_config["claude_code"]["prompt_plugins"] = plugins
+
+    # A tooling level that hands every agent an MCP server (ruvnet-brain): which
+    # server, from which plugin version + commit. Same server for every harness.
+    from retort.playpen.tooling_mcp import provenance as _tooling_prov
+    try:
+        tooling_mcp = _tooling_prov(list(tooling_levels or []))
+    except FileNotFoundError as exc:
+        tooling_mcp = {"error": str(exc)}
+    if tooling_mcp:
+        harness["tooling_mcp"] = tooling_mcp
 
     try:
         from retort.metaharness_config import snapshot as _mh_snapshot

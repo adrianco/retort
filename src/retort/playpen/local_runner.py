@@ -292,6 +292,12 @@ def _run_with_progress_guard(
     with open(out_path, "wb") as out_f, open(err_path, "wb") as err_f:
         proc = subprocess.Popen(
             cmd, cwd=cwd, env=env, stdout=out_f, stderr=err_f,
+            # No agent reads stdin: the prompt is an argument. `codex exec` with a
+            # non-TTY stdin that is merely OPEN blocks forever on "Reading additional
+            # input from stdin..." -- found 2026-12-15 when a smoke driver launched
+            # from a background shell hung Luna for 5 min with zero output. Runs
+            # launched under nohup/</dev/null were fine, which is why it hid.
+            stdin=subprocess.DEVNULL,
             start_new_session=True,
         )
         start = time.monotonic()
@@ -367,7 +373,8 @@ def _real_codex_home() -> Path:
     return Path(os.environ.get("CODEX_HOME") or Path.home() / ".codex")
 
 
-def _make_clean_codex_home(dest: Path, real_home: Path) -> Path:
+def _make_clean_codex_home(dest: Path, real_home: Path,
+                           tooling: str | None = None) -> Path:
     """A fresh CODEX_HOME holding ONLY a link to the owner's ``auth.json``.
 
     Codex isolation, the counterpart of CLAUDE_AGENT_ISOLATION_ARGS. The owner's
@@ -387,6 +394,11 @@ def _make_clean_codex_home(dest: Path, real_home: Path) -> Path:
     auth = real_home / "auth.json"
     if auth.exists():
         (dest / "auth.json").symlink_to(auth)
+    # A tooling level with an MCP server adds back exactly that server (tooling_mcp).
+    from retort.playpen.tooling_mcp import codex_config_toml, server_for
+    server = server_for(tooling)
+    if server is not None:
+        (dest / "config.toml").write_text(codex_config_toml(server))
     return dest
 
 
@@ -888,14 +900,16 @@ class LocalRunner:
         env = self._build_env(stack, info.workspace)
         if self._resolve_harness(stack) == "codex":
             env["CODEX_HOME"] = str(_make_clean_codex_home(
-                self._codex_home_for(env_id), _real_codex_home()))
+                self._codex_home_for(env_id), _real_codex_home(),
+                tooling=stack.extra.get("tooling")))
         if self._resolve_harness(stack) == "opencode":
             self._write_opencode_config(info.workspace, stack)
             env["OPENCODE_DB"] = str(self._opencode_db_path(info.workspace))
 
         toolchain_file = None
         if self._resolve_harness(stack) == "hermes":
-            toolchain_file = _pin_hermes_toolchain(env)
+            toolchain_file = _pin_hermes_toolchain(
+                env, tooling=stack.extra.get("tooling"))
 
         hung = _hung_interpreters(env)
         if hung:
@@ -1258,7 +1272,9 @@ class LocalRunner:
                 "--dangerously-skip-permissions",
                 # A plugin prompt level (atdd-skill) adds back exactly its plugin
                 # and the MCP servers its manifest declares; others stay isolated.
-                *claude_isolation_args(prompt_level, CLAUDE_AGENT_ISOLATION_ARGS),
+                # A tooling level with an MCP server (ruvnet-brain) adds that server.
+                *claude_isolation_args(prompt_level, CLAUDE_AGENT_ISOLATION_ARGS,
+                                       tooling=stack.extra.get("tooling")),
             ]
 
             # Resolve model alias → versioned ID (+ fast-mode setting if any).
@@ -1599,6 +1615,9 @@ def _build_agent_prompt(stack: StackConfig, prompt_injection: str = "") -> str:
             "`graphify explain \"<symbol>\"` to trace what calls what and the blast "
             "radius of a change, instead of grepping the whole tree."
         )
+    else:
+        from retort.playpen.tooling_mcp import TOOLING_PROMPTS
+        prompt += TOOLING_PROMPTS.get(tooling, "")
 
     if prompt_injection:
         prompt += " " + prompt_injection
@@ -1612,7 +1631,7 @@ def _build_agent_prompt(stack: StackConfig, prompt_injection: str = "") -> str:
     return prompt
 
 
-def _pin_hermes_toolchain(env: dict) -> Path:
+def _pin_hermes_toolchain(env: dict, tooling: str | None = None) -> Path:
     """Make the Hermes agent's terminal resolve the SAME toolchain the scorer uses.
 
     From v0.23.0 Hermes builds its terminal env from a LOGIN-shell snapshot
@@ -1645,9 +1664,16 @@ def _pin_hermes_toolchain(env: dict) -> Path:
     term = cfg.get("terminal")
     if not isinstance(term, dict):
         term = cfg["terminal"] = {}
+    changed = False
     files = list(term.get("shell_init_files") or [])
     if str(script) not in files:
         term["shell_init_files"] = files + [str(script)]
+        changed = True
+    # The tooling level's MCP server, and ONLY it: set_hermes_mcp also removes a
+    # previous run's server, so a tooling=none run is isolated again.
+    from retort.playpen.tooling_mcp import server_for, set_hermes_mcp
+    changed = set_hermes_mcp(cfg, server_for(tooling)) or changed
+    if changed:
         cfg_path.write_text(yaml.safe_dump(cfg, sort_keys=False))
     return script
 

@@ -181,3 +181,22 @@ def test_completed_status_with_short_coverage_is_not_a_pass(tmp_path):
     assert "0.9429 < 1.0" in r["rungs"][0]["cells"][0]["reason"]
     assert "factual_accuracy" in r["rungs"][1]["cells"][0]["reason"]
     assert r["minimum"]["rust"] == "claude-code:claude-haiku-5-5@low"
+
+
+def test_ramp_tooling_adds_a_column_only_when_set(tmp_path):
+    """A ramp-level `tooling:` (exp-108, ruvnet-brain) reaches every rung's design
+    and the cell lookup; without it the design is byte-for-byte as before."""
+    import csv
+    from retort import metaharness_ramp as mr
+    rung = mr.Rung(agent="claude-code", model="claude-haiku-5-5", effort="low")
+    plain = mr.write_design(tmp_path / "a.csv", rung, ["rust"], "neutral")
+    assert next(csv.reader(plain.open())) == mr.DESIGN_COLUMNS
+    assert "tooling" not in mr.run_config(rung, "rust", "neutral")
+    tooled = mr.write_design(tmp_path / "b.csv", rung, ["rust"], "neutral", "ruvnet-brain")
+    header, row = list(csv.reader(tooled.open()))
+    assert header[-1] == "tooling" and row[-1] == "ruvnet-brain"
+    assert mr.run_config(rung, "rust", "neutral", "ruvnet-brain")["tooling"] == "ruvnet-brain"
+    spec = tmp_path / "ramp.yaml"
+    spec.write_text("languages: [rust]\ntooling: ruvnet-brain\nrungs:\n"
+                    "  - {agent: claude-code, model: m, effort: low}\n")
+    assert mr.load_spec(spec).tooling == "ruvnet-brain"
