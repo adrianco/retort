@@ -6,7 +6,7 @@ What retort actually asks an agent to build, and — for each task — the faste
 
 The slow end is worth as much attention as the fast end. Nothing fails there: every run below scores a perfect 1.00. They just take between 4× and 61× longer to get there, and the reasons differ per task — over-engineering on one, the language itself on another, and a tool that costs time on the third.
 
-Task definitions live in [`tasks/`](tasks/) and are indexed by [`tasks/registry.yaml`](tasks/registry.yaml). Three of the eight registered tasks have been run at scale. A fourth, `plausibility-from-docs`, is new and has one run so far (section 4). The other four (`react-dashboard`, `cli-data-pipeline`, `brazil-bench-neutral`, `funkygibbon-port`) are defined but have few or no scored runs.
+Task definitions live in [`tasks/`](tasks/) and are indexed by [`tasks/registry.yaml`](tasks/registry.yaml). Three of the eight registered tasks have been run at scale. A fourth, `plausibility-from-docs`, is new and has seven runs so far (section 4). The other four (`react-dashboard`, `cli-data-pipeline`, `brazil-bench-neutral`, `funkygibbon-port`) are defined but have few or no scored runs.
 
 > **A caveat on records.** Two faster runs exist in `master.db` but are not shown here: a 2.49-min brazil (exp-2) and a 0.71-min rest-api (exp-1). Both predate agent-log archiving *and* the mechanical gate — a sibling exp-2 "pass" carries `test_coverage=0.0`, which today fails automatically. They are not comparable to the runs below.
 
@@ -234,13 +234,26 @@ One pattern worth flagging inside this experiment: the three slowest passing run
 
 ## 4. `plausibility-from-docs` — build a system from its design documents
 
-**Source:** [`tasks/plausibility-from-docs/`](tasks/plausibility-from-docs/) · 1 run (exp-106, 2026-12-13)
+**Source:** [`tasks/plausibility-from-docs/`](tasks/plausibility-from-docs/) · 7 runs (exp-106, exp-107, 2026-12-13/14)
 
 The other tasks hand the agent a spec written as a task. This one hands it only the design documents for a real system, [Plausibility](https://github.com/adrianco/plausibility): its PRFAQ, its initial DESIGN.md and sixteen architecture decision records. Plausibility is a telemetry filter that judges every sample for the ten STPA sensor hazards, sheds load on a four-rung ladder, and ships as a Rust reference with a native Go port, a deterministic simulator, a cold path, control and model filters, and a Lean model. No code, no normative spec, no test corpus. The agent has to turn prose decisions into a working system, and write down every detail the documents leave open. The ADRs as published also recorded how the reference build went and what it measured, so those amendments were removed; every decision stayed. Kani is banned as too slow. It is the closest thing here to onboarding an unknown codebase from its docs.
 
-It is also much bigger than the other tasks: 35 pinned requirements across the whole first release, in milestone order. The one run so far is Opus 5.5 at `low`. **It covered 33 of 35 and failed the spec gate.** The first attempt covered 30 in 74 turns and 23 minutes for \$6.14, and the self-repair attempt added three more in 4 minutes for \$0.76. The Rust and Go hot paths it wrote agreed field for field on 15 golden scenarios and 8,000 random streams. Of the two misses, one was ours: the Lean model, which the machine had no toolchain to build. The preflight now installs Lean, so the next runs can be held to all 35. The other was a partial visualisation, a static page with no TypeScript single-page app and no WebSocket server.
+It is also much bigger than the other tasks: 35 pinned requirements across the whole first release, in milestone order. The first run was Opus 5.5 at `low`. **It covered 33 of 35 and failed the spec gate.** The first attempt covered 30 in 74 turns and 23 minutes for \$6.14, and the self-repair attempt added three more in 4 minutes for \$0.76. The Rust and Go hot paths it wrote agreed field for field on 15 golden scenarios and 8,000 random streams. Of the two misses, one was ours: the Lean model, which the machine had no toolchain to build. The preflight now installs Lean, so the next runs can be held to all 35. The other was a partial visualisation, a static page with no TypeScript single-page app and no WebSocket server.
 
-That makes it the first task where even the strongest stack has not fully passed, which is the point of it. The next experiment ([exp-107](docs/future-experiments.md)) uses it to test a metaharness *ramp*: start on the cheapest stack, escalate only on failure, and see where on the ladder the work first gets done, if anywhere.
+The second experiment ([exp-107](docs/past-experiments.md)) ran a metaharness *ramp* over it: start on the cheapest stack, escalate only on failure, and stop at the first stack that fully passes. With Lean installed, **nothing on the six-rung ladder passed**:
+
+| stack (all `low` except the local rung) | requirements | cost | agent time |
+|---|---|---|---|
+| Qwen4-35B-A3B, local, via Hermes | crashed: context window full | \$0 | 184 min |
+| GPT-6 Luna (Codex) | 18/35 | \$0.06 | 13 min |
+| Haiku 5.5 | **34/35** | \$1.57 | 20 min |
+| GPT-6.1 Terra (Codex) | 16/35 | \$0.12 | 3 min |
+| Sonnet 5.5 | 29/35 | \$2.30 | 13 min |
+| Opus 5.5 | **34/35** | \$7.83 | 30 min |
+
+Every cloud stack needed its self-repair attempt; the costs cover both. Haiku and Opus both built the Lean model this time, and both missed only R29: the cold path is supposed to use ruVector, pinned at a named commit, and both wrote their own dependency-free version of the same traits instead. Haiku's README says the library was "not available offline". Neither tried to fetch it, although the PRFAQ links the repository, nothing in the task forbids the network, and Opus fetched it once in exp-106. Terra stopped after 31 steps over its two attempts, each time listing the work it had not done. The local run filled its context window, which looks like a fault in Hermes' context compaction rather than a model limit, and will be rerun.
+
+So the task's hardest requirement turned out to be a habit, not a skill: whether the agent reaches for a pinned external dependency or rewrites it. And on this task Haiku matched Opus at a fifth of the price.
 
 ## Cheapest passing configuration, per language, per task
 
