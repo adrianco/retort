@@ -1,0 +1,12 @@
+[package]
+name = "plausibility-control"
+version = "0.1.0"
+edition = "2021"
+description = "Control contract and control filter on ruVector's coherence gate kernel (ADR 13)"
+license = "Apache-2.0"
+
+[dependencies]
+plausibility-core = { path = "../plausibility-core" }
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+cognitum-gate-kernel = { git = "https://github.com/ruvnet/ruvector", rev = "36563ffdc72bccdfcc7560093b5bf740e5bcc9fe" }

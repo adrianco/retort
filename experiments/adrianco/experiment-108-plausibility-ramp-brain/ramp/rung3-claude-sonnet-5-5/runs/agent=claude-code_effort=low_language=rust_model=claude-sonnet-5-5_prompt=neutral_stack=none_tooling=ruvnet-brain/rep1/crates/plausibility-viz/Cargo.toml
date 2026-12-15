@@ -1,0 +1,10 @@
+[package]
+name = "plausibility-viz"
+version = "0.1.0"
+edition = "2021"
+
+[dependencies]
+plausibility-core = { path = "../plausibility-core" }
+plausibility-sim = { path = "../plausibility-sim" }
+tungstenite = "0.29"
+serde_json = "1"

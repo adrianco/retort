@@ -1,12 +1,12 @@
 # The Tasks: What Gets Built, and How Differently a Run Can Pass
 
-*Published 2026-07-30 · updated 2026-12-14 — Adrian Cockcroft*
+*Published 2026-07-30 · updated 2026-12-15 — Adrian Cockcroft*
 
 What retort actually asks an agent to build, and — for each task — the fastest and the slowest run that fully passed. Both mean shortest/longest `duration_seconds` among runs scoring `requirement_coverage == 1.0`, restricted to runs whose **agent log was archived**, since a record with no log can't be shown.
 
 The slow end is worth as much attention as the fast end. Nothing fails there: every run below scores a perfect 1.00. They just take between 4× and 61× longer to get there, and the reasons differ per task — over-engineering on one, the language itself on another, and a tool that costs time on the third.
 
-Task definitions live in [`tasks/`](tasks/) and are indexed by [`tasks/registry.yaml`](tasks/registry.yaml). Three of the eight registered tasks have been run at scale. A fourth, `plausibility-from-docs`, is new and has seven runs so far (section 4). The other four (`react-dashboard`, `cli-data-pipeline`, `brazil-bench-neutral`, `funkygibbon-port`) are defined but have few or no scored runs.
+Task definitions live in [`tasks/`](tasks/) and are indexed by [`tasks/registry.yaml`](tasks/registry.yaml). Three of the eight registered tasks have been run at scale. A fourth, `plausibility-from-docs`, is new and has twelve runs so far (section 4). The other four (`react-dashboard`, `cli-data-pipeline`, `brazil-bench-neutral`, `funkygibbon-port`) are defined but have few or no scored runs.
 
 > **A caveat on records.** Two faster runs exist in `master.db` but are not shown here: a 2.49-min brazil (exp-2) and a 0.71-min rest-api (exp-1). Both predate agent-log archiving *and* the mechanical gate — a sibling exp-2 "pass" carries `test_coverage=0.0`, which today fails automatically. They are not comparable to the runs below.
 
@@ -234,7 +234,7 @@ One pattern worth flagging inside this experiment: the three slowest passing run
 
 ## 4. `plausibility-from-docs` — build a system from its design documents
 
-**Source:** [`tasks/plausibility-from-docs/`](tasks/plausibility-from-docs/) · 7 runs (exp-106, exp-107, 2026-12-13/14)
+**Source:** [`tasks/plausibility-from-docs/`](tasks/plausibility-from-docs/) · 12 runs (exp-106, exp-107, exp-108, 2026-12-13/15)
 
 The other tasks hand the agent a spec written as a task. This one hands it only the design documents for a real system, [Plausibility](https://github.com/adrianco/plausibility): its PRFAQ, its initial DESIGN.md and sixteen architecture decision records. Plausibility is a telemetry filter that judges every sample for the ten STPA sensor hazards, sheds load on a four-rung ladder, and ships as a Rust reference with a native Go port, a deterministic simulator, a cold path, control and model filters, and a Lean model. No code, no normative spec, no test corpus. The agent has to turn prose decisions into a working system, and write down every detail the documents leave open. The ADRs as published also recorded how the reference build went and what it measured, so those amendments were removed; every decision stayed. Kani is banned as too slow. It is the closest thing here to onboarding an unknown codebase from its docs.
 
@@ -253,7 +253,19 @@ The second experiment ([exp-107](docs/past-experiments.md)) ran a metaharness *r
 
 Every cloud stack needed its self-repair attempt; the costs cover both. Haiku and Opus both built the Lean model this time, and both missed only R29: the cold path is supposed to use ruVector, pinned at a named commit, and both wrote their own dependency-free version of the same traits instead. Haiku's README says the library was "not available offline". Neither tried to fetch it, although the PRFAQ links the repository, nothing in the task forbids the network, and Opus fetched it once in exp-106. Terra stopped after 31 steps over its two attempts, each time listing the work it had not done. The local run filled its context window, which looks like a fault in Hermes' context compaction rather than a model limit, and will be rerun.
 
-So the task's hardest requirement turned out to be a habit, not a skill: whether the agent reaches for a pinned external dependency or rewrites it. And on this task Haiku matched Opus at a fifth of the price.
+So the task's hardest requirement turned out not to be a matter of skill. It was whether the agent reaches for a pinned external dependency or rewrites it. And on this task Haiku matched Opus at a fifth of the price.
+
+The third experiment ([exp-108](docs/past-experiments.md)) tested what was missing: the habit, or the knowledge. It re-ran the five cloud rungs with one change. Each agent got the ruvnet-brain MCP server, a search tool over the RuvNet repositories that returns cited source paths, plus one instruction: build on ruVector and the other RuvNet libraries rather than writing a new implementation. The local rung was left out until its compaction fault is fixed.
+
+| stack (all `low`) | requirements | exp-107 | R29 (ruVector) | cost | agent time |
+|---|---|---|---|---|---|
+| GPT-6 Luna (Codex) | 16/35 | 18 | missed | \$0.10 | 12 min |
+| Haiku 5.5 | 30/35 | 34 | **met** | \$0.76 | 14 min |
+| GPT-6.1 Terra (Codex) | 15/35 | 16 | missed | \$0.15 | 4 min |
+| Sonnet 5.5 | **33/35** | 29 | partial | \$3.39 | 20 min |
+| Opus 5.5 | **34/35** | 34 | **met** | \$9.31 | 32 min |
+
+It was the knowledge. One or two searches were enough. Opus then depended on three ruVector crates at the pinned commit, behind the traits the design asks for, and Haiku on one. Sonnet wrapped one crate and still wrote stand-ins for the other three traits, so its R29 is partial. Luna and Terra both searched, never added the dependency, and again stopped early with most of the system unbuilt. But nothing fully passed. Opus lost a different requirement: its Lean model has real proofs but covers only the decision functions, not the observe/tick state machine the ADR asks for. Haiku left four components unstarted. One run per stack cannot say whether those losses are noise or the cost of doing the integration properly. Replicating the two strongest stacks is next.
 
 ## Cheapest passing configuration, per language, per task
 

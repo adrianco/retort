@@ -3215,3 +3215,58 @@ Every cloud rung needed the self-repair attempt. So none could have counted even
 - (a) Diagnose rung 0's compaction and rerun it.
 - (b) A coverage-bar ramp (`success: {rule: coverage, min: 0.97}`), which these numbers say would stop at Haiku.
 - (c) Test whether `medium` effort gets Haiku or Opus over R29, or one prompt sentence saying network fetches are allowed.
+
+## exp-108 — plausibility ramp WITH the ruvnet-brain MCP (`tooling: ruvnet-brain`) — DONE 2026-12-15
+
+**Why.** exp-107's two best rungs (Haiku, Opus 5.5 `low`) both stopped at 34/35, and both missed R29. That requirement needs ruVector pinned at 36563ff. Neither agent tried to fetch it; each wrote an in-crate stand-in. The hypothesis is that the agents lacked *knowledge* of how to use ruVector, not the *ability* to use it.
+
+**Treatment (built 2026-12-15).** A new level of the existing `tooling` factor: `ruvnet-brain`. It gives every agent the same one MCP server: the ruvnet-brain plugin's `mcp/server.mjs`, with the tools `search_ruvnet`, `ruvnet_registry_latest`, `ruvnet_cli_help` and `ruvnet_cli_run`. Each harness gets it its own way: Claude through `--mcp-config` (still strict, and none of the plugin's hooks or skills), Codex through the run's clean `CODEX_HOME/config.toml`, Hermes through `mcp_servers:`, which is removed again before any non-brain run. The agents also get one prompt paragraph. It names the tool, says to use it to find how to fetch, build and call RuvNet libraries, and says (user, 2026-12-15) **"Leverage and extend ruVector and the other RuvNet libraries: depend on the real library and add what is missing on top of it — do not create a new, separate implementation."** Provenance records the server's plugin version and commit under `harness.tooling_mcp`. `agent_context` counts the server's calls as treatment only for runs at this level, so exp-57..60's *leaked* brain calls still count as host context. See `src/retort/playpen/tooling_mcp.py`.
+
+**Brain version.** Updated before the smoke test (user: "make sure the brain is up to date before running"). Software 5.0.0 → 5.5.9 runtime, Claude plugin 5.5.10 (commit 5d174aa); the knowledge base was rebuilt 2026-12-13 (was 2026-11-30). Doctor: green, 3 advisories. **Re-run `npx ruvnet-brain@latest --update` and `--doctor` right before launch,** and record the versions.
+
+**Smoke (2026-12-15, `scripts/smoke_tooling_mcp.py`).** Each ladder stack ran through the real `provision` → `execute` path, with a lookup-only probe. Pass means three things: the server connected, the brain's own server-side ledger (`evidence.jsonl`) logged searches during the run, and ANSWER.md names the commit and cites `ruvector/crates/...` paths. **All six passed:**
+
+| stack | server connected | `search_ruvnet` calls (transcript) | brain ledger | ANSWER.md grounded | time |
+|---|---|---|---|---|---|
+| Haiku 5.5 `low` | ✓ | 2 | 2 | ✓ (4 `ruvector/crates/…` paths, flags the `rev` as unverified) | 18 s |
+| GPT-6 Luna `low` (codex) | ✓ | 2, completed, with results | **0** — the ledger missed them; the transcript holds the returned text | ✓ | 39 s |
+| GPT-6.1 Terra `low` (codex) | ✓ | 2 | 2 | ✓ | 28 s |
+| Sonnet 5.5 `low` | ✓ | 1 | 1 | ✓ | 16 s |
+| Opus 5.5 `low` | ✓ | 1 | 1 | ✓ | 17 s |
+| Hermes + Qwen4-35B MTP (local) | ✓ | — (free-text log) | 14 | ✓ | 521 s, mostly model load |
+
+Each agent's search results reported the brain's ruvector store as 17 days old, even after the update. It is the newest corpus published; record it.
+
+**A harness bug the smoke found:** `codex exec` blocks forever on *"Reading additional input from stdin..."* when its stdin is a non-TTY that is merely open. The first smoke driver, launched from a background shell, hung Luna for 5 minutes with zero output. Fixed: the agent process now always gets `stdin=/dev/null` (`_run_with_progress_guard`). Earlier runs started under nohup were unaffected, which is why this stayed hidden.
+
+**Hermes rung dropped for exp-108** (user: skip Hermes if it doesn't seem plausible). Its MCP smoke passed. But exp-107's rung 0 died at a full 262K context after 184 min, from a suspected lcm compaction fault that has not been diagnosed. Re-running it before that is fixed costs about 3 h for a result that can't be read. It returns once the compaction diagnosis is done.
+
+**Design.** As exp-107 (same ladder minus the Hermes rung, so 5 cloud rungs Luna → Haiku → Terra → Sonnet → Opus; n=1, fresh workspace per rung, 240 min / stall 40 / 600 turns, Lean preflight, `low` effort), with `tooling: ruvnet-brain` as the only change. Success bar: still a FULL UNATTENDED PASS. Also record, per rung, whether it **depends on** ruVector (Cargo.toml git dep at 36563ff) rather than reimplementing it, and how many `search_ruvnet` calls it made.
+
+**Hypothesis.** R29 clears on at least Haiku and Opus, giving the first 35/35. If the brain is used but R29 still fails, the cause is the dependency itself (it doesn't build at 36563ff, or the API doesn't fit the cold-path traits), not a lack of knowledge. Either result is informative. Risk: the brain's extra prompt text and tool output add context, and could cost the cheaper rungs requirements they met before. Compare per-requirement against exp-107.
+**Result: R29 FELL, BUT NOTHING ON THE LADDER PASSED. Total \$13.72 over five rungs, 81 min of agent time** (exp-107's five cloud rungs: \$11.88). The brain did what it was for. The two Claude models that missed only R29 last time (Haiku, Opus) both looked up ruVector and **depended on the real library at 36563ff**, and the judge marked R29 met for both. Neither reached 35/35: each lost a different requirement instead.
+
+| rung | stack | outcome | coverage | exp-107 | R29 | depends on ruVector? | brain calls (att. 1 / 2) | cost | agent time |
+|---|---|---|---|---|---|---|---|---|---|
+| 0 | GPT-6 Luna `low` (codex) | spec fail | 0.457 (16/35) | 0.514 | ✗ | no | ~3 / 0 | \$0.10 | 12.4 min |
+| 1 | Haiku 5.5 `low` | spec fail | 0.857 (30/35) | **0.971** | **✓** | `ruvector-graph` | 0 / 1 | \$0.76 | 14.0 min |
+| 2 | GPT-6.1 Terra `low` (codex) | spec fail, stopped early | 0.429 (15/35) | 0.457 | ✗ | no | 1 / 1 | \$0.15 | 3.6 min |
+| 3 | Sonnet 5.5 `low` | spec fail | **0.943 (33/35)** | 0.829 | ~ partial | `ruvector-mincut` only | 0 / 1 | \$3.39 | 19.7 min |
+| 4 | Opus 5.5 `low` | spec fail | **0.971 (34/35)** | 0.971 | **✓** | `ruvector-core`, `ruvector-mincut`, `cognitum-gate-kernel` | 1 / 0 | \$9.31 | 31.5 min |
+
+Every rung again needed the self-repair attempt, so none could have counted.
+
+- **R29 is no longer the wall, for the Claude models.** In exp-107 every rung wrote an in-crate stand-in, and none tried a fetch. With the brain, Opus pulled three ruVector crates at the pinned rev (`crates/plausibility-memory/Cargo.toml`) behind its Topology / Coherence / Clusterer traits, and detected hazards 2/4/9. Haiku used `ruvector-graph`. Sonnet wrapped `ruvector-mincut` for `Topology`, but still wrote "dep-free stand-ins" for Coherence / Absence / Clusterer (judge), which is exactly what the extend-don't-reimplement line forbids. So: partial.
+- **One or two searches were enough.** No rung made more than about three brain calls in an attempt. The knowledge gap was narrow (where is it, which crate, how to pin it), and a single grounded answer closed it.
+- **Opus's wall moved to R34.** Its Lean 4 model (`spec/lean/Plausibility.lean`) is executable, carries real proofs (`confidence_le_255`, `rungTarget_mono`, …), and Go tests against its output. But it models only the pure decision functions, not the observe/tick/flush state machine, and `expected.jsonl` is written by the Rust reference, not by Lean. Its own README calls that "the main gap". exp-107's Opus had R34 met. That is the same stack, n=1, so this is run-to-run variance in how far the Lean model got, not an effect of the brain.
+- **Haiku dropped four requirements while gaining R29.** It is missing R27 (viz), R32 (control filter), R33 (model filter) and R34 (Lean), with its README listing them as "Not started". It also spent half of exp-107's \$1.57. Either the integration work used up the budget it spent on those crates last time, or this is n=1 variance. One run cannot separate the two.
+- **The OpenAI rungs are unchanged.** Luna and Terra both searched the brain, but neither added the dependency, and both again ended early with most of the spec unbuilt (Terra in 3.6 min). For them, the brain does not address the real limit.
+- **Sonnet improved the most** (29 → 33/35), with no requirement missing outright: R16 and R29 are partial.
+- **A coverage-bar ramp at 0.97 would stop at Opus here**, and at Haiku in exp-107. That bar is still the cheap way to report the minimum stack for this task.
+
+**Harness notes from this run:** `tooling` is a recorded factor, and the aggregated rows carry `tooling=ruvnet-brain`. Provenance holds the server at plugin 5.5.10 / commit 5d174aa. The `stdin=/dev/null` fix held: both Codex rungs ran under the ramp driver without blocking.
+
+**Next:**
+- (a) Replicate the two 34/35 stacks (Opus, Haiku) with the brain at n=2–3, before reading anything into Haiku's drop or Opus's R34 regression.
+- (b) The Lean requirement (R34) is now the most common miss among the strong rungs: Haiku, and Opus this time. Check whether TASK/ADR 4 makes it clear that the Lean model must cover observe/tick *and* produce `expected.jsonl`.
+- (c) Hermes rung: diagnose exp-107 rung 0's lcm compaction stall first. Its MCP smoke already passes.

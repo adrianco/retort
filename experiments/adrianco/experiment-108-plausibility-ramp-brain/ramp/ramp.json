@@ -1,0 +1,117 @@
+{
+ "started_at": "2026-12-15T19:25:48+00:00",
+ "ladder": [
+  "codex:gpt-6-luna@low",
+  "claude-code:claude-haiku-5-5@low",
+  "codex:gpt-6.1-terra@low",
+  "claude-code:claude-sonnet-5-5@low",
+  "claude-code:claude-opus-5-5@low"
+ ],
+ "success": {
+  "rule": "pass",
+  "min": null
+ },
+ "languages": [
+  "rust"
+ ],
+ "tooling": "ruvnet-brain",
+ "fresh_workspace_per_rung": true,
+ "rungs": [
+  {
+   "rung": 0,
+   "stack": "codex:gpt-6-luna@low",
+   "dir": "rung0-gpt-6-luna",
+   "cells": [
+    {
+     "language": "rust",
+     "succeeded": false,
+     "reason": "failed a gate",
+     "cost_usd": 0.10436462999999999,
+     "duration_s": 746.0597147080116,
+     "turns": null,
+     "tokens": 7487309.0,
+     "requirement_coverage": 0.4571
+    }
+   ],
+   "retort_exit": 0
+  },
+  {
+   "rung": 1,
+   "stack": "claude-code:claude-haiku-5-5@low",
+   "dir": "rung1-claude-haiku-5-5",
+   "cells": [
+    {
+     "language": "rust",
+     "succeeded": false,
+     "reason": "failed a gate",
+     "cost_usd": 0.75718419,
+     "duration_s": 841.4674524169532,
+     "turns": 81.0,
+     "tokens": 8376336.0,
+     "requirement_coverage": 0.8571
+    }
+   ],
+   "retort_exit": 0
+  },
+  {
+   "rung": 2,
+   "stack": "codex:gpt-6.1-terra@low",
+   "dir": "rung2-gpt-6.1-terra",
+   "cells": [
+    {
+     "language": "rust",
+     "succeeded": false,
+     "reason": "failed a gate",
+     "cost_usd": 0.15239885,
+     "duration_s": 218.7203679169761,
+     "turns": null,
+     "tokens": 708321.0,
+     "requirement_coverage": 0.4286
+    }
+   ],
+   "retort_exit": 0
+  },
+  {
+   "rung": 3,
+   "stack": "claude-code:claude-sonnet-5-5@low",
+   "dir": "rung3-claude-sonnet-5-5",
+   "cells": [
+    {
+     "language": "rust",
+     "succeeded": false,
+     "reason": "failed a gate",
+     "cost_usd": 3.3932162000000003,
+     "duration_s": 1181.9058047920116,
+     "turns": 84.0,
+     "tokens": 7062424.0,
+     "requirement_coverage": 0.9429
+    }
+   ],
+   "retort_exit": 0
+  },
+  {
+   "rung": 4,
+   "stack": "claude-code:claude-opus-5-5@low",
+   "dir": "rung4-claude-opus-5-5",
+   "cells": [
+    {
+     "language": "rust",
+     "succeeded": false,
+     "reason": "failed a gate",
+     "cost_usd": 9.3104528,
+     "duration_s": 1890.8315139159677,
+     "turns": 113.0,
+     "tokens": 15016543.0,
+     "requirement_coverage": 0.9714
+    }
+   ],
+   "retort_exit": 0
+  }
+ ],
+ "minimum": {
+  "rust": null
+ },
+ "cost_usd_total": 13.71761667,
+ "duration_s_total": 4878.98485374992,
+ "finished_at": "2026-12-15T22:40:26+00:00"
+}

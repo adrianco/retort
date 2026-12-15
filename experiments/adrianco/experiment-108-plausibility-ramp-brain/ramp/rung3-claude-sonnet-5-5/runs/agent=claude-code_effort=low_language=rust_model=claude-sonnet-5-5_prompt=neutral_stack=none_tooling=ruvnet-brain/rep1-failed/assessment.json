@@ -1,0 +1,55 @@
+{
+  "severity_counts": {
+    "critical": 0,
+    "high": 9,
+    "medium": 0,
+    "low": 0,
+    "info": 0
+  },
+  "penalty_score": 0.1,
+  "top_findings": [
+    {
+      "id": "R26",
+      "kind": "requirement_missing",
+      "severity": "high",
+      "title": "No C-ABI crate plausibility-ffi",
+      "evidence": "Cargo.toml:3 workspace members are only crates/plausibility-core and crates/plausibility-sim; grep for 'extern \"C\"|cdylib|staticlib|no_mangle|crate-type' across all .rs/.toml returns nothing; README.md:19 lists 'the FFI crate' under Not implemented. CONFIRMED missing (re-checked).",
+      "suggestion": "Add crates/plausibility-ffi as a cdylib/staticlib exposing observe plus a batch-observe over extern \"C\"."
+    },
+    {
+      "id": "R27",
+      "kind": "requirement_missing",
+      "severity": "high",
+      "title": "No visualisation (viz/ SPA + plausibility-viz WebSocket server)",
+      "evidence": "No viz/ directory exists; find for *.ts returns zero files; grep 'websocket|canvas|single-page' returns nothing; README.md:18 lists visualisation (ADR 11) under Not implemented. CONFIRMED missing (re-checked).",
+      "suggestion": "Add a framework-free TypeScript SPA (SVG topology, canvas timeline) and a plausibility-viz Rust server streaming events over WebSocket with recorded-run replay."
+    },
+    {
+      "id": "R28",
+      "kind": "requirement_missing",
+      "severity": "high",
+      "title": "No cold-path service plausibility-memory",
+      "evidence": "No plausibility-memory crate in Cargo.toml:3 or crates/; the hot path exposes set_cold_valid_until (lib.rs:394) but nothing consumes hot-path output or publishes versioned threshold tables; README.md:18 lists 'the ruVector cold path (ADRs 8,10,14)' under Not implemented. CONFIRMED missing (re-checked).",
+      "suggestion": "Add a plausibility-memory service consuming micro-batches from a bounded ring and publishing versioned threshold tables with cold_flags and validity deadlines."
+    },
+    {
+      "id": "R29",
+      "kind": "requirement_missing",
+      "severity": "high",
+      "title": "No ruVector cold-path hazard detection (traits, pinned commit, hazards 2/4-cross/9)",
+      "evidence": "grep 'ruvector|Topology|Coherence|Absence|Clusterer|36563ff' across all .rs/.toml returns nothing; plausibility-core/Cargo.toml and plausibility-sim/Cargo.toml have no ruVector dependency; cold hazards are only ever reported by the scorer, never detected (SPEC.md:105). CONFIRMED missing (re-checked).",
+      "suggestion": "Introduce Topology/Coherence/Absence/Clusterer traits wrapping ruVector pinned at 36563ff and detect zero-while-neighbours-busy, redundant-measure disagreement and version mismatch."
+    },
+    {
+      "id": "R30",
+      "kind": "requirement_missing",
+      "severity": "high",
+      "title": "Hazard 10 canaries + two-sided CUSUM degradation detection absent",
+      "evidence": "'degradation' appears only as the F_DEGRADATION flag constant (lib.rs:15, core.go:22), the simulator's injector/scenario (sim.rs:187), and the scorer; grep 'cusum|canary|canaries' returns no detector; F_DEGRADATION is never OR-ed/set anywhere in lib.rs; SPEC.md:105 states the hot path never sets that bit and no cold path supplies it. CONFIRMED missing (re-checked).",
+      "suggestion": "Add canary series checks (value/lag/interval/order) and per-series two-sided CUSUM baselines on lag/interval/hazard-rate to raise DEGRADATION."
+    }
+  ],
+  "requirement_coverage": 0.6286,
+  "model": "claude-sonnet-5-5",
+  "evaluated_at": "2026-12-15T21:27:29Z"
+}

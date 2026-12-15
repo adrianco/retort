@@ -1,0 +1,55 @@
+{
+  "severity_counts": {
+    "critical": 0,
+    "high": 20,
+    "medium": 0,
+    "low": 0,
+    "info": 0
+  },
+  "penalty_score": 0.0,
+  "top_findings": [
+    {
+      "id": "R5",
+      "kind": "requirement_missing",
+      "severity": "high",
+      "title": "Simulator does not model the three-zone payment topology",
+      "evidence": "plausibility-sim/src/lib.rs:94-134 run() emits 3 bare 'zone' series with value 100.0+(rng%10); no customer-load/API/fraud-gateway/payment-service components, no zones a/b/c, no agent/gateway observability path, no diurnal load, no logs/traces. README.md: 'the simulator does not yet model the full payment topology'.",
+      "suggestion": "Model the four component types replicated across three zones with an observability path and diurnal load (ADR 12)."
+    },
+    {
+      "id": "R6",
+      "kind": "requirement_missing",
+      "severity": "high",
+      "title": "No TOML scenario files; only two hardcoded scenarios",
+      "evidence": "No scenarios/ directory and no *.toml except Cargo manifests (find across the tree). plausibility-sim/src/main.rs:24 accepts only 'clean'|'delay'; seed/duration/load/injections are not read from files.",
+      "suggestion": "Add a scenarios/ directory of TOML files (seed, duration, load, injections) with one scenario per hazard plus a clean run."
+    },
+    {
+      "id": "R7",
+      "kind": "requirement_missing",
+      "severity": "high",
+      "title": "Only one hazard injector; no ground-truth JSONL log",
+      "evidence": "plausibility-sim/src/lib.rs:106-114 hardcodes a single DELAYED injection; injectors for drop/zero/overflow/corrupt/reorder/burst/thin/version-mismatch/drift are absent. No JSON Lines ground truth is written (main.rs only prints counts).",
+      "suggestion": "Implement injectors for all ten hazards and emit ground truth as JSON Lines (hazard, signals, interval)."
+    },
+    {
+      "id": "R8",
+      "kind": "requirement_missing",
+      "severity": "high",
+      "title": "No JSON Lines hot-path input stream (ADR 4 encoding)",
+      "evidence": "No JSONL reader exists anywhere; samples are built in memory in plausibility-sim/src/lib.rs:115-132. No handling of 'NaN'/'+Inf'/'-Inf' string values or >2^53 series-id decimal strings. README: 'does not yet ... read scenario files'.",
+      "suggestion": "Define a JSON Lines sample reader honoring ADR 4 value/series-id encoding and feed the core from it."
+    },
+    {
+      "id": "R16",
+      "kind": "requirement_missing",
+      "severity": "high",
+      "title": "No dedup/summary records; suppression never surfaced",
+      "evidence": "plausibility-core/src/lib.rs:33 sets suppressed=0 on every Verdict; SUMMARISED (lib.rs:13) is declared but never set on any verdict (only read in sim scorer mask lib.rs:85). No run/summary records with count/sum/min/max/last or bucketed sketch exist. SPEC.md:26: 'no suppression or aggregation occurs'; README: 'aggregation and sampling ... remain to be implemented'.",
+      "suggestion": "Emit run/summary records carrying exact counts and a bucketed sketch, set SUMMARISED, and populate suppressed."
+    }
+  ],
+  "requirement_coverage": 0.3714,
+  "model": "gpt-6.1-terra",
+  "evaluated_at": "2026-12-15T20:53:08Z"
+}

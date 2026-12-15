@@ -1,0 +1,9 @@
+[package]
+name = "plausibility-core"
+version = "0.1.0"
+edition = "2021"
+description = "Dependency-free plausibility hot path (reference implementation)"
+license = "Apache-2.0"
+
+# No dependencies, by design (ADR 10). Do not add any.
+[dependencies]

@@ -1,0 +1,7 @@
+{
+  "name": "plausibility-viz",
+  "private": true,
+  "description": "Plausibility demo view (ADR 11): no framework, SVG topology, canvas timeline",
+  "scripts": { "build": "tsc -p ." },
+  "devDependencies": { "typescript": "^5" }
+}

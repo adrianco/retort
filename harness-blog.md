@@ -1,6 +1,6 @@
 # The Stack Under the Model: oMLX, llama.cpp, Hermes, and Why There Are So Many
 
-*Published 2026-07-22 · updated 2026-12-14 — Adrian Cockcroft*
+*Published 2026-07-22 · updated 2026-12-15 — Adrian Cockcroft*
 
 Most benchmarks answer "which *model* is best?" Retort insists that's the wrong unit. A coding result is produced by a whole **stack** — and the model is only one layer of it:
 
@@ -241,6 +241,12 @@ This routes *before* each run, per (task, language), rather than as a `tooling: 
 **Cold start: the ramp (2026-12-14).** Routing from `optimal.json` needs earlier results for the task. A new codebase has none. For that case retort now has `retort metaharness ramp`: run every cell on the cheapest stack of a ladder, rerun only the cells that failed on the next stronger stack, and stop at the first that passes. It is metaharness's own recommendation, escalating only what the cheaper tier failed and gating escalation on a pass/fail result rather than a predicted difficulty, applied across whole stacks rather than inside one agent loop. Each rung is an ordinary retort sub-experiment, so it gets the same gates and scoring as any run. The first ladder (exp-107) ran on the new design-docs task, from a free local model up to Opus 5.5, and nothing on it fully passed. Haiku 5.5 and Opus 5.5 both stopped one requirement short, on the same one, for \$1.57 and \$7.83 ([tasks](tasks-blog.md)). Read as a cold-start answer, that is still useful: the cheapest stack that gets as far as the most expensive one is Haiku, and the residual is one specific requirement, not general capability.
 
 One more caveat worth keeping: the real orchestration logic for the *OpenRouter* path lives in an **external solver** the adapter shells out to. Without it that path runs a \$0 stub — which is deliberately labelled a fixture, not a benchmark, so nobody quotes its numbers as a model result.
+
+### A tool for every agent, the same way: `tooling: ruvnet-brain` (2026-12-15)
+
+Every agent runs isolated from the host, with no inherited MCP servers, plugins or instructions, because exp-78 showed what the owner's setup costs. Isolation also means a run cannot use a tool unless the experiment hands it one. The `tooling` factor now has a level that does exactly that: `ruvnet-brain` gives the agent one MCP server, a search tool over the RuvNet repositories. Each harness gets it its own way. Claude Code gets it through `--mcp-config`, still strict, with none of the plugin's hooks. Codex gets it through the run's otherwise-empty `CODEX_HOME`. Hermes gets it in its config, and it is removed again before any run that should not have it. Provenance records the server's plugin version and commit. The run classifier counts its calls as part of the experiment only for runs at that level, so older runs whose agents reached the same server by leaking it from the host still count as contaminated. Before the first experiment used it (exp-108), every stack on the ladder went through the real runner path with a lookup-only probe. All six connected, searched, and wrote a grounded answer, and the server's own log confirmed the searches.
+
+That smoke test found one more fault. `codex exec` waits forever on *"Reading additional input from stdin"* when its standard input is open but not a terminal. A probe launched from a background shell hung for five minutes with no output. Experiment runs had always been started with stdin closed, which is why it never showed. Agents now always get an empty stdin.
 
 ### Measurement fixes a new task turned up (2026-12-14)
 

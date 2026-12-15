@@ -1,0 +1,11 @@
+[package]
+name = "plausibility-memory"
+version = "0.1.0"
+edition = "2021"
+description = "Cold path of the Plausibility filter: micro-batch ring, threshold tables, hazards 2, 4 (cross-signal), 9, 10 (canaries and CUSUM). Uses ruVector behind traits (ADR 10)."
+license = "Apache-2.0"
+
+[dependencies]
+plausibility-core = { path = "../plausibility-core" }
+# ruVector pinned to 36563ff (ADR 10). Used behind the traits in src/traits.rs.
+ruvector-graph = { git = "https://github.com/ruvnet/ruvector", rev = "36563ffdc72bccdfcc7560093b5bf740e5bcc9fe" }

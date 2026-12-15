@@ -1,0 +1,12 @@
+[package]
+name = "plausibility-control"
+version = "0.1.0"
+edition = "2021"
+description = "Control contract, ten control-hazard checks and MCP proxy over mcp-gate (ADR 13)"
+
+[dependencies]
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+tokio = { version = "1", features = ["rt-multi-thread", "macros", "sync"] }
+mcp-gate = { git = "https://github.com/ruvnet/ruvector", rev = "36563ff" }
+cognitum-gate-tilezero = { git = "https://github.com/ruvnet/ruvector", rev = "36563ff" }

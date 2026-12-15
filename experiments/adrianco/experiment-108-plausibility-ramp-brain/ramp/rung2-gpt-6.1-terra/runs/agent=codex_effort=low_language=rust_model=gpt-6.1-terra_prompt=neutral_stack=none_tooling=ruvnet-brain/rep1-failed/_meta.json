@@ -1,0 +1,14 @@
+{
+  "replicate": 1,
+  "run_config": {
+    "agent": "codex",
+    "effort": "low",
+    "language": "rust",
+    "model": "gpt-6.1-terra",
+    "prompt": "neutral",
+    "stack": "none",
+    "tooling": "ruvnet-brain"
+  },
+  "succeeded": true,
+  "visibility": "public"
+}

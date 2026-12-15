@@ -1,0 +1,10 @@
+[package]
+name = "plausibility-ffi"
+version = "0.1.0"
+edition = "2021"
+
+[lib]
+crate-type = ["cdylib", "staticlib", "rlib"]
+
+[dependencies]
+plausibility-core = { path = "../plausibility-core" }

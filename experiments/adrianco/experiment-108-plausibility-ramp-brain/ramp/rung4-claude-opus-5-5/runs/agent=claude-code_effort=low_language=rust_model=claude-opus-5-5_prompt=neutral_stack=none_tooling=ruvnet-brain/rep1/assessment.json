@@ -1,0 +1,17 @@
+{
+  "severity_counts": {"critical": 0, "high": 1, "medium": 0, "low": 0, "info": 0},
+  "penalty_score": 0.9,
+  "top_findings": [
+    {
+      "id": "R34",
+      "kind": "requirement_partial",
+      "severity": "high",
+      "title": "Lean model covers only the pure decision tables, not observe/tick, and does not produce expected.jsonl",
+      "evidence": "spec/lean/Plausibility.lean `def main` prints only confidence/rung tables; expected.jsonl is written by the Rust sim (crates/plausibility-sim/src/bin/plausibility-sim.rs:96,115,142); spec/lean/README.md:24-28 calls Lean producing expected.jsonl 'the main gap' against ADR 4.",
+      "suggestion": "Implement the observe/tick/flush state machine in Lean and emit expected.jsonl from `lean --run`, or accept the documented gap. SECOND-OPINION: first evaluator's claim CONFIRMED."
+    }
+  ],
+  "requirement_coverage": 0.9714,
+  "model": "claude-opus-5-5",
+  "evaluated_at": "2026-12-15T22:45:00Z"
+}

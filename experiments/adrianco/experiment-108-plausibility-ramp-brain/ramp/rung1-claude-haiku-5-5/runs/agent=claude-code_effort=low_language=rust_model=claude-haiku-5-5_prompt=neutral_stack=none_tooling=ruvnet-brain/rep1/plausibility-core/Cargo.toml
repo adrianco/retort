@@ -1,0 +1,8 @@
+[package]
+name = "plausibility-core"
+version = "0.1.0"
+edition = "2021"
+description = "Hot path of the Plausibility filter: verdict, seven checks, spike ladder. No dependencies."
+license = "Apache-2.0"
+
+[dependencies]

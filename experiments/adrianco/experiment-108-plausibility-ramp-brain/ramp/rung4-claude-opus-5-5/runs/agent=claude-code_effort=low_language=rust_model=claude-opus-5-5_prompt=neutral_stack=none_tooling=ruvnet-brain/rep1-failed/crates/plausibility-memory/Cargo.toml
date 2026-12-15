@@ -1,0 +1,16 @@
+[package]
+name = "plausibility-memory"
+version = "0.1.0"
+edition = "2021"
+description = "Plausibility cold path: topology, cross-signal checks, drift, canaries, state memory (ADRs 8, 10, 14)"
+license = "Apache-2.0"
+
+[dependencies]
+plausibility-core = { path = "../plausibility-core" }
+plausibility-sim = { path = "../plausibility-sim" }
+plausibility-drift = { path = "../plausibility-drift" }
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+# ruVector pinned to commit 36563ff (ADR 10). Used only off the hot path.
+ruvector-mincut = { git = "https://github.com/ruvnet/ruvector", rev = "36563ffdc72bccdfcc7560093b5bf740e5bcc9fe", default-features = false, features = ["exact"] }
+ruvector-core = { git = "https://github.com/ruvnet/ruvector", rev = "36563ffdc72bccdfcc7560093b5bf740e5bcc9fe", default-features = false, features = ["memory-only"] }

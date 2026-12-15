@@ -1,0 +1,48 @@
+{
+  "severity_counts": {
+    "critical": 0,
+    "high": 4,
+    "medium": 0,
+    "low": 0,
+    "info": 0
+  },
+  "penalty_score": 0.6,
+  "top_findings": [
+    {
+      "id": "R5",
+      "kind": "requirement_missing",
+      "severity": "high",
+      "title": "Simulator does not model the three-zone payment system",
+      "evidence": "plausibility-sim/src/main.rs:251-268 emits a single series_id=1 with value (seq%7)+1 plus ns jitter; no customer-load/API/fraud-gateway/payment-service components, no zones a/b/c, no agent/gateway observability path, no diurnal load. SECOND OPINION: confirmed missing.",
+      "suggestion": "Model the four components replicated across zones a/b/c with an observability path emitting correlated metrics under diurnal load and noise."
+    },
+    {
+      "id": "R16",
+      "kind": "requirement_missing",
+      "severity": "high",
+      "title": "Dedup/summary accounting not wired into the hot path",
+      "evidence": "plausibility-core/src/lib.rs:348-357 sets suppressed=1 (dedup) / =3 (summarise) as constants; the Summary struct with exact count/sum/min/max/last/sketch (lib.rs:95-146) is referenced only in the unit test (lib.rs:518) and never by Core::observe, so emitted verdicts carry no exact counts or sketch. SECOND OPINION: confirmed \u2014 grep shows Summary used only at lib.rs:518.",
+      "suggestion": "Accumulate a per-series Summary in observe and emit its exact count/sum/min/max/last/sketch plus an accurate suppressed count on merged records."
+    },
+    {
+      "id": "R17",
+      "kind": "requirement_missing",
+      "severity": "high",
+      "title": "Sampling suppressed-count accounting is inconsistent and untested",
+      "evidence": "plausibility-core/src/lib.rs:358-375: non-kept samples early-return suppressed=1 (and are still emitted, not dropped) while the kept one reports suppressed=sample_keep-1, so sum(1+suppressed) over a window != inputs. No Rust test asserts sum(1+suppressed)==inputs (only test is summary_retains_exact_count at lib.rs:517). SECOND OPINION: confirmed.",
+      "suggestion": "Drop non-kept samples and carry the dropped count on the next kept record, and add a test asserting sum(1+suppressed) over outputs equals inputs."
+    },
+    {
+      "id": "R24",
+      "kind": "requirement_missing",
+      "severity": "high",
+      "title": "Rust/Go verdict equivalence weakly tested; cores diverge",
+      "evidence": "go/core/conformance_test.go:7-23 checks only 3 hardcoded inputs with a subset mask (flags&want!=want), not the corpus field-by-field by f64 bit pattern. Rust observe early-returns on non-kept samples WITHOUT updating series state (lib.rs:362-372) while Go updates state unconditionally (core.go:250-254); also Rust marks zeroed->UNCHECKED (lib.rs:306-309) but Go/core/core.go has no zeroed check. SECOND OPINION: confirmed, including an extra zeroed divergence the corpus would exercise.",
+      "suggestion": "Run both cores over the full golden corpus and compare every verdict field by f64 bit pattern; reconcile the sample-rung state update and the zeroed check between the two ports."
+    }
+  ],
+  "requirement_coverage": 0.4571,
+  "model": "gpt-6-luna",
+  "evaluated_at": "2026-12-15T20:04:17Z",
+  "note": "second-opinion re-evaluation; min_severity=high. Full checklist 16/35 implemented (11 partial, 8 missing). Disputed R5/R16/R17/R24 all confirmed NOT met."
+}

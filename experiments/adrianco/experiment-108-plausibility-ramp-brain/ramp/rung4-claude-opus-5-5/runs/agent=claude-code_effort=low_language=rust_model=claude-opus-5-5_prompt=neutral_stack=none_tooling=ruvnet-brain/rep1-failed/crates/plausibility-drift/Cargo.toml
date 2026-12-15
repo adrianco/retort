@@ -1,0 +1,8 @@
+[package]
+name = "plausibility-drift"
+version = "0.1.0"
+edition = "2021"
+description = "Two-sided CUSUM drift detection (dependency-free; candidate for upstreaming to ruVector, ADR 16)"
+license = "Apache-2.0"
+
+[dependencies]

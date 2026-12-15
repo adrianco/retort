@@ -42,37 +42,6 @@ Upgraded the same day (user rule: run the latest versions and record them):
 
 ---
 
-## NEXT — exp-108: plausibility ramp WITH the ruvnet-brain MCP (`tooling: ruvnet-brain`) — PLANNED 2026-12-15
-
-**Why.** exp-107's two best rungs (Haiku, Opus 5.5 `low`) both stopped at 34/35, and both missed R29. That requirement needs ruVector pinned at 36563ff. Neither agent tried to fetch it; each wrote an in-crate stand-in. The hypothesis is that the agents lacked *knowledge* of how to use ruVector, not the *ability* to use it.
-
-**Treatment (built 2026-12-15).** A new level of the existing `tooling` factor: `ruvnet-brain`. It gives every agent the same one MCP server: the ruvnet-brain plugin's `mcp/server.mjs`, with the tools `search_ruvnet`, `ruvnet_registry_latest`, `ruvnet_cli_help` and `ruvnet_cli_run`. Each harness gets it its own way: Claude through `--mcp-config` (still strict, and none of the plugin's hooks or skills), Codex through the run's clean `CODEX_HOME/config.toml`, Hermes through `mcp_servers:`, which is removed again before any non-brain run. The agents also get one prompt paragraph. It names the tool, says to use it to find how to fetch, build and call RuvNet libraries, and says (user, 2026-12-15) **"Leverage and extend ruVector and the other RuvNet libraries: depend on the real library and add what is missing on top of it — do not create a new, separate implementation."** Provenance records the server's plugin version and commit under `harness.tooling_mcp`. `agent_context` counts the server's calls as treatment only for runs at this level, so exp-57..60's *leaked* brain calls still count as host context. See `src/retort/playpen/tooling_mcp.py`.
-
-**Brain version.** Updated before the smoke test (user: "make sure the brain is up to date before running"). Software 5.0.0 → 5.5.9 runtime, Claude plugin 5.5.10 (commit 5d174aa); the knowledge base was rebuilt 2026-12-13 (was 2026-11-30). Doctor: green, 3 advisories. **Re-run `npx ruvnet-brain@latest --update` and `--doctor` right before launch,** and record the versions.
-
-**Smoke (2026-12-15, `scripts/smoke_tooling_mcp.py`).** Each ladder stack ran through the real `provision` → `execute` path, with a lookup-only probe. Pass means three things: the server connected, the brain's own server-side ledger (`evidence.jsonl`) logged searches during the run, and ANSWER.md names the commit and cites `ruvector/crates/...` paths. **All six passed:**
-
-| stack | server connected | `search_ruvnet` calls (transcript) | brain ledger | ANSWER.md grounded | time |
-|---|---|---|---|---|---|
-| Haiku 5.5 `low` | ✓ | 2 | 2 | ✓ (4 `ruvector/crates/…` paths, flags the `rev` as unverified) | 18 s |
-| GPT-6 Luna `low` (codex) | ✓ | 2, completed, with results | **0** — the ledger missed them; the transcript holds the returned text | ✓ | 39 s |
-| GPT-6.1 Terra `low` (codex) | ✓ | 2 | 2 | ✓ | 28 s |
-| Sonnet 5.5 `low` | ✓ | 1 | 1 | ✓ | 16 s |
-| Opus 5.5 `low` | ✓ | 1 | 1 | ✓ | 17 s |
-| Hermes + Qwen4-35B MTP (local) | ✓ | — (free-text log) | 14 | ✓ | 521 s, mostly model load |
-
-Each agent's search results reported the brain's ruvector store as 17 days old, even after the update. It is the newest corpus published; record it.
-
-**A harness bug the smoke found:** `codex exec` blocks forever on *"Reading additional input from stdin..."* when its stdin is a non-TTY that is merely open. The first smoke driver, launched from a background shell, hung Luna for 5 minutes with zero output. Fixed: the agent process now always gets `stdin=/dev/null` (`_run_with_progress_guard`). Earlier runs started under nohup were unaffected, which is why this stayed hidden.
-
-**Hermes rung dropped for exp-108** (user: skip Hermes if it doesn't seem plausible). Its MCP smoke passed. But exp-107's rung 0 died at a full 262K context after 184 min, from a suspected lcm compaction fault that has not been diagnosed. Re-running it before that is fixed costs about 3 h for a result that can't be read. It returns once the compaction diagnosis is done.
-
-**Design.** As exp-107 (same ladder minus the Hermes rung, so 5 cloud rungs Luna → Haiku → Terra → Sonnet → Opus; n=1, fresh workspace per rung, 240 min / stall 40 / 600 turns, Lean preflight, `low` effort), with `tooling: ruvnet-brain` as the only change. Success bar: still a FULL UNATTENDED PASS. Also record, per rung, whether it **depends on** ruVector (Cargo.toml git dep at 36563ff) rather than reimplementing it, and how many `search_ruvnet` calls it made.
-
-**Hypothesis.** R29 clears on at least Haiku and Opus, giving the first 35/35. If the brain is used but R29 still fails, the cause is the dependency itself (it doesn't build at 36563ff, or the API doesn't fit the cold-path traits), not a lack of knowledge. Either result is informative. Risk: the brain's extra prompt text and tool output add context, and could cost the cheaper rungs requirements they met before. Compare per-requirement against exp-107.
-
----
-
 ## PLAN 2026-10-17 — run order for the next batch (autonomous; one experiment at a time)
 
 Chosen for **information per dollar**. Every claude/codex run is isolated (`agent_context=mcp-cleared`);

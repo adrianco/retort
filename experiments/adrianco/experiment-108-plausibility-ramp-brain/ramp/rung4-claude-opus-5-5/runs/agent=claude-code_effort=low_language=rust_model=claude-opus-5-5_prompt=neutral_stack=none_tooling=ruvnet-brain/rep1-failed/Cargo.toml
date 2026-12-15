@@ -1,0 +1,15 @@
+[workspace]
+resolver = "2"
+members = [
+  "crates/plausibility-core",
+  "crates/plausibility-sim",
+  "crates/plausibility-drift",
+  "crates/plausibility-memory",
+  "crates/plausibility-control",
+  "crates/plausibility-model",
+  "crates/plausibility-viz",
+  "crates/plausibility-ffi",
+]
+
+[profile.release]
+debug = false

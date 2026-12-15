@@ -1,0 +1,14 @@
+{
+  "severity_counts": {"critical": 0, "high": 7, "medium": 0, "low": 0, "info": 0},
+  "penalty_score": 0.3,
+  "top_findings": [
+    {"id": "R5", "kind": "requirement_missing", "severity": "high", "title": "Simulator does not model the three-zone payment system", "evidence": "plausibility-sim/src/main.rs:250-268 emits a single hard-coded series_id=1 with a value=(seq%7)+1 sawtooth; no customer/API/fraud-gateway/payment components, no zones a/b/c, no agent/gateway observability path, no diurnal load or correlated multi-series metrics (R5)", "suggestion": "Model the four components replicated across zones a/b/c with correlated metrics, diurnal load and noise, and an observability path"},
+    {"id": "R16", "kind": "requirement_missing", "severity": "high", "title": "Dedup/summary records keep no exact counts, stats or sketch", "evidence": "plausibility-core/src/lib.rs:291-300 sets suppressed to the fixed constants 1 (dedup) and 3 (summarise); the Verdict struct (lib.rs:45-55) carries no value/count/first/last for runs and no count/sum/min/max/last+bucketed sketch for summaries, and flags of merged samples are never OR-ed (R16). Go port identical at go/core/core.go:230-238", "suggestion": "Carry exact aggregate state per merged record and OR merged sample flags; emit a bucketed sketch from exponent/mantissa bits"},
+    {"id": "R25", "kind": "requirement_missing", "severity": "high", "title": "No OpenTelemetry Collector processor wrapping the Go core", "evidence": "go/ contains only go.mod and go/core/ (core.go, core_test.go, conformance_test.go); no go/processor package, zero opentelemetry/otlp/consumer references (grep empty); README.md 'Current boundaries' states the Go module is the core port, not a Collector processor (R25)", "suggestion": "Add a go/processor package attaching plausibility.* OTLP attributes to data points/log records and recovering from panics as UNCHECKED"},
+    {"id": "R22", "kind": "requirement_missing", "severity": "high", "title": "No latency benchmark for the hot path", "evidence": "No benches/ directory, no criterion dev-dependency, and no bench target anywhere in the workspace (grep for bench/criterion empty) (R22)", "suggestion": "Add a per-sample observe benchmark reporting p99 and allocations across many active series"},
+    {"id": "R26", "kind": "requirement_missing", "severity": "high", "title": "No C ABI crate plausibility-ffi", "evidence": "Workspace Cargo.toml members are core/sim/memory/control/model only (Cargo.toml:2); no plausibility-ffi crate, no cdylib/staticlib or extern \"C\" batch calls; README 'Current boundaries' lists FFI as not included (R26)", "suggestion": "Add a plausibility-ffi cdylib crate exposing observe/tick and a batch observe through extern \"C\""}
+  ],
+  "requirement_coverage": 0.4,
+  "model": "gpt-6-luna",
+  "evaluated_at": "2026-12-15T20:00:00Z"
+}

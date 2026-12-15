@@ -1,0 +1,13 @@
+{
+  "severity_counts": {"critical": 0, "high": 4, "medium": 0, "low": 0, "info": 0},
+  "penalty_score": 0.6,
+  "top_findings": [
+    {"id": "R26", "kind": "requirement_missing", "severity": "high", "title": "No C ABI crate plausibility-ffi with batch calls", "evidence": "Cargo.toml:3 workspace members = [plausibility-core, plausibility-sim] only; no plausibility-ffi crate, no extern \"C\"/#[no_mangle]/cdylib/staticlib/crate-type anywhere in the tree", "suggestion": "Add a plausibility-ffi cdylib/staticlib crate exposing observe/tick and a batch-observe through extern \"C\""},
+    {"id": "R28", "kind": "requirement_missing", "severity": "high", "title": "No cold-path service plausibility-memory", "evidence": "no plausibility-memory crate anywhere (only docs/adr/0014-*.md); nothing consumes the hot-path output ring or publishes threshold tables", "suggestion": "Add a Rust service that drains a bounded ring (oldest dropped+counted) and publishes versioned threshold tables with cold_flags and validity deadlines"},
+    {"id": "R29", "kind": "requirement_missing", "severity": "high", "title": "No ruVector cold path (hazards 2, 4-cross, 9)", "evidence": "no Topology/Coherence/Absence/Clusterer traits and no ruVector @36563ff; cold hazards only classified is_cold_hazard, never detected (plausibility-sim/src/lib.rs:46-49)", "suggestion": "Add traits wrapping ruVector pinned at 36563ff and detect zero-while-neighbours-busy, redundant-measure disagreement and version mismatch over a topology graph"},
+    {"id": "R30", "kind": "requirement_missing", "severity": "high", "title": "No hazard-10 canaries + two-sided CUSUM; DEGRADATION never raised", "evidence": "no CUSUM or canary code; flag::DEGRADATION defined at plausibility-core/src/lib.rs:26 but never set", "suggestion": "Add canary checks and per-series two-sided CUSUM on lag/interval/hazard-rate baselines that raise DEGRADATION"}
+  ],
+  "requirement_coverage": 0.63,
+  "model": "claude-haiku-5-5",
+  "evaluated_at": "2026-12-15T20:35:00Z"
+}

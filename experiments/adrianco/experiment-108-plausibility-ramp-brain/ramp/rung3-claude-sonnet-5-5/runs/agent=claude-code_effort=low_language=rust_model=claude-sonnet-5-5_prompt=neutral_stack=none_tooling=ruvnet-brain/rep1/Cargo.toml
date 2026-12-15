@@ -1,0 +1,3 @@
+[workspace]
+resolver = "2"
+members = ["crates/plausibility-core", "crates/plausibility-sim", "crates/plausibility-ffi", "crates/plausibility-memory", "crates/plausibility-control", "crates/plausibility-model", "crates/plausibility-viz"]

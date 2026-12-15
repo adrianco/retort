@@ -1,0 +1,12 @@
+{
+  "compilerOptions": {
+    "target": "ES2022",
+    "lib": ["ES2022", "DOM"],
+    "strict": true,
+    "noImplicitAny": true,
+    "outDir": "dist",
+    "module": "none",
+    "removeComments": false
+  },
+  "files": ["src/app.ts"]
+}

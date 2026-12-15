@@ -1,0 +1,12 @@
+[package]
+name = "plausibility-model"
+version = "0.1.0"
+edition = "2021"
+description = "Model filter: expected effect vs observed, per controller (ADR 15)"
+license = "Apache-2.0"
+
+[dependencies]
+plausibility-control = { path = "../plausibility-control" }
+plausibility-drift = { path = "../plausibility-drift" }
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"

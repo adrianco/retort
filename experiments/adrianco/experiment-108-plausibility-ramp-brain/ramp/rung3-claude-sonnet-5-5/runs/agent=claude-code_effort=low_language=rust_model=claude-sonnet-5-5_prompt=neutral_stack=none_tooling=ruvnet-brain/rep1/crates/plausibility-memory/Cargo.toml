@@ -1,0 +1,13 @@
+[package]
+name = "plausibility-memory"
+version = "0.1.0"
+edition = "2021"
+description = "Cold path: topology, cross-signal checks, canaries, CUSUM drift, threshold publication (ADR 8, 10, 14)"
+
+[dependencies]
+plausibility-core = { path = "../plausibility-core" }
+# Pinned ruVector commit (ADR 10). Used behind the `Topology` trait.
+ruvector-mincut = { git = "https://github.com/ruvnet/ruvector", rev = "36563ff", default-features = false, features = ["exact"] }
+
+plausibility-sim = { path = "../plausibility-sim" }
+

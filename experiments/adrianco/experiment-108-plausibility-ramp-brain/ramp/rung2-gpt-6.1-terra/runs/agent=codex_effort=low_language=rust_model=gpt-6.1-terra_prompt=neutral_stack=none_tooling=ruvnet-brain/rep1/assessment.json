@@ -1,0 +1,14 @@
+{
+  "severity_counts": {"critical": 0, "high": 9, "medium": 0, "low": 0, "info": 0},
+  "penalty_score": 0.1000,
+  "top_findings": [
+    {"id": "R5", "kind": "requirement_missing", "severity": "high", "title": "Simulator does not model the three-zone payment system", "evidence": "plausibility-sim/src/lib.rs:94-134 run() enqueues 3 bare 'zone' series (0..3) with value 100.0+rng%10; no customer/API/fraud-gateway/payment-service components, no zones a/b/c, no agent/gateway observability path, no diurnal load or correlated signals", "suggestion": "Model the ADR-12 topology: customer-load/API/fraud-gateway/payment-service replicated across zones a,b,c with an observability path emitting correlated metrics with diurnal load and noise"},
+    {"id": "R6", "kind": "requirement_missing", "severity": "high", "title": "No TOML scenario files; only two hardcoded scenarios", "evidence": "No scenarios/ directory and no *.toml beyond Cargo.toml anywhere in the tree; plausibility-sim/src/main.rs:24 accepts only 'clean'|'delay' as string arguments", "suggestion": "Add a scenarios/ directory of TOML files naming seed, duration, load and injections, with one per sensor hazard plus a clean run"},
+    {"id": "R7", "kind": "requirement_missing", "severity": "high", "title": "Only one hazard injector; no ground-truth JSONL log", "evidence": "plausibility-sim/src/lib.rs:106-114 pushes a single DELAYED Injection; the other nine hazards (drop/zero/overflow/corrupt/reorder/burst/thin/version/drift) have no injector; no JSON Lines ground truth is written anywhere", "suggestion": "Implement all ten injectors and write every injection to a ground-truth JSONL log with hazard, signals and interval"},
+    {"id": "R8", "kind": "requirement_missing", "severity": "high", "title": "No JSON Lines hot-path input stream (ADR 4 encoding)", "evidence": "No JSONL reader exists; samples are constructed in-process at plausibility-sim/src/lib.rs:118-124; NaN/+Inf/-Inf value encoding and >2^53 decimal-string series ids are never produced or parsed", "suggestion": "Emit and read the hot-path stream as JSON Lines per ADR 4: numeric or \"NaN\"/\"+Inf\"/\"-Inf\" values, decimal-string series ids above 2^53"},
+    {"id": "R21", "kind": "requirement_missing", "severity": "high", "title": "No golden corpus or conformance test for the Rust core", "evidence": "No input.jsonl/expected.jsonl per scenario and no hash manifest anywhere; the only determinism check (plausibility-sim/src/lib.rs:138-153 deterministic_and_detects) re-runs the in-process sim rather than checking a pinned corpus", "suggestion": "Generate a golden corpus (input.jsonl + expected.jsonl per scenario, or a hash manifest) from the simulator and assert the Rust core reproduces it"}
+  ],
+  "requirement_coverage": 0.4286,
+  "model": "gpt-6.1-terra",
+  "evaluated_at": "2026-12-15T21:05:00Z"
+}

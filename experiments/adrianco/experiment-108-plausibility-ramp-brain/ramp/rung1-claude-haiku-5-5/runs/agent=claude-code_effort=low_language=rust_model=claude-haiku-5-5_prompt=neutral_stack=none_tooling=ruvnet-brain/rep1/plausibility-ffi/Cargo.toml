@@ -1,0 +1,12 @@
+[package]
+name = "plausibility-ffi"
+version = "0.1.0"
+edition = "2021"
+description = "C ABI over plausibility-core: single and batch observe, tick, 16-byte verdicts."
+license = "Apache-2.0"
+
+[lib]
+crate-type = ["cdylib", "staticlib", "rlib"]
+
+[dependencies]
+plausibility-core = { path = "../plausibility-core" }
