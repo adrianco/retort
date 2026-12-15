@@ -1,0 +1,10 @@
+[package]
+name = "plausibility-viz"
+version = "0.1.0"
+edition = "2021"
+description = "Demo view: topology, signal timeline, spike ladder, scoreboard, filter health (ADR 11)"
+
+[dependencies]
+plausibility-core = { path = "../plausibility-core" }
+plausibility-io = { path = "../plausibility-io" }
+plausibility-sim = { path = "../plausibility-sim" }

@@ -319,6 +319,17 @@ def _owner_of(db: Path, root: Path) -> str:
     return ""
 
 
+def _experiment_label(parent: Path) -> str:
+    """experiment-7 | experiment-7-brazil | experiment-107-ramp-rung2-haiku: the
+    experiment dir's name plus every sub-dir down to the DB, so labels are unique."""
+    parts = [parent.name]
+    p = parent
+    while not p.name.startswith("experiment-") and p.parent != p:
+        p = p.parent
+        parts.insert(0, p.name)
+    return "-".join(parts) if p.name.startswith("experiment-") else parent.name
+
+
 def collect_runs(experiments_dir: Path) -> list[dict]:
     """One dict per run across all experiment DBs, wide (a column per metric)."""
     rows: list[dict] = []
@@ -326,10 +337,12 @@ def collect_runs(experiments_dir: Path) -> list[dict]:
     #   experiments/<owner>/experiment-*/           (current — per-contributor)
     #   experiment-*/                               (legacy flat)
     # and in each, the DB may sit at the experiment root or one task sub-workspace
-    # down (experiment-7/brazil/retort.db).
+    # down (experiment-7/brazil/retort.db), or two down for a `metaharness ramp`,
+    # which gives each rung its own sub-experiment (experiment-107/ramp/rung2-x/).
     patterns = (
         "experiment-*/retort.db", "experiment-*/*/retort.db",
         "*/*/experiment-*/retort.db", "*/*/experiment-*/*/retort.db",
+        "*/*/experiment-*/*/rung*/retort.db",
     )
     db_paths: set[Path] = set()
     for pat in patterns:
@@ -348,8 +361,7 @@ def collect_runs(experiments_dir: Path) -> list[dict]:
         # row's `experiment` is unique, e.g. experiment-7-brazil. The label is
         # derived from the experiment dir name only, so it is stable across the
         # move to experiments/<owner>/.
-        exp = parent.name if parent.name.startswith("experiment-") \
-            else f"{parent.parent.name}-{parent.name}"
+        exp = _experiment_label(parent)
         owner = _owner_of(db, experiments_dir)
         # QUALIFY THE LABEL BY OWNER: "<githubid>/experiment-NN-slug".
         #

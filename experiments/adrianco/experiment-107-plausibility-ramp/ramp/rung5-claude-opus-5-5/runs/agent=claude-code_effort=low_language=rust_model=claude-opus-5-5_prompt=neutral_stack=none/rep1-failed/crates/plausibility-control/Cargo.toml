@@ -1,0 +1,9 @@
+[package]
+name = "plausibility-control"
+version = "0.1.0"
+edition = "2021"
+description = "Control contract and control filter (ADR 13)"
+
+[dependencies]
+plausibility-core = { path = "../plausibility-core" }
+plausibility-io = { path = "../plausibility-io" }

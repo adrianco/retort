@@ -106,7 +106,30 @@
     }
    ],
    "retort_exit": 0
+  },
+  {
+   "rung": 5,
+   "stack": "claude-code:claude-opus-5-5@low",
+   "dir": "rung5-claude-opus-5-5",
+   "cells": [
+    {
+     "language": "rust",
+     "succeeded": false,
+     "reason": "failed a gate",
+     "cost_usd": 7.830867999999999,
+     "duration_s": 1803.5484748749877,
+     "turns": 89.0,
+     "tokens": 8926142.0,
+     "requirement_coverage": 0.9714
+    }
+   ],
+   "retort_exit": 0
   }
  ],
- "minimum": {}
+ "minimum": {
+  "rust": null
+ },
+ "cost_usd_total": 11.880899835,
+ "duration_s_total": 15806.467884917976,
+ "finished_at": "2026-12-15T01:25:15+00:00"
 }

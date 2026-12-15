@@ -1,0 +1,9 @@
+{
+  "severity_counts": {"critical": 0, "high": 0, "medium": 0, "low": 0, "info": 0},
+  "penalty_score": 1.0,
+  "top_findings": [],
+  "requirement_coverage": 0.9429,
+  "model": "claude-opus-5-5",
+  "evaluated_at": "2026-12-15T01:11:01Z",
+  "note": "min_severity=high: the 3 findings (R29 medium, R34 medium, test-skip low) are all below high, so severity_counts and penalty_score exclude them. requirement_coverage re-scored over the full pinned 35-requirement checklist: 33 implemented, 2 partial (R29, R34) = 0.9429. SECOND OPINION: first evaluator's R29 and R34 not-met claims both CONFIRMED, but overall coverage is higher than the first pass's 0.8857 (31/35)."
+}

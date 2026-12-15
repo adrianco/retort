@@ -370,7 +370,8 @@ def rescore(experiment_dir, config, languages, only_failed, metrics_only, worker
     (preserving the ``_``-prefixed telemetry and requirement_coverage) AND to the
     archive's ``scores.json`` (which the spec eval reads — keeping them in sync).
     Reclassifies status via the conformance gate: a run whose tests now execute
-    (test_coverage > 0) becomes ``completed``. Run ``retort reevaluate`` afterward
+    (test_coverage > 0) becomes ``completed`` -- unless the spec gate rejected it and
+    its requirement_coverage is still below 1.0. Run ``retort reevaluate`` afterward
     to refresh requirement_coverage, then ``retort aggregate``. Idempotent.
 
     With ``--metrics``, only the named metrics are recomputed (directly, no gate)
@@ -492,7 +493,8 @@ def rescore(experiment_dir, config, languages, only_failed, metrics_only, worker
             pass
         if new_status == "completed":
             counts["updated"] += 1
-        gate = "" if tc is None else (" RECOVERED" if tc > 0 else " still-fails-gate")
+        gate = ("" if tc is None else " RECOVERED" if new_status == "completed"
+                else " still-fails-gate")
         click.echo(f"  {label}: " + " ".join(f"{k}={v:.2f}" for k, v in scores.items())
                    + f" -> {new_status}{gate}")
 

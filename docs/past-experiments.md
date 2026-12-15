@@ -3151,3 +3151,67 @@ than predicted, and nowhere near the cap.
 **What it means for exp-107:** the ceiling rung does not fully pass a task this size, even with self-repair. The ramp's bar
 stays **full unattended pass** (user decision, 2026-12-14), now with Lean available, so "nothing on the ladder passes" is a
 live outcome. Recorded as such before launch.
+
+## exp-107 — metaharness RAMP on a new, unknown codebase (plausibility-from-docs) — DONE 2026-12-14
+
+**Intent.** Every metaharness experiment so far (exp-99, 101, 104, 105) routed from `optimal.json`,
+so it needed earlier measurements of the task. The case that matters when onboarding a new codebase
+is the cold start: no history at all. The pattern to build tooling for is a **ramp**: start on the
+cheapest stack, and when a run fails, rerun on the next stronger one until something works. The
+first rung that succeeds is the minimum stack for that work, and the failures below it are the
+evidence. It is metaharness's own escalate-the-residual pattern (darwin-mode LEARNINGS.md §5, §25),
+built as `retort metaharness ramp`.
+
+**Task.** `plausibility-from-docs`: rebuild github.com/adrianco/plausibility from its PRFAQ,
+DESIGN.md and 16 ADRs. One cell, `language=rust` (ADR 3 fixes Rust + Go). Kani banned. **Lean 4
+now installed by the preflight** (exp-106 had none, so R34 was unreachable).
+
+**Baseline, exp-106 (past-experiments):** Opus 5.5 `low` reached 0.857 unattended and 0.943 after
+self-repair, $6.90 and 26.8 min. It failed the gate on R34 (no Lean) and on R27 partly (no
+TypeScript SPA or WebSocket).
+
+**Design.** n=1 per rung, fresh workspace per rung, each rung its own sub-experiment
+(`experiments/adrianco/experiment-107-plausibility-ramp/ramp/rung<N>-<model>/`). Ladder, all `low`
+except the local rung: Hermes Qwen4-35B-A3B + MTP (local, $0) → GPT-6 Luna (codex) → Haiku 5.5 →
+GPT-6.1 Terra (codex) → Sonnet 5.5 → Opus 5.5. Budget per rung as exp-106: 240 min, stall 40,
+600 turns.
+
+**Success bar (recorded before launch): FULL UNATTENDED PASS.** That means requirement_coverage ≥ 1.0
+with no wrong answers, on the first attempt; a self-repair pass is half credit and does not stop the
+ramp (user decision, 2026-12-14). The status alone is not trusted, per exp-106's recover defect.
+
+**Hypothesis.** The local and Luna rungs fail early. Given exp-106, the most likely outcome is that
+**no rung passes**: the ceiling scored 0.857 unattended, and Lean adds a requirement no stack has
+met yet. A pass on any rung would be the surprise. In that case the ramp still reports each rung's
+coverage, cost and time, which is the curve the tooling exists to produce. Expected spend: about
+$15–20, mostly the Sonnet and Opus rungs; wall-clock up to about 8 h if the local rung uses its
+full cap.
+
+**Result: NOTHING ON THE LADDER PASSED. Total \$11.88 over the six rungs, 263 min of agent time.** The local rung used 184 min of that. The five cloud rungs ran 14:15–17:25. The hypothesis held, but not in the expected shape: coverage did not rise with the ladder. Two rungs reached 34/35, and both missed the same requirement.
+
+| rung | stack | outcome | coverage | cost (both attempts) | agent time |
+|---|---|---|---|---|---|
+| 0 | Hermes + Qwen4-35B-A3B MTP (local) | **crashed**: context full at 261,711 / 262,144 | — | \$0 | 184 min |
+| 1 | GPT-6 Luna `low` (codex) | spec fail | 0.514 (18/35) | \$0.06 | 12.7 min |
+| 2 | Haiku 5.5 `low` | spec fail | **0.971 (34/35)** | \$1.57 | 20.4 min |
+| 3 | GPT-6.1 Terra `low` (codex) | spec fail, stopped early | 0.457 (16/35) | \$0.12 | 3.3 min |
+| 4 | Sonnet 5.5 `low` | spec fail | 0.829 (29/35) | \$2.30 | 13.3 min |
+| 5 | Opus 5.5 `low` | spec fail | **0.971 (34/35)** | \$7.83 | 30.1 min |
+
+Every cloud rung needed the self-repair attempt. So none could have counted even at 35/35 on attempt 2: that would have been half credit, which the bar excludes.
+
+- **R29 is the wall.** It requires ruVector, pinned at commit 36563ff, behind the cold path's traits. Haiku and Opus both built the traits and detected hazards 2, 4 and 9 with in-crate implementations, but neither linked ruVector. Haiku's README calls it "not available offline here", yet neither agent attempted a `git` or `cargo` fetch. The PRFAQ links github.com/ruvnet/ruvector, the commit is reachable from the host, nothing in the task discourages network use, and Opus 5.5 did fetch it in exp-106's repair attempt. **GENUINE**: at `low` effort the Claude models prefer a dependency-free local implementation over a pinned git dependency.
+- **Lean is no longer the blocker.** With the preflight installing Lean 4, Haiku and Opus both built the executable Lean model (R34) that exp-106 could not. Sonnet's was partial.
+- **The cheaper OpenAI models end early.** Terra gave a final answer after 31 steps over its two attempts, each time listing the work still undone (Go port, golden corpus, cold path, Lean, viz). Codex exec ends at the model's final answer. Luna did more (96 steps) but reached only half the requirements.
+- **Rung 0 is a suspected HARNESS fault, not a capability reading.** Hermes' lcm engine compacted 3 times (12:12–13:11), then not once in the last hour while the prompt grew to the window limit. Its stored token estimates look far below the real message sizes: at most 10.8K tokens per message, against messages of up to 245K characters. So it may never have seen the prompt cross the threshold. The rung wrote 9 Rust crates, a Go dir and SPEC.md, none of which were judged. Next step: diagnose, and rerun with a lower threshold, before reading anything into the local rung.
+- **Ladder order is not capability order on this task.** Haiku (\$1.57) matched Opus (\$7.83) at a fifth of the cost, and Sonnet scored below both. A cold-start ramp with a 34/35 bar would have stopped at Haiku.
+
+**Harness fixes from this run:**
+1. **`retort rescore` (inside `recover`) resurrected spec-gate failures.** It reclassified status from the mechanical scorers alone, so every rung whose tests ran became "completed RECOVERED", whatever its coverage. That was also the cause of exp-106's status flip: rescore, not reevaluate. Fixed: a run the spec gate rejected stays failed while its stored coverage is below 1.0. A tooling false-fail ("tests did not run") still recovers.
+2. **`retort aggregate` missed the ramp's rung databases**, which sit two levels below the experiment. Fixed; the rung rows are labelled like `experiment-107-plausibility-ramp-ramp-rung2-claude-haiku-5-5`.
+3. **The summed-spend fix (#76) worked live** on its first five second-try runs, recording attempt 1's share alongside the total.
+
+**Next:**
+- (a) Diagnose rung 0's compaction and rerun it.
+- (b) A coverage-bar ramp (`success: {rule: coverage, min: 0.97}`), which these numbers say would stop at Haiku.
+- (c) Test whether `medium` effort gets Haiku or Opus over R29, or one prompt sentence saying network fetches are allowed.

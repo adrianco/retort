@@ -223,6 +223,39 @@ def test_persist_rescore_recovers_failed_run(tmp_path: Path):
     c.close()
 
 
+@pytest.mark.parametrize("cov, expect", [(0.9714, "failed"), (1.0, "completed")])
+def test_persist_rescore_keeps_a_spec_gate_failure_failed(tmp_path: Path, cov, expect):
+    # exp-106/107: `retort recover` rescored spec-gate failures whose tests ran and
+    # flipped them all to "completed". Rescoring the mechanical metrics must not
+    # undo the spec gate while requirement_coverage is still short.
+    import json
+    import sqlite3
+    from retort.run.persist import _persist_rescore
+    from retort.storage.database import create_tables, get_engine, get_session_factory
+    from retort.storage.models import ExperimentRun, RunResult, RunStatus
+
+    db_path = tmp_path / "retort.db"
+    engine = get_engine(db_path)
+    create_tables(engine)
+    session = get_session_factory(engine)()
+    run = ExperimentRun(replicate=1, status=RunStatus.failed,
+                        run_config_json=json.dumps({"language": "rust", "model": "opus"}),
+                        error_message=f"spec not met (requirement_coverage={cov})")
+    session.add(run); session.flush()
+    session.add(RunResult(run_id=run.id, metric_name="requirement_coverage", value=cov))
+    session.commit(); rid = run.id; session.close(); engine.dispose()
+
+    assert _persist_rescore(db_path, {"language": "rust", "model": "opus"}, 1,
+                            {"test_coverage": 1.0, "code_quality": 0.83}) == expect
+    c = sqlite3.connect(db_path)
+    status, reason = c.execute("SELECT status, error_message FROM experiment_runs WHERE id=?",
+                               (rid,)).fetchone()
+    assert status == expect
+    if expect == "failed":
+        assert reason == "spec not met (requirement_coverage=0.9714)"
+    c.close()
+
+
 def test_persist_metric_values_leaves_status_and_others(tmp_path: Path):
     # --metrics mode: update only the named metrics on a passing run, leaving
     # status and other metrics untouched (fixing a non-gating scorer gap, e.g.

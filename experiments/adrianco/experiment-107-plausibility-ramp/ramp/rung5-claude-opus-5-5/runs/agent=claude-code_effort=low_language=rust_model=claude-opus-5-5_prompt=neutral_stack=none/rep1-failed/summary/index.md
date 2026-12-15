@@ -1,0 +1,8 @@
+# Summary: agent=claude-code effort=low language=rust model=claude-opus-5-5 prompt=neutral stack=none · rep 1
+
+- **Shape:** Rust 8-crate workspace (dependency-free, no-alloc hot path + verdict wire format, cold path, simulator/scorer, control & model filters, FFI, viz) plus a byte-identical Go port with an OpenTelemetry Collector processor, a hand-rolled JSON/TOML/SHA-256 stack, and a Lean 4 model.
+- **Structure:** ~45 source files — 8 Rust crates (24 `.rs` incl. tests, 1 C header), 4 Go packages (7 `.go`), 1 Lean model, 1 JSON schema, 1 HTML viz page, 4 shell scripts; author-written SPEC.md (16 sections) + 15 scenario TOMLs + a checked-in golden corpus.
+- **Interfaces:** 3 CLI binaries (`plausibility-sim` 7 subcommands, `plausibility-viz` render/serve, Go `plausibility-replay`); 2 HTTP routes (viz SSE); 7-function C ABI; a 16-byte verdict format with 12 flag bits; JSON-Lines input/output corpus; control-contract JSON schema; OTLP attribute set.
+- **Notable:** Very complete build for a low-effort run — it attempted all four milestones including the usually-skipped tail (cold path, control + model filters, FFI, Lean, live SSE viz). Hot path is genuinely allocation-free with a caller-sink callback; a golden test enforces zero dependencies on `plausibility-core`; Rust↔Go parity is differential-tested; JSON, TOML and SHA-256 are all hand-implemented to honour the no-dependency constraint. The author wrote a full SPEC.md recording every open choice (flag bits, penalties, thresholds) as TASK.md required.
+
+See [modules.md](modules.md), [interfaces.md](interfaces.md), [flow.md](flow.md).

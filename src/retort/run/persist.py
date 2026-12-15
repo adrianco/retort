@@ -424,7 +424,8 @@ def _persist_rescore(db_path, run_config: dict, replicate: int,
     Updates the scorer metrics in-place (preserving the ``_``-prefixed telemetry
     and requirement_coverage), then reclassifies status via the conformance gate
     — a run whose tests now execute (``test_coverage`` > 0) becomes ``completed``;
-    one that doesn't becomes ``failed``. Matches by factors + replicate across
+    one that doesn't becomes ``failed``; a spec-gate failure whose stored
+    requirement_coverage is still below 1.0 stays ``failed``. Matches by factors + replicate across
     *any* status (so a false-failed run can be recovered). Returns the new status
     string, or None if no matching run was found.
     """
@@ -433,13 +434,13 @@ def _persist_rescore(db_path, run_config: dict, replicate: int,
     con = sqlite3.connect(db_path)
     cur = con.cursor()
     rows = cur.execute(
-        f"SELECT id FROM experiment_runs WHERE replicate=? AND {where} "
+        f"SELECT id, error_message FROM experiment_runs WHERE replicate=? AND {where} "
         "ORDER BY finished_at DESC", (replicate, *params),
     ).fetchall()
     if not rows:
         con.close()
         return None
-    run_id = rows[0][0]
+    run_id, prior_reason = rows[0]
     for name, value in scores.items():
         cur.execute("UPDATE run_results SET value=? WHERE run_id=? AND metric_name=?",
                     (float(value), run_id, name))
@@ -451,14 +452,25 @@ def _persist_rescore(db_path, run_config: dict, replicate: int,
     # exp-57 flipped six runs to "completed RECOVERED", including cells scoring
     # factual_accuracy 0.00 whose 2019 table was demonstrably wrong. A recovery
     # path that resurrects runs a gate rejected is worse than no recovery path.
-    # requirement_coverage is NOT consulted here — it is preserved untouched and
-    # refreshed by `retort reevaluate`, which owns that gate.
+    # requirement_coverage is preserved untouched (`retort reevaluate` refreshes it),
+    # but a run the SPEC gate rejected stays rejected while its coverage is still
+    # short: rescoring re-measures the mechanical metrics, which say nothing about
+    # the spec. Without this, `retort recover` flipped every exp-106/107 spec
+    # failure (coverage 0.46-0.97) to "completed RECOVERED". A tooling false-fail
+    # (reason "tests did not run") is still recovered whatever its coverage, since
+    # that coverage was judged on code whose tests never ran.
     tests_ran = scores.get("test_coverage", 0.0) > 0.0
     facts_ok = not _factual_gate_failed(scores)
-    new_status = "completed" if (tests_ran and facts_ok) else "failed"
+    cov = cur.execute("SELECT value FROM run_results WHERE run_id=? AND "
+                      "metric_name='requirement_coverage'", (run_id,)).fetchone()
+    spec_short = (bool(prior_reason) and prior_reason.startswith("spec not met")
+                  and cov is not None and cov[0] is not None and cov[0] < 1.0)
+    new_status = "completed" if (tests_ran and facts_ok and not spec_short) else "failed"
     reason = (None if new_status == "completed"
               else "tests did not run (test_coverage=0)" if not tests_ran
-              else f"answers wrong (factual_accuracy={scores.get('factual_accuracy')})")
+              else f"answers wrong (factual_accuracy={scores.get('factual_accuracy')})"
+              if not facts_ok
+              else f"spec not met (requirement_coverage={round(cov[0], 4)})")
     cur.execute(
         "UPDATE experiment_runs SET status=?, error_message=? WHERE id=?",
         (new_status, reason, run_id),

@@ -1,0 +1,8 @@
+[package]
+name = "plausibility-io"
+version = "0.1.0"
+edition = "2021"
+description = "Corpus format (JSON Lines) for plausibility: inputs, outputs, comparison"
+
+[dependencies]
+plausibility-core = { path = "../plausibility-core" }

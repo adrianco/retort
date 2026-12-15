@@ -293,3 +293,18 @@ def test_task_sniff_never_guesses(tmp_path: Path):
     assert task_for(bare) == "unknown"
     assert task_for(vendored) == "unknown"
     assert task_for(tmp_path / "no-runs-dir") == "unknown"
+
+
+def test_ramp_rungs_are_aggregated_with_unique_labels(tmp_path: Path):
+    """`metaharness ramp` gives each rung its own retort.db two levels below the
+    experiment (exp-107/ramp/rung2-x/). They must reach master.db, labelled apart,
+    alongside the usual root and one-level task layouts."""
+    run = [{"replicate": 1, "status": "failed", "config": {"language": "rust", "model": "m"},
+            "metrics": {"requirement_coverage": 0.97}}]
+    exp = tmp_path / "experiments" / "alice"
+    _make_experiment(exp / "experiment-7" / "brazil", "bundled://rest-api-crud", run)
+    for rung in ("rung0-a", "rung1-b"):
+        _make_experiment(exp / "experiment-107" / "ramp" / rung, "bundled://rest-api-crud", run)
+    labels = sorted(r["experiment"] for r in collect_runs(tmp_path))
+    assert labels == ["alice/experiment-107-ramp-rung0-a", "alice/experiment-107-ramp-rung1-b",
+                      "alice/experiment-7-brazil"]

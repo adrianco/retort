@@ -1,0 +1,8 @@
+[package]
+name = "plausibility-memory"
+version = "0.1.0"
+edition = "2021"
+description = "Cold path: cross-signal checks, drift, canaries, clustering, state memory (ADRs 8, 10, 14)"
+
+[dependencies]
+plausibility-core = { path = "../plausibility-core" }
