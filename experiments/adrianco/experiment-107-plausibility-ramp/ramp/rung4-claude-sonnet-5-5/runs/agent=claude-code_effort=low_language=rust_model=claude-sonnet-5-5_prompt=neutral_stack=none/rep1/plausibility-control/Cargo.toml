@@ -1,0 +1,9 @@
+[package]
+name = "plausibility-control"
+version = "0.1.0"
+edition = "2021"
+description = "Control contract, control filter (ADR 13) and model filter (ADR 15). The ruVector gate (mcp-gate) is not linked; Gate is the seam."
+
+[dependencies]
+plausibility-sim = { path = "../plausibility-sim" }
+plausibility-cold = { path = "../plausibility-cold" }

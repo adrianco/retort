@@ -1,0 +1,8 @@
+[package]
+name = "plausibility-cold"
+version = "0.1.0"
+edition = "2021"
+description = "Cold path: canaries, CUSUM drift, cross-signal checks (ADRs 8, 10, 14). No ruVector dependency yet: the Drift trait is the seam."
+
+[dependencies]
+plausibility-core = { path = "../plausibility-core" }

@@ -1,0 +1,39 @@
+{
+  "severity_counts": {
+    "critical": 0,
+    "high": 3,
+    "medium": 0,
+    "low": 0,
+    "info": 0
+  },
+  "penalty_score": 0.7,
+  "top_findings": [
+    {
+      "id": "R29",
+      "kind": "requirement_partial",
+      "severity": "high",
+      "title": "Cold path does not use ruVector and has no topology graph",
+      "evidence": "plausibility-cold/Cargo.toml:6 deps=plausibility-core only, no ruVector pinned at 36563ff; plausibility-cold/src/lib.rs:3; hazards 2/9 are zeroed()/version_mismatch() over caller arrays; no Topology/Coherence/Absence/Clusterer traits, no topology graph",
+      "suggestion": "Add pinned ruVector behind the named traits and run cross-signal checks over a declared topology graph (ADR 10/12). Second opinion: first evaluator CORRECT."
+    },
+    {
+      "id": "R34",
+      "kind": "requirement_partial",
+      "severity": "high",
+      "title": "Lean model does not model observe/tick nor emit expected.jsonl",
+      "evidence": "spec/lean/Plausibility.lean (59 lines) proves encoding/confidence/ladder only; main (58-59) prints a diagnostic, not expected.jsonl; spec/lean/README.md:8-9 lists both as Open",
+      "suggestion": "Model observe/tick in Lean and emit expected.jsonl (ADR 9). Second opinion: first evaluator CORRECT."
+    },
+    {
+      "id": "R33",
+      "kind": "requirement_partial",
+      "severity": "high",
+      "title": "Model filter is a control-crate module mapping 3 of 8 ADR-15 hazards",
+      "evidence": "No plausibility-model crate; plausibility-control/src/model.rs:7-14 has only Mismatch/Degradation/MissingInput; expected-vs-observed + CUSUM present (model.rs:56-84) but 5 of 8 hazards unmapped",
+      "suggestion": "Promote to a plausibility-model crate and map all eight ADR-15 hazards. Second opinion: first evaluator CORRECT."
+    }
+  ],
+  "requirement_coverage": 0.8286,
+  "model": "claude-sonnet-5-5",
+  "evaluated_at": "2026-12-15T00:33:20Z"
+}

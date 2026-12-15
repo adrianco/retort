@@ -1,0 +1,31 @@
+{
+  "severity_counts": {
+    "critical": 0,
+    "high": 2,
+    "medium": 0,
+    "low": 0,
+    "info": 0
+  },
+  "penalty_score": 0.8,
+  "top_findings": [
+    {
+      "id": "R26",
+      "kind": "requirement_missing",
+      "severity": "high",
+      "title": "No plausibility-ffi C ABI crate",
+      "evidence": "No cdylib/staticlib crate and no `extern \"C\"`/`no_mangle` anywhere (grep over *.rs/*.toml empty); workspace members in Cargo.toml are core/sim/cold/control only. SPEC.md/README omit FFI.",
+      "suggestion": "Add a plausibility-ffi cdylib exposing observe/tick and a batch observe through extern \"C\"."
+    },
+    {
+      "id": "R27",
+      "kind": "requirement_partial",
+      "severity": "high",
+      "title": "Visualisation is a static HTML/SVG dump, not the ADR 11 SPA",
+      "evidence": "plausibility-sim/src/viz.rs:1 renders a self-contained HTML SVG of a recorded run (signal timeline + scoreboard) via `pl-sim viz`. No TypeScript SPA, no SVG topology, no canvas timeline, no plausibility-viz crate, no WebSocket streaming (grep WebSocket/topology/canvas empty).",
+      "suggestion": "Add viz/ TS SPA and a plausibility-viz WebSocket server that streams live and replays recorded runs."
+    }
+  ],
+  "requirement_coverage": 0.7429,
+  "model": "claude-sonnet-5-5",
+  "evaluated_at": "2026-12-15T00:21:47Z"
+}
