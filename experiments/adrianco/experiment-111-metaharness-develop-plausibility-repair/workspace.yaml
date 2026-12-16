@@ -1,0 +1,32 @@
+# Experiment 111 -- METAHARNESS DEVELOP on plausibility-from-docs, all three stages, WITH in-climb
+# feedback + repair. exp-109's workspace unchanged (rust cell, tooling ruvnet-brain, 90 min / stall 25 /
+# 400 turns, --no-second-chance); develop.yaml differs from exp-109's only in repair/feedback_limit.
+experiment:
+  name: experiment-111-metaharness-develop-plausibility-repair
+  visibility: public
+factors:
+  language: { levels: [rust, go] }
+  agent: { levels: [hermes-local, claude-code] }
+  prompt: { levels: [stage-rust, stage-go, stage-lean, none] }
+  model: { levels: [mlxlocal/mlx-community--Qwen3-Coder-Next-4bit, claude-haiku-5-5, claude-sonnet-5-5, claude-opus-5-5] }
+  effort: { levels: [default, low, medium] }
+  stack: { levels: [none, m80] }
+  tooling: { levels: [none, ruvnet-brain] }
+responses: [code_quality, token_efficiency, test_coverage, defect_rate, maintainability, idiomatic]
+tasks:
+  - source: bundled://plausibility-from-docs
+playpen:
+  runner: local
+  replicates: 1
+  timeout_minutes: 90
+  stall_minutes: 25
+  max_turns: 400
+  stack_presets: stacks.yaml
+  prompts_dir: prompts
+  local_agents:
+    hermes-local:
+      harness: hermes
+      bin: /Users/adriancockcroft/code/hermes-agent/.venv/bin/hermes
+design: { screening_resolution: 3, significance_threshold: 0.10 }
+promotion: { screening_to_trial: { p_value: 0.10 }, trial_to_production: { posterior_confidence: 0.80 } }
+evaluation: { enabled: true, model: opus-4.8 }

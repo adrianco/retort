@@ -1,0 +1,26 @@
+# exp-113: exp-110's Go stage again, but the feedback is PULLED from AgentDB, not pushed into the prompt.
+# retort writes every judged attempt (the judge's findings: evidence + suggested fix) into one
+# agentdb@3.10.1 store (agentdb.db); every agent gets a read-only view of it (tooling: agentdb: 4 tools,
+# reflexion_retrieve / agentdb_search / agentdb_get / agentdb_list). A later attempt's prompt says only
+# WHERE the findings are. Repair still seeds the best failed attempt's code. Arms: exp-109 (no feedback),
+# exp-110 (pushed), exp-113 (pulled). tooling: agentdb REPLACES ruvnet-brain: exp-110's Go agents made
+# 0 search_ruvnet calls, so nothing they used is taken away.
+task: plausibility-from-docs
+cell_language: rust
+tooling: agentdb
+feedback_via: agentdb
+budget_usd: 15
+efforts: [low, medium]
+skip_after_failures: 1
+repair: true
+feedback_limit: 5
+models:
+  haiku:  {agent: claude-code, model: claude-haiku-5-5,  cost: {low: 0.8, medium: 1.2}}
+  sonnet: {agent: claude-code, model: claude-sonnet-5-5, cost: {low: 3.5, medium: 5.0}}
+  opus:   {agent: claude-code, model: claude-opus-5-5,   cost: {low: 9.0, medium: 13.0}}
+stages:
+  - name: go            # milestone 3: native Go port + OTel Collector processor
+    language: go
+    requirements: [R23-R25]
+    seed_from: ../experiment-109-metaharness-develop-plausibility/stages/rust/a5-claude-opus-5-5-low/runs/agent=claude-code_effort=low_language=rust_model=claude-opus-5-5_prompt=stage-rust_stack=none_tooling=ruvnet-brain/rep1
+    ladder: [haiku, sonnet, opus]

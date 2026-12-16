@@ -21,6 +21,38 @@ DWQ in 0%, at the same 16 GB. See [optimal-blog.md](../optimal-blog.md).
 
 ---
 
+## exp-111 / exp-112 / exp-113 — metaharness develop: feedback across a whole task, a local rung that fits, and pulled vs pushed feedback  — QUEUED 2026-12-16
+
+Run in this order, one at a time, from one driver script. All three use `retort metaharness develop` with the router at ruvnet/metaharness#588 @ 3679e593 (in-climb feedback, ADR-327 decision 5). Each starts with a fresh memory.
+
+**exp-111: exp-109's whole three-stage develop, with feedback + repair.** The design is exp-109's (`experiment-111-metaharness-develop-plausibility-repair/develop.yaml`). It has the same stages (rust R1–R22, go R23–R25, lean R34), ladders, rest-api-crud priors, `similar_start`, $40 budget, tooling ruvnet-brain and 90 min / stall 25 / 400-turn limits. The only change is `repair: true, feedback_limit: 5`. The dry run gives exp-109's start rungs (Rust Haiku low, Go local m80, Lean ladder start).
+- **Control:** exp-109, which met all three stages for $19.78 in 15 attempts, 5 h 25 min.
+- **Hypothesis:** feedback saves most in Go, as exp-110 showed ($10.34 → $0.47). In Rust, exp-109's four failed rungs missed *different* requirements (R5, R19, R20), so feedback should help less there: each later rung inherits a different problem. Expect the whole task under $12.
+- **Known repeat:** the local m80 rung will probably crash again on oMLX's memory guard in Go and Lean. This is kept on purpose so the only change is feedback. A crashed attempt is never a repair base.
+
+**exp-112: Go stage with a local rung that can hold the codebase.** The ladder is local Qwen4-35B-A3B (llama.cpp `q4cpp`, the preset as featured in exp-100/105, ~20 GB vs the 80B's ~45 GB), then Haiku 5.5 low and medium. It starts from the same seed as exp-110 (exp-109's Rust winner) with the same stage prompt, feedback + repair on, and a $5 budget.
+- **Hermes rung prompt:** a per-model `prompt_extra` invites Hermes' `delegate_task`: sub-agents with a fresh, isolated context, one at a time. One local server serves one request well.
+- **No workspace scoping.** exp-109's Hermes Go attempt read each file once and needed nearly all of them (core crate, ADRs, SPEC). Only the simulator could be removed, and removing it breaks the Cargo workspace.
+- **Control:** exp-109's local Go rung, which crashed on oMLX's memory guard after 25 min, and exp-110's Haiku rungs.
+- **Hypotheses:**
+  - (1) The 35B completes the attempt without a memory abort.
+  - (2) Whether it meets R23–R25 is open. Even a partial build is a $0 repair base for Haiku.
+  - (3) `delegate_task` is called at least once. If it is not called, the invitation is recorded as ignored.
+- **Smoke before launch:** llama-server version, the model loads, the live context reaches 262144, sampling is honoured (temperature 1.0, top_k 20), and `delegate_task` is in Hermes' tool list.
+
+**exp-113: Go stage with feedback PULLED from AgentDB instead of pushed into the prompt.** This is exp-110's design (Haiku/Sonnet/Opus ladder, same seed, $15, repair on) with `tooling: agentdb` and `feedback_via: agentdb`.
+- **The store:** retort writes every judged attempt (the judge's findings, with evidence and suggested fix) into one `agentdb@3.10.1` store per experiment.
+- **The agent's view:** every agent gets a read-only view of the store: `AGENTDB_MCP_PROFILE=readonly` plus a deny list, leaving reflexion_retrieve, agentdb_search, agentdb_get and agentdb_list. `AGENTDB_MCP_ALLOW` only adds to a profile, so it cannot narrow one.
+- **The prompt:** a later attempt's prompt says only where the findings are. Repair still seeds the best failed attempt's code.
+- **Why agentdb replaces ruvnet-brain:** exp-110's Go agents made 0 search_ruvnet calls, so nothing they used is taken away.
+- **Arms:** exp-109 (no feedback, $10.34 / 7 attempts), exp-110 (pushed, $0.47 / 2), exp-113 (pulled).
+- **Hypothesis:** pulled feedback works only if the agent looks. If Haiku medium calls `agentdb_get` it should match exp-110. If it does not look, it behaves like a bare repair with no notes. The tool-call count is the measurement.
+- **Caveat on retrieval:** `reflexion_retrieve` and `agentdb_search` show only the episode's task line (the search truncates it to 80 characters), never the critique. The agent must take the second step, `agentdb_get`.
+
+**After:** write-ups, then move these entries to past-experiments, review every blog, regenerate optimal.json and the GEN tables, and post to PR #588.
+
+---
+
 ## Toolchain update 2026-11-06 (macOS 27.2) — what every later run is on
 
 **macOS 27.2 broke git silently.** After the OS upgrade, every `git` call failed with "You have not
