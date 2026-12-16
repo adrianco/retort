@@ -1,6 +1,6 @@
 {
   "source": "retort report optimal (master.db)",
-  "generated_at": "2026-12-16T13:00:09Z",
+  "generated_at": "2026-12-16T19:26:03Z",
   "master_db_runs": 1997,
   "objective": "cheapest featured stack per language/task that clears its pass-bar",
   "notes": {
@@ -4257,6 +4257,28 @@
       "go": {
         "candidates": [
           {
+            "stack": "claude-haiku-5-5 (claude-code, medium), repairing claude-code:claude-haiku-5-5@low",
+            "models": [
+              "claude-haiku-5-5"
+            ],
+            "effort": "medium",
+            "cost": 0.46942180000000006,
+            "pass": 1.0,
+            "n": 1,
+            "minutes": 8.4,
+            "kind": "cloud",
+            "scope": "stage go: R23, R24, R25",
+            "source": "metaharness develop (experiment-110-metaharness-develop-go-repair), rung 2 of the climb",
+            "climb": [
+              "claude-code:claude-haiku-5-5@low",
+              "claude-code:claude-haiku-5-5@medium"
+            ],
+            "repair_chain": [
+              "claude-code:claude-haiku-5-5@low",
+              "claude-code:claude-haiku-5-5@medium"
+            ]
+          },
+          {
             "stack": "claude-opus-5-5 (claude-code, medium)",
             "models": [
               "claude-opus-5-5"
@@ -4281,28 +4303,27 @@
           }
         ],
         "scope": "stage go: R23, R24, R25",
-        "source": "metaharness develop (experiment-109-metaharness-develop-plausibility), rung 7 of the climb",
+        "source": "metaharness develop (experiment-110-metaharness-develop-go-repair), rung 2 of the climb",
         "cloud": {
-          "stack": "claude-opus-5-5 (claude-code, medium)",
+          "stack": "claude-haiku-5-5 (claude-code, medium), repairing claude-code:claude-haiku-5-5@low",
           "models": [
-            "claude-opus-5-5"
+            "claude-haiku-5-5"
           ],
           "effort": "medium",
-          "cost": 4.515920800000001,
+          "cost": 0.46942180000000006,
           "pass": 1.0,
           "n": 1,
-          "minutes": 16.7,
+          "minutes": 8.4,
           "kind": "cloud",
           "scope": "stage go: R23, R24, R25",
-          "source": "metaharness develop (experiment-109-metaharness-develop-plausibility), rung 7 of the climb",
+          "source": "metaharness develop (experiment-110-metaharness-develop-go-repair), rung 2 of the climb",
           "climb": [
-            "hermes-local:mlxlocal/mlx-community--Qwen3-Coder-Next-4bit",
             "claude-code:claude-haiku-5-5@low",
-            "claude-code:claude-haiku-5-5@medium",
-            "claude-code:claude-sonnet-5-5@low",
-            "claude-code:claude-sonnet-5-5@medium",
-            "claude-code:claude-opus-5-5@low",
-            "claude-code:claude-opus-5-5@medium"
+            "claude-code:claude-haiku-5-5@medium"
+          ],
+          "repair_chain": [
+            "claude-code:claude-haiku-5-5@low",
+            "claude-code:claude-haiku-5-5@medium"
           ]
         },
         "local": null

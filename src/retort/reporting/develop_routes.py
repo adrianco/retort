@@ -14,25 +14,46 @@ from pathlib import Path
 from typing import Any
 
 
+def _repair_chain(stage: dict, attempt: dict) -> list[dict]:
+    """The winning attempt plus every attempt it repaired, oldest first (ADR-327 decision 5).
+
+    A pass that BUILT ON an earlier failed attempt is not a cold pass at that rung: the route
+    a consumer can reproduce is the whole chain, so its cost and time are the chain's.
+    """
+    by_rung = {a["rung"]["id"]: a for a in stage.get("attempts", []) if not a.get("error")}
+    chain, cur, seen = [attempt], attempt, set()
+    while (src := (cur.get("retort") or {}).get("repair_of")) and src in by_rung and src not in seen:
+        seen.add(src)
+        cur = by_rung[src]
+        chain.insert(0, cur)
+    return chain
+
+
 def _entry(exp: str, stage: dict, attempt: dict) -> dict[str, Any]:
     rung = attempt["rung"]
     effort = rung.get("effort") or "default"
     local = rung.get("agent") == "hermes-local"
-    detail = attempt.get("retort") or {}
     tried = [a["rung"]["id"] for a in stage.get("attempts", [])]
-    return {
-        "stack": f"{rung['model']} ({rung.get('agent')}, {effort})" + (", $0 local" if local else ""),
-        "models": [rung["model"]],
+    chain = _repair_chain(stage, attempt)
+    repaired = [a["rung"]["id"] for a in chain[:-1]]
+    paid = [a for a in chain if a["rung"].get("agent") != "hermes-local"]
+    out = {
+        "stack": f"{rung['model']} ({rung.get('agent')}, {effort})" + (", $0 local" if local else "")
+                 + (f", repairing {' then '.join(repaired)}" if repaired else ""),
+        "models": sorted({a["rung"]["model"] for a in chain}),
         "effort": effort,
-        "cost": 0.0 if local else float(attempt.get("cost") or 0.0),
+        "cost": sum(float(a.get("cost") or 0.0) for a in paid),
         "pass": 1.0,
         "n": 1,
-        "minutes": round((detail.get("duration_s") or 0) / 60, 1),
+        "minutes": round(sum((a.get("retort") or {}).get("duration_s") or 0 for a in chain) / 60, 1),
         "kind": "local" if local else "cloud",
         "scope": f"stage {stage['name']}: " + ", ".join(stage.get("requirements") or []),
         "source": f"metaharness develop ({exp}), rung {tried.index(rung['id']) + 1} of the climb",
         "climb": tried,
     }
+    if repaired:
+        out["repair_chain"] = [a["rung"]["id"] for a in chain]
+    return out
 
 
 def develop_routes(experiments_root: Path) -> dict[str, dict[str, dict]]:

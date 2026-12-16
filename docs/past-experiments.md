@@ -3347,3 +3347,50 @@ requirement subset, ladder and problem key:
 - (b) Stage R26–R33 so a full develop run can reach 35/35.
 - (c) Re-run with the learned memory to test whether `plan_after` holds (n=2 on each learned start).
 - (d) Local rung on a continued codebase: test a larger memory guard or a compaction threshold below the guard's ceiling, before the local model is trusted as a prior there.
+
+## exp-110 — metaharness DEVELOP, Go stage only, WITH in-climb feedback + repair  — DONE 2026-12-16
+
+**Intent.** Measure the fix for exp-109's main waste. In exp-109's Go stage, five rungs in a row (Haiku `low`/`medium`, Sonnet `low`/`medium`, Opus `low`) failed the same clause of R25: recover from a panic by passing the data through UNCHECKED. None of them saw the first failure's diagnosis. That cost \$5.83 before Opus `medium` met the stage (\$10.34 for the whole stage). The router now gives every attempt the earlier failure diagnoses and the climb's best failed attempt (ruvnet/metaharness#588 @ 3679e593, ADR-327 decision 5). With `repair: true`, retort builds the next attempt on that best failed code and shows it the judge's evidence and suggested fix.
+
+**Design.**
+- **Control:** exp-109's Go stage (no feedback).
+- **Same as exp-109:** the starting code (`seed_from` exp-109's Rust winner, Opus 5.5 `low`, 22/22), the stage-go prompt, the `rust` cell, `tooling: ruvnet-brain`, 90 min / stall 25 / 400 turns, `--no-second-chance`, and the pinned judge.
+- **Ladder:** Haiku 5.5 → Sonnet 5.5 → Opus 5.5, each at `low` then `medium`. The local Hermes rung is left out: on this codebase it hit oMLX's memory guard after 25 minutes in exp-109, and a crashed attempt is never a repair base.
+- **Memory:** fresh, with no priors, so the climb starts at Haiku `low`.
+- **Run size:** n=1, with a \$15 budget cap.
+
+**Hypotheses.**
+- (1) Haiku `low` fails R25 again, as in exp-109 (\$0.29).
+- (2) With the judge's evidence and fix, the next rung (Haiku `medium`, repairing) clears it, and the stage is met for under \$3. That is against \$10.34, and before any Opus rung.
+- (3) If Haiku `low` fails something else instead, the comparison is weaker. The test is then whether the repair attempt clears *whatever* the judge reported.
+- **Falsified if** the climb still needs Opus, or if repairs keep failing the same clause despite being told the file, line and fix. Either would mean feedback is not enough and the limit is capability.
+
+**Pre-launch checks (2026-12-16).**
+- **Dry run:** `ladder-start`, Haiku `low` first, six rungs, with the seed resolved to exp-109's Rust winner.
+- **Feedback reaches the agent:** the stage prompt is read from the attempt's own `prompts/`, and unit and bridge tests cover the appended section. On the first repair attempt, the live `claude` process's prompt argument will be checked for the REPAIR section.
+- **Environment:** Claude Code 2.1.346 and ruvnet-brain 5.5.10 @ 5d174aa, the same as exp-109. No other run is live and there are no orphans.
+
+**Result: HYPOTHESIS 2 CONFIRMED. Stage met in 2 attempts for \$0.47 and 8.4 min of agent time**, against exp-109's 7 attempts and \$10.34 (22× cheaper). Run 18:50–19:11 UTC.
+
+| # | rung | seeded from | feedback | verdict | cost | min | turns |
+|---|---|---|---|---|---|---|---|
+| 0 | Haiku 5.5 `low` | exp-109 Rust winner | none | fail 2/3: R25 partial ("attaches all verdict attributes but has no panic-recovery fail-open path") | \$0.45 | 7.0 | 44 |
+| 1 | **Haiku 5.5 `medium`** | **a0's code (repair)** | 1 note + a0's R25 evidence and suggested fix | **met 3/3** | **\$0.02** | 1.1 | 19 |
+
+- **H1 confirmed:** Haiku `low` missed the same R25 clause as in exp-109 (there: \$0.29).
+- **The feedback reached the agent, verified live:** the running `claude` process's prompt argument held the REPAIR section, naming `processor.go:100` and the judge's fix; `--model claude-haiku-5-5 --effort medium`.
+- **The repair is real, verified independently:**
+  - `processor.go` now wraps the filter call in `observeRecovered()`, which uses a deferred `recover()`; on a panic it emits `uncheckedRecord()`.
+  - On a full copy of the workspace, `go test ./...` passes in `go/core` and `go/processor`. A copy of `go/` alone fails, because the core test reads the corpus at the repo root.
+  - The judge's findings list no R23–R25 entries. Whole-spec coverage is 0.743, the same as exp-109's Go winner.
+- **Cost check:** \$0.0197 is the CLI's own `total_cost_usd`, at `costBasis: list` (549K cache-read, 36K cache-write and 14K output tokens). Most of the context was already cached from reading the repo.
+- **What it means:**
+  - The waste in exp-109 was missing feedback, not missing capability. A cheap model that is told the file, the line and the fix closes the gap in one short turn.
+  - n=1, but a 22× gap is not run-to-run noise. a0 alone varied \$0.29 → \$0.45 between the two experiments.
+- **optimal.json:** the plausibility Go route is now Haiku 5.5 `medium` repairing Haiku 5.5 `low`, priced and timed as the whole chain (\$0.47, 8.4 min, `repair_chain`). It replaces exp-109's Opus `medium` (\$4.52), which stays as the second candidate. `develop_routes` now prices any repair win at its chain, not at the winning attempt alone.
+- **Memory's next plan:** start at Haiku `medium` with `known-success`, skipping Haiku `low`. That is optimistic: the success was a repair, and the stored diagnosis says so (`(repairing …)`), but `planLadder` does not yet read that. Recorded as a follow-up for ADR-328.
+
+**Next:**
+- (a) Re-run the full three-stage develop (exp-109's design) with feedback + repair, to see the whole-task saving.
+- (b) Local rung on Go: Qwen4-35B-A3B (about 20 GB of weights, against the 80B's 45 GB, so it has headroom under oMLX's memory guard) with a scoped workspace, and a prompt line that invites Hermes' `delegate_task` (sub-agents with fresh context, run sequentially on one Mac).
+- (c) `planLadder`: treat a repair success as evidence for the chain, not for a cold start at the repairing rung.

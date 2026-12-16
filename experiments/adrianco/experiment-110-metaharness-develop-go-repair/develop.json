@@ -1,0 +1,211 @@
+{
+ "started": "2026-12-16T18:50:53.613Z",
+ "finished": "2026-12-16T19:24:01.363Z",
+ "driver": "@metaharness/router develop() (ADR-326/327/328)",
+ "task": "plausibility-from-docs",
+ "optimal_json": null,
+ "policy": {
+  "similarStart": true,
+  "skipAfterFailures": 1
+ },
+ "budget": 15,
+ "repair": true,
+ "feedback_limit": 5,
+ "memory": "/Users/adriancockcroft/code/retort/experiments/adrianco/experiment-110-metaharness-develop-go-repair/develop-sim.json",
+ "priors_added": 0,
+ "plan_before": {
+  "go": {
+   "problemKey": "plausibility-from-docs:go",
+   "start": "ladder-start",
+   "order": [
+    "claude-code:claude-haiku-5-5@low",
+    "claude-code:claude-haiku-5-5@medium",
+    "claude-code:claude-sonnet-5-5@low",
+    "claude-code:claude-sonnet-5-5@medium",
+    "claude-code:claude-opus-5-5@low",
+    "claude-code:claude-opus-5-5@medium"
+   ],
+   "skipped": [],
+   "priors": []
+  }
+ },
+ "plan_after": {
+  "go": {
+   "problemKey": "plausibility-from-docs:go",
+   "start": "known-success",
+   "order": [
+    "claude-code:claude-haiku-5-5@medium",
+    "claude-code:claude-sonnet-5-5@low",
+    "claude-code:claude-sonnet-5-5@medium",
+    "claude-code:claude-opus-5-5@low",
+    "claude-code:claude-opus-5-5@medium"
+   ],
+   "skipped": [
+    {
+     "rung": "claude-code:claude-haiku-5-5@low",
+     "reason": "below-known-success"
+    }
+   ],
+   "priors": []
+  }
+ },
+ "attempts": 2,
+ "termination": "success",
+ "stages": [
+  {
+   "problemKey": "plausibility-from-docs:go",
+   "stage": "go",
+   "termination": "success",
+   "attempts": [
+    {
+     "rung": {
+      "id": "claude-code:claude-haiku-5-5@low",
+      "agent": "claude-code",
+      "model": "claude-haiku-5-5",
+      "effort": "low",
+      "stack": "none",
+      "cost": 0.8
+     },
+     "success": false,
+     "score": 0.6666666666666666,
+     "diagnosis": "unmet R25 partial: OTel processor attaches all verdict attributes but has no panic-recovery fail-open path (fix: Wrap the per-datapoint filter.Observe/Tick call in a deferred recover() that, on panic, forwards the data point with plausibility.flags |= UNCHECKED instead of crashing the collector pipeline; add a processor test that injects a panicking filter and asserts the point passes UNCHECKED.)",
+     "cost": 0.44972105000000007,
+     "retort": {
+      "stage": "go",
+      "rung": "claude-code:claude-haiku-5-5@low",
+      "attempt_dir": "stages/go/a0-claude-haiku-5-5-low",
+      "retort_exit": 0,
+      "rep_dir": "/Users/adriancockcroft/code/retort/experiments/adrianco/experiment-110-metaharness-develop-go-repair/stages/go/a0-claude-haiku-5-5-low/runs/agent=claude-code_effort=low_language=rust_model=claude-haiku-5-5_prompt=stage-go_stack=none_tooling=ruvnet-brain/rep1",
+      "seed_from": "/Users/adriancockcroft/code/retort/experiments/adrianco/experiment-109-metaharness-develop-plausibility/stages/rust/a5-claude-opus-5-5-low/runs/agent=claude-code_effort=low_language=rust_model=claude-opus-5-5_prompt=stage-rust_stack=none_tooling=ruvnet-brain/rep1",
+      "repair_of": null,
+      "feedback_notes": 0,
+      "status": "failed",
+      "unmet": [
+       "R25"
+      ],
+      "requirement_coverage": 0.7143,
+      "duration_s": 436.42030945798615,
+      "turns": 44,
+      "tokens": 5006646
+     }
+    },
+    {
+     "rung": {
+      "id": "claude-code:claude-haiku-5-5@medium",
+      "agent": "claude-code",
+      "model": "claude-haiku-5-5",
+      "effort": "medium",
+      "stack": "none",
+      "cost": 1.2
+     },
+     "success": true,
+     "score": 1,
+     "diagnosis": "(repairing claude-code:claude-haiku-5-5@low) all 3 stage requirements met",
+     "cost": 0.01970075,
+     "retort": {
+      "stage": "go",
+      "rung": "claude-code:claude-haiku-5-5@medium",
+      "attempt_dir": "stages/go/a1-claude-haiku-5-5-medium",
+      "retort_exit": 0,
+      "rep_dir": "/Users/adriancockcroft/code/retort/experiments/adrianco/experiment-110-metaharness-develop-go-repair/stages/go/a1-claude-haiku-5-5-medium/runs/agent=claude-code_effort=medium_language=rust_model=claude-haiku-5-5_prompt=stage-go_stack=none_tooling=ruvnet-brain/rep1",
+      "seed_from": "/Users/adriancockcroft/code/retort/experiments/adrianco/experiment-110-metaharness-develop-go-repair/stages/go/a0-claude-haiku-5-5-low/runs/agent=claude-code_effort=low_language=rust_model=claude-haiku-5-5_prompt=stage-go_stack=none_tooling=ruvnet-brain/rep1",
+      "repair_of": "claude-code:claude-haiku-5-5@low",
+      "feedback_notes": 1,
+      "status": "failed",
+      "unmet": [],
+      "requirement_coverage": 0.7429,
+      "duration_s": 67.46609791601077,
+      "turns": 19,
+      "tokens": 599560
+     }
+    }
+   ],
+   "plan": {
+    "order": [
+     {
+      "id": "claude-code:claude-haiku-5-5@low",
+      "agent": "claude-code",
+      "model": "claude-haiku-5-5",
+      "effort": "low",
+      "stack": "none",
+      "cost": 0.8
+     },
+     {
+      "id": "claude-code:claude-haiku-5-5@medium",
+      "agent": "claude-code",
+      "model": "claude-haiku-5-5",
+      "effort": "medium",
+      "stack": "none",
+      "cost": 1.2
+     },
+     {
+      "id": "claude-code:claude-sonnet-5-5@low",
+      "agent": "claude-code",
+      "model": "claude-sonnet-5-5",
+      "effort": "low",
+      "stack": "none",
+      "cost": 3.5
+     },
+     {
+      "id": "claude-code:claude-sonnet-5-5@medium",
+      "agent": "claude-code",
+      "model": "claude-sonnet-5-5",
+      "effort": "medium",
+      "stack": "none",
+      "cost": 5
+     },
+     {
+      "id": "claude-code:claude-opus-5-5@low",
+      "agent": "claude-code",
+      "model": "claude-opus-5-5",
+      "effort": "low",
+      "stack": "none",
+      "cost": 9
+     },
+     {
+      "id": "claude-code:claude-opus-5-5@medium",
+      "agent": "claude-code",
+      "model": "claude-opus-5-5",
+      "effort": "medium",
+      "stack": "none",
+      "cost": 13
+     }
+    ],
+    "skipped": [],
+    "start": "ladder-start",
+    "priors": []
+   },
+   "costSpent": 0.46942180000000006,
+   "bestFailed": {
+    "rung": {
+     "id": "claude-code:claude-haiku-5-5@low",
+     "agent": "claude-code",
+     "model": "claude-haiku-5-5",
+     "effort": "low",
+     "stack": "none",
+     "cost": 0.8
+    },
+    "score": 0.6666666666666666,
+    "diagnosis": "unmet R25 partial: OTel processor attaches all verdict attributes but has no panic-recovery fail-open path (fix: Wrap the per-datapoint filter.Observe/Tick call in a deferred recover() that, on panic, forwards the data point with plausibility.flags |= UNCHECKED instead of crashing the collector pipeline; add a processor test that injects a panicking filter and asserts the point passes UNCHECKED.)",
+    "result": "/Users/adriancockcroft/code/retort/experiments/adrianco/experiment-110-metaharness-develop-go-repair/stages/go/a0-claude-haiku-5-5-low/runs/agent=claude-code_effort=low_language=rust_model=claude-haiku-5-5_prompt=stage-go_stack=none_tooling=ruvnet-brain/rep1"
+   },
+   "winner": {
+    "id": "claude-code:claude-haiku-5-5@medium",
+    "agent": "claude-code",
+    "model": "claude-haiku-5-5",
+    "effort": "medium",
+    "stack": "none",
+    "cost": 1.2
+   },
+   "winnerResult": "/Users/adriancockcroft/code/retort/experiments/adrianco/experiment-110-metaharness-develop-go-repair/stages/go/a1-claude-haiku-5-5-medium/runs/agent=claude-code_effort=medium_language=rust_model=claude-haiku-5-5_prompt=stage-go_stack=none_tooling=ruvnet-brain/rep1",
+   "name": "go",
+   "language": "go",
+   "requirements": [
+    "R23",
+    "R24",
+    "R25"
+   ]
+  }
+ ],
+ "costSpent": 0.46942180000000006
+}

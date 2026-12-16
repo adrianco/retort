@@ -1,0 +1,17 @@
+{
+  "severity_counts": {"critical": 0, "high": 1, "medium": 0, "low": 0, "info": 0},
+  "penalty_score": 0.9,
+  "top_findings": [
+    {
+      "id": "R25",
+      "kind": "requirement_partial",
+      "severity": "high",
+      "title": "OTel processor attaches all verdict attributes but has no panic-recovery fail-open path",
+      "evidence": "go/processor/plausibilityprocessor/processor.go:100 consume() and :152 judge() call p.filter.Observe/Tick with no recover(); the only defers (processor.go:103,133) are p.mu.Unlock(). grep -rn 'recover(' go/ returns nothing; processor_test.go has no panic test. R25's how_to_verify requires both attaching attributes AND recovering from panics by passing data UNCHECKED — the second half is unmet. config.go:20-21 documents UNCHECKED only for max_series overflow (R18 fail-open), not for a panic.",
+      "suggestion": "Wrap the per-datapoint filter.Observe/Tick call in a deferred recover() that, on panic, forwards the data point with plausibility.flags |= UNCHECKED instead of crashing the collector pipeline; add a processor test that injects a panicking filter and asserts the point passes UNCHECKED."
+    }
+  ],
+  "requirement_coverage": 0.7143,
+  "model": "claude-haiku-5-5",
+  "evaluated_at": "2026-12-16T19:20:00Z"
+}

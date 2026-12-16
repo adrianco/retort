@@ -236,3 +236,24 @@ def test_seed_from_starts_a_stage_from_an_existing_build(tmp_path):
     (exp / "develop.yaml").write_text(yaml.safe_dump(cfg))
     with pytest.raises(md.DevelopError, match="not a directory"):
         md.resolve(exp)
+
+
+def test_a_repair_win_is_published_as_its_repair_chain(tmp_path):
+    """exp-110: Haiku medium passed in 1 min for $0.02, but only by repairing Haiku low's
+    work ($0.45). The reproducible route is the chain, priced and timed as a whole."""
+    from retort.reporting.develop_routes import develop_routes
+
+    exp = tmp_path / "adrianco" / "experiment-110-x"
+    exp.mkdir(parents=True)
+    lo = {"id": "claude-code:claude-haiku-5-5@low", "agent": "claude-code", "model": "claude-haiku-5-5", "effort": "low"}
+    med = {**lo, "id": "claude-code:claude-haiku-5-5@medium", "effort": "medium"}
+    go = {"name": "go", "language": "go", "requirements": ["R23", "R24", "R25"], "termination": "success",
+          "winner": med,
+          "attempts": [{"rung": lo, "success": False, "cost": 0.45, "retort": {"duration_s": 420, "repair_of": None}},
+                       {"rung": med, "success": True, "cost": 0.02,
+                        "retort": {"duration_s": 60, "repair_of": lo["id"]}}]}
+    (exp / "develop.json").write_text(json.dumps({"task": "plaus", "stages": [go]}))
+    e = develop_routes(tmp_path)["plaus"]["go"]["cloud"]
+    assert e["cost"] == pytest.approx(0.47) and e["minutes"] == 8.0
+    assert e["effort"] == "medium" and "repairing claude-code:claude-haiku-5-5@low" in e["stack"]
+    assert e["repair_chain"] == [lo["id"], med["id"]]

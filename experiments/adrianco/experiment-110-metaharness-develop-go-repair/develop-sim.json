@@ -1,0 +1,61 @@
+{
+  "schema": "metaharness.sim.v1",
+  "records": [
+    {
+      "id": "esc-mxqi8gzy-0-ht74yk",
+      "createdAt": "2026-12-16T19:09:36.142Z",
+      "scope": {
+        "ownerId": "retort",
+        "repoId": "retort",
+        "benchmarkId": "retort-develop",
+        "harnessVersion": "retort-develop-1",
+        "interfaceId": "metaharness.escalation.v1",
+        "modelId": "claude-haiku-5-5"
+      },
+      "problemKey": "plausibility-from-docs:go",
+      "diagnosis": "unmet R25 partial: OTel processor attaches all verdict attributes but has no panic-recovery fail-open path (fix: Wrap the per-datapoint filter.Observe/Tick call in a deferred recover() that, on panic, forwards the data point with plausibility.flags |= UNCHECKED instead of crashing the collector pipeline; add a processor test that injects a panicking filter and asserts the point passes UNCHECKED.)",
+      "variantId": "claude-code:claude-haiku-5-5@low",
+      "parentId": null,
+      "mutationSurface": "escalation-rung",
+      "rationale": "escalation attempt: claude-code:claude-haiku-5-5@low on plausibility-from-docs:go",
+      "predictedDelta": null,
+      "observedDelta": 0,
+      "finalScore": 0.6666666666666666,
+      "promoted": false,
+      "evidenceIds": [
+        "experiment-110-metaharness-develop-go-repair/stages/go/a0-claude-haiku-5-5-low",
+        "run_id:1"
+      ],
+      "previousHash": null,
+      "hash": "0ad6449827b7401019e244ef34cded0d031eb418cd21d5219c75f16ac25f0e67"
+    },
+    {
+      "id": "esc-mxqir0lq-1-0komjc",
+      "createdAt": "2026-12-16T19:24:01.358Z",
+      "scope": {
+        "ownerId": "retort",
+        "repoId": "retort",
+        "benchmarkId": "retort-develop",
+        "harnessVersion": "retort-develop-1",
+        "interfaceId": "metaharness.escalation.v1",
+        "modelId": "claude-haiku-5-5"
+      },
+      "problemKey": "plausibility-from-docs:go",
+      "diagnosis": "(repairing claude-code:claude-haiku-5-5@low) all 3 stage requirements met",
+      "variantId": "claude-code:claude-haiku-5-5@medium",
+      "parentId": "esc-mxqi8gzy-0-ht74yk",
+      "mutationSurface": "escalation-rung",
+      "rationale": "escalation attempt: claude-code:claude-haiku-5-5@medium on plausibility-from-docs:go",
+      "predictedDelta": null,
+      "observedDelta": 0.33333333333333337,
+      "finalScore": 1,
+      "promoted": true,
+      "evidenceIds": [
+        "experiment-110-metaharness-develop-go-repair/stages/go/a1-claude-haiku-5-5-medium",
+        "run_id:1"
+      ],
+      "previousHash": "0ad6449827b7401019e244ef34cded0d031eb418cd21d5219c75f16ac25f0e67",
+      "hash": "3abc1f79669badc8695d009da2da80e6d4918a382d7c24007553923bb5f5420e"
+    }
+  ]
+}

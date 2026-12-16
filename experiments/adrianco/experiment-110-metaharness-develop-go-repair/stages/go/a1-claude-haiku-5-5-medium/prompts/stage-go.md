@@ -1,0 +1,13 @@
+SESSION SCOPE -- stage 2 of 3 (Go). The Rust hot path, simulator and golden corpus from milestones 1 and 2 are already in this directory. In this session build milestone 3 of TASK.md: the native Go port of the hot path in `go/core` (no cgo), producing verdicts identical to the Rust core on the same input, checked against the same golden corpus by a Go test, and wrapped as an OpenTelemetry Collector processor that emits verdicts as OTLP attributes. Keep the existing Rust code building and its tests passing. Do NOT start the Lean model or milestone 4. Update README.md for the Go part. No particular testing or development methodology is prescribed. Implement the task using whatever approach you judge best, and include tests that demonstrate the implementation meets the requirements.
+
+## REPAIR: build on the best earlier attempt at this stage
+
+The code in this directory is the best earlier attempt at this stage (claude-code:claude-haiku-5-5@low). An independent judge found it met 2 of this stage's 3 requirements. Keep what works. Fix what the judge found missing, and check each fix against the design documents:
+- **R25 (partial)**: OTel processor attaches all verdict attributes but has no panic-recovery fail-open path
+  - evidence: go/processor/plausibilityprocessor/processor.go:100 consume() and :152 judge() call p.filter.Observe/Tick with no recover(); the only defers (processor.go:103,133) are p.mu.Unlock(). grep -rn 'recover(' go/ returns nothing; processor_test.go has no panic test. R25's how_to_verify requires both attaching attributes AND recovering from panics by passing data UNCHECKED — the second half is unmet. config.go:20-21 documents UNCHECKED only for max_series overflow (R18 fail-open), not for a panic.
+  - suggested fix: Wrap the per-datapoint filter.Observe/Tick call in a deferred recover() that, on panic, forwards the data point with plausibility.flags |= UNCHECKED instead of crashing the collector pipeline; add a processor test that injects a panicking filter and asserts the point passes UNCHECKED.
+
+## What earlier attempts at this stage missed
+
+An independent judge checked these earlier attempts. Do not repeat their misses:
+- [claude-code:claude-haiku-5-5@low, this run] unmet R25 partial: OTel processor attaches all verdict attributes but has no panic-recovery fail-open path (fix: Wrap the per-datapoint filter.Observe/Tick call in a deferred recover() that, on panic, forwards the data point with plausibility.flags |= UNCHECKED instead of crashing the collector pipeline; add a processor test that injects a panicking filter and asserts the point passes UNCHECKED.)
