@@ -1049,11 +1049,22 @@ def health_report(conn, repo_root: Path = REPO):
                 return True
         return False
 
+    # A `metaharness develop` experiment is kept out of master.db on purpose: its
+    # attempts are stage-scoped but judged on the whole spec (see aggregate.py).
+    # Its results reach optimal.json through develop.json instead.
+    def _is_develop(name: str) -> bool:
+        return any((p / "develop.json").exists() for p in experiments_dir.glob(f"*/{name}"))
+
     orphans = [d for d in disk if _expnum(d) not in db_nums]
+    develop = sorted({d for d in orphans if _is_develop(d)})
+    orphans = [d for d in orphans if d not in develop]
     unrun = sorted({d for d in orphans if not _has_results(d)})
     lost = sorted({d for d in orphans if _has_results(d)})
     if lost:
         out.append(f"- ⚠️ **Experiment dirs WITH results but NOT in master.db:** {lost} — re-run `retort aggregate`")
+    if develop:
+        out.append(f"- ℹ️ `metaharness develop` runs, stage-scoped so not in master.db by design "
+                   f"(routes come from develop.json): {develop}")
     if unrun:
         out.append(f"- ℹ️ Never run (no retort.db, nothing to aggregate): {unrun}")
     if disk and not lost:

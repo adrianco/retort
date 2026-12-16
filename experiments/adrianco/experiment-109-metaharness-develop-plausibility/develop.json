@@ -1,0 +1,990 @@
+{
+ "started": "2026-12-16T07:31:33.205Z",
+ "finished": "2026-12-16T12:56:16.260Z",
+ "driver": "@metaharness/router develop() (ADR-326/327/328)",
+ "task": "plausibility-from-docs",
+ "optimal_json": {
+  "path": "/Users/adriancockcroft/code/retort/optimal.json",
+  "generated_at": "2026-12-15T22:44:12Z",
+  "master_db_runs": 1997,
+  "task": "rest-api-crud"
+ },
+ "policy": {
+  "similarStart": true,
+  "skipAfterFailures": 1
+ },
+ "budget": 40,
+ "memory": "/Users/adriancockcroft/code/retort/experiments/adrianco/experiment-109-metaharness-develop-plausibility/develop-sim.json",
+ "priors_added": 25,
+ "plan_before": {
+  "rust": {
+   "problemKey": "plausibility-from-docs:rust",
+   "start": "similar-success",
+   "order": [
+    "claude-code:claude-haiku-5-5@low",
+    "hermes-local:mlxlocal/mlx-community--Qwen3-Coder-Next-4bit",
+    "claude-code:claude-haiku-5-5@medium",
+    "claude-code:claude-sonnet-5-5@low",
+    "claude-code:claude-sonnet-5-5@medium",
+    "claude-code:claude-opus-5-5@low",
+    "claude-code:claude-opus-5-5@medium"
+   ],
+   "skipped": [],
+   "priors": [
+    {
+     "problemKey": "rest-api-crud:rust",
+     "rung": "claude-code:claude-haiku-5-5@low",
+     "success": true
+    }
+   ]
+  },
+  "go": {
+   "problemKey": "plausibility-from-docs:go",
+   "start": "similar-success",
+   "order": [
+    "hermes-local:mlxlocal/mlx-community--Qwen3-Coder-Next-4bit",
+    "claude-code:claude-haiku-5-5@low",
+    "claude-code:claude-haiku-5-5@medium",
+    "claude-code:claude-sonnet-5-5@low",
+    "claude-code:claude-sonnet-5-5@medium",
+    "claude-code:claude-opus-5-5@low",
+    "claude-code:claude-opus-5-5@medium"
+   ],
+   "skipped": [],
+   "priors": [
+    {
+     "problemKey": "rest-api-crud:go",
+     "rung": "hermes-local:mlxlocal/mlx-community--Qwen3-Coder-Next-4bit",
+     "success": true
+    },
+    {
+     "problemKey": "rest-api-crud:go",
+     "rung": "claude-code:claude-haiku-5-5@low",
+     "success": true
+    }
+   ]
+  },
+  "lean": {
+   "problemKey": "plausibility-from-docs:lean",
+   "start": "ladder-start",
+   "order": [
+    "hermes-local:mlxlocal/mlx-community--Qwen3-Coder-Next-4bit",
+    "claude-code:claude-haiku-5-5@low",
+    "claude-code:claude-haiku-5-5@medium",
+    "claude-code:claude-sonnet-5-5@low",
+    "claude-code:claude-sonnet-5-5@medium",
+    "claude-code:claude-opus-5-5@low",
+    "claude-code:claude-opus-5-5@medium"
+   ],
+   "skipped": [],
+   "priors": []
+  }
+ },
+ "plan_after": {
+  "rust": {
+   "problemKey": "plausibility-from-docs:rust",
+   "start": "known-success",
+   "order": [
+    "claude-code:claude-opus-5-5@low",
+    "claude-code:claude-opus-5-5@medium"
+   ],
+   "skipped": [
+    {
+     "rung": "hermes-local:mlxlocal/mlx-community--Qwen3-Coder-Next-4bit",
+     "reason": "below-known-success"
+    },
+    {
+     "rung": "claude-code:claude-haiku-5-5@low",
+     "reason": "below-known-success"
+    },
+    {
+     "rung": "claude-code:claude-haiku-5-5@medium",
+     "reason": "below-known-success"
+    },
+    {
+     "rung": "claude-code:claude-sonnet-5-5@low",
+     "reason": "below-known-success"
+    },
+    {
+     "rung": "claude-code:claude-sonnet-5-5@medium",
+     "reason": "below-known-success"
+    }
+   ],
+   "priors": [
+    {
+     "problemKey": "rest-api-crud:rust",
+     "rung": "claude-code:claude-haiku-5-5@low",
+     "success": true
+    }
+   ]
+  },
+  "go": {
+   "problemKey": "plausibility-from-docs:go",
+   "start": "known-success",
+   "order": [
+    "claude-code:claude-opus-5-5@medium"
+   ],
+   "skipped": [
+    {
+     "rung": "hermes-local:mlxlocal/mlx-community--Qwen3-Coder-Next-4bit",
+     "reason": "below-known-success"
+    },
+    {
+     "rung": "claude-code:claude-haiku-5-5@low",
+     "reason": "below-known-success"
+    },
+    {
+     "rung": "claude-code:claude-haiku-5-5@medium",
+     "reason": "below-known-success"
+    },
+    {
+     "rung": "claude-code:claude-sonnet-5-5@low",
+     "reason": "below-known-success"
+    },
+    {
+     "rung": "claude-code:claude-sonnet-5-5@medium",
+     "reason": "below-known-success"
+    },
+    {
+     "rung": "claude-code:claude-opus-5-5@low",
+     "reason": "below-known-success"
+    }
+   ],
+   "priors": [
+    {
+     "problemKey": "rest-api-crud:go",
+     "rung": "hermes-local:mlxlocal/mlx-community--Qwen3-Coder-Next-4bit",
+     "success": true
+    },
+    {
+     "problemKey": "rest-api-crud:go",
+     "rung": "claude-code:claude-haiku-5-5@low",
+     "success": true
+    }
+   ]
+  },
+  "lean": {
+   "problemKey": "plausibility-from-docs:lean",
+   "start": "known-success",
+   "order": [
+    "claude-code:claude-haiku-5-5@low",
+    "claude-code:claude-haiku-5-5@medium",
+    "claude-code:claude-sonnet-5-5@low",
+    "claude-code:claude-sonnet-5-5@medium",
+    "claude-code:claude-opus-5-5@low",
+    "claude-code:claude-opus-5-5@medium"
+   ],
+   "skipped": [
+    {
+     "rung": "hermes-local:mlxlocal/mlx-community--Qwen3-Coder-Next-4bit",
+     "reason": "below-known-success"
+    }
+   ],
+   "priors": []
+  }
+ },
+ "attempts": 15,
+ "termination": "success",
+ "stages": [
+  {
+   "problemKey": "plausibility-from-docs:rust",
+   "stage": "rust",
+   "termination": "success",
+   "attempts": [
+    {
+     "rung": {
+      "id": "claude-code:claude-haiku-5-5@low",
+      "agent": "claude-code",
+      "model": "claude-haiku-5-5",
+      "effort": "low",
+      "stack": "none",
+      "cost": 0.8
+     },
+     "success": false,
+     "score": 0.9545454545454546,
+     "diagnosis": "unmet R5 partial: Simulator models three zones and metrics but not the observability path or controllers",
+     "cost": 0.9077916600000001,
+     "retort": {
+      "stage": "rust",
+      "rung": "claude-code:claude-haiku-5-5@low",
+      "attempt_dir": "stages/rust/a0-claude-haiku-5-5-low",
+      "retort_exit": 0,
+      "rep_dir": "/Users/adriancockcroft/code/retort/experiments/adrianco/experiment-109-metaharness-develop-plausibility/stages/rust/a0-claude-haiku-5-5-low/runs/agent=claude-code_effort=low_language=rust_model=claude-haiku-5-5_prompt=stage-rust_stack=none_tooling=ruvnet-brain/rep1",
+      "status": "failed",
+      "unmet": [
+       "R5"
+      ],
+      "requirement_coverage": 0.6571,
+      "duration_s": 852.6685449589859,
+      "turns": 52,
+      "tokens": 8514763
+     }
+    },
+    {
+     "rung": {
+      "id": "hermes-local:mlxlocal/mlx-community--Qwen3-Coder-Next-4bit",
+      "agent": "hermes-local",
+      "model": "mlxlocal/mlx-community--Qwen3-Coder-Next-4bit",
+      "stack": "m80",
+      "cost": 0
+     },
+     "success": false,
+     "score": 0,
+     "diagnosis": "agent did not complete (agent exited 2 with no stderr; stdout ends: Model generated invalid tool call: todo_list)",
+     "cost": 0,
+     "retort": {
+      "stage": "rust",
+      "rung": "hermes-local:mlxlocal/mlx-community--Qwen3-Coder-Next-4bit",
+      "attempt_dir": "stages/rust/a1-mlx-community-qwen3-coder-next-4bit-default",
+      "retort_exit": 0,
+      "rep_dir": "/Users/adriancockcroft/code/retort/experiments/adrianco/experiment-109-metaharness-develop-plausibility/stages/rust/a1-mlx-community-qwen3-coder-next-4bit-default/runs/agent=hermes-local_effort=default_language=rust_model=mlxlocal/mlx-community--Qwen3-Coder-Next-4bit_prompt=stage-rust_stack=m80_tooling=ruvnet-brain/rep1-failed",
+      "status": "crashed",
+      "unmet": [
+       "R1",
+       "R2",
+       "R3",
+       "R4",
+       "R5",
+       "R6",
+       "R7",
+       "R8",
+       "R9",
+       "R10",
+       "R11",
+       "R12",
+       "R13",
+       "R14",
+       "R15",
+       "R16",
+       "R17",
+       "R18",
+       "R19",
+       "R20",
+       "R21",
+       "R22"
+      ],
+      "requirement_coverage": null,
+      "duration_s": 159.03782483300893,
+      "turns": 9,
+      "tokens": 289831
+     }
+    },
+    {
+     "rung": {
+      "id": "claude-code:claude-haiku-5-5@medium",
+      "agent": "claude-code",
+      "model": "claude-haiku-5-5",
+      "effort": "medium",
+      "stack": "none",
+      "cost": 1.2
+     },
+     "success": false,
+     "score": 0.9090909090909091,
+     "diagnosis": "unmet R19 partial: Cold-path hazards are silently passed, not reported UNCHECKED; R5 partial: Simulator omits the observability path, controllers and logs/traces",
+     "cost": 1.0679099000000003,
+     "retort": {
+      "stage": "rust",
+      "rung": "claude-code:claude-haiku-5-5@medium",
+      "attempt_dir": "stages/rust/a2-claude-haiku-5-5-medium",
+      "retort_exit": 0,
+      "rep_dir": "/Users/adriancockcroft/code/retort/experiments/adrianco/experiment-109-metaharness-develop-plausibility/stages/rust/a2-claude-haiku-5-5-medium/runs/agent=claude-code_effort=medium_language=rust_model=claude-haiku-5-5_prompt=stage-rust_stack=none_tooling=ruvnet-brain/rep1",
+      "status": "failed",
+      "unmet": [
+       "R5",
+       "R19"
+      ],
+      "requirement_coverage": 0.913,
+      "duration_s": 939.6167402919964,
+      "turns": 61,
+      "tokens": 10902019
+     }
+    },
+    {
+     "rung": {
+      "id": "claude-code:claude-sonnet-5-5@low",
+      "agent": "claude-code",
+      "model": "claude-sonnet-5-5",
+      "effort": "low",
+      "stack": "none",
+      "cost": 3.5
+     },
+     "success": false,
+     "score": 0.9090909090909091,
+     "diagnosis": "unmet R20 partial: Threshold-table swap is a plain &mut replace, not the ADR 8 atomic-pointer swap; R19 partial: Cold-path hazards are unmarked (not UNCHECKED) under the stage-1 cold_enabled=false default",
+     "cost": 1.6131083999999998,
+     "retort": {
+      "stage": "rust",
+      "rung": "claude-code:claude-sonnet-5-5@low",
+      "attempt_dir": "stages/rust/a3-claude-sonnet-5-5-low",
+      "retort_exit": 0,
+      "rep_dir": "/Users/adriancockcroft/code/retort/experiments/adrianco/experiment-109-metaharness-develop-plausibility/stages/rust/a3-claude-sonnet-5-5-low/runs/agent=claude-code_effort=low_language=rust_model=claude-sonnet-5-5_prompt=stage-rust_stack=none_tooling=ruvnet-brain/rep1",
+      "status": "failed",
+      "unmet": [
+       "R19",
+       "R20"
+      ],
+      "requirement_coverage": 0.913,
+      "duration_s": 619.2535536249634,
+      "turns": 24,
+      "tokens": 2199428
+     }
+    },
+    {
+     "rung": {
+      "id": "claude-code:claude-sonnet-5-5@medium",
+      "agent": "claude-code",
+      "model": "claude-sonnet-5-5",
+      "effort": "medium",
+      "stack": "none",
+      "cost": 5
+     },
+     "success": false,
+     "score": 0.9545454545454546,
+     "diagnosis": "unmet R20 partial: Threshold table is versioned and version-stamped, but swap is in-place not atomic-pointer",
+     "cost": 1.9057960000000003,
+     "retort": {
+      "stage": "rust",
+      "rung": "claude-code:claude-sonnet-5-5@medium",
+      "attempt_dir": "stages/rust/a4-claude-sonnet-5-5-medium",
+      "retort_exit": 0,
+      "rep_dir": "/Users/adriancockcroft/code/retort/experiments/adrianco/experiment-109-metaharness-develop-plausibility/stages/rust/a4-claude-sonnet-5-5-medium/runs/agent=claude-code_effort=medium_language=rust_model=claude-sonnet-5-5_prompt=stage-rust_stack=none_tooling=ruvnet-brain/rep1",
+      "status": "failed",
+      "unmet": [
+       "R20"
+      ],
+      "requirement_coverage": 0.6571,
+      "duration_s": 733.093134582974,
+      "turns": 23,
+      "tokens": 2272505
+     }
+    },
+    {
+     "rung": {
+      "id": "claude-code:claude-opus-5-5@low",
+      "agent": "claude-code",
+      "model": "claude-opus-5-5",
+      "effort": "low",
+      "stack": "none",
+      "cost": 9
+     },
+     "success": true,
+     "score": 1,
+     "diagnosis": "all 22 stage requirements met",
+     "cost": 3.3192073999999994,
+     "retort": {
+      "stage": "rust",
+      "rung": "claude-code:claude-opus-5-5@low",
+      "attempt_dir": "stages/rust/a5-claude-opus-5-5-low",
+      "retort_exit": 0,
+      "rep_dir": "/Users/adriancockcroft/code/retort/experiments/adrianco/experiment-109-metaharness-develop-plausibility/stages/rust/a5-claude-opus-5-5-low/runs/agent=claude-code_effort=low_language=rust_model=claude-opus-5-5_prompt=stage-rust_stack=none_tooling=ruvnet-brain/rep1",
+      "status": "failed",
+      "unmet": [],
+      "requirement_coverage": 0.6571,
+      "duration_s": 759.4230498329853,
+      "turns": 32,
+      "tokens": 2309711
+     }
+    }
+   ],
+   "plan": {
+    "order": [
+     {
+      "id": "claude-code:claude-haiku-5-5@low",
+      "agent": "claude-code",
+      "model": "claude-haiku-5-5",
+      "effort": "low",
+      "stack": "none",
+      "cost": 0.8
+     },
+     {
+      "id": "hermes-local:mlxlocal/mlx-community--Qwen3-Coder-Next-4bit",
+      "agent": "hermes-local",
+      "model": "mlxlocal/mlx-community--Qwen3-Coder-Next-4bit",
+      "stack": "m80",
+      "cost": 0
+     },
+     {
+      "id": "claude-code:claude-haiku-5-5@medium",
+      "agent": "claude-code",
+      "model": "claude-haiku-5-5",
+      "effort": "medium",
+      "stack": "none",
+      "cost": 1.2
+     },
+     {
+      "id": "claude-code:claude-sonnet-5-5@low",
+      "agent": "claude-code",
+      "model": "claude-sonnet-5-5",
+      "effort": "low",
+      "stack": "none",
+      "cost": 3.5
+     },
+     {
+      "id": "claude-code:claude-sonnet-5-5@medium",
+      "agent": "claude-code",
+      "model": "claude-sonnet-5-5",
+      "effort": "medium",
+      "stack": "none",
+      "cost": 5
+     },
+     {
+      "id": "claude-code:claude-opus-5-5@low",
+      "agent": "claude-code",
+      "model": "claude-opus-5-5",
+      "effort": "low",
+      "stack": "none",
+      "cost": 9
+     },
+     {
+      "id": "claude-code:claude-opus-5-5@medium",
+      "agent": "claude-code",
+      "model": "claude-opus-5-5",
+      "effort": "medium",
+      "stack": "none",
+      "cost": 13
+     }
+    ],
+    "skipped": [],
+    "start": "similar-success",
+    "priors": [
+     {
+      "problemKey": "rest-api-crud:rust",
+      "rungId": "claude-code:claude-haiku-5-5@low",
+      "success": true,
+      "score": 1,
+      "diagnosis": "optimal.json cloud route for rest-api-crud rust: Claude Haiku 5.5 pass 1.0 n=7 $0.015/run",
+      "at": "2026-12-16T07:31:33.216Z",
+      "delta": 0,
+      "evidenceIds": [
+       "optimal.json:2026-12-15T22:44:12Z"
+      ]
+     }
+    ]
+   },
+   "costSpent": 8.81381336,
+   "bestFailed": {
+    "rung": {
+     "id": "claude-code:claude-haiku-5-5@low",
+     "agent": "claude-code",
+     "model": "claude-haiku-5-5",
+     "effort": "low",
+     "stack": "none",
+     "cost": 0.8
+    },
+    "score": 0.9545454545454546,
+    "result": "/Users/adriancockcroft/code/retort/experiments/adrianco/experiment-109-metaharness-develop-plausibility/stages/rust/a0-claude-haiku-5-5-low/runs/agent=claude-code_effort=low_language=rust_model=claude-haiku-5-5_prompt=stage-rust_stack=none_tooling=ruvnet-brain/rep1"
+   },
+   "winner": {
+    "id": "claude-code:claude-opus-5-5@low",
+    "agent": "claude-code",
+    "model": "claude-opus-5-5",
+    "effort": "low",
+    "stack": "none",
+    "cost": 9
+   },
+   "winnerResult": "/Users/adriancockcroft/code/retort/experiments/adrianco/experiment-109-metaharness-develop-plausibility/stages/rust/a5-claude-opus-5-5-low/runs/agent=claude-code_effort=low_language=rust_model=claude-opus-5-5_prompt=stage-rust_stack=none_tooling=ruvnet-brain/rep1",
+   "name": "rust",
+   "language": "rust",
+   "requirements": [
+    "R1",
+    "R2",
+    "R3",
+    "R4",
+    "R5",
+    "R6",
+    "R7",
+    "R8",
+    "R9",
+    "R10",
+    "R11",
+    "R12",
+    "R13",
+    "R14",
+    "R15",
+    "R16",
+    "R17",
+    "R18",
+    "R19",
+    "R20",
+    "R21",
+    "R22"
+   ]
+  },
+  {
+   "problemKey": "plausibility-from-docs:go",
+   "stage": "go",
+   "termination": "success",
+   "attempts": [
+    {
+     "rung": {
+      "id": "hermes-local:mlxlocal/mlx-community--Qwen3-Coder-Next-4bit",
+      "agent": "hermes-local",
+      "model": "mlxlocal/mlx-community--Qwen3-Coder-Next-4bit",
+      "stack": "m80",
+      "cost": 0
+     },
+     "success": false,
+     "score": 0,
+     "diagnosis": "agent did not complete (agent exited 2 with no stderr; stdout ends: rarily unavailable. Wait a minute and send /retry, or switch models with /model. To avoid this in future, add a backup provider with `hermes fallback add`.\n)",
+     "cost": 0,
+     "retort": {
+      "stage": "go",
+      "rung": "hermes-local:mlxlocal/mlx-community--Qwen3-Coder-Next-4bit",
+      "attempt_dir": "stages/go/a0-mlx-community-qwen3-coder-next-4bit-default",
+      "retort_exit": 0,
+      "rep_dir": "/Users/adriancockcroft/code/retort/experiments/adrianco/experiment-109-metaharness-develop-plausibility/stages/go/a0-mlx-community-qwen3-coder-next-4bit-default/runs/agent=hermes-local_effort=default_language=rust_model=mlxlocal/mlx-community--Qwen3-Coder-Next-4bit_prompt=stage-go_stack=m80_tooling=ruvnet-brain/rep1-failed",
+      "status": "crashed",
+      "unmet": [
+       "R23",
+       "R24",
+       "R25"
+      ],
+      "requirement_coverage": null,
+      "duration_s": 1491.0543138750363,
+      "turns": 25,
+      "tokens": 1542308
+     }
+    },
+    {
+     "rung": {
+      "id": "claude-code:claude-haiku-5-5@low",
+      "agent": "claude-code",
+      "model": "claude-haiku-5-5",
+      "effort": "low",
+      "stack": "none",
+      "cost": 0.8
+     },
+     "success": false,
+     "score": 0.6666666666666666,
+     "diagnosis": "unmet R25 partial: OTel processor has no panic-recovery / fail-open path",
+     "cost": 0.28789532,
+     "retort": {
+      "stage": "go",
+      "rung": "claude-code:claude-haiku-5-5@low",
+      "attempt_dir": "stages/go/a1-claude-haiku-5-5-low",
+      "retort_exit": 0,
+      "rep_dir": "/Users/adriancockcroft/code/retort/experiments/adrianco/experiment-109-metaharness-develop-plausibility/stages/go/a1-claude-haiku-5-5-low/runs/agent=claude-code_effort=low_language=rust_model=claude-haiku-5-5_prompt=stage-go_stack=none_tooling=ruvnet-brain/rep1",
+      "status": "failed",
+      "unmet": [
+       "R25"
+      ],
+      "requirement_coverage": 0.7143,
+      "duration_s": 379.89519991597626,
+      "turns": 24,
+      "tokens": 2470093
+     }
+    },
+    {
+     "rung": {
+      "id": "claude-code:claude-haiku-5-5@medium",
+      "agent": "claude-code",
+      "model": "claude-haiku-5-5",
+      "effort": "medium",
+      "stack": "none",
+      "cost": 1.2
+     },
+     "success": false,
+     "score": 0.6666666666666666,
+     "diagnosis": "unmet R25 partial: OTel Collector processor never recovers from panics by passing data UNCHECKED",
+     "cost": 0.94701126,
+     "retort": {
+      "stage": "go",
+      "rung": "claude-code:claude-haiku-5-5@medium",
+      "attempt_dir": "stages/go/a2-claude-haiku-5-5-medium",
+      "retort_exit": 0,
+      "rep_dir": "/Users/adriancockcroft/code/retort/experiments/adrianco/experiment-109-metaharness-develop-plausibility/stages/go/a2-claude-haiku-5-5-medium/runs/agent=claude-code_effort=medium_language=rust_model=claude-haiku-5-5_prompt=stage-go_stack=none_tooling=ruvnet-brain/rep1",
+      "status": "failed",
+      "unmet": [
+       "R25"
+      ],
+      "requirement_coverage": 0.7143,
+      "duration_s": 733.2086616670131,
+      "turns": 74,
+      "tokens": 10370690
+     }
+    },
+    {
+     "rung": {
+      "id": "claude-code:claude-sonnet-5-5@low",
+      "agent": "claude-code",
+      "model": "claude-sonnet-5-5",
+      "effort": "low",
+      "stack": "none",
+      "cost": 3.5
+     },
+     "success": false,
+     "score": 0.6666666666666666,
+     "diagnosis": "unmet R25 partial: OTel processor emits verdict attributes but never recovers from panics (fail-open clause missing)",
+     "cost": 0.9168896999999999,
+     "retort": {
+      "stage": "go",
+      "rung": "claude-code:claude-sonnet-5-5@low",
+      "attempt_dir": "stages/go/a3-claude-sonnet-5-5-low",
+      "retort_exit": 0,
+      "rep_dir": "/Users/adriancockcroft/code/retort/experiments/adrianco/experiment-109-metaharness-develop-plausibility/stages/go/a3-claude-sonnet-5-5-low/runs/agent=claude-code_effort=low_language=rust_model=claude-sonnet-5-5_prompt=stage-go_stack=none_tooling=ruvnet-brain/rep1",
+      "status": "failed",
+      "unmet": [
+       "R25"
+      ],
+      "requirement_coverage": 0.7143,
+      "duration_s": 274.7335357909906,
+      "turns": 22,
+      "tokens": 1360812
+     }
+    },
+    {
+     "rung": {
+      "id": "claude-code:claude-sonnet-5-5@medium",
+      "agent": "claude-code",
+      "model": "claude-sonnet-5-5",
+      "effort": "medium",
+      "stack": "none",
+      "cost": 5
+     },
+     "success": false,
+     "score": 0.6666666666666666,
+     "diagnosis": "unmet R25 partial: OTel processor does not recover from panics to pass data UNCHECKED",
+     "cost": 1.2541447999999997,
+     "retort": {
+      "stage": "go",
+      "rung": "claude-code:claude-sonnet-5-5@medium",
+      "attempt_dir": "stages/go/a4-claude-sonnet-5-5-medium",
+      "retort_exit": 0,
+      "rep_dir": "/Users/adriancockcroft/code/retort/experiments/adrianco/experiment-109-metaharness-develop-plausibility/stages/go/a4-claude-sonnet-5-5-medium/runs/agent=claude-code_effort=medium_language=rust_model=claude-sonnet-5-5_prompt=stage-go_stack=none_tooling=ruvnet-brain/rep1",
+      "status": "failed",
+      "unmet": [
+       "R25"
+      ],
+      "requirement_coverage": 0.6857,
+      "duration_s": 351.8856442499673,
+      "turns": 31,
+      "tokens": 2319044
+     }
+    },
+    {
+     "rung": {
+      "id": "claude-code:claude-opus-5-5@low",
+      "agent": "claude-code",
+      "model": "claude-opus-5-5",
+      "effort": "low",
+      "stack": "none",
+      "cost": 9
+     },
+     "success": false,
+     "score": 0.6666666666666666,
+     "diagnosis": "unmet R25 partial: OTel processor does not recover from panics by passing data UNCHECKED",
+     "cost": 2.4178690000000005,
+     "retort": {
+      "stage": "go",
+      "rung": "claude-code:claude-opus-5-5@low",
+      "attempt_dir": "stages/go/a5-claude-opus-5-5-low",
+      "retort_exit": 0,
+      "rep_dir": "/Users/adriancockcroft/code/retort/experiments/adrianco/experiment-109-metaharness-develop-plausibility/stages/go/a5-claude-opus-5-5-low/runs/agent=claude-code_effort=low_language=rust_model=claude-opus-5-5_prompt=stage-go_stack=none_tooling=ruvnet-brain/rep1",
+      "status": "failed",
+      "unmet": [
+       "R25"
+      ],
+      "requirement_coverage": 0.7143,
+      "duration_s": 493.8402363330242,
+      "turns": 24,
+      "tokens": 1929121
+     }
+    },
+    {
+     "rung": {
+      "id": "claude-code:claude-opus-5-5@medium",
+      "agent": "claude-code",
+      "model": "claude-opus-5-5",
+      "effort": "medium",
+      "stack": "none",
+      "cost": 13
+     },
+     "success": true,
+     "score": 1,
+     "diagnosis": "all 3 stage requirements met",
+     "cost": 4.515920800000001,
+     "retort": {
+      "stage": "go",
+      "rung": "claude-code:claude-opus-5-5@medium",
+      "attempt_dir": "stages/go/a6-claude-opus-5-5-medium",
+      "retort_exit": 0,
+      "rep_dir": "/Users/adriancockcroft/code/retort/experiments/adrianco/experiment-109-metaharness-develop-plausibility/stages/go/a6-claude-opus-5-5-medium/runs/agent=claude-code_effort=medium_language=rust_model=claude-opus-5-5_prompt=stage-go_stack=none_tooling=ruvnet-brain/rep1",
+      "status": "failed",
+      "unmet": [],
+      "requirement_coverage": 0.7429,
+      "duration_s": 1002.5259100000258,
+      "turns": 41,
+      "tokens": 5181542
+     }
+    }
+   ],
+   "plan": {
+    "order": [
+     {
+      "id": "hermes-local:mlxlocal/mlx-community--Qwen3-Coder-Next-4bit",
+      "agent": "hermes-local",
+      "model": "mlxlocal/mlx-community--Qwen3-Coder-Next-4bit",
+      "stack": "m80",
+      "cost": 0
+     },
+     {
+      "id": "claude-code:claude-haiku-5-5@low",
+      "agent": "claude-code",
+      "model": "claude-haiku-5-5",
+      "effort": "low",
+      "stack": "none",
+      "cost": 0.8
+     },
+     {
+      "id": "claude-code:claude-haiku-5-5@medium",
+      "agent": "claude-code",
+      "model": "claude-haiku-5-5",
+      "effort": "medium",
+      "stack": "none",
+      "cost": 1.2
+     },
+     {
+      "id": "claude-code:claude-sonnet-5-5@low",
+      "agent": "claude-code",
+      "model": "claude-sonnet-5-5",
+      "effort": "low",
+      "stack": "none",
+      "cost": 3.5
+     },
+     {
+      "id": "claude-code:claude-sonnet-5-5@medium",
+      "agent": "claude-code",
+      "model": "claude-sonnet-5-5",
+      "effort": "medium",
+      "stack": "none",
+      "cost": 5
+     },
+     {
+      "id": "claude-code:claude-opus-5-5@low",
+      "agent": "claude-code",
+      "model": "claude-opus-5-5",
+      "effort": "low",
+      "stack": "none",
+      "cost": 9
+     },
+     {
+      "id": "claude-code:claude-opus-5-5@medium",
+      "agent": "claude-code",
+      "model": "claude-opus-5-5",
+      "effort": "medium",
+      "stack": "none",
+      "cost": 13
+     }
+    ],
+    "skipped": [],
+    "start": "similar-success",
+    "priors": [
+     {
+      "problemKey": "rest-api-crud:go",
+      "rungId": "hermes-local:mlxlocal/mlx-community--Qwen3-Coder-Next-4bit",
+      "success": true,
+      "score": 1,
+      "diagnosis": "optimal.json local route for rest-api-crud go: Qwen3-Coder-Next 80B (local, $0, ctx 0.9) pass 1.0 n=3 $0.000/run",
+      "at": "2026-12-16T07:31:33.214Z",
+      "delta": 0,
+      "evidenceIds": [
+       "optimal.json:2026-12-15T22:44:12Z"
+      ]
+     },
+     {
+      "problemKey": "rest-api-crud:go",
+      "rungId": "claude-code:claude-haiku-5-5@low",
+      "success": true,
+      "score": 1,
+      "diagnosis": "optimal.json cloud route for rest-api-crud go: Claude Haiku 5.5 pass 1.0 n=6 $0.012/run",
+      "at": "2026-12-16T07:31:33.214Z",
+      "delta": 0,
+      "evidenceIds": [
+       "optimal.json:2026-12-15T22:44:12Z"
+      ]
+     }
+    ]
+   },
+   "costSpent": 10.339730880000001,
+   "bestFailed": {
+    "rung": {
+     "id": "claude-code:claude-haiku-5-5@low",
+     "agent": "claude-code",
+     "model": "claude-haiku-5-5",
+     "effort": "low",
+     "stack": "none",
+     "cost": 0.8
+    },
+    "score": 0.6666666666666666,
+    "result": "/Users/adriancockcroft/code/retort/experiments/adrianco/experiment-109-metaharness-develop-plausibility/stages/go/a1-claude-haiku-5-5-low/runs/agent=claude-code_effort=low_language=rust_model=claude-haiku-5-5_prompt=stage-go_stack=none_tooling=ruvnet-brain/rep1"
+   },
+   "winner": {
+    "id": "claude-code:claude-opus-5-5@medium",
+    "agent": "claude-code",
+    "model": "claude-opus-5-5",
+    "effort": "medium",
+    "stack": "none",
+    "cost": 13
+   },
+   "winnerResult": "/Users/adriancockcroft/code/retort/experiments/adrianco/experiment-109-metaharness-develop-plausibility/stages/go/a6-claude-opus-5-5-medium/runs/agent=claude-code_effort=medium_language=rust_model=claude-opus-5-5_prompt=stage-go_stack=none_tooling=ruvnet-brain/rep1",
+   "name": "go",
+   "language": "go",
+   "requirements": [
+    "R23",
+    "R24",
+    "R25"
+   ]
+  },
+  {
+   "problemKey": "plausibility-from-docs:lean",
+   "stage": "lean",
+   "termination": "success",
+   "attempts": [
+    {
+     "rung": {
+      "id": "hermes-local:mlxlocal/mlx-community--Qwen3-Coder-Next-4bit",
+      "agent": "hermes-local",
+      "model": "mlxlocal/mlx-community--Qwen3-Coder-Next-4bit",
+      "stack": "m80",
+      "cost": 0
+     },
+     "success": false,
+     "score": 0,
+     "diagnosis": "agent did not complete (agent exited 2 with no stderr; stdout ends: ht safety guard, kv_len=101588, min_chunk=32): predicted peak would require ~49.48 GB (current 44.20 GB + KV 2.33 GB + min-chunk transient 2.95 GB) but pref)",
+     "cost": 0,
+     "retort": {
+      "stage": "lean",
+      "rung": "hermes-local:mlxlocal/mlx-community--Qwen3-Coder-Next-4bit",
+      "attempt_dir": "stages/lean/a0-mlx-community-qwen3-coder-next-4bit-default",
+      "retort_exit": 0,
+      "rep_dir": "/Users/adriancockcroft/code/retort/experiments/adrianco/experiment-109-metaharness-develop-plausibility/stages/lean/a0-mlx-community-qwen3-coder-next-4bit-default/runs/agent=hermes-local_effort=default_language=rust_model=mlxlocal/mlx-community--Qwen3-Coder-Next-4bit_prompt=stage-lean_stack=m80_tooling=ruvnet-brain/rep1-failed",
+      "status": "crashed",
+      "unmet": [
+       "R34"
+      ],
+      "requirement_coverage": null,
+      "duration_s": 1708.1192291660118,
+      "turns": 61,
+      "tokens": 4830557
+     }
+    },
+    {
+     "rung": {
+      "id": "claude-code:claude-haiku-5-5@low",
+      "agent": "claude-code",
+      "model": "claude-haiku-5-5",
+      "effort": "low",
+      "stack": "none",
+      "cost": 0.8
+     },
+     "success": true,
+     "score": 1,
+     "diagnosis": "all 1 stage requirements met",
+     "cost": 0.6242831699999999,
+     "retort": {
+      "stage": "lean",
+      "rung": "claude-code:claude-haiku-5-5@low",
+      "attempt_dir": "stages/lean/a1-claude-haiku-5-5-low",
+      "retort_exit": 0,
+      "rep_dir": "/Users/adriancockcroft/code/retort/experiments/adrianco/experiment-109-metaharness-develop-plausibility/stages/lean/a1-claude-haiku-5-5-low/runs/agent=claude-code_effort=low_language=rust_model=claude-haiku-5-5_prompt=stage-lean_stack=none_tooling=ruvnet-brain/rep1",
+      "status": "failed",
+      "unmet": [],
+      "requirement_coverage": 0.7714,
+      "duration_s": 711.5599178330158,
+      "turns": 40,
+      "tokens": 5894153
+     }
+    }
+   ],
+   "plan": {
+    "order": [
+     {
+      "id": "hermes-local:mlxlocal/mlx-community--Qwen3-Coder-Next-4bit",
+      "agent": "hermes-local",
+      "model": "mlxlocal/mlx-community--Qwen3-Coder-Next-4bit",
+      "stack": "m80",
+      "cost": 0
+     },
+     {
+      "id": "claude-code:claude-haiku-5-5@low",
+      "agent": "claude-code",
+      "model": "claude-haiku-5-5",
+      "effort": "low",
+      "stack": "none",
+      "cost": 0.8
+     },
+     {
+      "id": "claude-code:claude-haiku-5-5@medium",
+      "agent": "claude-code",
+      "model": "claude-haiku-5-5",
+      "effort": "medium",
+      "stack": "none",
+      "cost": 1.2
+     },
+     {
+      "id": "claude-code:claude-sonnet-5-5@low",
+      "agent": "claude-code",
+      "model": "claude-sonnet-5-5",
+      "effort": "low",
+      "stack": "none",
+      "cost": 3.5
+     },
+     {
+      "id": "claude-code:claude-sonnet-5-5@medium",
+      "agent": "claude-code",
+      "model": "claude-sonnet-5-5",
+      "effort": "medium",
+      "stack": "none",
+      "cost": 5
+     },
+     {
+      "id": "claude-code:claude-opus-5-5@low",
+      "agent": "claude-code",
+      "model": "claude-opus-5-5",
+      "effort": "low",
+      "stack": "none",
+      "cost": 9
+     },
+     {
+      "id": "claude-code:claude-opus-5-5@medium",
+      "agent": "claude-code",
+      "model": "claude-opus-5-5",
+      "effort": "medium",
+      "stack": "none",
+      "cost": 13
+     }
+    ],
+    "skipped": [],
+    "start": "ladder-start",
+    "priors": []
+   },
+   "costSpent": 0.6242831699999999,
+   "bestFailed": {
+    "rung": {
+     "id": "hermes-local:mlxlocal/mlx-community--Qwen3-Coder-Next-4bit",
+     "agent": "hermes-local",
+     "model": "mlxlocal/mlx-community--Qwen3-Coder-Next-4bit",
+     "stack": "m80",
+     "cost": 0
+    },
+    "score": 0,
+    "result": "/Users/adriancockcroft/code/retort/experiments/adrianco/experiment-109-metaharness-develop-plausibility/stages/lean/a0-mlx-community-qwen3-coder-next-4bit-default/runs/agent=hermes-local_effort=default_language=rust_model=mlxlocal/mlx-community--Qwen3-Coder-Next-4bit_prompt=stage-lean_stack=m80_tooling=ruvnet-brain/rep1-failed"
+   },
+   "winner": {
+    "id": "claude-code:claude-haiku-5-5@low",
+    "agent": "claude-code",
+    "model": "claude-haiku-5-5",
+    "effort": "low",
+    "stack": "none",
+    "cost": 0.8
+   },
+   "winnerResult": "/Users/adriancockcroft/code/retort/experiments/adrianco/experiment-109-metaharness-develop-plausibility/stages/lean/a1-claude-haiku-5-5-low/runs/agent=claude-code_effort=low_language=rust_model=claude-haiku-5-5_prompt=stage-lean_stack=none_tooling=ruvnet-brain/rep1",
+   "name": "lean",
+   "language": "lean",
+   "requirements": [
+    "R34"
+   ]
+  }
+ ],
+ "costSpent": 19.77782741
+}

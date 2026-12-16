@@ -1,0 +1,13 @@
+[package]
+name = "plausibility-core"
+version = "0.1.0"
+edition = "2021"
+description = "Dependency-free plausibility hot path: seven stream checks, spike ladder, 16-byte verdict"
+license = "Apache-2.0"
+
+# ADR 10: the hot path MUST NOT have dependencies.
+[dependencies]
+
+[[bench]]
+name = "latency"
+harness = false

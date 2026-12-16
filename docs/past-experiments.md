@@ -3271,4 +3271,79 @@ Every rung again needed the self-repair attempt, so none could have counted.
 **Next:**
 - (a) Replicate the two 34/35 stacks (Opus, Haiku) with the brain at n=2–3, before reading anything into Haiku's drop or Opus's R34 regression.
 - (b) The Lean requirement (R34) is now the most common miss among the strong rungs: Haiku, and Opus this time. Check whether TASK/ADR 4 makes it clear that the Lean model must cover observe/tick *and* produce `expected.jsonl`.
-- (c) Hermes rung: diagnose exp-107 rung 0's lcm compaction stall first. Its MCP smoke already passes.
+- (c) Hermes rung: diagnose exp-107 rung 0's lcm compaction stall first. Its MCP smoke was a false pass (see the correction above), fixed before exp-109.
+
+## exp-109 — metaharness DEVELOP on plausibility-from-docs: staged, learning, Lean as a new language  — DONE 2026-12-16
+
+**Intent.** Make metaharness the driver of a development task instead of a measuring ramp.
+`retort metaharness develop` hands `develop.yaml` to `@metaharness/router`'s new `develop()`
+(ruvnet/metaharness#588, ADR-326/327/328, vendored as a tarball in `packages/retort-route/vendor/`
+until released). The task is split into three stages in milestone order, each with its own
+requirement subset, ladder and problem key:
+
+| stage | requirements | continues from | prior from optimal.json (rest-api-crud) |
+|---|---|---|---|
+| rust | R1–R22 (spec, simulator, Rust hot path) | — | Haiku 5.5 low (the rust route) |
+| go | R23–R25 (Go port + OTel processor) | rust's best work | local Qwen3-Coder-Next 80B under Hermes (the go route) |
+| lean | R34 (Lean 4 executable model) | go's best work | **none**: a new language, climbs cold |
+
+**Design.**
+- **Ladder** for every stage: local Hermes Qwen3-Coder-Next (m80, $0, no effort dial), then Haiku 5.5, Sonnet 5.5 and Opus 5.5, each at low and then medium effort.
+- **Priors**: optimal.json's rest-api-crud routes are seeded into Darwin `SimMemory` as successes on `rest-api-crud:<lang>`, and with `similarStart` a stage starts on its language's route rung. The bridge counts only same-language records as similar: the task name alone would leak the Go winner into Lean.
+- **Attempts**: each attempt is an ordinary `retort run` (`--no-second-chance`; `--seed-from` the earlier stage's archived run), judged by the pinned evaluator. The stage is met only if the judge's `findings.jsonl` reports none of its requirements missing or partial; findings.jsonl was checked against coverage on exp-108 (5 unmet = 30/35, 2 unmet = 33/35).
+- **Other settings**: every attempt runs the rust cell with `tooling: ruvnet-brain` as in exp-108, a 90 min / stall 25 / 400-turn budget, n=1, and a total budget cap of **$40**.
+
+**Hypotheses.**
+- (1) The Go stage starts on Hermes, as the prior says.
+- (2) Rust R1–R22 passes at Haiku or Sonnet (in exp-108 Haiku missed only R6 in that range).
+- (3) Lean is the hard stage: Opus 5.5 low in exp-108 got R34 only partial (no observe/tick in Lean, expected.jsonl written by Rust), so Lean may need Sonnet or Opus at medium, or may not pass at all.
+- The learned Lean route, if any, goes into optimal.json through `retort report optimal --routing-json`. It is published as a stage-scoped, n=1 route.
+
+**Pre-launch checks (2026-12-15).**
+- **Dry run.** `retort metaharness develop --dry-run` gives Rust starting at Haiku low, Go starting at local Hermes Qwen3-Coder-Next (both `similar-success`), and Lean starting at the bottom of its ladder (`ladder-start`).
+- **Hermes smoke (m80 + brain).** The first run FAILED: Hermes' MCP launcher could not start any server, because Hermes' venv was on Python 3.11.0 and its package manager needs `tarfile` `filter=`, which arrived in 3.11.4. That same failure made the exp-108 Hermes smoke a false pass; see the correction there. Hermes' venv was rebuilt on **Python 3.12.13 with the identical 105-package set**; the old venv is kept as `.venv-py3110`. Re-smoke: 4 brain tools registered, 2 successful `search_ruvnet` calls in Hermes' own session, a grounded answer, 232 s.
+- **Smoke script fixed.** It now decides on the agent's own successful calls. The brain's ledger is shared by every client on the machine.
+- **Brain.** Runtime 5.5.9, plugin 5.5.10 @ 5d174aa, the same as exp-108; doctor green.
+- **Router.** `@metaharness/router` is the PR #588 branch at aeaeccc0 (vendored tarball), and `@metaharness/darwin` is 0.16.1.
+
+**Write-up.** A metaharness-blog.md section on the learning path: what each stage tried, where it failed and why, the memory's plan for the next run, and the Lean route.
+
+**Result: ALL THREE STAGES MET. 15 attempts, \$19.78 of the \$40 budget, 5 h 25 min** (07:31–12:56 UTC). Termination `success`.
+
+| stage | # | rung | verdict | unmet | cost | min | turns |
+|---|---|---|---|---|---|---|---|
+| rust | 0 | Haiku 5.5 `low` (prior: rest-api-crud rust) | fail 21/22 | R5 partial | \$0.91 | 14.2 | 52 |
+| rust | 1 | local Qwen3-Coder-Next (Hermes, m80) | crash | `Model generated invalid tool call: todo_list` ×3 | \$0 | 2.7 | 9 |
+| rust | 2 | Haiku 5.5 `medium` | fail 20/22 | R5, R19 | \$1.07 | 15.7 | 61 |
+| rust | 3 | Sonnet 5.5 `low` | fail 20/22 | R19, R20 | \$1.61 | 10.3 | 24 |
+| rust | 4 | Sonnet 5.5 `medium` | fail 21/22 | R20 (non-atomic swap) | \$1.91 | 12.2 | 23 |
+| rust | 5 | **Opus 5.5 `low`** | **met 22/22** | — | \$3.32 | 12.7 | 32 |
+| go | 0 | local Qwen3-Coder-Next (prior: rest-api-crud go) | crash | oMLX memory guard, 49.5 GB of 51.8 GB, 1.5 M tokens | \$0 | 24.9 | 25 |
+| go | 1 | Haiku 5.5 `low` | fail 2/3 | R25 partial | \$0.29 | 6.3 | 24 |
+| go | 2 | Haiku 5.5 `medium` | fail 2/3 | R25 partial | \$0.95 | 12.2 | 74 |
+| go | 3 | Sonnet 5.5 `low` | fail 2/3 | R25 partial | \$0.92 | 4.6 | 22 |
+| go | 4 | Sonnet 5.5 `medium` | fail 2/3 | R25 partial | \$1.25 | 5.9 | 31 |
+| go | 5 | Opus 5.5 `low` | fail 2/3 | R25 partial | \$2.42 | 8.2 | 24 |
+| go | 6 | **Opus 5.5 `medium`** | **met 3/3** | — | \$4.52 | 16.7 | 41 |
+| lean | 0 | local Qwen3-Coder-Next | crash | oMLX memory guard, kv_len 101,588, predicted peak ~49.5 GB | \$0 | 28.5 | 61 |
+| lean | 1 | **Haiku 5.5 `low`** | **met 1/1** | — | \$0.62 | 11.9 | 40 |
+
+- **H1 confirmed:** Go started on the local model, from the rest-api-crud prior. It crashed on memory, not code.
+- **H2 refuted:** Rust R1–R22 needed Opus 5.5 `low`. Haiku and Sonnet at both levels each missed one or two requirements (R5 simulator scope, R19 UNCHECKED marking, R20 atomic threshold swap).
+- **H3 refuted:** Lean was the cheapest stage. Haiku 5.5 `low` met R34 for \$0.62 on top of the Rust and Go code. Verified by hand in a scratch copy: `lake build` succeeds (31 jobs); after `rm -rf .lake`, `spec/lean/scripts/generate-corpus.sh` reports that the Lean output matches the manifest on all 11 scenarios (00-clean … 10-degradation), with producer `lean-model`. The Rust core passes the same corpus (R21).
+- **Escalating without feedback is waste.** All five failed Go rungs missed the same clause: R25's fail-open recovery from a panic, passing UNCHECKED (ADR 7, `0007-fail-open-and-bounded-state.md:12`, and R25's how_to_verify). The diagnosis was in memory after attempt 1, but no later attempt saw it. That cost \$5.83. ADR-327's repair/debug stage, which feeds the diagnosis forward, is the fix and was not used here.
+- **The local rung failed three times on harness limits.** Hermes stops after three invalid tool calls. On a continued codebase, the context grew until oMLX's `--memory-guard-gb 54` aborted the request. Routine-task priors do not carry over to a large codebase.
+- **The memory's plan for the next run** (`plan_after`): Rust starts at Opus `low`, Go at Opus `medium`, and Lean at Haiku `low`. Every rung below each start is skipped as `below-known-success`.
+- **Whole-spec coverage of the final build: 0.771 (27/35).** It misses exactly R26–R33, which no stage covered. R35 is met.
+- **optimal.json:** `retort report optimal --routing-json` now merges develop routes (`retort.reporting.develop_routes`) for (task, language) pairs with no whole-task route: plausibility-from-docs/rust (Opus `low`), go (Opus `medium`) and **lean (Haiku 5.5 `low`, \$0.62, 11.9 min, n=1, rung 2 of the climb)**. Each carries `scope` and `source`.
+
+**Post-run deviations, deliberate:**
+- `retort recover` was NOT run. Its reevaluate step re-judges and would rewrite the `findings.jsonl` the router acted on.
+- Stage DBs are NOT in master.db. A stage attempt is judged on the whole spec, so it would read as a failing whole-task run. `collect_runs` does not glob `stages/`, and a test pins this. `--health` lists develop experiments separately.
+- `retort diagnose` on every attempt: 0 HARNESS, 0 TOOLING, all GENUINE. The oMLX aborts are classed GENUINE, so they are recorded here as serving-layer limits.
+
+**Next:**
+- (a) Add the repair stage (ADR-327) so an escalation sees the previous diagnosis, and re-run Go from scratch to see whether Haiku or Sonnet with feedback clears R25.
+- (b) Stage R26–R33 so a full develop run can reach 35/35.
+- (c) Re-run with the learned memory to test whether `plan_after` holds (n=2 on each learned start).
+- (d) Local rung on a continued codebase: test a larger memory guard or a compaction threshold below the guard's ceiling, before the local model is trusted as a prior there.

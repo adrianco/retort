@@ -1,0 +1,19 @@
+[package]
+name = "plausibility-sim"
+version = "0.1.0"
+edition = "2021"
+description = "Deterministic simulator, JSON Lines stream, scorer and golden corpus tooling for plausibility"
+license = "Apache-2.0"
+
+[lib]
+path = "src/lib.rs"
+
+[[bin]]
+name = "plausibility-sim"
+path = "src/main.rs"
+
+[dependencies]
+plausibility-core = { path = "../plausibility-core" }
+serde = { version = "1", features = ["derive"] }
+serde_json = { version = "1", features = ["float_roundtrip"] }
+toml = "0.8"

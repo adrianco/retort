@@ -1,6 +1,6 @@
 # Thinking Level: What Opus Actually Does With the Extra Time
 
-*Published 2026-07-31 · updated 2026-10-18 — Adrian Cockcroft*
+*Published 2026-07-31 · updated 2026-12-16 — Adrian Cockcroft*
 
 `--effort low|medium|high|xhigh|max` is the newest and largest cost lever in retort, and the least understood. [versions-blog.md](versions-blog.md) established *that* it costs; this page is about *what the model does* with the time, read out of the archived agent logs rather than inferred from the totals.
 
@@ -147,6 +147,7 @@ Haiku 5.5 (exp-84) went through the same ladder: Python and Go, six levels, thre
 - **On routine work, leave it at `low`.** Ten of ten cells scored 1.00; `low` did it in 2 minutes for 76 cents. Everything above it is paying for revision of an already-correct answer.
 - **Raise it when a measured response has headroom** — the go coverage gain is real. That is a reason to go to `xhigh`, and the gain is already there at `xhigh` rather than `max`.
 - **Raise it when the deliverable is a method, not just working code.** With Dave Farley's ATDD skill (exp-83, Opus 5.5, hard task), going from `low` to `high` lifts the course reviewer's conformance score from **0.77 to 0.96** in every language; with the neutral prompt the same step moves it only 0.48 → 0.56. Reliability is 1.00 at both settings either way — the extra thinking buys the test architecture, not the pass.
+- **In a cheap-to-frontier climb, `medium` rarely rescues a model that failed at `low`.** In exp-109's staged build, the step from `low` to `medium` met the stage once in five tries (Opus 5.5 on Go). The other four were Haiku and Sonnet on Rust and Go, where `medium` missed the same requirements or new ones. Moving up a model at `low` met a stage once (Opus on Rust). That is one climb, so it is a pointer, but it matches the rest of this page: the dial buys revision, not knowledge the model lacks.
 - **Treat `max` as a different mode, not one more notch.** It is where the model starts auditing itself, where cost goes super-linear, and where it does work nobody asked for.
 
 ---

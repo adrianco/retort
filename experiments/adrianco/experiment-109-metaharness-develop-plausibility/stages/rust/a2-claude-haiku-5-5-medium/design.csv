@@ -1,0 +1,2 @@
+run,language,agent,prompt,model,effort,stack,tooling
+0,rust,claude-code,stage-rust,claude-haiku-5-5,medium,none,ruvnet-brain

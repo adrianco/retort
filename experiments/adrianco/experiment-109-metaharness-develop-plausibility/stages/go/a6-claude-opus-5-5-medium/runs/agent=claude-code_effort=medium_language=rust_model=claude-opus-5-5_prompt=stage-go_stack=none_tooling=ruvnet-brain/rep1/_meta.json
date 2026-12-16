@@ -1,0 +1,14 @@
+{
+  "replicate": 1,
+  "run_config": {
+    "agent": "claude-code",
+    "effort": "medium",
+    "language": "rust",
+    "model": "claude-opus-5-5",
+    "prompt": "stage-go",
+    "stack": "none",
+    "tooling": "ruvnet-brain"
+  },
+  "succeeded": true,
+  "visibility": "public"
+}

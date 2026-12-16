@@ -1,0 +1,10 @@
+{
+  "severity_counts": {"critical": 0, "high": 1, "medium": 0, "low": 0, "info": 0},
+  "penalty_score": 0.9,
+  "top_findings": [
+    {"id": "R25", "kind": "requirement_partial", "severity": "high", "title": "OTel processor does not recover from panics by passing data UNCHECKED", "evidence": "grep -rn 'recover' go/ is empty; go/processor/processor.go run()/ConsumeMetrics()/observe() have no defer/recover. All seven verdict attributes ARE emitted (processor.go:364-376) and the cardinality cap fails open UNCHECKED (processor.go:213-219), but R25/ADR 3 also require recovering from a hot-path panic and passing data through UNCHECKED instead of crashing the collector. That half is absent, so R25 is partial.", "suggestion": "Wrap the per-data-point observe (or run()'s fn()) in a deferred recover() that emits the original data point annotated UNCHECKED/Annotate on panic rather than propagating it."}
+  ],
+  "requirement_coverage": 0.7143,
+  "model": "claude-opus-5-5",
+  "evaluated_at": "2026-12-16T12:00:00Z"
+}

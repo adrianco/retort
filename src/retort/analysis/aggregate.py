@@ -339,6 +339,11 @@ def collect_runs(experiments_dir: Path) -> list[dict]:
     # and in each, the DB may sit at the experiment root or one task sub-workspace
     # down (experiment-7/brazil/retort.db), or two down for a `metaharness ramp`,
     # which gives each rung its own sub-experiment (experiment-107/ramp/rung2-x/).
+    # NOT `metaharness develop` attempts (experiment-109/stages/<stage>/a<N>-x/):
+    # each is told to do one stage's requirement subset, but the judge scores it
+    # on the whole spec, so it would land on the board as a failing whole-task
+    # run. Their results reach optimal.json through develop.json instead
+    # (retort.reporting.develop_routes), scoped to the stage.
     patterns = (
         "experiment-*/retort.db", "experiment-*/*/retort.db",
         "*/*/experiment-*/retort.db", "*/*/experiment-*/*/retort.db",

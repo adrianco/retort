@@ -1,0 +1,12 @@
+[package]
+name = "plausibility-core"
+version = "0.1.0"
+edition = "2021"
+description = "Dependency-free reference hot path of the plausibility filter"
+license = "Apache-2.0"
+
+[dependencies]
+
+[[bench]]
+name = "latency"
+harness = false

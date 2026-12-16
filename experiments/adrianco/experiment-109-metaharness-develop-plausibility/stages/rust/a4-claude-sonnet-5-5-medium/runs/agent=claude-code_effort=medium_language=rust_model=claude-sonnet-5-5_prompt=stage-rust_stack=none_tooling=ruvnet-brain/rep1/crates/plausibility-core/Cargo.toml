@@ -1,0 +1,17 @@
+[package]
+name = "plausibility-core"
+version = "0.1.0"
+edition = "2021"
+description = "Plausibility hot path: seven stream checks, spike ladder and 16-byte verdict. No dependencies."
+license = "MIT OR Apache-2.0"
+
+# ADR 10: the hot path MUST NOT have any dependency.
+[dependencies]
+
+[[bin]]
+name = "pcore-replay"
+path = "src/bin/replay.rs"
+
+[[bin]]
+name = "pcore-bench"
+path = "src/bin/bench.rs"

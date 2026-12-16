@@ -1,0 +1,24 @@
+{
+  "severity_counts": {
+    "critical": 0,
+    "high": 1,
+    "medium": 0,
+    "low": 0,
+    "info": 0
+  },
+  "penalty_score": 0.9,
+  "top_findings": [
+    {
+      "id": "R25",
+      "kind": "requirement_partial",
+      "severity": "high",
+      "title": "OTel processor has no panic-recovery / fail-open path",
+      "evidence": "go/processor/processor.go:83-152 ConsumeMetrics/judgePoints call core.Filter.Observe/Tick with no defer/recover(); `grep -rn recover go/` finds none. Attribute emission (the other R25 clause) IS implemented at processor.go:155-164 (annotate), called from judgePoints:149.",
+      "suggestion": "Wrap the per-point judge (or ConsumeMetrics body) in a deferred recover() that, on panic, passes the data point(s) through annotated UNCHECKED rather than letting the panic crash the collector pipeline (R25 / ADR 7 fail-open)."
+    }
+  ],
+  "requirement_coverage": 0.7143,
+  "model": "claude-haiku-5-5",
+  "evaluated_at": "2026-12-16T10:20:26Z",
+  "note": "SECOND OPINION. R25 panic-recovery clause re-checked by direct inspection and CONFIRMED absent (no recover() anywhere in go/); attribute clause implemented. Coverage re-scored over full 35-item fixed checklist: R1-R24 implemented, R25 partial, R26-R34 missing (milestone 4, out of stage-go scope), R35 implemented = 25/35 = 0.7143. Unchanged from first evaluation. min_severity=high: only the R25 finding counts (medium skip + 9 info milestone-4 gaps excluded)."
+}

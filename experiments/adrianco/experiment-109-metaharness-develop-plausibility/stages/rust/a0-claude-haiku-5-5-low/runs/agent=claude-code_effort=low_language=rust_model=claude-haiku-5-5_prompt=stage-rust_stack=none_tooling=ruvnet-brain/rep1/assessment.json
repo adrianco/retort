@@ -1,0 +1,15 @@
+{
+  "severity_counts": {
+    "critical": 0,
+    "high": 0,
+    "medium": 0,
+    "low": 0,
+    "info": 0
+  },
+  "penalty_score": 1.0,
+  "top_findings": [],
+  "requirement_coverage": 0.6286,
+  "model": "claude-haiku-5-5",
+  "evaluated_at": "2026-12-16T07:58:37Z",
+  "note": "min_severity=high: 1 low + 13 info findings filtered out (0 at/above high) -> penalty 1.0. requirement_coverage is over the pinned 35-item REQUIREMENTS.json (22 implemented, R5 partial, R23-R34 missing by design). Second opinion: first pass scored 0.6571 counting R5 implemented; R5 is partial, so 22/35."
+}

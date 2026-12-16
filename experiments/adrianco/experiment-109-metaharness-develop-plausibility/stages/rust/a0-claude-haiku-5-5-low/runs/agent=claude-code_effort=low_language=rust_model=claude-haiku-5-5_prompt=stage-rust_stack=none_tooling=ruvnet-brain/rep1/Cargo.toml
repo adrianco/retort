@@ -1,0 +1,6 @@
+[workspace]
+members = ["plausibility-core", "plausibility-sim"]
+resolver = "2"
+
+[profile.release]
+debug = false

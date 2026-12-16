@@ -1,0 +1,1 @@
+{"language": "rust", "agent": "hermes-local", "framework": "unknown", "prompt": "stage-go", "model": "mlxlocal/mlx-community--Qwen3-Coder-Next-4bit", "effort": "default", "stack": "m80", "tooling": "ruvnet-brain"}

@@ -1,0 +1,14 @@
+{
+  "replicate": 1,
+  "run_config": {
+    "agent": "hermes-local",
+    "effort": "default",
+    "language": "rust",
+    "model": "mlxlocal/mlx-community--Qwen3-Coder-Next-4bit",
+    "prompt": "stage-go",
+    "stack": "m80",
+    "tooling": "ruvnet-brain"
+  },
+  "succeeded": false,
+  "visibility": "public"
+}

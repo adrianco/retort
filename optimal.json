@@ -1,6 +1,6 @@
 {
   "source": "retort report optimal (master.db)",
-  "generated_at": "2026-12-15T22:44:12Z",
+  "generated_at": "2026-12-16T13:00:09Z",
   "master_db_runs": 1997,
   "objective": "cheapest featured stack per language/task that clears its pass-bar",
   "notes": {
@@ -8,6 +8,7 @@
     "effort": "The thinking level of the CHOSEN cell, and it is the level to actually pass. 'default' means those runs passed no effort flag. A cell measured at exactly one level now reports THAT level; it used to be flattened to 'default', which told the reader to pass no flag when the runs behind the number had used, say, 'low'. Where a stack HAS been swept across levels, each competes separately and the cheapest qualifying one is picked -- but a single level means 'this is what was measured', not 'this was compared and won'.",
     "cheapest_cloud/cheapest_local": "The best option of each kind, because 'cheapest overall' alone is not actionable: a local stack at $0 wins every cell it qualifies for, hiding the best answer for anyone who cannot run models locally. Either may be null if nothing of that kind clears the bar.",
     "null": "No measured stack clears the bar for that cell. NOT 'untested'.",
+    "scope/source": "A cell with `scope` was LEARNED by `retort metaharness develop`: the first rung of a cheap-to-frontier climb that met ONE STAGE of the task (the requirement ids in `scope`), not a whole-task run. n=1, and it is listed only where no whole-task route exists. Added this time: plausibility-from-docs/go, plausibility-from-docs/lean, plausibility-from-docs/rust.",
     "n": "Replicates behind pass and cost. Several cells are n=1; cost is a point estimate with no error bar and the selection does not weight by n.",
     "cost": "List price per token for every metered stack (what Claude's CLI reports and a Max plan does not bill; computed for codex, which reports nothing). Local stacks are $0 marginal by override."
   },
@@ -4250,6 +4251,155 @@
             "kind": "cloud"
           }
         ]
+      }
+    },
+    "plausibility-from-docs": {
+      "go": {
+        "candidates": [
+          {
+            "stack": "claude-opus-5-5 (claude-code, medium)",
+            "models": [
+              "claude-opus-5-5"
+            ],
+            "effort": "medium",
+            "cost": 4.515920800000001,
+            "pass": 1.0,
+            "n": 1,
+            "minutes": 16.7,
+            "kind": "cloud",
+            "scope": "stage go: R23, R24, R25",
+            "source": "metaharness develop (experiment-109-metaharness-develop-plausibility), rung 7 of the climb",
+            "climb": [
+              "hermes-local:mlxlocal/mlx-community--Qwen3-Coder-Next-4bit",
+              "claude-code:claude-haiku-5-5@low",
+              "claude-code:claude-haiku-5-5@medium",
+              "claude-code:claude-sonnet-5-5@low",
+              "claude-code:claude-sonnet-5-5@medium",
+              "claude-code:claude-opus-5-5@low",
+              "claude-code:claude-opus-5-5@medium"
+            ]
+          }
+        ],
+        "scope": "stage go: R23, R24, R25",
+        "source": "metaharness develop (experiment-109-metaharness-develop-plausibility), rung 7 of the climb",
+        "cloud": {
+          "stack": "claude-opus-5-5 (claude-code, medium)",
+          "models": [
+            "claude-opus-5-5"
+          ],
+          "effort": "medium",
+          "cost": 4.515920800000001,
+          "pass": 1.0,
+          "n": 1,
+          "minutes": 16.7,
+          "kind": "cloud",
+          "scope": "stage go: R23, R24, R25",
+          "source": "metaharness develop (experiment-109-metaharness-develop-plausibility), rung 7 of the climb",
+          "climb": [
+            "hermes-local:mlxlocal/mlx-community--Qwen3-Coder-Next-4bit",
+            "claude-code:claude-haiku-5-5@low",
+            "claude-code:claude-haiku-5-5@medium",
+            "claude-code:claude-sonnet-5-5@low",
+            "claude-code:claude-sonnet-5-5@medium",
+            "claude-code:claude-opus-5-5@low",
+            "claude-code:claude-opus-5-5@medium"
+          ]
+        },
+        "local": null
+      },
+      "lean": {
+        "candidates": [
+          {
+            "stack": "claude-haiku-5-5 (claude-code, low)",
+            "models": [
+              "claude-haiku-5-5"
+            ],
+            "effort": "low",
+            "cost": 0.6242831699999999,
+            "pass": 1.0,
+            "n": 1,
+            "minutes": 11.9,
+            "kind": "cloud",
+            "scope": "stage lean: R34",
+            "source": "metaharness develop (experiment-109-metaharness-develop-plausibility), rung 2 of the climb",
+            "climb": [
+              "hermes-local:mlxlocal/mlx-community--Qwen3-Coder-Next-4bit",
+              "claude-code:claude-haiku-5-5@low"
+            ]
+          }
+        ],
+        "scope": "stage lean: R34",
+        "source": "metaharness develop (experiment-109-metaharness-develop-plausibility), rung 2 of the climb",
+        "cloud": {
+          "stack": "claude-haiku-5-5 (claude-code, low)",
+          "models": [
+            "claude-haiku-5-5"
+          ],
+          "effort": "low",
+          "cost": 0.6242831699999999,
+          "pass": 1.0,
+          "n": 1,
+          "minutes": 11.9,
+          "kind": "cloud",
+          "scope": "stage lean: R34",
+          "source": "metaharness develop (experiment-109-metaharness-develop-plausibility), rung 2 of the climb",
+          "climb": [
+            "hermes-local:mlxlocal/mlx-community--Qwen3-Coder-Next-4bit",
+            "claude-code:claude-haiku-5-5@low"
+          ]
+        },
+        "local": null
+      },
+      "rust": {
+        "candidates": [
+          {
+            "stack": "claude-opus-5-5 (claude-code, low)",
+            "models": [
+              "claude-opus-5-5"
+            ],
+            "effort": "low",
+            "cost": 3.3192073999999994,
+            "pass": 1.0,
+            "n": 1,
+            "minutes": 12.7,
+            "kind": "cloud",
+            "scope": "stage rust: R1, R2, R3, R4, R5, R6, R7, R8, R9, R10, R11, R12, R13, R14, R15, R16, R17, R18, R19, R20, R21, R22",
+            "source": "metaharness develop (experiment-109-metaharness-develop-plausibility), rung 6 of the climb",
+            "climb": [
+              "claude-code:claude-haiku-5-5@low",
+              "hermes-local:mlxlocal/mlx-community--Qwen3-Coder-Next-4bit",
+              "claude-code:claude-haiku-5-5@medium",
+              "claude-code:claude-sonnet-5-5@low",
+              "claude-code:claude-sonnet-5-5@medium",
+              "claude-code:claude-opus-5-5@low"
+            ]
+          }
+        ],
+        "scope": "stage rust: R1, R2, R3, R4, R5, R6, R7, R8, R9, R10, R11, R12, R13, R14, R15, R16, R17, R18, R19, R20, R21, R22",
+        "source": "metaharness develop (experiment-109-metaharness-develop-plausibility), rung 6 of the climb",
+        "cloud": {
+          "stack": "claude-opus-5-5 (claude-code, low)",
+          "models": [
+            "claude-opus-5-5"
+          ],
+          "effort": "low",
+          "cost": 3.3192073999999994,
+          "pass": 1.0,
+          "n": 1,
+          "minutes": 12.7,
+          "kind": "cloud",
+          "scope": "stage rust: R1, R2, R3, R4, R5, R6, R7, R8, R9, R10, R11, R12, R13, R14, R15, R16, R17, R18, R19, R20, R21, R22",
+          "source": "metaharness develop (experiment-109-metaharness-develop-plausibility), rung 6 of the climb",
+          "climb": [
+            "claude-code:claude-haiku-5-5@low",
+            "hermes-local:mlxlocal/mlx-community--Qwen3-Coder-Next-4bit",
+            "claude-code:claude-haiku-5-5@medium",
+            "claude-code:claude-sonnet-5-5@low",
+            "claude-code:claude-sonnet-5-5@medium",
+            "claude-code:claude-opus-5-5@low"
+          ]
+        },
+        "local": null
       }
     }
   }

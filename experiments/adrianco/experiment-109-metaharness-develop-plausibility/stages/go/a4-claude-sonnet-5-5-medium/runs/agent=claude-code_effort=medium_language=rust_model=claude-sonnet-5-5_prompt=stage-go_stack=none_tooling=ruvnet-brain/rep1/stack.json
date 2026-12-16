@@ -1,0 +1,1 @@
+{"language": "rust", "agent": "claude-code", "framework": "unknown", "prompt": "stage-go", "model": "claude-sonnet-5-5", "effort": "medium", "stack": "none", "tooling": "ruvnet-brain"}

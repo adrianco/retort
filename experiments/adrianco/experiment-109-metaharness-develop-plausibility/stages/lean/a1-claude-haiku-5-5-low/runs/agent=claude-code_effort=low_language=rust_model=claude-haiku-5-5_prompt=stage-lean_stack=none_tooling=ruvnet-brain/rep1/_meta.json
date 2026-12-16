@@ -1,0 +1,14 @@
+{
+  "replicate": 1,
+  "run_config": {
+    "agent": "claude-code",
+    "effort": "low",
+    "language": "rust",
+    "model": "claude-haiku-5-5",
+    "prompt": "stage-lean",
+    "stack": "none",
+    "tooling": "ruvnet-brain"
+  },
+  "succeeded": true,
+  "visibility": "public"
+}

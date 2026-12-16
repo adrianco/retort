@@ -1,0 +1,16 @@
+[package]
+name = "plausibility-sim"
+version = "0.1.0"
+edition = "2021"
+description = "Deterministic simulator, ground truth and scorer for the plausibility filter."
+license = "Apache-2.0"
+
+[dependencies]
+plausibility-core = { path = "../plausibility-core" }
+serde = { version = "1", features = ["derive"] }
+serde_json = { version = "1", features = ["float_roundtrip"] }
+toml = "1"
+
+[[bin]]
+name = "plausibility-sim"
+path = "src/bin/plausibility-sim.rs"

@@ -1,0 +1,12 @@
+[package]
+name = "plausibility-core"
+version = "0.1.0"
+edition = "2021"
+description = "Reference hot path of the Plausibility filter: seven stream checks, spike ladder, 16-byte verdict. No dependencies."
+license = "Apache-2.0"
+
+[dependencies]
+
+[[bench]]
+name = "hot_path"
+harness = false

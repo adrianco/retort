@@ -1,0 +1,1100 @@
+{
+  "schema": "metaharness.sim.v1",
+  "records": [
+    {
+      "id": "esc-mxptarx2-0-dlwqvl",
+      "createdAt": "2026-12-16T07:31:33.206Z",
+      "scope": {
+        "ownerId": "retort",
+        "repoId": "retort",
+        "benchmarkId": "retort-develop",
+        "harnessVersion": "retort-develop-1",
+        "interfaceId": "metaharness.escalation.v1",
+        "modelId": "llamacpp/Qwen4-35B-A3B-mtp"
+      },
+      "problemKey": "rest-api-crud:c",
+      "diagnosis": "optimal.json local route for rest-api-crud c: Qwen4-35B-A3B + MTP (local llama.cpp, $0) pass 1.0 n=3 $0.000/run",
+      "variantId": "hermes-local:llamacpp/Qwen4-35B-A3B-mtp",
+      "parentId": null,
+      "mutationSurface": "escalation-rung",
+      "rationale": "escalation attempt: hermes-local:llamacpp/Qwen4-35B-A3B-mtp on rest-api-crud:c",
+      "predictedDelta": null,
+      "observedDelta": 0,
+      "finalScore": 1,
+      "promoted": true,
+      "evidenceIds": [
+        "optimal.json:2026-12-15T22:44:12Z"
+      ],
+      "previousHash": null,
+      "hash": "a2ca1d79d6689017b821f015faf07c4b0d1b0f2357b5f50cc5dc9eb8958ba023"
+    },
+    {
+      "id": "esc-mxptarx3-1-k81p87",
+      "createdAt": "2026-12-16T07:31:33.207Z",
+      "scope": {
+        "ownerId": "retort",
+        "repoId": "retort",
+        "benchmarkId": "retort-develop",
+        "harnessVersion": "retort-develop-1",
+        "interfaceId": "metaharness.escalation.v1",
+        "modelId": "gpt-6.1-terra"
+      },
+      "problemKey": "rest-api-crud:c",
+      "diagnosis": "optimal.json cloud route for rest-api-crud c: GPT-6.1 Terra (codex, low) pass 1.0 n=2 $0.044/run",
+      "variantId": "codex:gpt-6.1-terra@low",
+      "parentId": "esc-mxptarx2-0-dlwqvl",
+      "mutationSurface": "escalation-rung",
+      "rationale": "escalation attempt: codex:gpt-6.1-terra@low on rest-api-crud:c",
+      "predictedDelta": null,
+      "observedDelta": 0,
+      "finalScore": 1,
+      "promoted": true,
+      "evidenceIds": [
+        "optimal.json:2026-12-15T22:44:12Z"
+      ],
+      "previousHash": "a2ca1d79d6689017b821f015faf07c4b0d1b0f2357b5f50cc5dc9eb8958ba023",
+      "hash": "3a8e6e0523ddd833d36db1757c90361628df9e7df3cabd34ad2baf5970593d2d"
+    },
+    {
+      "id": "esc-mxptarx7-2-sttu3m",
+      "createdAt": "2026-12-16T07:31:33.211Z",
+      "scope": {
+        "ownerId": "retort",
+        "repoId": "retort",
+        "benchmarkId": "retort-develop",
+        "harnessVersion": "retort-develop-1",
+        "interfaceId": "metaharness.escalation.v1",
+        "modelId": "llamacpp/Qwen4-35B-A3B-mtp"
+      },
+      "problemKey": "rest-api-crud:clojure",
+      "diagnosis": "optimal.json local route for rest-api-crud clojure: Qwen4-35B-A3B + MTP (local llama.cpp, $0) pass 1.0 n=3 $0.000/run",
+      "variantId": "hermes-local:llamacpp/Qwen4-35B-A3B-mtp",
+      "parentId": null,
+      "mutationSurface": "escalation-rung",
+      "rationale": "escalation attempt: hermes-local:llamacpp/Qwen4-35B-A3B-mtp on rest-api-crud:clojure",
+      "predictedDelta": null,
+      "observedDelta": 0,
+      "finalScore": 1,
+      "promoted": true,
+      "evidenceIds": [
+        "optimal.json:2026-12-15T22:44:12Z"
+      ],
+      "previousHash": "3a8e6e0523ddd833d36db1757c90361628df9e7df3cabd34ad2baf5970593d2d",
+      "hash": "d95bd01d042317788068a7bc528484d14c1fa38e74375eef864a8a7227649e5b"
+    },
+    {
+      "id": "esc-mxptarx8-3-6fe9h4",
+      "createdAt": "2026-12-16T07:31:33.212Z",
+      "scope": {
+        "ownerId": "retort",
+        "repoId": "retort",
+        "benchmarkId": "retort-develop",
+        "harnessVersion": "retort-develop-1",
+        "interfaceId": "metaharness.escalation.v1",
+        "modelId": "claude-haiku-5-5"
+      },
+      "problemKey": "rest-api-crud:clojure",
+      "diagnosis": "optimal.json cloud route for rest-api-crud clojure: Claude Haiku 5.5 pass 1.0 n=5 $0.015/run",
+      "variantId": "claude-code:claude-haiku-5-5@low",
+      "parentId": "esc-mxptarx7-2-sttu3m",
+      "mutationSurface": "escalation-rung",
+      "rationale": "escalation attempt: claude-code:claude-haiku-5-5@low on rest-api-crud:clojure",
+      "predictedDelta": null,
+      "observedDelta": 0,
+      "finalScore": 1,
+      "promoted": true,
+      "evidenceIds": [
+        "optimal.json:2026-12-15T22:44:12Z"
+      ],
+      "previousHash": "d95bd01d042317788068a7bc528484d14c1fa38e74375eef864a8a7227649e5b",
+      "hash": "5c55f8b03b34de72c0beb7edb556b57c3c12fd100a55ac9baa6ba8d8859a20b4"
+    },
+    {
+      "id": "esc-mxptarx8-4-ju1pz8",
+      "createdAt": "2026-12-16T07:31:33.212Z",
+      "scope": {
+        "ownerId": "retort",
+        "repoId": "retort",
+        "benchmarkId": "retort-develop",
+        "harnessVersion": "retort-develop-1",
+        "interfaceId": "metaharness.escalation.v1",
+        "modelId": "llamacpp/Qwen4-35B-A3B"
+      },
+      "problemKey": "rest-api-crud:cpp",
+      "diagnosis": "optimal.json local route for rest-api-crud cpp: Qwen4-35B-A3B (local llama.cpp, $0) pass 1.0 n=6 $0.000/run",
+      "variantId": "hermes-local:llamacpp/Qwen4-35B-A3B",
+      "parentId": null,
+      "mutationSurface": "escalation-rung",
+      "rationale": "escalation attempt: hermes-local:llamacpp/Qwen4-35B-A3B on rest-api-crud:cpp",
+      "predictedDelta": null,
+      "observedDelta": 0,
+      "finalScore": 1,
+      "promoted": true,
+      "evidenceIds": [
+        "optimal.json:2026-12-15T22:44:12Z"
+      ],
+      "previousHash": "5c55f8b03b34de72c0beb7edb556b57c3c12fd100a55ac9baa6ba8d8859a20b4",
+      "hash": "01cfb9766ef2ee55a96bbeb775c8702268d13010c8ad5dfa2cdee3cd4062ba21"
+    },
+    {
+      "id": "esc-mxptarx8-5-mg5gg4",
+      "createdAt": "2026-12-16T07:31:33.212Z",
+      "scope": {
+        "ownerId": "retort",
+        "repoId": "retort",
+        "benchmarkId": "retort-develop",
+        "harnessVersion": "retort-develop-1",
+        "interfaceId": "metaharness.escalation.v1",
+        "modelId": "claude-haiku-5-5"
+      },
+      "problemKey": "rest-api-crud:cpp",
+      "diagnosis": "optimal.json cloud route for rest-api-crud cpp: Claude Haiku 5.5 pass 1.0 n=4 $0.026/run",
+      "variantId": "claude-code:claude-haiku-5-5@low",
+      "parentId": "esc-mxptarx8-4-ju1pz8",
+      "mutationSurface": "escalation-rung",
+      "rationale": "escalation attempt: claude-code:claude-haiku-5-5@low on rest-api-crud:cpp",
+      "predictedDelta": null,
+      "observedDelta": 0,
+      "finalScore": 1,
+      "promoted": true,
+      "evidenceIds": [
+        "optimal.json:2026-12-15T22:44:12Z"
+      ],
+      "previousHash": "01cfb9766ef2ee55a96bbeb775c8702268d13010c8ad5dfa2cdee3cd4062ba21",
+      "hash": "af55bf50faa57ac42008815833c510b3d2d4e501fe27a90e326de584d1048950"
+    },
+    {
+      "id": "esc-mxptarx8-6-3ls3hx",
+      "createdAt": "2026-12-16T07:31:33.212Z",
+      "scope": {
+        "ownerId": "retort",
+        "repoId": "retort",
+        "benchmarkId": "retort-develop",
+        "harnessVersion": "retort-develop-1",
+        "interfaceId": "metaharness.escalation.v1",
+        "modelId": "llamacpp/Qwen4-35B-A3B"
+      },
+      "problemKey": "rest-api-crud:csharp",
+      "diagnosis": "optimal.json local route for rest-api-crud csharp: Qwen4-35B-A3B (local llama.cpp, $0) pass 1.0 n=6 $0.000/run",
+      "variantId": "hermes-local:llamacpp/Qwen4-35B-A3B",
+      "parentId": null,
+      "mutationSurface": "escalation-rung",
+      "rationale": "escalation attempt: hermes-local:llamacpp/Qwen4-35B-A3B on rest-api-crud:csharp",
+      "predictedDelta": null,
+      "observedDelta": 0,
+      "finalScore": 1,
+      "promoted": true,
+      "evidenceIds": [
+        "optimal.json:2026-12-15T22:44:12Z"
+      ],
+      "previousHash": "af55bf50faa57ac42008815833c510b3d2d4e501fe27a90e326de584d1048950",
+      "hash": "5f8d4152cfe20491cea258f67cacd126ae07053e7bff42621f313e4a0201e43c"
+    },
+    {
+      "id": "esc-mxptarx9-7-cn8ipg",
+      "createdAt": "2026-12-16T07:31:33.213Z",
+      "scope": {
+        "ownerId": "retort",
+        "repoId": "retort",
+        "benchmarkId": "retort-develop",
+        "harnessVersion": "retort-develop-1",
+        "interfaceId": "metaharness.escalation.v1",
+        "modelId": "gpt-5.6-terra"
+      },
+      "problemKey": "rest-api-crud:csharp",
+      "diagnosis": "optimal.json cloud route for rest-api-crud csharp: GPT-5.6 Terra (codex) pass 1.0 n=2 $0.373/run",
+      "variantId": "codex:gpt-5.6-terra",
+      "parentId": "esc-mxptarx8-6-3ls3hx",
+      "mutationSurface": "escalation-rung",
+      "rationale": "escalation attempt: codex:gpt-5.6-terra on rest-api-crud:csharp",
+      "predictedDelta": null,
+      "observedDelta": 0,
+      "finalScore": 1,
+      "promoted": true,
+      "evidenceIds": [
+        "optimal.json:2026-12-15T22:44:12Z"
+      ],
+      "previousHash": "5f8d4152cfe20491cea258f67cacd126ae07053e7bff42621f313e4a0201e43c",
+      "hash": "ea932a3cae71c915c929207ff3056efe13d18242a4e59c5131ab38b82c5fdcde"
+    },
+    {
+      "id": "esc-mxptarx9-8-jngqei",
+      "createdAt": "2026-12-16T07:31:33.213Z",
+      "scope": {
+        "ownerId": "retort",
+        "repoId": "retort",
+        "benchmarkId": "retort-develop",
+        "harnessVersion": "retort-develop-1",
+        "interfaceId": "metaharness.escalation.v1",
+        "modelId": "llamacpp/Qwen4-35B-A3B-mtp"
+      },
+      "problemKey": "rest-api-crud:elixir",
+      "diagnosis": "optimal.json local route for rest-api-crud elixir: Qwen4-35B-A3B + MTP (local llama.cpp, $0) pass 1.0 n=3 $0.000/run",
+      "variantId": "hermes-local:llamacpp/Qwen4-35B-A3B-mtp",
+      "parentId": null,
+      "mutationSurface": "escalation-rung",
+      "rationale": "escalation attempt: hermes-local:llamacpp/Qwen4-35B-A3B-mtp on rest-api-crud:elixir",
+      "predictedDelta": null,
+      "observedDelta": 0,
+      "finalScore": 1,
+      "promoted": true,
+      "evidenceIds": [
+        "optimal.json:2026-12-15T22:44:12Z"
+      ],
+      "previousHash": "ea932a3cae71c915c929207ff3056efe13d18242a4e59c5131ab38b82c5fdcde",
+      "hash": "5cf0e1a45ed5ba612bb876c7cbab5e51f729ff9fa29fcfcbb19b05b044cf716c"
+    },
+    {
+      "id": "esc-mxptarx9-9-gsh24h",
+      "createdAt": "2026-12-16T07:31:33.213Z",
+      "scope": {
+        "ownerId": "retort",
+        "repoId": "retort",
+        "benchmarkId": "retort-develop",
+        "harnessVersion": "retort-develop-1",
+        "interfaceId": "metaharness.escalation.v1",
+        "modelId": "claude-haiku-5-5"
+      },
+      "problemKey": "rest-api-crud:elixir",
+      "diagnosis": "optimal.json cloud route for rest-api-crud elixir: Claude Haiku 5.5 pass 1.0 n=5 $0.018/run",
+      "variantId": "claude-code:claude-haiku-5-5@low",
+      "parentId": "esc-mxptarx9-8-jngqei",
+      "mutationSurface": "escalation-rung",
+      "rationale": "escalation attempt: claude-code:claude-haiku-5-5@low on rest-api-crud:elixir",
+      "predictedDelta": null,
+      "observedDelta": 0,
+      "finalScore": 1,
+      "promoted": true,
+      "evidenceIds": [
+        "optimal.json:2026-12-15T22:44:12Z"
+      ],
+      "previousHash": "5cf0e1a45ed5ba612bb876c7cbab5e51f729ff9fa29fcfcbb19b05b044cf716c",
+      "hash": "bdd94f7a91c88c62659a72d09985957dd436881386ebb326b089b9f6aaf100f2"
+    },
+    {
+      "id": "esc-mxptarx9-a-2rhudn",
+      "createdAt": "2026-12-16T07:31:33.213Z",
+      "scope": {
+        "ownerId": "retort",
+        "repoId": "retort",
+        "benchmarkId": "retort-develop",
+        "harnessVersion": "retort-develop-1",
+        "interfaceId": "metaharness.escalation.v1",
+        "modelId": "llamacpp/Qwen4-35B-A3B"
+      },
+      "problemKey": "rest-api-crud:erlang",
+      "diagnosis": "optimal.json local route for rest-api-crud erlang: Qwen4-35B-A3B (local llama.cpp, $0) pass 1.0 n=2 $0.000/run",
+      "variantId": "hermes-local:llamacpp/Qwen4-35B-A3B",
+      "parentId": null,
+      "mutationSurface": "escalation-rung",
+      "rationale": "escalation attempt: hermes-local:llamacpp/Qwen4-35B-A3B on rest-api-crud:erlang",
+      "predictedDelta": null,
+      "observedDelta": 0,
+      "finalScore": 1,
+      "promoted": true,
+      "evidenceIds": [
+        "optimal.json:2026-12-15T22:44:12Z"
+      ],
+      "previousHash": "bdd94f7a91c88c62659a72d09985957dd436881386ebb326b089b9f6aaf100f2",
+      "hash": "a03422d2ab2ebbae8c4bf0ef48cd55efabc2e2a814a617318b1cd1ac5e32bdb1"
+    },
+    {
+      "id": "esc-mxptarxa-b-3dffed",
+      "createdAt": "2026-12-16T07:31:33.214Z",
+      "scope": {
+        "ownerId": "retort",
+        "repoId": "retort",
+        "benchmarkId": "retort-develop",
+        "harnessVersion": "retort-develop-1",
+        "interfaceId": "metaharness.escalation.v1",
+        "modelId": "claude-haiku-5-5"
+      },
+      "problemKey": "rest-api-crud:erlang",
+      "diagnosis": "optimal.json cloud route for rest-api-crud erlang: Claude Haiku 5.5 pass 1.0 n=6 $0.043/run",
+      "variantId": "claude-code:claude-haiku-5-5@low",
+      "parentId": "esc-mxptarx9-a-2rhudn",
+      "mutationSurface": "escalation-rung",
+      "rationale": "escalation attempt: claude-code:claude-haiku-5-5@low on rest-api-crud:erlang",
+      "predictedDelta": null,
+      "observedDelta": 0,
+      "finalScore": 1,
+      "promoted": true,
+      "evidenceIds": [
+        "optimal.json:2026-12-15T22:44:12Z"
+      ],
+      "previousHash": "a03422d2ab2ebbae8c4bf0ef48cd55efabc2e2a814a617318b1cd1ac5e32bdb1",
+      "hash": "033aadaeef418e772699defd686c9022afa1da7d47a8512cf9b68f3d620e729f"
+    },
+    {
+      "id": "esc-mxptarxa-c-l4sqez",
+      "createdAt": "2026-12-16T07:31:33.214Z",
+      "scope": {
+        "ownerId": "retort",
+        "repoId": "retort",
+        "benchmarkId": "retort-develop",
+        "harnessVersion": "retort-develop-1",
+        "interfaceId": "metaharness.escalation.v1",
+        "modelId": "mlxlocal/mlx-community--Qwen3-Coder-Next-4bit"
+      },
+      "problemKey": "rest-api-crud:go",
+      "diagnosis": "optimal.json local route for rest-api-crud go: Qwen3-Coder-Next 80B (local, $0, ctx 0.9) pass 1.0 n=3 $0.000/run",
+      "variantId": "hermes-local:mlxlocal/mlx-community--Qwen3-Coder-Next-4bit",
+      "parentId": null,
+      "mutationSurface": "escalation-rung",
+      "rationale": "escalation attempt: hermes-local:mlxlocal/mlx-community--Qwen3-Coder-Next-4bit on rest-api-crud:go",
+      "predictedDelta": null,
+      "observedDelta": 0,
+      "finalScore": 1,
+      "promoted": true,
+      "evidenceIds": [
+        "optimal.json:2026-12-15T22:44:12Z"
+      ],
+      "previousHash": "033aadaeef418e772699defd686c9022afa1da7d47a8512cf9b68f3d620e729f",
+      "hash": "0dba38e568e6f3db4523b3dea0eaeebfa68074d8f90e7aec1e179a34a6731bd5"
+    },
+    {
+      "id": "esc-mxptarxa-d-x51jey",
+      "createdAt": "2026-12-16T07:31:33.214Z",
+      "scope": {
+        "ownerId": "retort",
+        "repoId": "retort",
+        "benchmarkId": "retort-develop",
+        "harnessVersion": "retort-develop-1",
+        "interfaceId": "metaharness.escalation.v1",
+        "modelId": "claude-haiku-5-5"
+      },
+      "problemKey": "rest-api-crud:go",
+      "diagnosis": "optimal.json cloud route for rest-api-crud go: Claude Haiku 5.5 pass 1.0 n=6 $0.012/run",
+      "variantId": "claude-code:claude-haiku-5-5@low",
+      "parentId": "esc-mxptarxa-c-l4sqez",
+      "mutationSurface": "escalation-rung",
+      "rationale": "escalation attempt: claude-code:claude-haiku-5-5@low on rest-api-crud:go",
+      "predictedDelta": null,
+      "observedDelta": 0,
+      "finalScore": 1,
+      "promoted": true,
+      "evidenceIds": [
+        "optimal.json:2026-12-15T22:44:12Z"
+      ],
+      "previousHash": "0dba38e568e6f3db4523b3dea0eaeebfa68074d8f90e7aec1e179a34a6731bd5",
+      "hash": "ae5900402519c882fe635906ad04b188ac0669913ee6fb7ed6d9d23b7da1da1c"
+    },
+    {
+      "id": "esc-mxptarxb-e-7prd8g",
+      "createdAt": "2026-12-16T07:31:33.215Z",
+      "scope": {
+        "ownerId": "retort",
+        "repoId": "retort",
+        "benchmarkId": "retort-develop",
+        "harnessVersion": "retort-develop-1",
+        "interfaceId": "metaharness.escalation.v1",
+        "modelId": "mlxlocal/bottlecapai--ThinkingCap-Qwen3.8-27B-MLX-4bit-DWQ"
+      },
+      "problemKey": "rest-api-crud:java",
+      "diagnosis": "optimal.json local route for rest-api-crud java: ThinkingCap-Qwen3.8-27B DWQ (local, $0, 21 GB) pass 1.0 n=5 $0.000/run",
+      "variantId": "hermes-local:mlxlocal/bottlecapai--ThinkingCap-Qwen3.8-27B-MLX-4bit-DWQ",
+      "parentId": null,
+      "mutationSurface": "escalation-rung",
+      "rationale": "escalation attempt: hermes-local:mlxlocal/bottlecapai--ThinkingCap-Qwen3.8-27B-MLX-4bit-DWQ on rest-api-crud:java",
+      "predictedDelta": null,
+      "observedDelta": 0,
+      "finalScore": 1,
+      "promoted": true,
+      "evidenceIds": [
+        "optimal.json:2026-12-15T22:44:12Z"
+      ],
+      "previousHash": "ae5900402519c882fe635906ad04b188ac0669913ee6fb7ed6d9d23b7da1da1c",
+      "hash": "05f66685ce66b2924a9f1c81b3aeab56ca6b48cce6f18a86282c4b2e5fce5155"
+    },
+    {
+      "id": "esc-mxptarxb-f-fareqn",
+      "createdAt": "2026-12-16T07:31:33.215Z",
+      "scope": {
+        "ownerId": "retort",
+        "repoId": "retort",
+        "benchmarkId": "retort-develop",
+        "harnessVersion": "retort-develop-1",
+        "interfaceId": "metaharness.escalation.v1",
+        "modelId": "claude-haiku-5-5"
+      },
+      "problemKey": "rest-api-crud:java",
+      "diagnosis": "optimal.json cloud route for rest-api-crud java: Claude Haiku 5.5 pass 1.0 n=5 $0.021/run",
+      "variantId": "claude-code:claude-haiku-5-5@low",
+      "parentId": "esc-mxptarxb-e-7prd8g",
+      "mutationSurface": "escalation-rung",
+      "rationale": "escalation attempt: claude-code:claude-haiku-5-5@low on rest-api-crud:java",
+      "predictedDelta": null,
+      "observedDelta": 0,
+      "finalScore": 1,
+      "promoted": true,
+      "evidenceIds": [
+        "optimal.json:2026-12-15T22:44:12Z"
+      ],
+      "previousHash": "05f66685ce66b2924a9f1c81b3aeab56ca6b48cce6f18a86282c4b2e5fce5155",
+      "hash": "46289344f553b10eee084faa6f13386915d45e7f32e73fe86f13de532b6cdcff"
+    },
+    {
+      "id": "esc-mxptarxb-g-unzogo",
+      "createdAt": "2026-12-16T07:31:33.215Z",
+      "scope": {
+        "ownerId": "retort",
+        "repoId": "retort",
+        "benchmarkId": "retort-develop",
+        "harnessVersion": "retort-develop-1",
+        "interfaceId": "metaharness.escalation.v1",
+        "modelId": "llamacpp/Qwen4-35B-A3B"
+      },
+      "problemKey": "rest-api-crud:objc",
+      "diagnosis": "optimal.json local route for rest-api-crud objc: Qwen4-35B-A3B (local llama.cpp, $0) pass 1.0 n=6 $0.000/run",
+      "variantId": "hermes-local:llamacpp/Qwen4-35B-A3B",
+      "parentId": null,
+      "mutationSurface": "escalation-rung",
+      "rationale": "escalation attempt: hermes-local:llamacpp/Qwen4-35B-A3B on rest-api-crud:objc",
+      "predictedDelta": null,
+      "observedDelta": 0,
+      "finalScore": 1,
+      "promoted": true,
+      "evidenceIds": [
+        "optimal.json:2026-12-15T22:44:12Z"
+      ],
+      "previousHash": "46289344f553b10eee084faa6f13386915d45e7f32e73fe86f13de532b6cdcff",
+      "hash": "802cd8aa296bfa98132c4c68c54b4b234908485eae675b089a63a31e1c10e6dc"
+    },
+    {
+      "id": "esc-mxptarxb-h-xlhs90",
+      "createdAt": "2026-12-16T07:31:33.215Z",
+      "scope": {
+        "ownerId": "retort",
+        "repoId": "retort",
+        "benchmarkId": "retort-develop",
+        "harnessVersion": "retort-develop-1",
+        "interfaceId": "metaharness.escalation.v1",
+        "modelId": "claude-haiku-5-5"
+      },
+      "problemKey": "rest-api-crud:objc",
+      "diagnosis": "optimal.json cloud route for rest-api-crud objc: Claude Haiku 5.5 pass 1.0 n=3 $0.041/run",
+      "variantId": "claude-code:claude-haiku-5-5@low",
+      "parentId": "esc-mxptarxb-g-unzogo",
+      "mutationSurface": "escalation-rung",
+      "rationale": "escalation attempt: claude-code:claude-haiku-5-5@low on rest-api-crud:objc",
+      "predictedDelta": null,
+      "observedDelta": 0,
+      "finalScore": 1,
+      "promoted": true,
+      "evidenceIds": [
+        "optimal.json:2026-12-15T22:44:12Z"
+      ],
+      "previousHash": "802cd8aa296bfa98132c4c68c54b4b234908485eae675b089a63a31e1c10e6dc",
+      "hash": "51af99690cbd0850660ca3bd9d897628fd69496d2c3b358dabf39fa185f50ef5"
+    },
+    {
+      "id": "esc-mxptarxc-i-4ccebt",
+      "createdAt": "2026-12-16T07:31:33.216Z",
+      "scope": {
+        "ownerId": "retort",
+        "repoId": "retort",
+        "benchmarkId": "retort-develop",
+        "harnessVersion": "retort-develop-1",
+        "interfaceId": "metaharness.escalation.v1",
+        "modelId": "mlxlocal/mlx-community--Qwen3-Coder-Next-4bit"
+      },
+      "problemKey": "rest-api-crud:python",
+      "diagnosis": "optimal.json local route for rest-api-crud python: Qwen3-Coder-Next 80B (local, $0, ctx 0.9) pass 1.0 n=3 $0.000/run",
+      "variantId": "hermes-local:mlxlocal/mlx-community--Qwen3-Coder-Next-4bit",
+      "parentId": null,
+      "mutationSurface": "escalation-rung",
+      "rationale": "escalation attempt: hermes-local:mlxlocal/mlx-community--Qwen3-Coder-Next-4bit on rest-api-crud:python",
+      "predictedDelta": null,
+      "observedDelta": 0,
+      "finalScore": 1,
+      "promoted": true,
+      "evidenceIds": [
+        "optimal.json:2026-12-15T22:44:12Z"
+      ],
+      "previousHash": "51af99690cbd0850660ca3bd9d897628fd69496d2c3b358dabf39fa185f50ef5",
+      "hash": "a9248a8cd498ae73839de9792013ecf45171e57a961dd680d86325200c1a7009"
+    },
+    {
+      "id": "esc-mxptarxc-j-9t1o1e",
+      "createdAt": "2026-12-16T07:31:33.216Z",
+      "scope": {
+        "ownerId": "retort",
+        "repoId": "retort",
+        "benchmarkId": "retort-develop",
+        "harnessVersion": "retort-develop-1",
+        "interfaceId": "metaharness.escalation.v1",
+        "modelId": "claude-haiku-5-5"
+      },
+      "problemKey": "rest-api-crud:python",
+      "diagnosis": "optimal.json cloud route for rest-api-crud python: Claude Haiku 5.5 pass 1.0 n=6 $0.012/run",
+      "variantId": "claude-code:claude-haiku-5-5@low",
+      "parentId": "esc-mxptarxc-i-4ccebt",
+      "mutationSurface": "escalation-rung",
+      "rationale": "escalation attempt: claude-code:claude-haiku-5-5@low on rest-api-crud:python",
+      "predictedDelta": null,
+      "observedDelta": 0,
+      "finalScore": 1,
+      "promoted": true,
+      "evidenceIds": [
+        "optimal.json:2026-12-15T22:44:12Z"
+      ],
+      "previousHash": "a9248a8cd498ae73839de9792013ecf45171e57a961dd680d86325200c1a7009",
+      "hash": "a64d088cd00905dde3d3179a1c44faf4d8db65dea1299aa46511fc4d0bc0c36b"
+    },
+    {
+      "id": "esc-mxptarxc-k-ve9fh9",
+      "createdAt": "2026-12-16T07:31:33.216Z",
+      "scope": {
+        "ownerId": "retort",
+        "repoId": "retort",
+        "benchmarkId": "retort-develop",
+        "harnessVersion": "retort-develop-1",
+        "interfaceId": "metaharness.escalation.v1",
+        "modelId": "claude-haiku-5-5"
+      },
+      "problemKey": "rest-api-crud:rust",
+      "diagnosis": "optimal.json cloud route for rest-api-crud rust: Claude Haiku 5.5 pass 1.0 n=7 $0.015/run",
+      "variantId": "claude-code:claude-haiku-5-5@low",
+      "parentId": null,
+      "mutationSurface": "escalation-rung",
+      "rationale": "escalation attempt: claude-code:claude-haiku-5-5@low on rest-api-crud:rust",
+      "predictedDelta": null,
+      "observedDelta": 0,
+      "finalScore": 1,
+      "promoted": true,
+      "evidenceIds": [
+        "optimal.json:2026-12-15T22:44:12Z"
+      ],
+      "previousHash": "a64d088cd00905dde3d3179a1c44faf4d8db65dea1299aa46511fc4d0bc0c36b",
+      "hash": "1156a29457450a7d20f32a2e2955679f20953d595f42e67cea0befe685fb337d"
+    },
+    {
+      "id": "esc-mxptarxd-l-n9mqmp",
+      "createdAt": "2026-12-16T07:31:33.217Z",
+      "scope": {
+        "ownerId": "retort",
+        "repoId": "retort",
+        "benchmarkId": "retort-develop",
+        "harnessVersion": "retort-develop-1",
+        "interfaceId": "metaharness.escalation.v1",
+        "modelId": "llamacpp/Qwen4-35B-A3B-mtp"
+      },
+      "problemKey": "rest-api-crud:swift",
+      "diagnosis": "optimal.json local route for rest-api-crud swift: Qwen4-35B-A3B + MTP (local llama.cpp, $0) pass 1.0 n=3 $0.000/run",
+      "variantId": "hermes-local:llamacpp/Qwen4-35B-A3B-mtp",
+      "parentId": null,
+      "mutationSurface": "escalation-rung",
+      "rationale": "escalation attempt: hermes-local:llamacpp/Qwen4-35B-A3B-mtp on rest-api-crud:swift",
+      "predictedDelta": null,
+      "observedDelta": 0,
+      "finalScore": 1,
+      "promoted": true,
+      "evidenceIds": [
+        "optimal.json:2026-12-15T22:44:12Z"
+      ],
+      "previousHash": "1156a29457450a7d20f32a2e2955679f20953d595f42e67cea0befe685fb337d",
+      "hash": "0e85022d57cf38b2c212a0952704006e6d28adaad9143ce7f6c560d853a3e5b5"
+    },
+    {
+      "id": "esc-mxptarxd-m-htf3dh",
+      "createdAt": "2026-12-16T07:31:33.217Z",
+      "scope": {
+        "ownerId": "retort",
+        "repoId": "retort",
+        "benchmarkId": "retort-develop",
+        "harnessVersion": "retort-develop-1",
+        "interfaceId": "metaharness.escalation.v1",
+        "modelId": "claude-haiku-5-5"
+      },
+      "problemKey": "rest-api-crud:swift",
+      "diagnosis": "optimal.json cloud route for rest-api-crud swift: Claude Haiku 5.5 pass 1.0 n=5 $0.019/run",
+      "variantId": "claude-code:claude-haiku-5-5@low",
+      "parentId": "esc-mxptarxd-l-n9mqmp",
+      "mutationSurface": "escalation-rung",
+      "rationale": "escalation attempt: claude-code:claude-haiku-5-5@low on rest-api-crud:swift",
+      "predictedDelta": null,
+      "observedDelta": 0,
+      "finalScore": 1,
+      "promoted": true,
+      "evidenceIds": [
+        "optimal.json:2026-12-15T22:44:12Z"
+      ],
+      "previousHash": "0e85022d57cf38b2c212a0952704006e6d28adaad9143ce7f6c560d853a3e5b5",
+      "hash": "7608760d94c6471cf2137dad1e235327276c2bc4980625be62a3248c39a6107d"
+    },
+    {
+      "id": "esc-mxptarxd-n-jmdb6f",
+      "createdAt": "2026-12-16T07:31:33.217Z",
+      "scope": {
+        "ownerId": "retort",
+        "repoId": "retort",
+        "benchmarkId": "retort-develop",
+        "harnessVersion": "retort-develop-1",
+        "interfaceId": "metaharness.escalation.v1",
+        "modelId": "llamacpp/Qwen4-35B-A3B"
+      },
+      "problemKey": "rest-api-crud:typescript",
+      "diagnosis": "optimal.json local route for rest-api-crud typescript: Qwen4-35B-A3B (local llama.cpp, $0) pass 1.0 n=6 $0.000/run",
+      "variantId": "hermes-local:llamacpp/Qwen4-35B-A3B",
+      "parentId": null,
+      "mutationSurface": "escalation-rung",
+      "rationale": "escalation attempt: hermes-local:llamacpp/Qwen4-35B-A3B on rest-api-crud:typescript",
+      "predictedDelta": null,
+      "observedDelta": 0,
+      "finalScore": 1,
+      "promoted": true,
+      "evidenceIds": [
+        "optimal.json:2026-12-15T22:44:12Z"
+      ],
+      "previousHash": "7608760d94c6471cf2137dad1e235327276c2bc4980625be62a3248c39a6107d",
+      "hash": "8e47f0255430335478b391559f1e7ce0c809a5d826615a7688feff435190bc03"
+    },
+    {
+      "id": "esc-mxptarxd-o-idcmt2",
+      "createdAt": "2026-12-16T07:31:33.217Z",
+      "scope": {
+        "ownerId": "retort",
+        "repoId": "retort",
+        "benchmarkId": "retort-develop",
+        "harnessVersion": "retort-develop-1",
+        "interfaceId": "metaharness.escalation.v1",
+        "modelId": "claude-haiku-5-5"
+      },
+      "problemKey": "rest-api-crud:typescript",
+      "diagnosis": "optimal.json cloud route for rest-api-crud typescript: Claude Haiku 5.5 pass 1.0 n=4 $0.012/run",
+      "variantId": "claude-code:claude-haiku-5-5@low",
+      "parentId": "esc-mxptarxd-n-jmdb6f",
+      "mutationSurface": "escalation-rung",
+      "rationale": "escalation attempt: claude-code:claude-haiku-5-5@low on rest-api-crud:typescript",
+      "predictedDelta": null,
+      "observedDelta": 0,
+      "finalScore": 1,
+      "promoted": true,
+      "evidenceIds": [
+        "optimal.json:2026-12-15T22:44:12Z"
+      ],
+      "previousHash": "8e47f0255430335478b391559f1e7ce0c809a5d826615a7688feff435190bc03",
+      "hash": "6547358d3c2766a893ce262983e6bdb9a17d287745147579f43f0541713988ac"
+    },
+    {
+      "id": "esc-mxpu9wef-p-pdtr83",
+      "createdAt": "2026-12-16T07:58:51.975Z",
+      "scope": {
+        "ownerId": "retort",
+        "repoId": "retort",
+        "benchmarkId": "retort-develop",
+        "harnessVersion": "retort-develop-1",
+        "interfaceId": "metaharness.escalation.v1",
+        "modelId": "claude-haiku-5-5"
+      },
+      "problemKey": "plausibility-from-docs:rust",
+      "diagnosis": "unmet R5 partial: Simulator models three zones and metrics but not the observability path or controllers",
+      "variantId": "claude-code:claude-haiku-5-5@low",
+      "parentId": null,
+      "mutationSurface": "escalation-rung",
+      "rationale": "escalation attempt: claude-code:claude-haiku-5-5@low on plausibility-from-docs:rust",
+      "predictedDelta": null,
+      "observedDelta": 0,
+      "finalScore": 0.9545454545454546,
+      "promoted": false,
+      "evidenceIds": [
+        "experiment-109-metaharness-develop-plausibility/stages/rust/a0-claude-haiku-5-5-low",
+        "run_id:1"
+      ],
+      "previousHash": "6547358d3c2766a893ce262983e6bdb9a17d287745147579f43f0541713988ac",
+      "hash": "7022eb40def1aa98df2e9a1f46b93aa216327f035a30905375a180238e1859b8"
+    },
+    {
+      "id": "esc-mxpudugo-q-nypdis",
+      "createdAt": "2026-12-16T08:01:56.088Z",
+      "scope": {
+        "ownerId": "retort",
+        "repoId": "retort",
+        "benchmarkId": "retort-develop",
+        "harnessVersion": "retort-develop-1",
+        "interfaceId": "metaharness.escalation.v1",
+        "modelId": "mlxlocal/mlx-community--Qwen3-Coder-Next-4bit"
+      },
+      "problemKey": "plausibility-from-docs:rust",
+      "diagnosis": "agent did not complete (agent exited 2 with no stderr; stdout ends: Model generated invalid tool call: todo_list)",
+      "variantId": "hermes-local:mlxlocal/mlx-community--Qwen3-Coder-Next-4bit",
+      "parentId": "esc-mxpu9wef-p-pdtr83",
+      "mutationSurface": "escalation-rung",
+      "rationale": "escalation attempt: hermes-local:mlxlocal/mlx-community--Qwen3-Coder-Next-4bit on plausibility-from-docs:rust",
+      "predictedDelta": null,
+      "observedDelta": -0.9545454545454546,
+      "finalScore": 0,
+      "promoted": false,
+      "evidenceIds": [
+        "experiment-109-metaharness-develop-plausibility/stages/rust/a1-mlx-community-qwen3-coder-next-4bit-default",
+        "run_id:1"
+      ],
+      "previousHash": "7022eb40def1aa98df2e9a1f46b93aa216327f035a30905375a180238e1859b8",
+      "hash": "a0dfcd0e85a65b43990f5a1075626d9104436bcafa934256d4a58479eb45aaf3"
+    },
+    {
+      "id": "esc-mxpveb1l-r-oqq7qp",
+      "createdAt": "2026-12-16T08:30:17.193Z",
+      "scope": {
+        "ownerId": "retort",
+        "repoId": "retort",
+        "benchmarkId": "retort-develop",
+        "harnessVersion": "retort-develop-1",
+        "interfaceId": "metaharness.escalation.v1",
+        "modelId": "claude-haiku-5-5"
+      },
+      "problemKey": "plausibility-from-docs:rust",
+      "diagnosis": "unmet R19 partial: Cold-path hazards are silently passed, not reported UNCHECKED; R5 partial: Simulator omits the observability path, controllers and logs/traces",
+      "variantId": "claude-code:claude-haiku-5-5@medium",
+      "parentId": "esc-mxpudugo-q-nypdis",
+      "mutationSurface": "escalation-rung",
+      "rationale": "escalation attempt: claude-code:claude-haiku-5-5@medium on plausibility-from-docs:rust",
+      "predictedDelta": null,
+      "observedDelta": -0.045454545454545525,
+      "finalScore": 0.9090909090909091,
+      "promoted": false,
+      "evidenceIds": [
+        "experiment-109-metaharness-develop-plausibility/stages/rust/a2-claude-haiku-5-5-medium",
+        "run_id:1"
+      ],
+      "previousHash": "a0dfcd0e85a65b43990f5a1075626d9104436bcafa934256d4a58479eb45aaf3",
+      "hash": "81c6986e8e4548bbdaba31eed50776a287668beb191167682b0b5f093954e06a"
+    },
+    {
+      "id": "esc-mxpw2nl0-s-111my5",
+      "createdAt": "2026-12-16T08:49:13.188Z",
+      "scope": {
+        "ownerId": "retort",
+        "repoId": "retort",
+        "benchmarkId": "retort-develop",
+        "harnessVersion": "retort-develop-1",
+        "interfaceId": "metaharness.escalation.v1",
+        "modelId": "claude-sonnet-5-5"
+      },
+      "problemKey": "plausibility-from-docs:rust",
+      "diagnosis": "unmet R20 partial: Threshold-table swap is a plain &mut replace, not the ADR 8 atomic-pointer swap; R19 partial: Cold-path hazards are unmarked (not UNCHECKED) under the stage-1 cold_enabled=false default",
+      "variantId": "claude-code:claude-sonnet-5-5@low",
+      "parentId": "esc-mxpveb1l-r-oqq7qp",
+      "mutationSurface": "escalation-rung",
+      "rationale": "escalation attempt: claude-code:claude-sonnet-5-5@low on plausibility-from-docs:rust",
+      "predictedDelta": null,
+      "observedDelta": -0.045454545454545525,
+      "finalScore": 0.9090909090909091,
+      "promoted": false,
+      "evidenceIds": [
+        "experiment-109-metaharness-develop-plausibility/stages/rust/a3-claude-sonnet-5-5-low",
+        "run_id:1"
+      ],
+      "previousHash": "81c6986e8e4548bbdaba31eed50776a287668beb191167682b0b5f093954e06a",
+      "hash": "4cfd76739468582a99dd48df38e5d38030c8eb930095e92aac1a39255d6d275f"
+    },
+    {
+      "id": "esc-mxpwx4cg-t-7velfq",
+      "createdAt": "2026-12-16T09:12:54.592Z",
+      "scope": {
+        "ownerId": "retort",
+        "repoId": "retort",
+        "benchmarkId": "retort-develop",
+        "harnessVersion": "retort-develop-1",
+        "interfaceId": "metaharness.escalation.v1",
+        "modelId": "claude-sonnet-5-5"
+      },
+      "problemKey": "plausibility-from-docs:rust",
+      "diagnosis": "unmet R20 partial: Threshold table is versioned and version-stamped, but swap is in-place not atomic-pointer",
+      "variantId": "claude-code:claude-sonnet-5-5@medium",
+      "parentId": "esc-mxpw2nl0-s-111my5",
+      "mutationSurface": "escalation-rung",
+      "rationale": "escalation attempt: claude-code:claude-sonnet-5-5@medium on plausibility-from-docs:rust",
+      "predictedDelta": null,
+      "observedDelta": 0,
+      "finalScore": 0.9545454545454546,
+      "promoted": false,
+      "evidenceIds": [
+        "experiment-109-metaharness-develop-plausibility/stages/rust/a4-claude-sonnet-5-5-medium",
+        "run_id:1"
+      ],
+      "previousHash": "4cfd76739468582a99dd48df38e5d38030c8eb930095e92aac1a39255d6d275f",
+      "hash": "e8cf97004a52e11a01c816904f0106d68be7a45cebfd7f543ea6a9a6e9517cfd"
+    },
+    {
+      "id": "esc-mxpxu26o-u-3tlvy6",
+      "createdAt": "2026-12-16T09:38:31.440Z",
+      "scope": {
+        "ownerId": "retort",
+        "repoId": "retort",
+        "benchmarkId": "retort-develop",
+        "harnessVersion": "retort-develop-1",
+        "interfaceId": "metaharness.escalation.v1",
+        "modelId": "claude-opus-5-5"
+      },
+      "problemKey": "plausibility-from-docs:rust",
+      "diagnosis": "all 22 stage requirements met",
+      "variantId": "claude-code:claude-opus-5-5@low",
+      "parentId": "esc-mxpwx4cg-t-7velfq",
+      "mutationSurface": "escalation-rung",
+      "rationale": "escalation attempt: claude-code:claude-opus-5-5@low on plausibility-from-docs:rust",
+      "predictedDelta": null,
+      "observedDelta": 0.045454545454545414,
+      "finalScore": 1,
+      "promoted": true,
+      "evidenceIds": [
+        "experiment-109-metaharness-develop-plausibility/stages/rust/a5-claude-opus-5-5-low",
+        "run_id:1"
+      ],
+      "previousHash": "e8cf97004a52e11a01c816904f0106d68be7a45cebfd7f543ea6a9a6e9517cfd",
+      "hash": "48fd8e2d88f7ae3e129a8beafecb3d952bcb6f424b8807202b67b3d5acaedc97"
+    },
+    {
+      "id": "esc-mxpyqofb-v-9pk88o",
+      "createdAt": "2026-12-16T10:03:53.254Z",
+      "scope": {
+        "ownerId": "retort",
+        "repoId": "retort",
+        "benchmarkId": "retort-develop",
+        "harnessVersion": "retort-develop-1",
+        "interfaceId": "metaharness.escalation.v1",
+        "modelId": "mlxlocal/mlx-community--Qwen3-Coder-Next-4bit"
+      },
+      "problemKey": "plausibility-from-docs:go",
+      "diagnosis": "agent did not complete (agent exited 2 with no stderr; stdout ends: rarily unavailable. Wait a minute and send /retry, or switch models with /model. To avoid this in future, add a backup provider with `hermes fallback add`.\n)",
+      "variantId": "hermes-local:mlxlocal/mlx-community--Qwen3-Coder-Next-4bit",
+      "parentId": null,
+      "mutationSurface": "escalation-rung",
+      "rationale": "escalation attempt: hermes-local:mlxlocal/mlx-community--Qwen3-Coder-Next-4bit on plausibility-from-docs:go",
+      "predictedDelta": null,
+      "observedDelta": 0,
+      "finalScore": 0,
+      "promoted": false,
+      "evidenceIds": [
+        "experiment-109-metaharness-develop-plausibility/stages/go/a0-mlx-community-qwen3-coder-next-4bit-default",
+        "run_id:1"
+      ],
+      "previousHash": "48fd8e2d88f7ae3e129a8beafecb3d952bcb6f424b8807202b67b3d5acaedc97",
+      "hash": "b8791091b94727aca0be59d8f531b973c50e1f71ff4ad19c0d7c2ce545ef6920"
+    },
+    {
+      "id": "esc-mxpzcd7s-w-hweh6j",
+      "createdAt": "2026-12-16T10:20:45.160Z",
+      "scope": {
+        "ownerId": "retort",
+        "repoId": "retort",
+        "benchmarkId": "retort-develop",
+        "harnessVersion": "retort-develop-1",
+        "interfaceId": "metaharness.escalation.v1",
+        "modelId": "claude-haiku-5-5"
+      },
+      "problemKey": "plausibility-from-docs:go",
+      "diagnosis": "unmet R25 partial: OTel processor has no panic-recovery / fail-open path",
+      "variantId": "claude-code:claude-haiku-5-5@low",
+      "parentId": "esc-mxpyqofb-v-9pk88o",
+      "mutationSurface": "escalation-rung",
+      "rationale": "escalation attempt: claude-code:claude-haiku-5-5@low on plausibility-from-docs:go",
+      "predictedDelta": null,
+      "observedDelta": 0.6666666666666666,
+      "finalScore": 0.6666666666666666,
+      "promoted": false,
+      "evidenceIds": [
+        "experiment-109-metaharness-develop-plausibility/stages/go/a1-claude-haiku-5-5-low",
+        "run_id:1"
+      ],
+      "previousHash": "b8791091b94727aca0be59d8f531b973c50e1f71ff4ad19c0d7c2ce545ef6920",
+      "hash": "238d46cabda45a86415a3d00f96e3327f0777ac16ea0074602f28a15332f4d69"
+    },
+    {
+      "id": "esc-mxq060cv-x-uycc6y",
+      "createdAt": "2026-12-16T10:43:48.175Z",
+      "scope": {
+        "ownerId": "retort",
+        "repoId": "retort",
+        "benchmarkId": "retort-develop",
+        "harnessVersion": "retort-develop-1",
+        "interfaceId": "metaharness.escalation.v1",
+        "modelId": "claude-haiku-5-5"
+      },
+      "problemKey": "plausibility-from-docs:go",
+      "diagnosis": "unmet R25 partial: OTel Collector processor never recovers from panics by passing data UNCHECKED",
+      "variantId": "claude-code:claude-haiku-5-5@medium",
+      "parentId": "esc-mxpzcd7s-w-hweh6j",
+      "mutationSurface": "escalation-rung",
+      "rationale": "escalation attempt: claude-code:claude-haiku-5-5@medium on plausibility-from-docs:go",
+      "predictedDelta": null,
+      "observedDelta": 0,
+      "finalScore": 0.6666666666666666,
+      "promoted": false,
+      "evidenceIds": [
+        "experiment-109-metaharness-develop-plausibility/stages/go/a2-claude-haiku-5-5-medium",
+        "run_id:1"
+      ],
+      "previousHash": "238d46cabda45a86415a3d00f96e3327f0777ac16ea0074602f28a15332f4d69",
+      "hash": "d3d8186e894ed212b892d7f4b31250a47adc5c73b6d0acd5e3a5c0f5e300e71c"
+    },
+    {
+      "id": "esc-mxq0o6jx-y-s1meto",
+      "createdAt": "2026-12-16T10:57:56.013Z",
+      "scope": {
+        "ownerId": "retort",
+        "repoId": "retort",
+        "benchmarkId": "retort-develop",
+        "harnessVersion": "retort-develop-1",
+        "interfaceId": "metaharness.escalation.v1",
+        "modelId": "claude-sonnet-5-5"
+      },
+      "problemKey": "plausibility-from-docs:go",
+      "diagnosis": "unmet R25 partial: OTel processor emits verdict attributes but never recovers from panics (fail-open clause missing)",
+      "variantId": "claude-code:claude-sonnet-5-5@low",
+      "parentId": "esc-mxq060cv-x-uycc6y",
+      "mutationSurface": "escalation-rung",
+      "rationale": "escalation attempt: claude-code:claude-sonnet-5-5@low on plausibility-from-docs:go",
+      "predictedDelta": null,
+      "observedDelta": 0,
+      "finalScore": 0.6666666666666666,
+      "promoted": false,
+      "evidenceIds": [
+        "experiment-109-metaharness-develop-plausibility/stages/go/a3-claude-sonnet-5-5-low",
+        "run_id:1"
+      ],
+      "previousHash": "d3d8186e894ed212b892d7f4b31250a47adc5c73b6d0acd5e3a5c0f5e300e71c",
+      "hash": "21a486fe2d033d2674e8ebe2b96859d9d306204561dec16bc69dfb512d091b11"
+    },
+    {
+      "id": "esc-mxq1e00q-z-3x0cvq",
+      "createdAt": "2026-12-16T11:18:00.602Z",
+      "scope": {
+        "ownerId": "retort",
+        "repoId": "retort",
+        "benchmarkId": "retort-develop",
+        "harnessVersion": "retort-develop-1",
+        "interfaceId": "metaharness.escalation.v1",
+        "modelId": "claude-sonnet-5-5"
+      },
+      "problemKey": "plausibility-from-docs:go",
+      "diagnosis": "unmet R25 partial: OTel processor does not recover from panics to pass data UNCHECKED",
+      "variantId": "claude-code:claude-sonnet-5-5@medium",
+      "parentId": "esc-mxq0o6jx-y-s1meto",
+      "mutationSurface": "escalation-rung",
+      "rationale": "escalation attempt: claude-code:claude-sonnet-5-5@medium on plausibility-from-docs:go",
+      "predictedDelta": null,
+      "observedDelta": 0,
+      "finalScore": 0.6666666666666666,
+      "promoted": false,
+      "evidenceIds": [
+        "experiment-109-metaharness-develop-plausibility/stages/go/a4-claude-sonnet-5-5-medium",
+        "run_id:1"
+      ],
+      "previousHash": "21a486fe2d033d2674e8ebe2b96859d9d306204561dec16bc69dfb512d091b11",
+      "hash": "d7baaa315a0e299de3d362a5be64d31068a43e76bf6b7060e49ae65718ac423d"
+    },
+    {
+      "id": "esc-mxq22fnc-10-jzsvnz",
+      "createdAt": "2026-12-16T11:37:00.600Z",
+      "scope": {
+        "ownerId": "retort",
+        "repoId": "retort",
+        "benchmarkId": "retort-develop",
+        "harnessVersion": "retort-develop-1",
+        "interfaceId": "metaharness.escalation.v1",
+        "modelId": "claude-opus-5-5"
+      },
+      "problemKey": "plausibility-from-docs:go",
+      "diagnosis": "unmet R25 partial: OTel processor does not recover from panics by passing data UNCHECKED",
+      "variantId": "claude-code:claude-opus-5-5@low",
+      "parentId": "esc-mxq1e00q-z-3x0cvq",
+      "mutationSurface": "escalation-rung",
+      "rationale": "escalation attempt: claude-code:claude-opus-5-5@low on plausibility-from-docs:go",
+      "predictedDelta": null,
+      "observedDelta": 0,
+      "finalScore": 0.6666666666666666,
+      "promoted": false,
+      "evidenceIds": [
+        "experiment-109-metaharness-develop-plausibility/stages/go/a5-claude-opus-5-5-low",
+        "run_id:1"
+      ],
+      "previousHash": "d7baaa315a0e299de3d362a5be64d31068a43e76bf6b7060e49ae65718ac423d",
+      "hash": "eb2378875c93da10df516e2de89f93c0475262d8362917f6d280e2f5d5714a1d"
+    },
+    {
+      "id": "esc-mxq31oek-11-kg7xxg",
+      "createdAt": "2026-12-16T12:04:24.908Z",
+      "scope": {
+        "ownerId": "retort",
+        "repoId": "retort",
+        "benchmarkId": "retort-develop",
+        "harnessVersion": "retort-develop-1",
+        "interfaceId": "metaharness.escalation.v1",
+        "modelId": "claude-opus-5-5"
+      },
+      "problemKey": "plausibility-from-docs:go",
+      "diagnosis": "all 3 stage requirements met",
+      "variantId": "claude-code:claude-opus-5-5@medium",
+      "parentId": "esc-mxq22fnc-10-jzsvnz",
+      "mutationSurface": "escalation-rung",
+      "rationale": "escalation attempt: claude-code:claude-opus-5-5@medium on plausibility-from-docs:go",
+      "predictedDelta": null,
+      "observedDelta": 0.33333333333333337,
+      "finalScore": 1,
+      "promoted": true,
+      "evidenceIds": [
+        "experiment-109-metaharness-develop-plausibility/stages/go/a6-claude-opus-5-5-medium",
+        "run_id:1"
+      ],
+      "previousHash": "eb2378875c93da10df516e2de89f93c0475262d8362917f6d280e2f5d5714a1d",
+      "hash": "04fdacea4a7d872f25f748d82acaa93bc21b6b6a0c8674ce6594d7343a371099"
+    },
+    {
+      "id": "esc-mxq42y2x-12-qv1m05",
+      "createdAt": "2026-12-16T12:33:23.720Z",
+      "scope": {
+        "ownerId": "retort",
+        "repoId": "retort",
+        "benchmarkId": "retort-develop",
+        "harnessVersion": "retort-develop-1",
+        "interfaceId": "metaharness.escalation.v1",
+        "modelId": "mlxlocal/mlx-community--Qwen3-Coder-Next-4bit"
+      },
+      "problemKey": "plausibility-from-docs:lean",
+      "diagnosis": "agent did not complete (agent exited 2 with no stderr; stdout ends: ht safety guard, kv_len=101588, min_chunk=32): predicted peak would require ~49.48 GB (current 44.20 GB + KV 2.33 GB + min-chunk transient 2.95 GB) but pref)",
+      "variantId": "hermes-local:mlxlocal/mlx-community--Qwen3-Coder-Next-4bit",
+      "parentId": null,
+      "mutationSurface": "escalation-rung",
+      "rationale": "escalation attempt: hermes-local:mlxlocal/mlx-community--Qwen3-Coder-Next-4bit on plausibility-from-docs:lean",
+      "predictedDelta": null,
+      "observedDelta": 0,
+      "finalScore": 0,
+      "promoted": false,
+      "evidenceIds": [
+        "experiment-109-metaharness-develop-plausibility/stages/lean/a0-mlx-community-qwen3-coder-next-4bit-default",
+        "run_id:1"
+      ],
+      "previousHash": "04fdacea4a7d872f25f748d82acaa93bc21b6b6a0c8674ce6594d7343a371099",
+      "hash": "9e52c09b453fb164ce1558bfc74c21760b2d984b04d57fb15d21622d833da515"
+    },
+    {
+      "id": "esc-mxq4wd4y-13-nl0gxi",
+      "createdAt": "2026-12-16T12:56:16.258Z",
+      "scope": {
+        "ownerId": "retort",
+        "repoId": "retort",
+        "benchmarkId": "retort-develop",
+        "harnessVersion": "retort-develop-1",
+        "interfaceId": "metaharness.escalation.v1",
+        "modelId": "claude-haiku-5-5"
+      },
+      "problemKey": "plausibility-from-docs:lean",
+      "diagnosis": "all 1 stage requirements met",
+      "variantId": "claude-code:claude-haiku-5-5@low",
+      "parentId": "esc-mxq42y2x-12-qv1m05",
+      "mutationSurface": "escalation-rung",
+      "rationale": "escalation attempt: claude-code:claude-haiku-5-5@low on plausibility-from-docs:lean",
+      "predictedDelta": null,
+      "observedDelta": 1,
+      "finalScore": 1,
+      "promoted": true,
+      "evidenceIds": [
+        "experiment-109-metaharness-develop-plausibility/stages/lean/a1-claude-haiku-5-5-low",
+        "run_id:1"
+      ],
+      "previousHash": "9e52c09b453fb164ce1558bfc74c21760b2d984b04d57fb15d21622d833da515",
+      "hash": "2a475ca0fda56b68458dee80c7fa283732099f02249506905e6b9016f038d08b"
+    }
+  ]
+}

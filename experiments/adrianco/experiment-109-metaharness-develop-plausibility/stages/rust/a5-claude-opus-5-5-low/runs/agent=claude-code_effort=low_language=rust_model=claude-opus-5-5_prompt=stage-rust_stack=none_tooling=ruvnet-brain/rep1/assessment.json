@@ -1,0 +1,47 @@
+{
+  "severity_counts": {
+    "critical": 0,
+    "high": 4,
+    "medium": 0,
+    "low": 0,
+    "info": 0
+  },
+  "penalty_score": 0.6,
+  "top_findings": [
+    {
+      "id": "R23",
+      "kind": "requirement_missing",
+      "severity": "high",
+      "title": "No native Go port of the hot path (go/core)",
+      "evidence": "No go/ directory anywhere; only crates/plausibility-core and plausibility-sim exist. README.md:15 states 'Not yet built: the Go port'.",
+      "suggestion": "Implement go/core with observe/tick, the seven checks and the ladder, no cgo (milestone 3)."
+    },
+    {
+      "id": "R24",
+      "kind": "requirement_missing",
+      "severity": "high",
+      "title": "No Rust/Go differential equivalence check",
+      "evidence": "No Go code exists, so the cross-language field-by-field comparison on the golden corpus cannot exist.",
+      "suggestion": "After the Go port exists, add a test/script that runs both on the same corpus and compares f64 by bit pattern."
+    },
+    {
+      "id": "R25",
+      "kind": "requirement_missing",
+      "severity": "high",
+      "title": "No OpenTelemetry Collector processor wrapper (go/processor)",
+      "evidence": "No go/processor package; no OTLP attribute emission anywhere. README.md:15 confirms the Go port is unbuilt.",
+      "suggestion": "Wrap the Go hot path as an OTel Collector processor attaching verdict fields as attributes, recovering from panics by passing data UNCHECKED."
+    },
+    {
+      "id": "R26",
+      "kind": "requirement_missing",
+      "severity": "high",
+      "title": "No C ABI crate plausibility-ffi with batch calls",
+      "evidence": "No plausibility-ffi crate (workspace members are only plausibility-core and plausibility-sim, Cargo.toml:3); no extern \"C\" / cdylib / staticlib in the tree.",
+      "suggestion": "Add a cdylib/staticlib crate exposing the hot path through extern \"C\" functions including a batch observe."
+    }
+  ],
+  "requirement_coverage": 0.6571,
+  "model": "claude-opus-5-5",
+  "evaluated_at": "2026-12-16T09:38:12Z"
+}

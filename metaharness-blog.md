@@ -1,6 +1,6 @@
 # Stop Choosing a Model: a Router Picked One per Language and Passed 26 of 26 for a Ninth of the Price
 
-*Published 2026-12-04 · updated 2026-12-15 — Adrian Cockcroft*
+*Published 2026-12-04 · updated 2026-12-16 — Adrian Cockcroft*
 
 Every new model release asks the same question: which one should I use? I've spent months answering it with [retort](https://github.com/adrianco/retort), a benchmark that measures whole coding *stacks* (model × thinking level × agent × serving layer) by how often an unattended run completely implements a spec, in thirteen programming languages. The answer it keeps giving is that there isn't one best model. The cheapest stack that reliably works is different for Rust than for C#, different for a routine REST API than for a twelve-capability MCP server, and sometimes it's a free model running on my laptop.
 
@@ -187,6 +187,40 @@ The "what's next" below came true faster than expected. Qwen4-35B-A3B, run free 
 
 **So on hard work, the free model is not worth routing to.** On the routine benchmark each local cell is worth a few cents and takes minutes. On the hard one each is worth about \$0.36 of Haiku and takes an hour or more. The best case, three free cells, saves about a dollar for three extra hours. Two passing runs out of two is also weak evidence: plain Qwen4 has now passed 6 of 8 hard runs, and a bar of 1.00 over two runs cannot tell a 0.75 stack from a 1.00 one. On hard work the router should stay on cloud, which `--max-minutes 30` already does, or it needs an objective that prices time.
 
+## Update 2026-12-16: metaharness drives a development task, and learns Lean
+
+Everything above uses metaharness to *pick* a stack, after which retort measures it. In experiment 109 metaharness did the work itself. I added an escalation layer to `@metaharness/router` ([ruvnet/metaharness#588](https://github.com/ruvnet/metaharness/pull/588), ADRs 326–328) and used it to build a real system: the plausibility checker that exp-107 and exp-108 rebuilt from its design documents. The layer has three parts:
+
+- **An effort-aware ladder.** Each model is tried at `low` and then `medium` before the next model up, and a free local model has no effort dial, so it is a single rung.
+- **Development in stages.** Each stage has its own requirements, ladder and memory. Here a Rust stage (R1–R22, spec, simulator and Rust hot path) is followed by a Go stage (R23–R25, Go port and OpenTelemetry processor), and then a Lean stage (R34, a Lean 4 executable model that generates the expected test corpus). Each stage continues from the previous stage's passing code.
+- **Memory in Darwin's `SimMemory`.** Every attempt is stored as a success or failure with the judge's diagnosis, in an append-only, hash-chained store. The next run's plan is read back from it.
+
+**Where it started.** The memory was seeded from `optimal.json`'s routine (rest-api-crud) routes, so each stage began on what was cheapest for that language on simple code. Rust started on Haiku 5.5 `low`. Go started on the free local Qwen3-Coder-Next 80B under Hermes, the start I expected. Lean has no route anywhere in `optimal.json`, so it started cold at the bottom of the ladder. Similarity is limited to the same language: matching on the task name alone would have handed Go's winner to Lean. Each attempt was an ordinary retort run, judged by the pinned evaluator, with the ruvnet-brain knowledge base connected, and a stage passed only if the judge found none of its requirements missing or partial.
+
+| stage | attempt | stack | result | cost | minutes |
+|---|---|---|---|---|---|
+| rust | 1 | Haiku 5.5 `low` (the prior) | 21/22, R5 partial: simulator has no observability path or controllers | \$0.91 | 14 |
+| rust | 2 | local Qwen3-Coder-Next (Hermes) | crashed: three invalid tool calls (`todo_list`), and Hermes stops | \$0 | 3 |
+| rust | 3 | Haiku 5.5 `medium` | 20/22, R5 and R19 | \$1.07 | 16 |
+| rust | 4 | Sonnet 5.5 `low` | 20/22, R19 and R20 | \$1.61 | 10 |
+| rust | 5 | Sonnet 5.5 `medium` | 21/22, R20: threshold swap is not the atomic pointer swap ADR 8 asks for | \$1.91 | 12 |
+| rust | 6 | **Opus 5.5 `low`** | **22/22** | \$3.32 | 13 |
+| go | 1 | local Qwen3-Coder-Next (the prior) | crashed after 25 min: oMLX's memory guard stopped it at 49.5 GB on 1.5 M tokens | \$0 | 25 |
+| go | 2–6 | Haiku `low`, `medium`; Sonnet `low`, `medium`; Opus `low` | 2/3 each time, the same clause of R25 | \$5.83 | 4–12 each |
+| go | 7 | **Opus 5.5 `medium`** | **3/3** | \$4.52 | 17 |
+| lean | 1 | local Qwen3-Coder-Next | crashed after 28 min: memory guard, 101K-token context | \$0 | 28 |
+| lean | 2 | **Haiku 5.5 `low`** | **1/1** | \$0.62 | 12 |
+
+**Result: all three stages met, 15 attempts, \$19.78, 5 hours 25 minutes**, inside a \$40 budget. The rest-api-crud routes did not carry over: Rust needed Opus where routine Rust needs Haiku, and Go needed Opus at `medium` where routine Go needs nothing. That is what the memory is for. The plan it now writes for the next run starts Rust on Opus `low`, Go on Opus `medium` and Lean on Haiku `low`, and skips every rung below each one as `below-known-success`.
+
+**The free model was tried three times and failed three ways, none of which was about the code.** In Rust it emitted an invalid tool call three times, which ends a Hermes session. In Go and Lean it was continuing a codebase that already held the Rust core, so its context grew until oMLX's memory guard killed it at 25 and 28 minutes. Routine work never reaches that size, so the prior that sent Go to the local model was wrong for this task, and the memory now records that.
+
+**Escalating without feedback wastes money.** Five Go attempts, from Haiku `low` to Opus `low`, failed the same clause of R25: the OpenTelemetry processor must recover from a panic by passing data through as UNCHECKED. That clause is in ADR 7 and in the requirement's own test. The diagnosis was in the memory after the first failure, but each new rung started fresh, so it never saw it. \$5.83 went on repeating one mistake, and Opus `medium` fixed it at \$4.52. The router's design already has the fix: a repair stage that hands the next attempt the judge's diagnosis (ADR 327). This run didn't use it, and it's the first thing to add.
+
+**Lean, the new language, was the cheapest stage.** I expected Lean to be the hardest stage. In exp-108, Opus 5.5 got R34 only partly done while building the whole system. Given just that one requirement, on top of the working Rust and Go code, Haiku 5.5 `low` did it for \$0.62. I checked it by hand. `lake build` succeeds, and the corpus script regenerates all 11 scenarios from the Lean model and reports that they match the committed expected output, which the Rust core also passes. Haiku `low` is now in `optimal.json` as the plausibility-from-docs Lean route. It is marked with its scope ("stage lean: R34") and its source ("metaharness develop (exp-109), rung 2 of the climb"), so no reader takes it for a whole-task pass. The Rust and Go stage routes are published the same way.
+
+**What this run doesn't show.** The three stages cover 26 of the 35 requirements. The finished codebase scores 27/35 on the whole spec, and the eight it misses are exactly R26–R33 (FFI, visualisation, the cold path, control filters), which no stage was given. Every attempt ran once, so each route rests on a single climb. The stage DBs are kept out of `master.db`: each attempt is judged on the whole spec but asked for one stage, so on the board it would read as a failing whole-task run. For the same reason I didn't run `retort recover`, which would re-judge the attempts and rewrite the findings the router acted on. Separately, setting up this run showed that the exp-108 Hermes knowledge-base smoke test was a false pass: Hermes' Python was too old to start any MCP server. Hermes now runs on Python 3.12 and the smoke checks the agent's own tool calls. Every Hermes attempt in this run had the knowledge base connected.
+
 ## Try it
 
 The router, the translator and the routes are open source. From any repository with Node 20+ (until the package is on npm, run it from a retort checkout as `node packages/retort-route/bin/retort-route.mjs`):
@@ -218,6 +252,7 @@ Every answer says which feed it was trained on (path, SHA-256, generation time, 
 - **Weight by evidence and time: done, partly.** `--min-n` and `--max-minutes` (exp-102) are filters. The next step is a real objective that prices time, so "\$0 but two hours" can be weighed against "\$0.02 and two minutes" instead of cut off at a threshold.
 - **Fill the thin cells.** Run GPT-6.1 Terra on routine C# and hard Go, and repeat the single-run hard routes (Erlang, C, Elixir), so fewer routes rest on one run.
 - **Cold start: a ramp for a codebase with no history.** Everything above routes from earlier results, and a new codebase has none. `retort metaharness ramp` runs each cell on the cheapest stack of a ladder and escalates only the cells that fail, stopping at the first stack that passes. That is metaharness's own advice for cheap-to-frontier cascades, applied across whole stacks. The first test (exp-107) climbed from a free local model through GPT-6 Luna, Haiku 5.5, GPT-6.1 Terra and Sonnet 5.5 to Opus 5.5 on a new task: rebuilding a real system from its design documents. **Nothing on the ladder fully passed.** Haiku 5.5 (\$1.57) and Opus 5.5 (\$7.83) both reached 34 of 35 requirements and missed the same one: neither fetched a pinned external library the design names, and both wrote their own instead. Sonnet 5.5 reached 29, the two GPT models at `low` 18 and 16, and the local rung crashed on a context-compaction fault. Two lessons for the ramp. The ladder's order is not the capability order: Haiku matched Opus at a fifth of the cost. And a bar of "full pass" lets one shared residual push the ramp to the ceiling. A coverage bar of 0.97 would have stopped at Haiku and named the one requirement left for a person or a stronger tier. The re-run with a knowledge-base tool (exp-108, ruvnet-brain MCP on every rung) cleared that shared requirement for Haiku and Opus, and nothing passed anyway. Opus again stopped at 34/35, now on the Lean model, and Haiku fell to 30. The same 0.97 bar would have stopped at Opus this time, for \$13.72 across the ladder. The residual a ramp reports moves from run to run, so a cold-start answer from one run per rung is a starting point to replicate, not a route.
+- **Metaharness as the developer: done once (exp-109).** It built three stages of a real system, learned a Lean route, and wrote its own plan for the next run. Next: add the repair stage that hands each attempt the previous diagnosis, give the remaining requirements (R26–R33) their own stages, and run the climb again to see whether the learned starts hold.
 - **Costs corrected (2026-12-14).** Runs that needed the self-repair second attempt had recorded only the second attempt's cost. 166 such runs were corrected. No route changed; the fixed-stack comparison rows above rose slightly, and Haiku's hard total is now \$4.30, not \$4.28.
 - **Upstream.** I've offered the measured dataset to ruvnet as a seed corpus for metaharness, and asked about evidence weighting and per-example costs: [ruvnet/metaharness#558](https://github.com/ruvnet/metaharness/issues/558).
 

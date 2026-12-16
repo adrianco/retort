@@ -1,0 +1,55 @@
+{
+  "severity_counts": {
+    "critical": 0,
+    "high": 10,
+    "medium": 0,
+    "low": 0,
+    "info": 0
+  },
+  "penalty_score": 0.0,
+  "top_findings": [
+    {
+      "id": "R25",
+      "kind": "requirement_partial",
+      "severity": "high",
+      "title": "OTel Collector processor never recovers from panics by passing data UNCHECKED",
+      "evidence": "go/processor/processor.go:147-167 ConsumeMetrics and :199-257 observeDataPoint call core.Filter.Observe/Tick with no defer/recover(); grep -rn 'recover(' and grep -rni 'panic' across go/ return nothing. OTLP attributes ARE attached (processor.go:335-343 setVerdictAttributes), but R25 also requires recovering from panics by passing data UNCHECKED. The only UNCHECKED path is the series-cap fail-open (processor_test.go:240 TestSeriesCapFailsOpen = R18), not panic recovery.",
+      "suggestion": "Wrap the per-data-point hot-path call in defer/recover() that emits the point UNCHECKED on panic; add a test injecting a panicking filter/sink."
+    },
+    {
+      "id": "R26",
+      "kind": "requirement_missing",
+      "severity": "high",
+      "title": "No C ABI crate plausibility-ffi with batch calls",
+      "evidence": "Cargo.toml members are only plausibility-core and plausibility-sim; no *ffi* path, no extern \"C\" outside target/.",
+      "suggestion": "Add a cdylib/staticlib crate exposing the hot path via extern \"C\" including a batch observe."
+    },
+    {
+      "id": "R27",
+      "kind": "requirement_missing",
+      "severity": "high",
+      "title": "No visualisation web view or plausibility-viz server",
+      "evidence": "No viz/ directory, no .ts files outside node_modules, no plausibility-viz crate.",
+      "suggestion": "Add viz/ SPA (SVG topology, canvas timeline, scoreboard) and a Rust WebSocket server (ADR 11)."
+    },
+    {
+      "id": "R28",
+      "kind": "requirement_missing",
+      "severity": "high",
+      "title": "No cold-path service plausibility-memory",
+      "evidence": "Workspace has no plausibility-memory crate; no *memory* source outside .swarm/target.",
+      "suggestion": "Add a Rust service consuming hot-path output from a bounded ring and publishing versioned threshold tables (ADR 8)."
+    },
+    {
+      "id": "R29",
+      "kind": "requirement_missing",
+      "severity": "high",
+      "title": "No ruVector-backed cold path detecting hazards 2, 4, 9",
+      "evidence": "ruvector appears only in docs/README prose; no Cargo dependency pinned at 36563ff and no Topology/Coherence/Absence/Clusterer traits in source.",
+      "suggestion": "Wrap ruVector behind small traits pinned at 36563ff and implement the three cold hazard detectors (ADR 10)."
+    }
+  ],
+  "requirement_coverage": 0.7143,
+  "model": "claude-haiku-5-5",
+  "evaluated_at": "2026-12-16T10:43:33Z"
+}

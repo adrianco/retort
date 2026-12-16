@@ -1,0 +1,2 @@
+run,language,agent,prompt,model,effort,stack,tooling
+0,rust,hermes-local,stage-rust,mlxlocal/mlx-community--Qwen3-Coder-Next-4bit,default,m80,ruvnet-brain

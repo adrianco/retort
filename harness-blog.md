@@ -1,6 +1,6 @@
 # The Stack Under the Model: oMLX, llama.cpp, Hermes, and Why There Are So Many
 
-*Published 2026-07-22 · updated 2026-12-15 — Adrian Cockcroft*
+*Published 2026-07-22 · updated 2026-12-16 — Adrian Cockcroft*
 
 Most benchmarks answer "which *model* is best?" Retort insists that's the wrong unit. A coding result is produced by a whole **stack** — and the model is only one layer of it:
 
@@ -259,6 +259,17 @@ The first runs of the design-docs task (exp-106 and the exp-107 ramp) exposed fi
 * **The local agent ran out of context while compaction sat idle.** Hermes' context engine compacted three times in the first two hours of the local rung, then not at all for the last hour, until the prompt reached 261,711 of 262,144 tokens and the agent exited. Its own token estimates look far smaller than the messages they describe, so it probably never saw the threshold crossed. Not yet fixed: the local rung is to be diagnosed and rerun, and until then its crash says nothing about the model.
 
 ---
+
+### Staged development: `retort metaharness develop` (2026-12-16)
+
+The ramp measures stacks. `develop` uses metaharness to build something: it splits a task into stages, each with its own requirements, and hands them to `@metaharness/router`'s escalation loop (ruvnet/metaharness#588). Each attempt is an ordinary `retort run` with one design row, plus two harness changes:
+
+* **`--seed-from DIR` continues a build.** It copies the earlier stage's archived code into the new playpen and puts a short banner on TASK.md saying the work is a continuation. It differs from `--repair-from`, which tells the agent its earlier attempt failed. A stage prompt in the agent's own instructions names the requirements to do now.
+* **A stage verdict, not a coverage threshold.** A stage is met only if the judge's `findings.jsonl` lists none of its requirements as missing or partial. Partial counts as unmet, as it does in coverage.
+
+Two consequences. Stage attempts are judged on the whole spec while asked for part of it, so their coverage reads like a failing whole-task run. `retort aggregate` therefore leaves `stages/` out of the master results, `--health` lists develop experiments separately, and their routes reach `optimal.json` from `develop.json`, each tagged with a scope and a source. And `retort recover` should not be run on a develop experiment: its re-judge step would rewrite the findings the router acted on.
+
+Setting up exp-109 also exposed a false pass. The exp-108 smoke test passed Hermes with the knowledge-base tool, but Hermes' Python (3.11.0) was too old for its own MCP launcher, so no server ever started. The smoke had counted searches in the brain's shared ledger, which other sessions had made, and the grounded answer came from web search. Hermes now runs on Python 3.12.13 with the same packages, and the smoke counts the agent's own successful tool calls in its session log.
 
 ## Takeaway
 

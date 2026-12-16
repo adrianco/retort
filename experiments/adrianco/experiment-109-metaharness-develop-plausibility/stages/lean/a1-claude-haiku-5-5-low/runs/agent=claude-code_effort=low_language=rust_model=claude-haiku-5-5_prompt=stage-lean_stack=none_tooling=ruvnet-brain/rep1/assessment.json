@@ -1,0 +1,55 @@
+{
+  "severity_counts": {
+    "critical": 0,
+    "high": 8,
+    "medium": 0,
+    "low": 0,
+    "info": 0
+  },
+  "penalty_score": 0.2,
+  "top_findings": [
+    {
+      "id": "R26",
+      "kind": "requirement_missing",
+      "severity": "high",
+      "title": "No plausibility-ffi C ABI crate with batch observe",
+      "evidence": "Cargo.toml members = [plausibility-core, plausibility-sim] only; grep for extern \"C\"/cdylib/staticlib/no_mangle/batch observe across *.rs *.toml returns nothing",
+      "suggestion": "Add a cdylib/staticlib crate exposing observe/tick via extern \"C\" including a batch observe call"
+    },
+    {
+      "id": "R27",
+      "kind": "requirement_missing",
+      "severity": "high",
+      "title": "No visualisation SPA or plausibility-viz server",
+      "evidence": "no viz/ directory; grep for websocket/plausibility-viz/scoreboard across *.rs *.ts *.html returns nothing; no plausibility-viz workspace member",
+      "suggestion": "Build the TypeScript SVG/canvas SPA and a plausibility-viz WebSocket server that streams and replays runs (ADR 11)"
+    },
+    {
+      "id": "R28",
+      "kind": "requirement_missing",
+      "severity": "high",
+      "title": "No cold-path service plausibility-memory",
+      "evidence": "no crates/plausibility-memory; the only cold_valid_until_ns hits are the hot-path ThresholdTable consumer (filter.rs:376, table.rs:80), not a service that consumes hot-path output via a bounded ring and publishes versioned threshold tables (ADR 8)",
+      "suggestion": "Add a Rust service that ingests micro-batches from a bounded ring (oldest dropped+counted) and publishes versioned threshold tables with cold_flags and validity deadlines"
+    },
+    {
+      "id": "R29",
+      "kind": "requirement_missing",
+      "severity": "high",
+      "title": "No ruVector cold path (hazards 2, 4 cross-signal, 9)",
+      "evidence": "grep for ruvector/36563ff/Coherence/Absence/Clusterer/neighbours-busy/redundant-measure across *.rs *.toml returns nothing; Topology/Coherence/Absence/Clusterer traits absent",
+      "suggestion": "Wrap ruVector crates pinned at 36563ff behind Topology/Coherence/Absence/Clusterer traits and detect zero-while-neighbours-busy, redundant-measure disagreement and version mismatch"
+    },
+    {
+      "id": "R30",
+      "kind": "requirement_missing",
+      "severity": "high",
+      "title": "No hazard-10 canary + two-sided CUSUM degradation detector",
+      "evidence": "DEGRADATION flag bit exists (verdict.rs:14, 'hazard 10 (cold)') and is only produced as a cold/UNCHECKED flag (filter.rs cold_flags); grep for cusum/canary across *.rs *.go returns nothing \u2014 no canary value/lag/interval/order checks and no two-sided CUSUM baselines (ADR 14)",
+      "suggestion": "Implement canary-series checks and per-series two-sided CUSUM drift on lag/interval/hazard-rate baselines that raise DEGRADATION"
+    }
+  ],
+  "requirement_coverage": 0.7714,
+  "model": "claude-haiku-5-5",
+  "evaluated_at": "2026-12-16T12:55:58Z"
+}

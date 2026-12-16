@@ -308,3 +308,14 @@ def test_ramp_rungs_are_aggregated_with_unique_labels(tmp_path: Path):
     labels = sorted(r["experiment"] for r in collect_runs(tmp_path))
     assert labels == ["alice/experiment-107-ramp-rung0-a", "alice/experiment-107-ramp-rung1-b",
                       "alice/experiment-7-brazil"]
+
+
+def test_develop_stage_attempts_stay_out_of_master_db(tmp_path: Path):
+    """A `metaharness develop` attempt does one stage's requirement subset but is
+    judged on the whole spec (exp-109's met Lean stage scored 27/35). Aggregated, it
+    would read as a failing whole-task run, so stages/*/a*/ DBs are not collected."""
+    run = [{"replicate": 1, "status": "failed", "config": {"language": "rust", "model": "m"},
+            "metrics": {"requirement_coverage": 0.77}}]
+    exp = tmp_path / "experiments" / "alice" / "experiment-109"
+    _make_experiment(exp / "stages" / "lean" / "a1-haiku-low", "bundled://plausibility-from-docs", run)
+    assert collect_runs(tmp_path) == []

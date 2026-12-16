@@ -279,3 +279,20 @@ def test_second_try_pass_counts_half_credit():
     con.executemany("INSERT INTO runs VALUES (?,?,?,?,?,?,?,?,?)", rows)
     m = metrics(con, "model = 'm'", "t")
     assert m["n"] == 3 and abs(m["pass"] - (2.5 / 3)) < 1e-9
+
+
+def test_health_lists_develop_experiments_apart_from_lost_ones(tmp_path):
+    """A `metaharness develop` dir has retort.dbs (one per stage attempt) that are
+    kept out of master.db by design; health must not tell the reader to re-aggregate."""
+    conn = _db([_local_row("python", 1.0)])
+    dev = tmp_path / "experiments" / "alice" / "experiment-109-develop"
+    (dev / "stages" / "lean" / "a1").mkdir(parents=True)
+    (dev / "stages" / "lean" / "a1" / "retort.db").write_bytes(b"")
+    (dev / "develop.json").write_text("{}")
+    lost = tmp_path / "experiments" / "alice" / "experiment-110-lost"
+    lost.mkdir(parents=True)
+    (lost / "retort.db").write_bytes(b"")
+    report = opt.health_report(conn, repo_root=tmp_path)
+    lost_line = next(l for l in report.splitlines() if "NOT in master.db" in l)
+    assert "experiment-110-lost" in lost_line and "experiment-109" not in lost_line
+    assert "stage-scoped" in report and "experiment-109-develop" in report
