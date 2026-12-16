@@ -49,6 +49,22 @@ Run in this order, one at a time, from one driver script. All three use `retort 
 - **Hypothesis:** pulled feedback works only if the agent looks. If Haiku medium calls `agentdb_get` it should match exp-110. If it does not look, it behaves like a bare repair with no notes. The tool-call count is the measurement.
 - **Caveat on retrieval:** `reflexion_retrieve` and `agentdb_search` show only the episode's task line (the search truncates it to 80 characters), never the critique. The agent must take the second step, `agentdb_get`.
 
+**Pre-launch smokes (2026-12-16), both PASS:**
+- **agentdb (exp-113 path)**, as a real Haiku 5.5 `medium` repair of exp-110's a0 in a scratch copy of exp-113, with the store pre-seeded with a0's judge findings:
+  - Claude registered exactly the four tools, and the server was `connected`.
+  - Unprompted beyond the pointer, the agent called `reflexion_retrieve`, then `agentdb_search`, then `agentdb_get` (id 1), and got the full critique (evidence and suggested fix).
+  - The repair met R23–R25 for $0.035 in 2 min, and retort recorded it as episode 2.
+  - A write through the agent's view is refused ("not permitted by the active AgentDB capability policy").
+  - This is a smoke, not data. It is not counted in exp-113.
+- **Hermes + Qwen4-35B-A3B q4cpp (exp-112 path)**, via `scripts/smoke_tooling_mcp.py` on exp-112's workspace:
+  - The llama-server build is b12977-1579b0254.
+  - `/props` shows `n_ctx` 262144, temperature 1.0, top_k 20, top_p 0.95, min_p 0 and repeat_penalty 1.0.
+  - Hermes' effective config has context_length 262144, threshold 0.9, max_turns 400 and verify_on_stop false.
+  - `delegate_task` is in the session's tool list.
+  - Hermes made 5 successful brain calls, and the answer was grounded (ALL PASS, 201 s).
+
+**Launch:** `scripts/drive_exp111_113.sh`, which refuses to start an experiment while any run, agent or local server is alive.
+
 **After:** write-ups, then move these entries to past-experiments, review every blog, regenerate optimal.json and the GEN tables, and post to PR #588.
 
 ---
