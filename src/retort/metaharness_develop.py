@@ -21,6 +21,14 @@ driver. This module supplies everything retort-specific:
   every preflight, gate, judge and provenance record. Repair is metaharness's job, not
   retort's default second chance. The stage verdict is the judge's ``findings.jsonl``
   restricted to the stage's requirements: met only if none of them is missing or partial.
+* **Feedback and repair** (ADR-327 decision 5). The router hands every attempt the
+  distinct diagnoses of earlier failures at the stage, from this climb and from memory, and
+  this climb's best failed attempt. ``run_attempt`` appends the diagnoses to the attempt's
+  stage prompt. With ``repair: true`` (the default), it builds on the best failed attempt's
+  code instead of the stage's starting point, and lists that attempt's judge findings
+  (evidence and suggested fix) for the agent to fix. A crashed attempt (score 0) is never
+  repaired from. exp-109 ran without this: five Go rungs failed the same R25 clause, each
+  one unaware of the others.
 * **Memory.** Every attempt, failures included, goes into Darwin's ``SimMemory``
   (``develop-sim.json`` in the experiment directory) through ``simExperience()``. The next
   develop run, or the next task with a matching stage, starts where the last success was.
@@ -177,6 +185,8 @@ def resolve(exp_dir: Path, optimal_path: Path | None = None) -> dict[str, Any]:
     return {
         "task": raw["task"], "cell_language": raw.get("cell_language", "rust"),
         "tooling": raw.get("tooling", "none"), "budget": raw.get("budget_usd"),
+        "repair": bool(raw.get("repair", True)),
+        "feedback_limit": int(raw.get("feedback_limit", 5)),
         "policy": {"similarStart": bool(pri.get("similar_start", True)),
                    "skipAfterFailures": int(raw.get("skip_after_failures", 1))},
         "memory": str(exp_dir / MEMORY_FILE),
@@ -252,19 +262,81 @@ def stage_verdict(rep_dir: Path | None, requirements: list[str]) -> dict[str, An
         if "requirement" in str(f.get("kind", "")) and f.get("id") in requirements:
             unmet.append(f["id"])
             kind = str(f.get("kind", "")).replace("requirement_", "")
-            notes.append(f"{f['id']} {kind}: {str(f.get('title', ''))[:160]}")
+            fix = str(f.get("suggestion") or "").strip()
+            notes.append(f"{f['id']} {kind}: {str(f.get('title', ''))[:160]}"
+                         + (f" (fix: {fix[:400]})" if fix else ""))
     return {"judged": True, "unmet": sorted(set(unmet), key=lambda r: int(r[1:]) if r[1:].isdigit() else 0),
             "notes": notes}
 
 
+def _stage_findings(rep_dir: Path, requirements: list[str]) -> list[dict]:
+    """The judge's findings on ``requirements`` from an earlier attempt's findings.jsonl."""
+    out = []
+    try:
+        lines = (Path(rep_dir) / "findings.jsonl").read_text().splitlines()
+    except OSError:
+        return out
+    for line in lines:
+        try:
+            f = json.loads(line)
+        except ValueError:
+            continue
+        if "requirement" in str(f.get("kind", "")) and f.get("id") in requirements:
+            out.append(f)
+    return out
+
+
+def feedback_section(stage: dict, feedback: list[dict] | None, repair_of: dict | None) -> str:
+    """Prompt text telling an attempt what earlier attempts at this stage missed.
+
+    The notes are the judge's findings, so they are presented as evidence to check against
+    the code and the design documents, not as instructions that override them.
+    """
+    parts: list[str] = []
+    n = len(stage["requirements"])
+    if repair_of:
+        met = round(float(repair_of.get("score", 0)) * n)
+        parts += ["", "## REPAIR: build on the best earlier attempt at this stage", "",
+                  f"The code in this directory is the best earlier attempt at this stage "
+                  f"({repair_of.get('rung', {}).get('id', '?')}). An independent judge found it "
+                  f"met {met} of this stage's {n} requirements. Keep what works. Fix what the "
+                  f"judge found missing, and check each fix against the design documents:"]
+        found = _stage_findings(Path(repair_of["result"]), stage["requirements"]) \
+            if repair_of.get("result") else []
+        for f in found:
+            kind = str(f.get("kind", "")).replace("requirement_", "")
+            parts.append(f"- **{f.get('id')} ({kind})**: {f.get('title', '')}")
+            if f.get("evidence"):
+                parts.append(f"  - evidence: {str(f['evidence'])[:800]}")
+            if f.get("suggestion"):
+                parts.append(f"  - suggested fix: {str(f['suggestion'])[:800]}")
+        if not found:
+            parts.append(f"- {str(repair_of.get('diagnosis', ''))[:1500]}")
+    notes = [x for x in (feedback or []) if x.get("diagnosis")]
+    if notes:
+        parts += ["", "## What earlier attempts at this stage missed", "",
+                  "An independent judge checked these earlier attempts. Do not repeat their misses:"]
+        for x in notes:
+            src = "this run" if x.get("source") == "this-climb" else "an earlier run"
+            parts.append(f"- [{x.get('rungId', '?')}, {src}] {' '.join(str(x['diagnosis']).split())[:1500]}")
+    return ("\n".join(parts) + "\n") if parts else ""
+
+
 def run_attempt(exp_dir: Path, stage_name: str, rung: dict, index: int,
-                seed_from: str | None = None, runner=None) -> dict[str, Any]:
+                seed_from: str | None = None, runner=None, *,
+                feedback: list[dict] | None = None, repair_of: dict | None = None) -> dict[str, Any]:
     """Run one stage attempt and return the router's AttemptResult (plus retort detail)."""
     plan = json.loads((exp_dir / RESOLVED_FILE).read_text())
     stage = next((s for s in plan["stages"] if s["name"] == stage_name), None)
     if stage is None:
         raise DevelopError(f"unknown stage {stage_name!r}")
     d = prepare_attempt(exp_dir, plan, stage, rung, index)
+    if repair_of and repair_of.get("result"):
+        seed_from = repair_of["result"]
+    extra = feedback_section(stage, feedback, repair_of)
+    if extra:
+        prompt = d / "prompts" / f"stage-{stage['name']}.md"
+        prompt.write_text(prompt.read_text().rstrip("\n") + "\n" + extra)
     cmd = [str(Path(sys.executable).with_name("retort")), "run", "--phase", "screening",
            "--design", "design.csv", "--no-second-chance"]
     if seed_from:
@@ -277,7 +349,9 @@ def run_attempt(exp_dir: Path, stage_name: str, rung: dict, index: int,
     cell = mr.read_cell(d / "retort.db", _run_config(plan, stage, rung))
     rep = _rep_dir(d)
     detail = {"attempt_dir": str(d.relative_to(exp_dir)), "retort_exit": rc,
-              "rep_dir": str(rep) if rep else None}
+              "rep_dir": str(rep) if rep else None, "seed_from": seed_from,
+              "repair_of": (repair_of or {}).get("rung", {}).get("id"),
+              "feedback_notes": len(feedback or [])}
     if cell is None:
         # retort recorded nothing (usage limit, preflight refusal, interrupted): a harness
         # problem that says nothing about the rung. The bridge turns this into attempt_error.
@@ -295,6 +369,9 @@ def run_attempt(exp_dir: Path, stage_name: str, rung: dict, index: int,
         diag = "unmet " + "; ".join(v["notes"])[:3500]
     else:
         diag = f"all {len(stage['requirements'])} stage requirements met"
+    if repair_of:
+        # ADR-327: a pass on top of earlier failed work is a repair, not a cold pass at this rung.
+        diag = f"(repairing {(repair_of.get('rung') or {}).get('id', '?')}) {diag}"
     return {
         "success": success, "score": met / len(stage["requirements"]) if v["judged"] else 0.0,
         "diagnosis": diag, "cost": float(m.get("_cost_usd") or 0.0),

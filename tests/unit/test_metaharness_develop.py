@@ -177,3 +177,49 @@ def test_develop_routes_publish_a_stage_winner_only_where_master_db_has_none(tmp
     routes = {"plaus": {"rust": {"cloud": {}}}}
     assert merge(routes, {"plaus": {"lean": cell, "rust": cell}}) == ["plaus/lean"]
     assert routes["plaus"]["rust"] == {"cloud": {}}
+
+
+def test_feedback_and_repair_go_into_this_attempts_prompt_only(tmp_path):
+    """ADR-327 decision 5: an attempt is told what earlier attempts missed, and a repair
+    builds on the best failed attempt's code with that attempt's findings (evidence + fix)."""
+    exp = _exp(tmp_path)
+    (exp / md.RESOLVED_FILE).write_text(json.dumps(md.resolve(exp)))
+    rung = md.resolve(exp)["stages"][0]["ladder"][1]
+    best = tmp_path / "best" / "rep1"
+    _findings(best, [{"id": "R2", "kind": "requirement_partial", "title": "no panic recovery",
+                      "evidence": "processor.go:83 has no recover()", "suggestion": "defer a recover() that passes UNCHECKED"},
+                     {"id": "R9", "kind": "requirement_missing", "title": "not this stage"}])
+    feedback = [{"rungId": "claude-code:claude-haiku-5-5@low", "score": 0.5, "source": "this-climb",
+                 "diagnosis": "unmet R2 partial: no panic recovery"},
+                {"rungId": "hermes-local:x", "score": 0, "source": "memory", "diagnosis": "agent did not complete"}]
+    repair_of = {"rung": {"id": "claude-code:claude-haiku-5-5@low"}, "score": 0.5,
+                 "diagnosis": "unmet R2 partial", "result": str(best)}
+    runner = _fake_run(exp, [])
+    res = md.run_attempt(exp, "a", rung, 1, seed_from="/earlier/stage", runner=runner,
+                         feedback=feedback, repair_of=repair_of)
+    # the repair seeds from the best failed attempt, not the stage's starting point
+    assert runner.cmd[-2:] == ["--seed-from", str(best)]
+    prompt = (exp / "stages" / "a" / "a1-claude-haiku-5-5-medium" / "prompts" / "stage-a.md").read_text()
+    assert prompt.startswith("scope")
+    assert "met 1 of this stage's 2 requirements" in prompt
+    assert "processor.go:83 has no recover()" in prompt and "defer a recover()" in prompt
+    assert "not this stage" not in prompt
+    assert "[claude-code:claude-haiku-5-5@low, this run] unmet R2 partial" in prompt
+    assert "[hermes-local:x, an earlier run] agent did not complete" in prompt
+    # the parent's prompt is untouched; the pass is recorded as a repair
+    assert (exp / "prompts" / "stage-a.md").read_text() == "scope"
+    assert res["success"] is True and res["diagnosis"].startswith("(repairing claude-code:claude-haiku-5-5@low)")
+    assert res["retort"]["repair_of"] == "claude-code:claude-haiku-5-5@low" and res["retort"]["feedback_notes"] == 2
+
+
+def test_no_feedback_leaves_the_prompt_alone_and_diagnosis_carries_the_judges_fix(tmp_path):
+    exp = _exp(tmp_path)
+    (exp / md.RESOLVED_FILE).write_text(json.dumps(md.resolve(exp)))
+    rung = md.resolve(exp)["stages"][0]["ladder"][0]
+    md.run_attempt(exp, "a", rung, 0, runner=_fake_run(exp, []))
+    assert (exp / "stages" / "a" / "a0-claude-haiku-5-5-low" / "prompts" / "stage-a.md").read_text() == "scope"
+    rep = tmp_path / "r" / "rep1"
+    _findings(rep, [{"id": "R1", "kind": "requirement_partial", "title": "t", "suggestion": "do X"}])
+    assert md.stage_verdict(rep, ["R1"])["notes"] == ["R1 partial: t (fix: do X)"]
+    plan = md.resolve(exp)
+    assert plan["repair"] is True and plan["feedback_limit"] == 5

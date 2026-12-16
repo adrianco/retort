@@ -141,12 +141,19 @@ def develop_cmd(exp_dir: str, dry_run: bool, optimal_json: str | None) -> None:
 @click.option("--index", type=int, required=True, help="Attempt index within the stage.")
 @click.option("--seed-from", type=click.Path(file_okay=False, exists=True), default=None,
               help="Continue from this earlier stage's archived run directory.")
-def attempt_cmd(exp_dir: str, stage: str, rung_json: str, index: int, seed_from: str | None) -> None:
+@click.option("--feedback-json", default=None,
+              help="The router's failure notes for this attempt (ADR-327 feedback), as JSON.")
+@click.option("--repair-of-json", default=None,
+              help="The best failed attempt to repair (rung, score, diagnosis, result), as JSON.")
+def attempt_cmd(exp_dir: str, stage: str, rung_json: str, index: int, seed_from: str | None,
+                feedback_json: str | None, repair_of_json: str | None) -> None:
     """Run ONE develop stage attempt; print its result as one JSON line (develop's callback)."""
     from retort import metaharness_develop as md
 
     try:
-        res = md.run_attempt(Path(exp_dir).resolve(), stage, json.loads(rung_json), index, seed_from)
+        res = md.run_attempt(Path(exp_dir).resolve(), stage, json.loads(rung_json), index, seed_from,
+                             feedback=json.loads(feedback_json) if feedback_json else None,
+                             repair_of=json.loads(repair_of_json) if repair_of_json else None)
     except (md.DevelopError, ValueError) as exc:
         res = {"harness_error": str(exc)}
     click.echo(json.dumps(res))

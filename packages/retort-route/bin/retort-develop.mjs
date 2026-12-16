@@ -85,9 +85,21 @@ async function attempt(rung, ctx) {
   attempts++;
   const args = [...plan.attempt_cmd.slice(1), '--stage', ctx.stage, '--rung-json', JSON.stringify(rung),
     '--index', String(ctx.attemptIndex)];
-  if (ctx.prior) args.push('--seed-from', ctx.prior);
+  // ADR-327 decision 5: repair this climb's best failed attempt (never a crash: score 0),
+  // else continue from the earlier stage's work.
+  const bf = ctx.bestFailed;
+  const repair = plan.repair !== false && bf && bf.result && bf.score > 0 ? bf : undefined;
+  if (repair) {
+    args.push('--repair-of-json', JSON.stringify({ rung: { id: repair.rung.id }, score: repair.score,
+      diagnosis: repair.diagnosis, result: repair.result }));
+  } else if (ctx.prior) {
+    args.push('--seed-from', ctx.prior);
+  }
+  if (ctx.feedback?.length) args.push('--feedback-json', JSON.stringify(ctx.feedback));
   log(`[${new Date().toISOString()}] ${ctx.stage} a${ctx.attemptIndex}: ${rung.id}` +
-      (ctx.prior ? ` (continuing ${ctx.prior.split('/').slice(-4).join('/')})` : ''));
+      (repair ? ` (repairing ${repair.rung.id}, score ${repair.score.toFixed(2)})`
+        : ctx.prior ? ` (continuing ${ctx.prior.split('/').slice(-4).join('/')})` : '') +
+      (ctx.feedback?.length ? `, ${ctx.feedback.length} failure note(s)` : ''));
   const r = spawnSync(plan.attempt_cmd[0], args, { encoding: 'utf8', maxBuffer: 64 << 20 });
   const line = (r.stdout || '').trim().split('\n').pop() || '';
   let res;
@@ -116,6 +128,7 @@ const receipt = await develop({
     maxAttempts: s.maxAttempts, maxCost: s.maxCost, hint: s.language,
   })),
   attempt, memory, policy: plan.policy, maxCost: plan.budget ?? undefined,
+  feedbackLimit: plan.feedback_limit ?? 5,
 });
 const after = await plans();
 printPlans('Next run would start:', after);
@@ -133,6 +146,7 @@ for (const st of receipt.stages) {
 writeFileSync(o.out, JSON.stringify({
   started, finished: new Date().toISOString(), driver: '@metaharness/router develop() (ADR-326/327/328)',
   task: plan.task, optimal_json: plan.optimal_json, policy: plan.policy, budget: plan.budget,
+  repair: plan.repair !== false, feedback_limit: plan.feedback_limit ?? 5,
   memory: plan.memory, priors_added: seeded, plan_before: before, plan_after: after,
   attempts, ...receipt,
 }, null, 1) + '\n');

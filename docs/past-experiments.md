@@ -3331,7 +3331,7 @@ requirement subset, ladder and problem key:
 - **H1 confirmed:** Go started on the local model, from the rest-api-crud prior. It crashed on memory, not code.
 - **H2 refuted:** Rust R1–R22 needed Opus 5.5 `low`. Haiku and Sonnet at both levels each missed one or two requirements (R5 simulator scope, R19 UNCHECKED marking, R20 atomic threshold swap).
 - **H3 refuted:** Lean was the cheapest stage. Haiku 5.5 `low` met R34 for \$0.62 on top of the Rust and Go code. Verified by hand in a scratch copy: `lake build` succeeds (31 jobs); after `rm -rf .lake`, `spec/lean/scripts/generate-corpus.sh` reports that the Lean output matches the manifest on all 11 scenarios (00-clean … 10-degradation), with producer `lean-model`. The Rust core passes the same corpus (R21).
-- **Escalating without feedback is waste.** All five failed Go rungs missed the same clause: R25's fail-open recovery from a panic, passing UNCHECKED (ADR 7, `0007-fail-open-and-bounded-state.md:12`, and R25's how_to_verify). The diagnosis was in memory after attempt 1, but no later attempt saw it. That cost \$5.83. ADR-327's repair/debug stage, which feeds the diagnosis forward, is the fix and was not used here.
+- **Escalating without feedback is waste.** All five failed Go rungs missed the same clause: R25's fail-open recovery from a panic, passing UNCHECKED (ADR 7, `0007-fail-open-and-bounded-state.md:12`, and R25's how_to_verify). The diagnosis was in memory after attempt 1, but no later attempt saw it. That cost \$5.83. ADR-327's repair stage runs only after a whole climb has failed, so it never ran. **Fixed 2026-12-16** (metaharness 3679e593, ADR-327 decision 5): every attempt now gets the earlier diagnoses, and retort repairs the best failed attempt with its judge findings (`repair: true`, `feedback_limit: 5` in develop.yaml; on by default).
 - **The local rung failed three times on harness limits.** Hermes stops after three invalid tool calls. On a continued codebase, the context grew until oMLX's `--memory-guard-gb 54` aborted the request. Routine-task priors do not carry over to a large codebase.
 - **The memory's plan for the next run** (`plan_after`): Rust starts at Opus `low`, Go at Opus `medium`, and Lean at Haiku `low`. Every rung below each start is skipped as `below-known-success`.
 - **Whole-spec coverage of the final build: 0.771 (27/35).** It misses exactly R26–R33, which no stage covered. R35 is met.
@@ -3343,7 +3343,7 @@ requirement subset, ladder and problem key:
 - `retort diagnose` on every attempt: 0 HARNESS, 0 TOOLING, all GENUINE. The oMLX aborts are classed GENUINE, so they are recorded here as serving-layer limits.
 
 **Next:**
-- (a) Add the repair stage (ADR-327) so an escalation sees the previous diagnosis, and re-run Go from scratch to see whether Haiku or Sonnet with feedback clears R25.
+- (a) ~~Add the repair stage~~ Done 2026-12-16 (in-climb feedback + repair). Re-run the Go stage from scratch with an empty memory to see whether Haiku or Sonnet, with feedback, clears R25.
 - (b) Stage R26–R33 so a full develop run can reach 35/35.
 - (c) Re-run with the learned memory to test whether `plan_after` holds (n=2 on each learned start).
 - (d) Local rung on a continued codebase: test a larger memory guard or a compaction threshold below the guard's ceiling, before the local model is trusted as a prior there.

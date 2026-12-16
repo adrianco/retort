@@ -23,7 +23,7 @@
   },
   "dependencies": {
     "@metaharness/darwin": "0.16.1",
-    "@metaharness/router": "file:vendor/metaharness-router-0.4.1-pr588-aeaeccc0.tgz"
+    "@metaharness/router": "file:vendor/metaharness-router-0.4.1-pr588-3679e593.tgz"
   },
   "keywords": [
     "metaharness",
