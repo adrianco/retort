@@ -3233,13 +3233,15 @@ Every cloud rung needed the self-repair attempt. So none could have counted even
 | GPT-6.1 Terra `low` (codex) | ✓ | 2 | 2 | ✓ | 28 s |
 | Sonnet 5.5 `low` | ✓ | 1 | 1 | ✓ | 16 s |
 | Opus 5.5 `low` | ✓ | 1 | 1 | ✓ | 17 s |
-| Hermes + Qwen4-35B MTP (local) | ✓ | — (free-text log) | 14 | ✓ | 521 s, mostly model load |
+| Hermes + Qwen4-35B MTP (local) | **✗ (see correction below)** | **0** | 14, not Hermes': other sessions' searches | ✓, from web search, not the brain | 521 s, mostly model load |
+
+**CORRECTION (2026-12-15, found by the exp-109 smoke): the Hermes row was a false pass, and only five of the six passed.** Hermes' MCP server never connected. Its log shows `InstallError: python: install failed: TarFile.extractall() got an unexpected keyword argument 'filter'`: Hermes' package manager (`pm/store.py`) needs Python ≥ 3.11.4, and its venv ran 3.11.0. The 14 ledger searches came from other clients of the same brain (the brain's ledger is machine-wide, and the Claude session driving the smoke was searching at the time). The grounded answer came from Hermes' web search. The smoke now decides on the agent's OWN successful calls (Hermes' session file); the ledger is informational. Hermes' venv was rebuilt on Python 3.12.13 with the identical package set (old venv kept as `.venv-py3110`), after which Hermes registered the brain's 4 tools and made 2 successful searches. No exp-108 result is affected: the Hermes rung did not run.
 
 Each agent's search results reported the brain's ruvector store as 17 days old, even after the update. It is the newest corpus published; record it.
 
 **A harness bug the smoke found:** `codex exec` blocks forever on *"Reading additional input from stdin..."* when its stdin is a non-TTY that is merely open. The first smoke driver, launched from a background shell, hung Luna for 5 minutes with zero output. Fixed: the agent process now always gets `stdin=/dev/null` (`_run_with_progress_guard`). Earlier runs started under nohup were unaffected, which is why this stayed hidden.
 
-**Hermes rung dropped for exp-108** (user: skip Hermes if it doesn't seem plausible). Its MCP smoke passed. But exp-107's rung 0 died at a full 262K context after 184 min, from a suspected lcm compaction fault that has not been diagnosed. Re-running it before that is fixed costs about 3 h for a result that can't be read. It returns once the compaction diagnosis is done.
+**Hermes rung dropped for exp-108** (user: skip Hermes if it doesn't seem plausible). Its MCP smoke was reported as passed; it had not (see the correction above). Separately, exp-107's rung 0 died at a full 262K context after 184 min, from a suspected lcm compaction fault that has not been diagnosed. Re-running it before that is fixed costs about 3 h for a result that can't be read. It returns once the compaction diagnosis is done.
 
 **Design.** As exp-107 (same ladder minus the Hermes rung, so 5 cloud rungs Luna → Haiku → Terra → Sonnet → Opus; n=1, fresh workspace per rung, 240 min / stall 40 / 600 turns, Lean preflight, `low` effort), with `tooling: ruvnet-brain` as the only change. Success bar: still a FULL UNATTENDED PASS. Also record, per rung, whether it **depends on** ruVector (Cargo.toml git dep at 36563ff) rather than reimplementing it, and how many `search_ruvnet` calls it made.
 

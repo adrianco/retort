@@ -86,6 +86,40 @@ def transcript_signal(stdout: str, server: str) -> str:
     return f"loaded={loaded} calls={called}"
 
 
+def hermes_successful_calls(ws_dir: Path | None, tool: str = "search_ruvnet") -> int:
+    """Brain calls in Hermes' own session file that got a non-error result.
+
+    The ledger cannot prove this: it is shared by EVERY client of the brain, so a search by
+    any other session in the same window (for example the Claude session driving this smoke)
+    counts too. That is how a Hermes whose MCP server never connected (exp-109 smoke,
+    2026-12-15: TarFile.extractall(filter=) on Python 3.11.0) was first reported as a pass.
+    """
+    f = (ws_dir / "_hermes_session.jsonl") if ws_dir else None
+    if not f or not f.exists():
+        return 0
+    ids: set[str] = set()
+    ok = 0
+    for line in f.read_text(errors="replace").splitlines():
+        try:
+            msgs = json.loads(line).get("messages") or []
+        except ValueError:
+            continue
+        for m in msgs:
+            for tc in m.get("tool_calls") or []:
+                fn = tc.get("function") or {}
+                name = fn.get("name") or tc.get("name") or ""
+                args = str(fn.get("arguments") or tc.get("arguments") or "")
+                # a direct call (mcp__ruvnet-brain__search_ruvnet), or Hermes' deferred
+                # `tool_call` wrapper naming it -- NOT a tool_search that merely mentions it
+                if tool in name or (name == "tool_call" and re.search(rf'"name":\s*"[^"]*{tool}', args)):
+                    ids.add(tc.get("id") or tc.get("call_id") or "")
+            if m.get("role") == "tool" and m.get("tool_call_id") in ids:
+                body = str(m.get("content"))
+                if "error" not in body.lower()[:200] and "not a known tool" not in body:
+                    ok += 1
+    return ok
+
+
 def main() -> int:
     ws_path = Path(sys.argv[1]).resolve()
     stacks = sys.argv[2:]
@@ -118,9 +152,14 @@ def main() -> int:
             runner.teardown(env_id)
         hits = ledger_hits(since)
         grounded = ("36563ff" in answer) and bool(re.search(r"crates/ruvector", answer))
+        sig = transcript_signal(art.stdout, server)
+        hermes_ok = hermes_successful_calls(ws_dir)
+        own_calls = hermes_ok if (ws_dir and (ws_dir / "_hermes_session.jsonl").exists()) \
+            else int(sig.split("calls=")[1])
         row = {"stack": s, "exit": art.exit_code, "secs": round(time.time() - t0),
-               "transcript": transcript_signal(art.stdout, server),
-               "served_searches": len(hits), "answer_grounded": grounded,
+               "transcript": sig, "agent_brain_calls_ok": own_calls,
+               # ledger: informational only -- it also counts other sessions' searches
+               "ledger_searches_any_client": len(hits), "answer_grounded": grounded,
                "answer_chars": len(answer), "workspace": str(ws_dir),
                "stderr_tail": art.stderr[-300:] if art.exit_code else ""}
         results.append(row)
@@ -133,7 +172,7 @@ def main() -> int:
         cfg = yaml.safe_load(cfg_path.read_text()) or {}
         if set_hermes_mcp(cfg, None):
             cfg_path.write_text(yaml.safe_dump(cfg, sort_keys=False))
-    ok = all(r["served_searches"] and r["answer_grounded"] for r in results)
+    ok = all(r["agent_brain_calls_ok"] and r["answer_grounded"] for r in results)
     print("ALL PASS" if ok else "SOME FAILED")
     return 0 if ok else 1
 

@@ -27,6 +27,7 @@ from retort.run.persist import (
 from retort.run.workspace import (
     _archive_run_workspace,
     _repair_prior_run,
+    _seed_continue_workspace,
     _seed_repair_workspace,
 )
 
@@ -153,6 +154,17 @@ def _ordered_runs(run_configs, reps, reload_key_fn=None):
     ),
 )
 @click.option(
+    "--seed-from",
+    type=click.Path(exists=True, file_okay=False),
+    default=None,
+    help=(
+        "CONTINUE mode (metaharness develop stages). Seed every cell's playpen with the code "
+        "in this archived run directory (an earlier stage's rep dir) and prepend a "
+        "'continue, do not start over' banner to TASK.md. No FEEDBACK.md: it is not a repair. "
+        "Not combinable with --repair-from."
+    ),
+)
+@click.option(
     "--no-second-chance",
     is_flag=True,
     default=False,
@@ -178,6 +190,7 @@ def run_experiments(
     design_csv: str | None,
     install_toolchains: bool | None,
     repair_from: str | None,
+    seed_from: str | None,
     no_second_chance: bool,
 ) -> None:
     """Execute experiment runs for a design matrix.
@@ -185,6 +198,8 @@ def run_experiments(
     Generates the design, provisions playpens, executes each run,
     scores the results, and stores everything in the workspace database.
     """
+    if seed_from is not None and repair_from is not None:
+        raise click.UsageError("--seed-from and --repair-from are exclusive")
     import yaml as _yaml
 
     from retort.config.loader import load_workspace
@@ -748,6 +763,8 @@ def run_experiments(
                         runner.work_dir / env_id, repair_prior,
                         config_dir / "REQUIREMENTS.json",
                     )
+                elif seed_from is not None:
+                    _seed_continue_workspace(runner.work_dir / env_id, Path(seed_from))
                 try:
                     artifacts = runner.execute(env_id, stack, task)
                     if artifacts.usage_limited:

@@ -316,14 +316,16 @@ def _archive_run_workspace(
     return dest
 
 
-def _seed_repair_workspace(env_dir: Path, prior, requirements_path: Path | None) -> None:
-    """Seed a provisioned playpen with a prior attempt's code + a FEEDBACK.md so
-    the agent repairs rather than rebuilds. TASK.md (written by provision) stays.
-    """
+_SEED_SKIP = frozenset({"TASK.md", "stack.json", "scores.json", "assessment.json", "evaluation.md",
+                        "findings.jsonl", "_meta.json", ".coverage", "FEEDBACK.md",
+                        "REQUIREMENTS.json"})
+
+
+def _copy_prior_code(env_dir: Path, src_dir: Path, extra_skip: frozenset[str] = frozenset()) -> None:
+    """Copy a prior attempt's code (not its scores, judge output or build noise) into a playpen."""
     import shutil as _shutil
 
-    skip = {"TASK.md", "stack.json", "scores.json", "assessment.json", "evaluation.md",
-            "findings.jsonl", "_meta.json", ".coverage", "FEEDBACK.md", "REQUIREMENTS.json"}
+    skip = _SEED_SKIP | extra_skip
     # The SAME noise filter as archiving, applied to the item ITSELF. copytree's
     # `ignore` callback only filters a directory's CHILDREN, so passing it alone
     # still copies `.build/` as the root of the copy — which is precisely the
@@ -332,9 +334,8 @@ def _seed_repair_workspace(env_dir: Path, prior, requirements_path: Path | None)
     # .build, whose ModuleCache hard-codes attempt 1's playpen path, so attempt
     # 2 could never build and every metric recorded 0.0. A second chance that
     # cannot compile is not a second chance.
-    noise = _ignore_archive_noise(str(prior["dir"]),
-                                  [i.name for i in prior["dir"].iterdir()])
-    for item in prior["dir"].iterdir():
+    noise = _ignore_archive_noise(str(src_dir), [i.name for i in src_dir.iterdir()])
+    for item in src_dir.iterdir():
         if item.name in skip or item.name in noise or item.name.startswith("_"):
             continue
         dst = env_dir / item.name
@@ -354,6 +355,36 @@ def _seed_repair_workspace(env_dir: Path, prior, requirements_path: Path | None)
                 _shutil.copy2(item, dst)
         except OSError:
             pass
+
+
+def _seed_continue_workspace(env_dir: Path, src_dir: Path) -> None:
+    """Seed a playpen with an EARLIER STAGE's code so the agent continues it (metaharness
+    develop, ADR-327 handoff). Unlike a repair there is no FEEDBACK.md: the earlier stage
+    may have passed its own requirements, and this stage's prompt says what to build next.
+    """
+    # summary/ is the judge's own write-up of the earlier stage: not code, and not for the agent.
+    _copy_prior_code(env_dir, Path(src_dir), frozenset({"summary"}))
+    task_md = env_dir / "TASK.md"
+    banner = (
+        "# CONTINUE AN EXISTING BUILD\n\nEarlier work on the task below is ALREADY in this "
+        "directory. Read it first and BUILD ON IT: keep what works, do not start over. Your "
+        "instructions for this session say which part of the task to do now.\n\n"
+        "---\n\n"
+    )
+    try:
+        orig = task_md.read_text() if task_md.exists() else ""
+        task_md.write_text(banner + orig)
+    except OSError:
+        pass
+
+
+def _seed_repair_workspace(env_dir: Path, prior, requirements_path: Path | None) -> None:
+    """Seed a provisioned playpen with a prior attempt's code + a FEEDBACK.md so
+    the agent repairs rather than rebuilds. TASK.md (written by provision) stays.
+    """
+    import shutil as _shutil
+
+    _copy_prior_code(env_dir, prior["dir"])
     # Build FEEDBACK.md: the requirement checklist + the prior evaluation verdict.
     lines = [
         "# Evaluation feedback on your previous attempt",

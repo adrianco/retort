@@ -7,6 +7,11 @@ executes it. See src/retort/metaharness_router.py for what is trained on what.
 `ramp` is the cold start, for a task with no history to route from: climb a ladder of
 stacks from the cheapest, rerunning only the cells that failed, until each succeeds. See
 src/retort/metaharness_ramp.py.
+
+`develop` hands a staged development task to @metaharness/router's develop(): per-stage
+ladders of (model, effort) rungs, priors from optimal.json, and every attempt remembered in
+Darwin's SIM memory. `attempt` is its callback: one stage at one rung as a retort run. See
+src/retort/metaharness_develop.py.
 """
 from __future__ import annotations
 
@@ -104,3 +109,44 @@ def ramp_cmd(exp_dir: str, dry_run: bool, start_rung: int) -> None:
         click.echo(f"  {lang:11} {stack or 'NOTHING ON THE LADDER SUCCEEDED'}")
     click.echo(f"Total ${receipt['cost_usd_total']:.2f}, {receipt['duration_s_total'] / 60:.0f} min "
                f"agent time. Receipt: {Path(exp_dir) / ramp.RECEIPT_FILE}")
+
+
+@metaharness.command("develop")
+@click.option("--dir", "exp_dir", type=click.Path(file_okay=False, exists=True), default=".",
+              show_default=True, help="Experiment directory holding workspace.yaml and develop.yaml.")
+@click.option("--dry-run", is_flag=True,
+              help="Seed the priors and print each stage's rung order and skips; run nothing.")
+@click.option("--optimal-json", type=click.Path(dir_okay=False, exists=True), default=None,
+              help="optimal.json for priors (default: the repo's).")
+def develop_cmd(exp_dir: str, dry_run: bool, optimal_json: str | None) -> None:
+    """Let metaharness drive a staged development task, learning as it goes.
+
+    Stages, ladders and priors come from develop.yaml. The receipt is develop.json, and the
+    learned memory is develop-sim.json (Darwin SimMemory).
+    """
+    from retort import metaharness_develop as md
+
+    try:
+        rc = md.develop(Path(exp_dir).resolve(), dry_run=dry_run,
+                        optimal_path=Path(optimal_json).resolve() if optimal_json else None)
+    except md.DevelopError as exc:
+        raise click.ClickException(str(exc)) from exc
+    raise SystemExit(rc)
+
+
+@metaharness.command("attempt")
+@click.option("--dir", "exp_dir", type=click.Path(file_okay=False, exists=True), required=True)
+@click.option("--stage", required=True)
+@click.option("--rung-json", required=True, help="The rung, as the router passes it.")
+@click.option("--index", type=int, required=True, help="Attempt index within the stage.")
+@click.option("--seed-from", type=click.Path(file_okay=False, exists=True), default=None,
+              help="Continue from this earlier stage's archived run directory.")
+def attempt_cmd(exp_dir: str, stage: str, rung_json: str, index: int, seed_from: str | None) -> None:
+    """Run ONE develop stage attempt; print its result as one JSON line (develop's callback)."""
+    from retort import metaharness_develop as md
+
+    try:
+        res = md.run_attempt(Path(exp_dir).resolve(), stage, json.loads(rung_json), index, seed_from)
+    except (md.DevelopError, ValueError) as exc:
+        res = {"harness_error": str(exc)}
+    click.echo(json.dumps(res))

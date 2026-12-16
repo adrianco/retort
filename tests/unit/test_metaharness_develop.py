@@ -1,0 +1,179 @@
+"""metaharness develop: stage plan, priors from optimal.json, stage verdicts, attempt plumbing."""
+from __future__ import annotations
+
+import json
+import sqlite3
+from pathlib import Path
+
+import pytest
+import yaml
+
+from retort import metaharness_develop as md
+from retort.run.workspace import _seed_continue_workspace
+
+MODELS = {
+    "local": {"agent": "hermes-local", "model": "mlxlocal/coder", "stack": "m80", "efforts": [], "cost": 0},
+    "haiku": {"agent": "claude-code", "model": "claude-haiku-5-5", "cost": {"low": 1, "medium": 2}},
+}
+ROUTING = {"agents": [{"prefix": "claude-", "agent": "claude-code"},
+                      {"prefix": "mlxlocal/", "agent": "hermes-local"}]}
+
+
+def test_requirement_ranges_expand():
+    assert md._expand_requirements(["R1-R3", "R34"]) == ["R1", "R2", "R3", "R34"]
+
+
+def test_ladder_tries_every_effort_before_the_next_model():
+    ids = [r["id"] for r in md.ladder_for(MODELS, ["local", "haiku"], ["low", "medium"])]
+    assert ids == ["hermes-local:mlxlocal/coder", "claude-code:claude-haiku-5-5@low",
+                   "claude-code:claude-haiku-5-5@medium"]
+
+
+def test_priors_map_optimal_routes_onto_ladder_rungs():
+    optimal = {"generated_at": "t", "routes": {"crud": {
+        "go": {"local": {"stack": "Coder", "models": ["mlxlocal/coder"], "effort": "default", "pass": 1.0, "n": 3, "cost": 0},
+               "cloud": {"stack": "Haiku", "models": ["claude-haiku-5-5"], "effort": "low", "pass": 1.0, "n": 6, "cost": 0.01}},
+        "rust": {"cloud": {"stack": "Haiku", "models": ["claude-haiku-5-5"], "effort": "low", "pass": 1.0, "n": 7, "cost": 0.02}},
+    }}}
+    pri = md.priors_from_optimal(optimal, "crud", MODELS, ROUTING)
+    assert [(p["problemKey"], p["rungId"]) for p in pri] == [
+        ("crud:go", "hermes-local:mlxlocal/coder"), ("crud:go", "claude-code:claude-haiku-5-5@low"),
+        ("crud:rust", "claude-code:claude-haiku-5-5@low")]
+    assert all(p["success"] for p in pri)
+
+
+def _exp(tmp_path: Path) -> Path:
+    (tmp_path / "prompts").mkdir()
+    for s in ("a", "b"):
+        (tmp_path / "prompts" / f"stage-{s}.md").write_text("scope")
+    (tmp_path / "workspace.yaml").write_text(yaml.safe_dump({"experiment": {"name": "x"}}))
+    (tmp_path / "develop.yaml").write_text(yaml.safe_dump({
+        "task": "t", "models": MODELS, "budget_usd": 5,
+        "stages": [{"name": "a", "language": "rust", "requirements": ["R1-R2"], "ladder": ["haiku"]},
+                   {"name": "b", "language": "lean", "requirements": ["R3"], "continue_from": "a"}],
+    }))
+    return tmp_path
+
+
+def test_resolve_builds_stages_with_problem_keys_and_handoff(tmp_path):
+    plan = md.resolve(_exp(tmp_path))
+    a, b = plan["stages"]
+    assert a["problemKey"] == "t:rust" and a["requirements"] == ["R1", "R2"]
+    assert [r["id"] for r in a["ladder"]] == ["claude-code:claude-haiku-5-5@low", "claude-code:claude-haiku-5-5@medium"]
+    assert b["dependsOn"] == "a" and b["seed"] == "best-failed"
+    assert plan["priors"] == [] and plan["budget"] == 5
+
+
+def test_resolve_refuses_a_stage_without_its_prompt(tmp_path):
+    exp = _exp(tmp_path)
+    (exp / "prompts" / "stage-b.md").unlink()
+    with pytest.raises(md.DevelopError, match="stage-b.md"):
+        md.resolve(exp)
+
+
+def _findings(rep: Path, rows: list[dict]) -> None:
+    rep.mkdir(parents=True, exist_ok=True)
+    (rep / "findings.jsonl").write_text("\n".join(json.dumps(r) for r in rows) + "\n")
+
+
+def test_stage_verdict_counts_only_the_stage_requirements(tmp_path):
+    rep = tmp_path / "rep1"
+    _findings(rep, [{"id": "R34", "kind": "requirement_partial", "title": "Lean misses tick"},
+                    {"id": "R2", "kind": "requirement_missing", "title": "no flags"},
+                    {"id": "lint-1", "kind": "lint_warning", "title": "x"}])
+    assert md.stage_verdict(rep, ["R1", "R3"])["unmet"] == []
+    v = md.stage_verdict(rep, ["R34"])
+    assert v["unmet"] == ["R34"] and "partial" in v["notes"][0]
+    assert md.stage_verdict(None, ["R1"]) == {"judged": False, "unmet": ["R1"],
+                                              "notes": ["no judge findings for this attempt"]}
+
+
+def _fake_run(exp: Path, unmet: list[str], status: str = "completed"):
+    """A runner that writes what `retort run` would: a retort.db row and an archived rep dir."""
+    def run(d: Path, cmd: list[str]) -> int:
+        cfg = {r[0]: r[1] for r in zip(*list(__import__("csv").reader((d / "design.csv").open())))}
+        cfg.pop("run")
+        con = sqlite3.connect(d / "retort.db")
+        con.execute("CREATE TABLE experiment_runs (id INTEGER PRIMARY KEY, status TEXT, error_message TEXT, run_config_json TEXT)")
+        con.execute("CREATE TABLE run_results (run_id INTEGER, metric_name TEXT, value REAL)")
+        con.execute("INSERT INTO experiment_runs VALUES (1, ?, NULL, ?)", (status, json.dumps(cfg)))
+        con.executemany("INSERT INTO run_results VALUES (1, ?, ?)",
+                        [("_cost_usd", 0.5), ("requirement_coverage", 0.9), ("_duration_seconds", 600)])
+        con.commit()
+        con.close()
+        _findings(d / "runs" / "cell" / "rep1", [{"id": r, "kind": "requirement_missing", "title": f"{r} absent"} for r in unmet])
+        run.cmd = cmd
+        return 0
+    return run
+
+
+def test_run_attempt_returns_the_routers_attempt_result(tmp_path):
+    exp = _exp(tmp_path)
+    (exp / md.RESOLVED_FILE).write_text(json.dumps(md.resolve(exp)))
+    rung = md.resolve(exp)["stages"][0]["ladder"][0]
+    runner = _fake_run(exp, ["R2", "R9"])
+    res = md.run_attempt(exp, "a", rung, 0, seed_from=str(tmp_path), runner=runner)
+    assert res["success"] is False and res["score"] == 0.5 and res["cost"] == 0.5
+    assert "R2 missing" in res["diagnosis"] and "R9" not in res["diagnosis"]
+    assert res["result"].endswith("runs/cell/rep1")
+    assert "--no-second-chance" in runner.cmd and runner.cmd[-2:] == ["--seed-from", str(tmp_path)]
+    assert (exp / "stages" / "a" / "a0-claude-haiku-5-5-low" / "design.csv").exists()
+
+    ok = md.run_attempt(exp, "a", rung, 1, runner=_fake_run(exp, ["R9"]))
+    assert ok["success"] is True and ok["score"] == 1.0
+
+
+def test_run_attempt_crash_is_a_failure_and_no_cell_is_a_harness_error(tmp_path):
+    exp = _exp(tmp_path)
+    (exp / md.RESOLVED_FILE).write_text(json.dumps(md.resolve(exp)))
+    rung = md.resolve(exp)["stages"][0]["ladder"][0]
+    crashed = md.run_attempt(exp, "a", rung, 0, runner=_fake_run(exp, [], status="crashed"))
+    assert crashed["success"] is False and crashed["diagnosis"].startswith("agent did not complete")
+    none = md.run_attempt(exp, "a", rung, 1, runner=lambda d, cmd: 3)
+    assert "harness_error" in none
+    with pytest.raises(md.DevelopError, match="never reused"):
+        md.run_attempt(exp, "a", rung, 1, runner=lambda d, cmd: 0)
+
+
+def test_seed_continue_copies_code_without_judge_output_and_adds_a_banner(tmp_path):
+    src = tmp_path / "rep1"
+    (src / "summary").mkdir(parents=True)
+    (src / "summary" / "index.md").write_text("judge notes")
+    (src / "core").mkdir()
+    (src / "core" / "lib.rs").write_text("fn x() {}")
+    for name in ("assessment.json", "findings.jsonl", "FEEDBACK.md", "_meta.json"):
+        (src / name).write_text("{}")
+    env = tmp_path / "env"
+    env.mkdir()
+    (env / "TASK.md").write_text("Build it.")
+    _seed_continue_workspace(env, src)
+    assert (env / "core" / "lib.rs").exists()
+    assert not any((env / n).exists() for n in ("summary", "assessment.json", "findings.jsonl", "FEEDBACK.md", "_meta.json"))
+    task = (env / "TASK.md").read_text()
+    assert task.startswith("# CONTINUE AN EXISTING BUILD") and task.endswith("Build it.")
+
+
+def test_develop_routes_publish_a_stage_winner_only_where_master_db_has_none(tmp_path):
+    from retort.reporting.develop_routes import develop_routes, merge
+
+    exp = tmp_path / "adrianco" / "experiment-109-x"
+    exp.mkdir(parents=True)
+    rung = lambda agent, model, effort=None: {"id": md.rung_id(agent, model, effort), "agent": agent,
+                                               "model": model, **({"effort": effort} if effort else {})}
+    lean = {"name": "lean", "language": "lean", "requirements": ["R34"], "termination": "success",
+            "winner": rung("claude-code", "claude-opus-5-5", "low"),
+            "attempts": [{"rung": rung("hermes-local", "mlxlocal/coder"), "success": False, "cost": 0},
+                         {"rung": rung("claude-code", "claude-opus-5-5", "low"), "success": True, "cost": 2.5,
+                          "retort": {"duration_s": 1200}}]}
+    failed = {"name": "go", "language": "go", "requirements": ["R23"], "termination": "ladder_exhausted",
+              "attempts": []}
+    (exp / "develop.json").write_text(json.dumps({"task": "plaus", "stages": [lean, failed]}))
+    learned = develop_routes(tmp_path)
+    cell = learned["plaus"]["lean"]
+    assert cell["cloud"]["models"] == ["claude-opus-5-5"] and cell["cloud"]["effort"] == "low"
+    assert cell["cloud"]["cost"] == 2.5 and cell["cloud"]["minutes"] == 20.0 and cell["local"] is None
+    assert cell["scope"] == "stage lean: R34" and "rung 2 of the climb" in cell["source"]
+    assert "go" not in learned["plaus"]
+    routes = {"plaus": {"rust": {"cloud": {}}}}
+    assert merge(routes, {"plaus": {"lean": cell, "rust": cell}}) == ["plaus/lean"]
+    assert routes["plaus"]["rust"] == {"cloud": {}}

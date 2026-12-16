@@ -38,7 +38,45 @@ Upgraded the same day (user rule: run the latest versions and record them):
 | Claude Code CLI | 2.1.325 | **2.1.330** (2026-11-22) | 2.1.325 Fable 5.2 id + `--effort` smoke (exp-97); 2.1.322 ran exp-94/95 |
 | codex-cli | 0.167.2 | **0.171.0** (2026-11-22, brew cask) | `gpt-6.2-sol` / `gpt-6.2-astra` smoke (exp-98); 0.167.x ran exp-92/93 |
 | llama.cpp (brew) | 0.7.0 (b11669) | **0.9.0 (b12110)** | Nemotron Bolt probe: no longer crashes (see exp-90) |
+| Hermes venv Python | 3.11.0 | **3.12.13** (2026-12-15, same packages) | Hermes' MCP launcher needs `tarfile` `filter=` (≥3.11.4): on 3.11.0 no MCP server could start. Found by the exp-109 smoke |
 | Hermes agent | v0.22.2 | **v0.23.0** | exp-96 smoke (2026-11-12): first try crashed in 10 s, because `--provider llamacpp` now means Hermes' own managed server (#67). It also migrates its config to v52 (`model: {default, context_length}`, `agent.max_turns`) and then ignores root keys. Both fixed in retort (c4275b7b). Re-smoke: python pass in 140 s, real tool calls, server `/props` temp 0.6 / top_p 0.95 / top_k 20 / repeat 1.0 / n_ctx 262144, and Hermes' resolver returns 262144 with or without the pin. **Also:** its gateway needs `stop --yes` (#69), and its terminal uses a login-shell PATH (Node 22, python.org python3), not retort's. retort now pins it via `terminal.shell_init_files` (#71) |
+
+---
+
+## exp-109 — metaharness DEVELOP on plausibility-from-docs: staged, learning, Lean as a new language  — QUEUED 2026-12-15
+
+**Intent.** Make metaharness the driver of a development task instead of a measuring ramp.
+`retort metaharness develop` hands `develop.yaml` to `@metaharness/router`'s new `develop()`
+(ruvnet/metaharness#588, ADR-326/327/328, vendored as a tarball in `packages/retort-route/vendor/`
+until released). The task is split into three stages in milestone order, each with its own
+requirement subset, ladder and problem key:
+
+| stage | requirements | continues from | prior from optimal.json (rest-api-crud) |
+|---|---|---|---|
+| rust | R1–R22 (spec, simulator, Rust hot path) | — | Haiku 5.5 low (the rust route) |
+| go | R23–R25 (Go port + OTel processor) | rust's best work | local Qwen3-Coder-Next 80B under Hermes (the go route) |
+| lean | R34 (Lean 4 executable model) | go's best work | **none**: a new language, climbs cold |
+
+**Design.**
+- **Ladder** for every stage: local Hermes Qwen3-Coder-Next (m80, $0, no effort dial), then Haiku 5.5, Sonnet 5.5 and Opus 5.5, each at low and then medium effort.
+- **Priors**: optimal.json's rest-api-crud routes are seeded into Darwin `SimMemory` as successes on `rest-api-crud:<lang>`, and with `similarStart` a stage starts on its language's route rung. The bridge counts only same-language records as similar: the task name alone would leak the Go winner into Lean.
+- **Attempts**: each attempt is an ordinary `retort run` (`--no-second-chance`; `--seed-from` the earlier stage's archived run), judged by the pinned evaluator. The stage is met only if the judge's `findings.jsonl` reports none of its requirements missing or partial; findings.jsonl was checked against coverage on exp-108 (5 unmet = 30/35, 2 unmet = 33/35).
+- **Other settings**: every attempt runs the rust cell with `tooling: ruvnet-brain` as in exp-108, a 90 min / stall 25 / 400-turn budget, n=1, and a total budget cap of **$40**.
+
+**Hypotheses.**
+- (1) The Go stage starts on Hermes, as the prior says.
+- (2) Rust R1–R22 passes at Haiku or Sonnet (in exp-108 Haiku missed only R6 in that range).
+- (3) Lean is the hard stage: Opus 5.5 low in exp-108 got R34 only partial (no observe/tick in Lean, expected.jsonl written by Rust), so Lean may need Sonnet or Opus at medium, or may not pass at all.
+- The learned Lean route, if any, goes into optimal.json through `retort report optimal --routing-json`. It is published as a stage-scoped, n=1 route.
+
+**Pre-launch checks (2026-12-15).**
+- **Dry run.** `retort metaharness develop --dry-run` gives Rust starting at Haiku low, Go starting at local Hermes Qwen3-Coder-Next (both `similar-success`), and Lean starting at the bottom of its ladder (`ladder-start`).
+- **Hermes smoke (m80 + brain).** The first run FAILED: Hermes' MCP launcher could not start any server, because Hermes' venv was on Python 3.11.0 and its package manager needs `tarfile` `filter=`, which arrived in 3.11.4. That same failure made the exp-108 Hermes smoke a false pass; see the correction there. Hermes' venv was rebuilt on **Python 3.12.13 with the identical 105-package set**; the old venv is kept as `.venv-py3110`. Re-smoke: 4 brain tools registered, 2 successful `search_ruvnet` calls in Hermes' own session, a grounded answer, 232 s.
+- **Smoke script fixed.** It now decides on the agent's own successful calls. The brain's ledger is shared by every client on the machine.
+- **Brain.** Runtime 5.5.9, plugin 5.5.10 @ 5d174aa, the same as exp-108; doctor green.
+- **Router.** `@metaharness/router` is the PR #588 branch at aeaeccc0 (vendored tarball), and `@metaharness/darwin` is 0.16.1.
+
+**Write-up.** A metaharness-blog.md section on the learning path: what each stage tried, where it failed and why, the memory's plan for the next run, and the Lean route.
 
 ---
 

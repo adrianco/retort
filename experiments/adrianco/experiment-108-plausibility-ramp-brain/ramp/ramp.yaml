@@ -17,7 +17,8 @@ prompt: neutral
 tooling: ruvnet-brain
 success: {rule: pass}
 rungs:
-  # Hermes rung DROPPED for exp-108 (2026-12-15): its MCP smoke passed (14 searches, grounded),
+  # Hermes rung DROPPED for exp-108 (2026-12-15): its MCP smoke was reported passed (it was NOT: the server never
+  # connected, Python 3.11.0 tarfile bug; see docs/past-experiments.md exp-108 correction),
   # but exp-107's rung 0 died at a full 262K context after 184 min (suspected lcm compaction
   # fault, undiagnosed). Rerunning it before that is fixed buys ~3 h for an unreadable result.
   - {agent: codex,        model: gpt-6-luna,        effort: low}

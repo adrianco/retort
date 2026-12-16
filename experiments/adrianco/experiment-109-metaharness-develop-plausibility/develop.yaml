@@ -1,0 +1,43 @@
+# exp-109: metaharness develop on plausibility-from-docs. Read by src/retort/metaharness_develop.py.
+#
+# Stages follow the task's milestone order. Each has its own requirement subset (the stage is
+# MET only when the judge reports none of them missing or partial), its own ladder, and its own
+# problem key `<task>:<language>` that the memory learns under.
+#
+# Ladders: every model at low then medium effort before the next model; the local Hermes stack
+# has no effort dial (one rung). Costs are per-attempt ESTIMATES in USD for the budget check,
+# scaled from exp-108's whole-task costs (Haiku $0.76, Sonnet $3.39, Opus $9.31 at low).
+#
+# Priors: optimal.json's rest-api-crud routes (the simple coding task) are seeded into the
+# memory as successes on problems `rest-api-crud:<language>`. With similar_start, a stage whose
+# language has a route starts on that route's rung (go -> local Qwen3-Coder-Next under Hermes,
+# rust -> Haiku low). Lean has no route anywhere: it climbs cold from the bottom of its ladder.
+task: plausibility-from-docs
+cell_language: rust
+tooling: ruvnet-brain
+budget_usd: 40
+efforts: [low, medium]
+skip_after_failures: 1
+priors:
+  from_optimal_json: rest-api-crud
+  similar_start: true
+models:
+  local:  {agent: hermes-local, model: mlxlocal/mlx-community--Qwen3-Coder-Next-4bit, stack: m80, efforts: [], cost: 0}
+  haiku:  {agent: claude-code, model: claude-haiku-5-5,  cost: {low: 0.8, medium: 1.2}}
+  sonnet: {agent: claude-code, model: claude-sonnet-5-5, cost: {low: 3.5, medium: 5.0}}
+  opus:   {agent: claude-code, model: claude-opus-5-5,   cost: {low: 9.0, medium: 13.0}}
+stages:
+  - name: rust          # milestones 1-2: SPEC.md, simulator, scenarios, scorer, Rust hot path
+    language: rust
+    requirements: [R1-R22]
+    ladder: [local, haiku, sonnet, opus]
+  - name: go            # milestone 3: native Go port + OTel Collector processor
+    language: go
+    requirements: [R23-R25]
+    continue_from: rust
+    ladder: [local, haiku, sonnet, opus]
+  - name: lean          # ADR 9: Lean 4 executable model generating the expected corpus
+    language: lean
+    requirements: [R34]
+    continue_from: go
+    ladder: [local, haiku, sonnet, opus]

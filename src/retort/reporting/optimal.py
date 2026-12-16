@@ -897,6 +897,10 @@ def routing_config(conn):
     routes = {}
     for task in (ROUTINE_TASK, HARD_TASK):
         routes[task] = per_language_routing(conn, task=task)
+    # Stage routes learned by `retort metaharness develop` (e.g. Lean on plausibility-from-docs),
+    # only where master.db has no whole-task route for that (task, language).
+    from retort.reporting.develop_routes import develop_routes, merge
+    learned = merge(routes, develop_routes(REPO / "experiments"))
     # STALENESS IS THE FAILURE MODE FOR THIS FILE, not wrongness. It is committed
     # to the repo for other tools to consume, so nothing errors when it goes out
     # of date -- it was found 7 weeks stale on 2026-09-24, still routing to a
@@ -937,6 +941,13 @@ def routing_config(conn):
                 "locally. Either may be null if nothing of that kind clears the bar."
             ),
             "null": "No measured stack clears the bar for that cell. NOT 'untested'.",
+            "scope/source": (
+                "A cell with `scope` was LEARNED by `retort metaharness develop`: the first rung "
+                "of a cheap-to-frontier climb that met ONE STAGE of the task (the requirement "
+                "ids in `scope`), not a whole-task run. n=1, and it is listed only where no "
+                "whole-task route exists. Added this time: "
+                + (", ".join(learned) or "none") + "."
+            ),
             "n": "Replicates behind pass and cost. Several cells are n=1; cost is a "
                  "point estimate with no error bar and the selection does not weight by n.",
             "cost": "List price per token for every metered stack (what Claude's CLI "

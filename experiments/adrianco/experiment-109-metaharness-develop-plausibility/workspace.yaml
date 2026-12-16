@@ -1,0 +1,40 @@
+# Experiment 109 -- METAHARNESS DEVELOP on plausibility-from-docs: metaharness drives the work in
+# stages and learns where it fails. `retort metaharness develop` hands develop.yaml to
+# @metaharness/router's develop() (ruvnet/metaharness#588, ADR-326/327/328). Each attempt is an
+# ordinary retort run (this workspace, copied per attempt under stages/<stage>/a<N>-<rung>/),
+# judged by the pinned evaluator; the stage verdict is the judge's findings restricted to the
+# stage's requirements. Every attempt is remembered in Darwin SimMemory (develop-sim.json).
+#
+# Every attempt runs the `rust` cell (the host project is a Rust workspace with a go/ module and
+# spec/lean); the STAGE prompt (prompts/stage-<name>.md) says which part to build. tooling:
+# ruvnet-brain on every attempt, as in exp-108. No self-repair second chance (develop passes
+# --no-second-chance: repair is metaharness's job). Per-attempt budget: 90 min, stall 25, 400 turns.
+experiment:
+  name: experiment-109-metaharness-develop-plausibility
+  visibility: public
+factors:
+  language: { levels: [rust, go] }
+  agent: { levels: [hermes-local, claude-code] }
+  prompt: { levels: [stage-rust, stage-go, stage-lean, none] }
+  model: { levels: [mlxlocal/mlx-community--Qwen3-Coder-Next-4bit, claude-haiku-5-5, claude-sonnet-5-5, claude-opus-5-5] }
+  effort: { levels: [default, low, medium] }
+  stack: { levels: [none, m80] }
+  tooling: { levels: [none, ruvnet-brain] }
+responses: [code_quality, token_efficiency, test_coverage, defect_rate, maintainability, idiomatic]
+tasks:
+  - source: bundled://plausibility-from-docs
+playpen:
+  runner: local
+  replicates: 1
+  timeout_minutes: 90
+  stall_minutes: 25
+  max_turns: 400
+  stack_presets: stacks.yaml
+  prompts_dir: prompts
+  local_agents:
+    hermes-local:
+      harness: hermes
+      bin: /Users/adriancockcroft/code/hermes-agent/.venv/bin/hermes
+design: { screening_resolution: 3, significance_threshold: 0.10 }
+promotion: { screening_to_trial: { p_value: 0.10 }, trial_to_production: { posterior_confidence: 0.80 } }
+evaluation: { enabled: true, model: opus-4.8 }
