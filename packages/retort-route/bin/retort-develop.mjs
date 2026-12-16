@@ -88,17 +88,18 @@ async function attempt(rung, ctx) {
   // ADR-327 decision 5: repair this climb's best failed attempt (never a crash: score 0),
   // else continue from the earlier stage's work.
   const bf = ctx.bestFailed;
+  const start = ctx.prior ?? stageByName.get(ctx.stage)?.seedFrom;
   const repair = plan.repair !== false && bf && bf.result && bf.score > 0 ? bf : undefined;
   if (repair) {
     args.push('--repair-of-json', JSON.stringify({ rung: { id: repair.rung.id }, score: repair.score,
       diagnosis: repair.diagnosis, result: repair.result }));
-  } else if (ctx.prior) {
-    args.push('--seed-from', ctx.prior);
+  } else if (start) {
+    args.push('--seed-from', start);
   }
   if (ctx.feedback?.length) args.push('--feedback-json', JSON.stringify(ctx.feedback));
   log(`[${new Date().toISOString()}] ${ctx.stage} a${ctx.attemptIndex}: ${rung.id}` +
       (repair ? ` (repairing ${repair.rung.id}, score ${repair.score.toFixed(2)})`
-        : ctx.prior ? ` (continuing ${ctx.prior.split('/').slice(-4).join('/')})` : '') +
+        : start ? ` (continuing ${start.split('/').slice(-4).join('/')})` : '') +
       (ctx.feedback?.length ? `, ${ctx.feedback.length} failure note(s)` : ''));
   const r = spawnSync(plan.attempt_cmd[0], args, { encoding: 'utf8', maxBuffer: 64 << 20 });
   const line = (r.stdout || '').trim().split('\n').pop() || '';

@@ -1,0 +1,27 @@
+# exp-110: exp-109's Go stage again, now with in-climb feedback and repair (ADR-327 decision 5).
+#
+# Control: exp-109's Go stage (no feedback): seven rungs, five in a row failed the same R25
+# clause (panic recovery -> pass UNCHECKED), \$10.34 to the Opus medium pass.
+#
+# Same starting code (seed_from: exp-109's Rust winner, Opus 5.5 low, 22/22), same stage prompt,
+# same cloud rungs. Fresh memory, no priors: the climb starts at the bottom (Haiku low).
+# The local Hermes rung is left out: on this codebase it crashed on oMLX's memory guard after
+# 25 minutes in exp-109, and a crashed attempt is never a repair base, so it tests nothing here.
+task: plausibility-from-docs
+cell_language: rust
+tooling: ruvnet-brain
+budget_usd: 15
+efforts: [low, medium]
+skip_after_failures: 1
+repair: true
+feedback_limit: 5
+models:
+  haiku:  {agent: claude-code, model: claude-haiku-5-5,  cost: {low: 0.8, medium: 1.2}}
+  sonnet: {agent: claude-code, model: claude-sonnet-5-5, cost: {low: 3.5, medium: 5.0}}
+  opus:   {agent: claude-code, model: claude-opus-5-5,   cost: {low: 9.0, medium: 13.0}}
+stages:
+  - name: go            # milestone 3: native Go port + OTel Collector processor
+    language: go
+    requirements: [R23-R25]
+    seed_from: ../experiment-109-metaharness-develop-plausibility/stages/rust/a5-claude-opus-5-5-low/runs/agent=claude-code_effort=low_language=rust_model=claude-opus-5-5_prompt=stage-rust_stack=none_tooling=ruvnet-brain/rep1
+    ladder: [haiku, sonnet, opus]

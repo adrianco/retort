@@ -1,0 +1,35 @@
+# Experiment 110 -- METAHARNESS DEVELOP, Go stage only, WITH in-climb feedback + repair
+# (ADR-327 decision 5, ruvnet/metaharness#588 @ 3679e593). Re-runs exp-109's Go stage from the
+# same starting code (exp-109's Rust winner), with a fresh memory and no priors, to measure
+# whether telling the next rung what the last one missed lets a cheaper model clear R25.
+# Everything else is exp-109's: rust cell, tooling ruvnet-brain, 90 min / stall 25 / 400 turns,
+# --no-second-chance, the same stage-go prompt (plus the router's feedback on later attempts).
+experiment:
+  name: experiment-110-metaharness-develop-go-repair
+  visibility: public
+factors:
+  language: { levels: [rust, go] }
+  agent: { levels: [hermes-local, claude-code] }
+  prompt: { levels: [stage-rust, stage-go, stage-lean, none] }
+  model: { levels: [mlxlocal/mlx-community--Qwen3-Coder-Next-4bit, claude-haiku-5-5, claude-sonnet-5-5, claude-opus-5-5] }
+  effort: { levels: [default, low, medium] }
+  stack: { levels: [none, m80] }
+  tooling: { levels: [none, ruvnet-brain] }
+responses: [code_quality, token_efficiency, test_coverage, defect_rate, maintainability, idiomatic]
+tasks:
+  - source: bundled://plausibility-from-docs
+playpen:
+  runner: local
+  replicates: 1
+  timeout_minutes: 90
+  stall_minutes: 25
+  max_turns: 400
+  stack_presets: stacks.yaml
+  prompts_dir: prompts
+  local_agents:
+    hermes-local:
+      harness: hermes
+      bin: /Users/adriancockcroft/code/hermes-agent/.venv/bin/hermes
+design: { screening_resolution: 3, significance_threshold: 0.10 }
+promotion: { screening_to_trial: { p_value: 0.10 }, trial_to_production: { posterior_confidence: 0.80 } }
+evaluation: { enabled: true, model: opus-4.8 }

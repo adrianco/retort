@@ -90,3 +90,15 @@ test('each attempt gets the earlier failures, and repairs the best failed attemp
   assert.equal(rec.repair, true);
   assert.equal(rec.feedback_limit, 5);
 });
+
+test('a stage with seedFrom starts from that build; a repair then takes over', () => {
+  const dir = mkdtempSync(join(tmpdir(), 'retort-develop-'));
+  const p = plan(dir);
+  p.stages = [{ ...p.stages[1], dependsOn: undefined, seed: undefined, seedFrom: '/archive/rust-winner' }];
+  const r = runBridge(dir, p);
+  assert.equal(r.status, 0, r.stderr);
+  const [a0, a1] = JSON.parse(readFileSync(join(dir, 'develop.json'), 'utf8')).stages[0].attempts.map((a) => a.retort);
+  assert.equal(a0.seed, '/archive/rust-winner');
+  assert.equal(a1.seed, null);
+  assert.equal(a1.repair_of, 'hermes-local:coder');
+});

@@ -43,6 +43,30 @@ Upgraded the same day (user rule: run the latest versions and record them):
 
 ---
 
+## exp-110 — metaharness DEVELOP, Go stage only, WITH in-climb feedback + repair  — QUEUED 2026-12-16
+
+**Intent.** Measure the fix for exp-109's main waste. In exp-109's Go stage, five rungs in a row (Haiku `low`/`medium`, Sonnet `low`/`medium`, Opus `low`) failed the same clause of R25: recover from a panic by passing the data through UNCHECKED. None of them saw the first failure's diagnosis. That cost \$5.83 before Opus `medium` met the stage (\$10.34 for the whole stage). The router now gives every attempt the earlier failure diagnoses and the climb's best failed attempt (ruvnet/metaharness#588 @ 3679e593, ADR-327 decision 5). With `repair: true`, retort builds the next attempt on that best failed code and shows it the judge's evidence and suggested fix.
+
+**Design.**
+- **Control:** exp-109's Go stage (no feedback).
+- **Same as exp-109:** the starting code (`seed_from` exp-109's Rust winner, Opus 5.5 `low`, 22/22), the stage-go prompt, the `rust` cell, `tooling: ruvnet-brain`, 90 min / stall 25 / 400 turns, `--no-second-chance`, and the pinned judge.
+- **Ladder:** Haiku 5.5 → Sonnet 5.5 → Opus 5.5, each at `low` then `medium`. The local Hermes rung is left out: on this codebase it hit oMLX's memory guard after 25 minutes in exp-109, and a crashed attempt is never a repair base.
+- **Memory:** fresh, with no priors, so the climb starts at Haiku `low`.
+- **Run size:** n=1, with a \$15 budget cap.
+
+**Hypotheses.**
+- (1) Haiku `low` fails R25 again, as in exp-109 (\$0.29).
+- (2) With the judge's evidence and fix, the next rung (Haiku `medium`, repairing) clears it, and the stage is met for under \$3. That is against \$10.34, and before any Opus rung.
+- (3) If Haiku `low` fails something else instead, the comparison is weaker. The test is then whether the repair attempt clears *whatever* the judge reported.
+- **Falsified if** the climb still needs Opus, or if repairs keep failing the same clause despite being told the file, line and fix. Either would mean feedback is not enough and the limit is capability.
+
+**Pre-launch checks (2026-12-16).**
+- **Dry run:** `ladder-start`, Haiku `low` first, six rungs, with the seed resolved to exp-109's Rust winner.
+- **Feedback reaches the agent:** the stage prompt is read from the attempt's own `prompts/`, and unit and bridge tests cover the appended section. On the first repair attempt, the live `claude` process's prompt argument will be checked for the REPAIR section.
+- **Environment:** Claude Code 2.1.346 and ruvnet-brain 5.5.10 @ 5d174aa, the same as exp-109. No other run is live and there are no orphans.
+
+---
+
 ## PLAN 2026-10-17 — run order for the next batch (autonomous; one experiment at a time)
 
 Chosen for **information per dollar**. Every claude/codex run is isolated (`agent_context=mcp-cleared`);

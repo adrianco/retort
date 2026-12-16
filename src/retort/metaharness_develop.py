@@ -158,12 +158,21 @@ def resolve(exp_dir: Path, optimal_path: Path | None = None) -> dict[str, Any]:
         dep = s.get("continue_from")
         if dep and dep not in seen:
             raise DevelopError(f"stage {name!r} continues from {dep!r}, which does not run before it")
+        seed = s.get("seed_from")
+        if seed and dep:
+            raise DevelopError(f"stage {name!r}: seed_from and continue_from are exclusive")
+        if seed:
+            seed_path = (exp_dir / seed).resolve()
+            if not seed_path.is_dir():
+                raise DevelopError(f"stage {name!r}: seed_from {seed_path} is not a directory")
         stages.append({
             "name": name, "language": str(s.get("language", name)),
             "problemKey": f"{raw['task']}:{s.get('language', name)}",
             "requirements": reqs,
             "ladder": ladder_for(models, s.get("ladder") or list(models), s.get("efforts", efforts)),
             **({"dependsOn": dep, "seed": "best-failed"} if dep else {}),
+            # An existing build to start from (e.g. an earlier experiment's archived run).
+            **({"seedFrom": str(seed_path)} if seed else {}),
             **({"maxAttempts": int(s["max_attempts"])} if s.get("max_attempts") else {}),
             **({"maxCost": float(s["max_cost"])} if s.get("max_cost") else {}),
         })

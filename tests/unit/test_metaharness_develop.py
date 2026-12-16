@@ -223,3 +223,16 @@ def test_no_feedback_leaves_the_prompt_alone_and_diagnosis_carries_the_judges_fi
     assert md.stage_verdict(rep, ["R1"])["notes"] == ["R1 partial: t (fix: do X)"]
     plan = md.resolve(exp)
     assert plan["repair"] is True and plan["feedback_limit"] == 5
+
+
+def test_seed_from_starts_a_stage_from_an_existing_build(tmp_path):
+    exp = _exp(tmp_path)
+    (tmp_path / "earlier" / "rep1").mkdir(parents=True)
+    cfg = yaml.safe_load((exp / "develop.yaml").read_text())
+    cfg["stages"] = [{**cfg["stages"][0], "seed_from": "earlier/rep1"}]
+    (exp / "develop.yaml").write_text(yaml.safe_dump(cfg))
+    assert md.resolve(exp)["stages"][0]["seedFrom"] == str((tmp_path / "earlier" / "rep1").resolve())
+    cfg["stages"][0]["seed_from"] = "missing"
+    (exp / "develop.yaml").write_text(yaml.safe_dump(cfg))
+    with pytest.raises(md.DevelopError, match="not a directory"):
+        md.resolve(exp)
