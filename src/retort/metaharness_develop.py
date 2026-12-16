@@ -179,6 +179,11 @@ def resolve(exp_dir: Path, optimal_path: Path | None = None) -> dict[str, Any]:
         seen.add(name)
     if not stages:
         raise DevelopError(f"{exp_dir / DEVELOP_FILE}: no stages")
+    via = str(raw.get("feedback_via", "prompt"))
+    if via not in ("prompt", "agentdb"):
+        raise DevelopError(f"feedback_via must be prompt or agentdb, not {via!r}")
+    if via == "agentdb" and raw.get("tooling") != "agentdb":
+        raise DevelopError("feedback_via: agentdb needs tooling: agentdb (the agents' read view of the store)")
     pri = raw.get("priors") or {}
     priors: list[dict] = []
     optimal_meta = None
@@ -196,6 +201,10 @@ def resolve(exp_dir: Path, optimal_path: Path | None = None) -> dict[str, Any]:
         "tooling": raw.get("tooling", "none"), "budget": raw.get("budget_usd"),
         "repair": bool(raw.get("repair", True)),
         "feedback_limit": int(raw.get("feedback_limit", 5)),
+        "feedback_via": via,
+        # Per-model prompt text (e.g. inviting a local model's agent to delegate sub-tasks).
+        "prompt_extra": {m["model"]: str(m["prompt_extra"]) for m in models.values()
+                         if m.get("prompt_extra")},
         "policy": {"similarStart": bool(pri.get("similar_start", True)),
                    "skipAfterFailures": int(raw.get("skip_after_failures", 1))},
         "memory": str(exp_dir / MEMORY_FILE),
@@ -331,9 +340,67 @@ def feedback_section(stage: dict, feedback: list[dict] | None, repair_of: dict |
     return ("\n".join(parts) + "\n") if parts else ""
 
 
+AGENTDB_FILE = "agentdb.db"
+AGENTDB_WRITER = REPO / "packages" / "retort-route" / "bin" / "agentdb-record.mjs"
+
+
+def attempt_env(exp_dir: Path, plan: dict) -> dict[str, str] | None:
+    """The `retort run` environment: agentdb mode points the agent's server at the shared store."""
+    if plan.get("feedback_via") != "agentdb":
+        return None
+    import os
+    return {**os.environ, "RETORT_AGENTDB_PATH": str(exp_dir / AGENTDB_FILE)}
+
+
+def agentdb_pointer(stage: dict, plan: dict, repair_of: dict | None) -> str:
+    """The `feedback_via: agentdb` prompt section: WHERE the feedback is, never what it says."""
+    parts = ["", "## Earlier attempts at this stage", ""]
+    if repair_of:
+        parts.append("The code in this directory is the best earlier attempt at this stage. "
+                     "An independent judge found it did not meet every requirement of this stage. "
+                     "Keep what works and fix what is missing.")
+    parts.append(f"An independent judge's findings on every earlier attempt are in your agentdb "
+                 f"memory, as episodes whose task starts \"{plan['task']} stage {stage['name']}\". "
+                 f"Search it, then read each relevant episode in full with agentdb_get, before you "
+                 f"change code. Check each finding against the code and the design documents.")
+    return "\n".join(parts) + "\n"
+
+
+def agentdb_episode(exp_dir: Path, plan: dict, stage: dict, rung: dict, index: int,
+                    result: dict) -> dict:
+    """What `feedback_via: agentdb` stores for one judged attempt: the judge's own findings."""
+    found = _stage_findings(Path(result["result"]), stage["requirements"]) if result.get("result") else []
+    lines = []
+    for f in found:
+        kind = str(f.get("kind", "")).replace("requirement_", "")
+        lines.append(f"{f.get('id')} ({kind}): {f.get('title', '')}")
+        if f.get("evidence"):
+            lines.append(f"  evidence: {str(f['evidence'])[:1500]}")
+        if f.get("suggestion"):
+            lines.append(f"  suggested fix: {str(f['suggestion'])[:1500]}")
+    unmet = (result.get("retort") or {}).get("unmet") or []
+    verdict = "met every requirement" if result.get("success") else \
+        ("unmet " + ", ".join(unmet) if unmet else result.get("diagnosis", "failed"))
+    titles = "; ".join(str(f.get("title", "")) for f in found)
+    return {
+        "path": str(exp_dir / AGENTDB_FILE), "session_id": exp_dir.name,
+        "task": f"{plan['task']} stage {stage['name']} attempt {index} ({rung['id']}): {verdict}. {titles}"[:1000],
+        "critique": "\n".join(lines) or str(result.get("diagnosis", "")),
+        "reward": float(result.get("score", 0.0)), "success": bool(result.get("success")),
+    }
+
+
+def _record_agentdb(episode: dict) -> None:
+    r = subprocess.run(["node", str(AGENTDB_WRITER)], input=json.dumps(episode), text=True,
+                       capture_output=True, timeout=300)
+    if r.returncode != 0:
+        raise DevelopError(f"agentdb-record failed: {r.stderr[-800:]}")
+
+
 def run_attempt(exp_dir: Path, stage_name: str, rung: dict, index: int,
                 seed_from: str | None = None, runner=None, *,
-                feedback: list[dict] | None = None, repair_of: dict | None = None) -> dict[str, Any]:
+                feedback: list[dict] | None = None, repair_of: dict | None = None,
+                recorder=None) -> dict[str, Any]:
     """Run one stage attempt and return the router's AttemptResult (plus retort detail)."""
     plan = json.loads((exp_dir / RESOLVED_FILE).read_text())
     stage = next((s for s in plan["stages"] if s["name"] == stage_name), None)
@@ -342,7 +409,13 @@ def run_attempt(exp_dir: Path, stage_name: str, rung: dict, index: int,
     d = prepare_attempt(exp_dir, plan, stage, rung, index)
     if repair_of and repair_of.get("result"):
         seed_from = repair_of["result"]
-    extra = feedback_section(stage, feedback, repair_of)
+    via = plan.get("feedback_via", "prompt")
+    if via == "agentdb":
+        extra = agentdb_pointer(stage, plan, repair_of) if (feedback or repair_of) else ""
+    else:
+        extra = feedback_section(stage, feedback, repair_of)
+    extra = (("\n" + plan["prompt_extra"][rung["model"]].rstrip() + "\n")
+             if rung["model"] in (plan.get("prompt_extra") or {}) else "") + extra
     if extra:
         prompt = d / "prompts" / f"stage-{stage['name']}.md"
         prompt.write_text(prompt.read_text().rstrip("\n") + "\n" + extra)
@@ -350,9 +423,10 @@ def run_attempt(exp_dir: Path, stage_name: str, rung: dict, index: int,
            "--design", "design.csv", "--no-second-chance"]
     if seed_from:
         cmd += ["--seed-from", seed_from]
+    env = attempt_env(exp_dir, plan)
     if runner is None:
         with (d / "run.log").open("a") as log:
-            rc = subprocess.run(cmd, cwd=d, stdout=log, stderr=subprocess.STDOUT).returncode
+            rc = subprocess.run(cmd, cwd=d, stdout=log, stderr=subprocess.STDOUT, env=env).returncode
     else:
         rc = runner(d, cmd)
     cell = mr.read_cell(d / "retort.db", _run_config(plan, stage, rung))
@@ -381,7 +455,7 @@ def run_attempt(exp_dir: Path, stage_name: str, rung: dict, index: int,
     if repair_of:
         # ADR-327: a pass on top of earlier failed work is a repair, not a cold pass at this rung.
         diag = f"(repairing {(repair_of.get('rung') or {}).get('id', '?')}) {diag}"
-    return {
+    out = {
         "success": success, "score": met / len(stage["requirements"]) if v["judged"] else 0.0,
         "diagnosis": diag, "cost": float(m.get("_cost_usd") or 0.0),
         "evidenceIds": [f"{exp_dir.name}/{detail['attempt_dir']}", f"run_id:{cell['run_id']}"],
@@ -391,6 +465,9 @@ def run_attempt(exp_dir: Path, stage_name: str, rung: dict, index: int,
                    "duration_s": m.get("_duration_seconds"), "turns": m.get("_turns"),
                    "tokens": m.get("_tokens")},
     }
+    if via == "agentdb":
+        (recorder or _record_agentdb)(agentdb_episode(exp_dir, plan, stage, rung, index, out))
+    return out
 
 
 def develop(exp_dir: Path, *, dry_run: bool = False, optimal_path: Path | None = None) -> int:

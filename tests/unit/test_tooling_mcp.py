@@ -130,3 +130,26 @@ def test_codex_treatment_call_not_counted(tmp_path):
     log.write_text(json.dumps({"type": "thread.started"}) + "\n" + json.dumps(ev) + "\n")
     assert classify_transcript(log, frozenset({"ruvnet-brain"}))["mcp_calls"] == 0
     assert classify_transcript(log)["mcp_calls"] == 1
+
+
+def test_agentdb_is_a_pinned_read_only_view_of_the_experiments_store(monkeypatch):
+    """exp-113: AGENTDB_MCP_ALLOW only ADDS to a profile, so four read tools are reached
+    with the readonly profile plus a deny list of the rest. No store path: fail loudly,
+    never hand an attempt an empty memory."""
+    monkeypatch.delenv("RETORT_AGENTDB_PATH", raising=False)
+    with pytest.raises(FileNotFoundError, match="RETORT_AGENTDB_PATH"):
+        tooling_mcp.server_for("agentdb")
+    monkeypatch.setenv("RETORT_AGENTDB_PATH", "/exp/agentdb.db")
+    s = tooling_mcp.server_for("agentdb")
+    assert s["command"] == "npx" and s["args"] == ["-y", "agentdb@3.10.1", "mcp", "start"]
+    assert s["env"]["AGENTDB_PATH"] == "/exp/agentdb.db"
+    assert s["env"]["AGENTDB_MCP_PROFILE"] == "readonly"
+    denied = set(s["env"]["AGENTDB_MCP_DENY"].split(","))
+    assert not denied & set(tooling_mcp.AGENTDB_READ_TOOLS) and "agentdb_stats" in denied
+    cfg = {"mcp_servers": {}}
+    tooling_mcp.set_hermes_mcp(cfg, s)
+    assert set(cfg["mcp_servers"]) == {"agentdb"}
+    tooling_mcp.set_hermes_mcp(cfg, None)
+    assert cfg.get("mcp_servers", {}) == {}
+    assert "agentdb_get" in tooling_mcp.TOOLING_PROMPTS["agentdb"]
+    assert tooling_mcp.provenance(["agentdb"])["agentdb"]["package"] == "agentdb@3.10.1"

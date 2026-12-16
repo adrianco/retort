@@ -34,12 +34,45 @@ TOOLING_MCP: dict[str, tuple[str, str]] = {
 #: depend on the host today.
 TOOLING_TREATMENT_SERVERS: dict[str, frozenset[str]] = {
     "ruvnet-brain": frozenset({"ruvnet-brain"}),
+    "agentdb": frozenset({"agentdb"}),
+}
+
+#: Tooling levels whose server is a PINNED npm package run with npx, not a Claude plugin.
+#: ``agentdb`` (2026-12-16, exp-113): AgentDB's own MCP server over ONE store per
+#: experiment, so every attempt and every model reads the same memory. The store path
+#: comes from $RETORT_AGENTDB_PATH, set per attempt by `retort metaharness attempt`.
+#: Narrowed to four READ tools: AGENTDB_MCP_ALLOW only ADDS to a profile (agentdb
+#: 3.10.1 security/mcp-policy.js), so the narrowing is the readonly profile plus a
+#: deny list of every other readonly tool. retort itself writes the judged attempts.
+AGENTDB_PACKAGE = "agentdb@3.10.1"
+AGENTDB_READ_TOOLS = ("reflexion_retrieve", "agentdb_search", "agentdb_get", "agentdb_list")
+_AGENTDB_READONLY = (
+    "agentdb_rerank_get", "agentdb_rerank_list", "agentdb_rerank_rank", "agentdb_rerank_inspect",
+    "agentdb_wsp_get", "agentdb_wsp_list", "agentdb_neural_get", "agentdb_neural_list",
+    "agentdb_neural_predict", "agentdb_capabilities", "agentdb_search", "agentdb_pattern_search",
+    "agentdb_pattern_stats", "agentdb_stats", "db_stats", "causal_query", "causal_traverse",
+    "learning_explain", "learning_metrics", "learning_predict", "recall_with_certificate",
+    "reflexion_retrieve", "skill_search", "agentdb_get", "agentdb_list", "agentdb_pattern_get",
+    "agentdb_pattern_list", "skill_get", "skill_list",
+)
+TOOLING_NPX: dict[str, dict[str, Any]] = {
+    "agentdb": {
+        "name": "agentdb", "package": AGENTDB_PACKAGE, "path_env": "RETORT_AGENTDB_PATH",
+        "env": {"AGENTDB_MCP_PROFILE": "readonly",
+                "AGENTDB_MCP_DENY": ",".join(t for t in _AGENTDB_READONLY if t not in AGENTDB_READ_TOOLS)},
+    },
 }
 
 #: Prompt text for a tooling level: tells the agent the tools exist, what they
 #: are for, and (user, 2026-12-15) to build ON the RuvNet libraries rather than
 #: write a new stand-in. Names the ecosystem, not any task requirement.
 TOOLING_PROMPTS: dict[str, str] = {
+    "agentdb": (
+        " You have an agentdb MCP server: a shared memory of earlier attempts at this "
+        "task, each stored with an independent reviewer's findings. Search it with "
+        "reflexion_retrieve or agentdb_search, then read each relevant record in full "
+        "with agentdb_get (search results show only a short title)."
+    ),
     "ruvnet-brain": (
         " You have a ruvnet-brain MCP server whose search_ruvnet tool is a "
         "source-grounded knowledge base for the RuvNet / rUv open-source "
@@ -64,6 +97,8 @@ def server_for(tooling: str | None, registry: Path | None = None) -> dict[str, A
     DOES need a server but the plugin is not installed: running anyway would
     measure the prompt sentence alone.
     """
+    if tooling in TOOLING_NPX:
+        return _npx_server(tooling)
     if not tooling or tooling not in TOOLING_MCP:
         return None
     name, key = TOOLING_MCP[tooling]
@@ -103,6 +138,23 @@ def server_for(tooling: str | None, registry: Path | None = None) -> dict[str, A
         "plugin_version": entry.get("version"),
         "git_commit": entry.get("gitCommitSha"),
         "install_path": str(root),
+    }
+
+
+def _npx_server(tooling: str) -> dict[str, Any]:
+    import os
+
+    spec = TOOLING_NPX[tooling]
+    path = os.environ.get(spec["path_env"])
+    if not path:
+        raise FileNotFoundError(
+            f"tooling {tooling!r} needs ${spec['path_env']} (the experiment's shared store); "
+            f"`retort metaharness attempt` sets it. Running without it would give every "
+            f"attempt an empty memory.")
+    return {
+        "name": spec["name"], "command": "npx", "args": ["-y", spec["package"], "mcp", "start"],
+        "env": {**spec["env"], "AGENTDB_PATH": path},
+        "plugin_version": spec["package"], "git_commit": None, "install_path": None,
     }
 
 
@@ -146,7 +198,7 @@ def set_hermes_mcp(cfg: dict, server: dict | None) -> bool:
     """
     before = json.dumps(cfg.get("mcp_servers"), sort_keys=True)
     servers = dict(cfg.get("mcp_servers") or {})
-    for n, _ in TOOLING_MCP.values():
+    for n in [n for n, _ in TOOLING_MCP.values()] + [v["name"] for v in TOOLING_NPX.values()]:
         servers.pop(n, None)
     if server is not None:
         servers[server["name"]] = {"command": server["command"], "args": server["args"],
@@ -162,7 +214,12 @@ def provenance(tooling_levels: list[str]) -> dict[str, dict]:
     """{tooling level -> server record} for the MCP tooling levels a design runs."""
     out: dict[str, dict] = {}
     for lvl in sorted(set(tooling_levels)):
-        if lvl in TOOLING_MCP:
+        if lvl in TOOLING_NPX:
+            spec = TOOLING_NPX[lvl]
+            out[lvl] = {"name": spec["name"], "command": "npx", "package": spec["package"],
+                        "env": spec["env"], "store_env": spec["path_env"],
+                        "store": __import__("os").environ.get(spec["path_env"])}
+        elif lvl in TOOLING_MCP:
             s = server_for(lvl)
             if s is not None:
                 out[lvl] = {k: s[k] for k in ("name", "command", "args", "plugin_version",

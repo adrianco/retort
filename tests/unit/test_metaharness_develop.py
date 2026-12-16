@@ -257,3 +257,65 @@ def test_a_repair_win_is_published_as_its_repair_chain(tmp_path):
     assert e["cost"] == pytest.approx(0.47) and e["minutes"] == 8.0
     assert e["effort"] == "medium" and "repairing claude-code:claude-haiku-5-5@low" in e["stack"]
     assert e["repair_chain"] == [lo["id"], med["id"]]
+
+
+def _agentdb_exp(tmp_path: Path, **extra) -> Path:
+    exp = _exp(tmp_path)
+    raw = yaml.safe_load((exp / "develop.yaml").read_text())
+    raw.update({"tooling": "agentdb", "feedback_via": "agentdb", **extra})
+    (exp / "develop.yaml").write_text(yaml.safe_dump(raw))
+    return exp
+
+
+def test_feedback_via_agentdb_needs_the_agentdb_tooling_level(tmp_path):
+    exp = _agentdb_exp(tmp_path, tooling="none")
+    with pytest.raises(md.DevelopError, match="tooling: agentdb"):
+        md.resolve(exp)
+    raw = yaml.safe_load((exp / "develop.yaml").read_text())
+    raw.update({"tooling": "agentdb", "feedback_via": "email"})
+    (exp / "develop.yaml").write_text(yaml.safe_dump(raw))
+    with pytest.raises(md.DevelopError, match="prompt or agentdb"):
+        md.resolve(exp)
+
+
+def test_feedback_via_agentdb_points_at_the_store_and_records_the_judges_findings(tmp_path):
+    """exp-113: the prompt says WHERE the findings are, never what they say; retort writes
+    each judged attempt (evidence + fix) to the one store every attempt reads."""
+    exp = _agentdb_exp(tmp_path)
+    plan = md.resolve(exp)
+    assert plan["feedback_via"] == "agentdb"
+    (exp / md.RESOLVED_FILE).write_text(json.dumps(plan))
+    assert md.attempt_env(exp, plan)["RETORT_AGENTDB_PATH"] == str(exp / "agentdb.db")
+    assert md.attempt_env(exp, {**plan, "feedback_via": "prompt"}) is None
+    rung = plan["stages"][0]["ladder"][0]
+    recorded: list[dict] = []
+    # a cold first attempt: no pointer in its prompt, but its verdict is recorded
+    runner = _fake_run(exp, ["R2"])
+    res = md.run_attempt(exp, "a", rung, 0, runner=runner, recorder=recorded.append)
+    assert (exp / "stages" / "a" / "a0-claude-haiku-5-5-low" / "prompts" / "stage-a.md").read_text() == "scope"
+    [ep] = recorded
+    assert ep["path"] == str(exp / "agentdb.db") and ep["success"] is False and ep["reward"] == 0.5
+    assert ep["task"].startswith("t stage a attempt 0 (claude-code:claude-haiku-5-5@low): unmet R2")
+    assert "R2 (missing): R2 absent" in ep["critique"]
+    # a repair: the code is seeded, the prompt only points at the store
+    md.run_attempt(exp, "a", plan["stages"][0]["ladder"][1], 1, runner=_fake_run(exp, []),
+                   recorder=recorded.append,
+                   feedback=[{"rungId": rung["id"], "diagnosis": "unmet R2 missing: R2 absent", "source": "this-climb"}],
+                   repair_of={"rung": {"id": rung["id"]}, "score": 0.5, "diagnosis": "x", "result": res["result"]})
+    prompt = (exp / "stages" / "a" / "a1-claude-haiku-5-5-medium" / "prompts" / "stage-a.md").read_text()
+    assert 'whose task starts "t stage a"' in prompt and "agentdb_get" in prompt
+    assert "R2 absent" not in prompt and "best earlier attempt" in prompt
+    assert recorded[1]["success"] is True and recorded[1]["task"].startswith("t stage a attempt 1")
+
+
+def test_prompt_extra_is_added_for_that_models_rungs_only(tmp_path):
+    exp = _exp(tmp_path)
+    raw = yaml.safe_load((exp / "develop.yaml").read_text())
+    raw["models"]["haiku"]["prompt_extra"] = "Use delegate_task for one sub-task at a time."
+    (exp / "develop.yaml").write_text(yaml.safe_dump(raw))
+    plan = md.resolve(exp)
+    assert plan["prompt_extra"] == {"claude-haiku-5-5": "Use delegate_task for one sub-task at a time."}
+    (exp / md.RESOLVED_FILE).write_text(json.dumps(plan))
+    md.run_attempt(exp, "a", plan["stages"][0]["ladder"][0], 0, runner=_fake_run(exp, []))
+    prompt = (exp / "stages" / "a" / "a0-claude-haiku-5-5-low" / "prompts" / "stage-a.md").read_text()
+    assert prompt == "scope\n\nUse delegate_task for one sub-task at a time.\n"
