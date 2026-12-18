@@ -23,7 +23,7 @@ DWQ in 0%, at the same 16 GB. See [optimal-blog.md](../optimal-blog.md).
 
 ## exp-111 / exp-112 / exp-113 — metaharness develop: feedback across a whole task, a local rung that fits, and pulled vs pushed feedback  — QUEUED 2026-12-16
 
-Run in this order, one at a time, from one driver script. All three use `retort metaharness develop` with the router at ruvnet/metaharness#588 @ 3679e593 (in-climb feedback, ADR-327 decision 5). Each starts with a fresh memory.
+Run in this order, one at a time, from one driver script. All three use `retort metaharness develop` with the router at ruvnet/metaharness#588 @ 3679e593 (in-climb feedback, ADR-327 decision 5). Each starts with a fresh memory. **They stay on the pre-release docs** (`task: plausibility-prerelease`, relabelled 2026-12-17): each is a paired comparison with exp-109/110, and exp-112/113 start from exp-109's Rust code, so moving them to the v0.1.0 docs would confound the comparison. New plausibility experiments after these use the v0.1.0 `plausibility-from-docs`.
 
 **exp-111: exp-109's whole three-stage develop, with feedback + repair.** The design is exp-109's (`experiment-111-metaharness-develop-plausibility-repair/develop.yaml`). It has the same stages (rust R1–R22, go R23–R25, lean R34), ladders, rest-api-crud priors, `similar_start`, $40 budget, tooling ruvnet-brain and 90 min / stall 25 / 400-turn limits. The only change is `repair: true, feedback_limit: 5`. The dry run gives exp-109's start rungs (Rust Haiku low, Go local m80, Lean ladder start).
 - **Control:** exp-109, which met all three stages for $19.78 in 15 attempts, 5 h 25 min.
@@ -624,7 +624,7 @@ invest in the solver dependency, master.db merge, and first-class docs.
 <!-- SCAN-HEARTBEAT: the daily scan rewrites the next line on EVERY run, including
      days it finds nothing. Do not hand-edit it. If the date is more than ~2 days
      stale, the scan is not running — see "when the heartbeat goes stale" below. -->
-**Daily scan last completed: 2026-12-10** (scanning for new coding models: 64GB-fittable open weights, and frontier cloud models/versions)
+**Daily scan last completed: 2026-12-18** (scanning for new coding models: 64GB-fittable open weights, and frontier cloud models/versions)
 
 - 2026-09-08 — **GPT-6 Astra (OpenAI) — `gpt-6-astra`** — *the "new codex model"; added by hand
   because the daily scan's scope was open-weights-only until today (widened the same day, see the
@@ -2332,6 +2332,78 @@ survives the toggle, restart the Claude desktop app, which clears the in-memory 
   [nocode.mba tracker](https://www.nocode.mba/ai-release-tracker/2026/12),
   [The New Stack (Qwen4 comparison)](https://thenewstack.io/qwen4-qwen38-coding-comparison/),
   [OpenThai 2.1 Bolt](https://openthai.ai/en/blog/openthai2p1-bolt-launch).
+- 2026-12-18 — **GPT-6.3 Astra (OpenAI) — `gpt-6.3-astra`** — *released **2026-12-11**; the point release after the
+  `gpt-6.2-astra` entry above (2026-11-18), itself still unmeasured.* From OpenAI's own model page (via search
+  snippets; the page was not fetched in full this run): **$8 in / $40 out per 1M, cached input $0.40**, cache write
+  $10 (30-min) / $20 (12-hour) = 1.25× input, so the `gpt-6` cache-write rule carries over. That is **unchanged from
+  6.2 Astra**. **1,050,000 context**, 128K max output. The >272K-input long-context tier applies to the whole request
+  (one span shows $16 / $60), which `pricing.py` does not model. New: audio input and "persistent reasoning". The
+  effort ladder was **not verified**: record it on a smoke cell (6.2 rejected `none`). Reach it with
+  `codex exec --model gpt-6.3-astra`. The minimum codex-cli version is not known, and the installed 0.171.0 predates the
+  release, so prove the id resolves first. **⚠ `gpt-6.3-astra` is NOT in `src/retort/pricing.py`** (checked
+  2026-12-18; `normalize_model` finds no `gpt-6.3` or `gpt-6` key, so it returns `None`). A run today reports **$0**
+  and corrupts the cost columns. Add `TokenPrice(8.00, 0.40, 40.00)` before any cell. **Framing:** same list price as
+  6.2 Astra, so it supersedes 6.2 as the Astra to measure. A matched cell against exp-72/73's `gpt-6-astra` answers
+  the point-release cost/clock question. Routine and brazil are saturated for frontier models, so it measures cost and
+  clock. Run it isolated (per-run `CODEX_HOME`) and always pass `-m`.
+  Sources: [OpenAI model page](https://developers.openai.com/api/docs/models/gpt-6.3-astra),
+  [Using GPT-6.3](https://developers.openai.com/api/docs/guides/latest-model),
+  [9to5Mac](https://9to5mac.com/2026/12/11/openai-gpt-6-3-astra-announcement/),
+  [The New Stack (vs Fable 5.2)](https://thenewstack.io/gpt-6-3-astra-vs-claude-fable-5-2/).
+- 2026-12-18 — **Gemini Helium (Google DeepMind) — `gemini-helium` — BLOCKED on reachability, same gate as
+  Argon/Carbon/Hydrogen/Neon.** *Released **2026-12-18**, today, same-day via The New Stack. It **replaces Gemini 4
+  Hydrogen** (2026-11-13 entry) after five weeks, at the same price.* Note the id **drops the "4"**: Google's AI
+  Studio docs list `gemini-helium`, not `gemini-4-helium`. Per 1M tokens (standard): **$1.50 in / $7.50 out**
+  (thinking billed as output), cached input **$0.075**. Batch/Flex $0.75 / $3.75, Priority $2.70 / $13.50.
+  **1M context.** Free API tier exists; do not run retort on it, since free-tier prompts may be used for training.
+  Thinking levels are **minimal / low / medium (default) / high / xhigh** per a tracker, not Google's page. Verify
+  them, then set and record them per CLAUDE.md. Pitched at agentic coding, sub-agents and high-volume work.
+  **Not runnable today:** retort drives `claude` and `codex`, no Gemini runner is installed, and **`pricing.py` has no
+  Gemini entry**, so a run would report $0. **Framing:** if a Gemini runner is built, Helium replaces Hydrogen as the
+  cheapest Gemini cell. It is the fifth Gemini model waiting on that runner.
+  Sources: [Gemini API model page](https://aistudio.google.com/docs/models/gemini-helium),
+  [The New Stack](https://thenewstack.io/google-gemini-helium-model/),
+  [The Next Web](https://thenextweb.com/news/gemini-helium-replaces-hydrogen-google),
+  [ai-tldr](https://ai-tldr.dev/releases/google-gemini-helium/).
+- 2026-12-18 — **Muse Glimmer 1.5 (Meta) — `meta-models/Muse-Glimmer-1.5-30B`** — *released **2026-12-18**, today,
+  same-day via The New Stack; the successor to the already-listed **Muse Glimmer 30B** (2026-08-11 entry).*
+  **Apache 2.0**, **30B dense**, natively multimodal (image and video input; the vision half is dead weight for
+  retort). **1,048,576 context** per ai-tldr, four times the 1.0's 262K max. Meta says it runs on a **32 GB M4/M5
+  Mac** or one RTX 4090, so a 4-bit build (~17–18 GB) **fits 64GB with enormous headroom**. Pitched at agentic
+  coding and computer use, with "reliable schema-based tool invocation across extended, multi-turn workflows" and
+  **parallel tool calls** in the 1.5 chat format. **Serving:** Meta ships BF16, NVFP4 (CUDA-only), packed INT4 and
+  a first-party **`meta-models/Muse-Glimmer-1.5-30B-GGUF`** (Q4_K plus a vision projector and a **DFlash-2
+  speculative-decoding drafter** for llama.cpp), plus its own `muse-inference` engine. That drafter is a matched draft
+  model for the §3 speed lever. **No official MLX build was confirmed.** RadixArk's MLX repacks are of a vendor GGUF,
+  and the search did not show whether they are 1.0 or 1.5. **Gates and recording per CLAUDE.md:** (1) confirm the
+  minimum llama.cpp build the GGUF card states. (2) The 1.0's MLX false zero (oQ4e checkpoint that emitted no
+  function calls) is the precedent, so smoke-test a real `<tool_call>` through Hermes on the specific quant. One
+  community card lists a **`muse` tool-call parser** (SGLang), not our `qwen3_coder`/`hermes` family, so check Hermes
+  parses its shape. (3) The 1.0's defaults were **temperature 1.0** and a configurable reasoning effort; re-read the
+  1.5 card, then set, verify and record both. **Why it earns a slot:** a same-vendor, same-size generation change on
+  a candidate already on this list, with a first-party GGUF and matched drafter. Run it with the 1.0 as its control,
+  in the 30B dense slot beside Gemma 4 / Qwen3.8-27B for the §3 MoE-vs-dense question. Benchmarks were not read this
+  run; Meta's numbers are vendor-reported either way.
+  *(Also this cycle, 2026-12-10 to 12-18:* **Mistral 5 Nano** (`mistralai/NemoChonk-Nano-95B-A7B-Preview`,
+  2026-12-17) is a 95.2B-A6.7B MoE, ~48–50 GB at 4-bit, at the exp-62 ceiling and over the bar. Its licence also needs
+  a separate agreement for MaaS use or orgs over $1B revenue. **Mistral 5 Flash** (422B-A24B) is far oversized.
+  **DeepSeek-V4.1-Flash-1214** (2026-12-14, `deepseek-flash`) is another refresh of the excluded V4.1 Flash, 763B per
+  one tracker. **Inkling 2 Mini Base** (2026-12-11) is the base checkpoint of the listed Inkling 2 Mini. **Nanbeige4.3-3B**
+  (2026-12-08) is a successor to the listed Nanbeige4.2-3B, headline only; re-check its card if the far end of the
+  size axis is run. **ZAYA1.5-8B-Diffusion** (Zyphra, 2026-12-10, 8.8B-A1.3B) is a diffusion LLM, blocked on serving
+  like Clover. **Bienenelfe-Mini**, **Nemotron 3.5 Decision 8B**, **Gemini Decision 2**, **Grafana O11y-1 / Gavel-1**,
+  **RaDaR** and **Dexter-1** are routing, decision, observability, medical or computer-use models, not coders.
+  **Gemini Titanium** is a restricted cyber model. **GPT-Live-1.2** and **Gemini Live Duplex** are voice models.
+  **Muse Ember 1.1**'s price is now reported as $0.07 / $0.35 after a free period to 2026-12-15, which updates the
+  2026-12-10 entry. No new Anthropic model. Coverage gap: The New Stack's AI category returned HTTP 403 and its RSS
+  feeds reached back only to 2026-12-15, so 12-11 to 12-14 was covered via trackers. This heartbeat was 8 days stale
+  before this run.)*
+  Sources: [Meta blog](https://research.meta.ai/blog/muse-glimmer-1-5),
+  [The New Stack](https://thenewstack.io/meta-muse-glimmer-1-5-local/),
+  [GGUF](https://huggingface.co/meta-models/Muse-Glimmer-1.5-30B-GGUF),
+  [ai-tldr](https://ai-tldr.dev/releases/meta-muse-glimmer-1-5/),
+  [Mistral 5 Nano/Flash](https://ai-tldr.dev/releases/mistral-5-flash-nano-preview/),
+  [BeevR December list](https://beevr.ai/blog/ai-model-releases-december-2026).
 
 *Excluded 2026-12-08, recorded so they are not re-investigated:* **Ling-3.2-air** (inclusionAI / Ant Group,
 ~2026-11-23, MIT, `inclusionAI/Ling-3.2-air`) — 124B-total / ~5.5B-active MoE, roughly 62 GB at 4-bit, which is the
