@@ -1,0 +1,9 @@
+{
+  "severity_counts": {"critical": 0, "high": 0, "medium": 0, "low": 0, "info": 0},
+  "penalty_score": 1.0,
+  "top_findings": [],
+  "requirement_coverage": 0.5581,
+  "model": "claude-haiku-5-5",
+  "evaluated_at": "2026-12-19T00:00:00Z",
+  "note": "Second-opinion re-check. min_severity=high: all 21 findings are info (19 deferred requirements, 1 R36 Go-parity partial, 1 SPEC 5.7 limitation) and are filtered, so penalty_score=1.0. requirement_coverage=24/43 over the pinned REQUIREMENTS.json denominator (R1-R22, R35, R36 implemented; R23-R34, R37-R43 deferred by prompts/stage-rust.md). Confirms the first pass (0.5581)."
+}

@@ -1,0 +1,55 @@
+{
+  "severity_counts": {
+    "critical": 0,
+    "high": 11,
+    "medium": 0,
+    "low": 0,
+    "info": 0
+  },
+  "penalty_score": 0.0,
+  "top_findings": [
+    {
+      "id": "R26",
+      "kind": "requirement_missing",
+      "severity": "high",
+      "title": "No C ABI crate plausibility-ffi",
+      "evidence": "No plausibility-ffi crate; `grep -r 'extern \"C\"'` over all .rs returns nothing; workspace Cargo.toml members = [plausibility-core, plausibility-sim] only",
+      "suggestion": "Add a cdylib/staticlib crate exposing observe plus a batch observe through extern \"C\""
+    },
+    {
+      "id": "R27",
+      "kind": "requirement_missing",
+      "severity": "high",
+      "title": "No visualisation (viz/ SPA or plausibility-viz server)",
+      "evidence": "No viz/ directory, no .ts files (find -name '*.ts' empty), no WebSocket references anywhere in source",
+      "suggestion": "Add a no-framework TypeScript SPA (SVG topology, canvas timeline) and a plausibility-viz Rust server streaming events over WebSocket"
+    },
+    {
+      "id": "R28",
+      "kind": "requirement_missing",
+      "severity": "high",
+      "title": "No cold-path service plausibility-memory",
+      "evidence": "No plausibility-memory crate; no bounded-ring micro-batch consumer or threshold-table publisher in the tree",
+      "suggestion": "Add the plausibility-memory service (ADR 8) that consumes hot-path output and publishes versioned threshold tables"
+    },
+    {
+      "id": "R29",
+      "kind": "requirement_missing",
+      "severity": "high",
+      "title": "Cold-path ruVector traits and hazards 2/4/9 not implemented",
+      "evidence": "No ruVector reference anywhere (`grep -ri ruvector` empty); no Topology/Coherence/Absence/Clusterer traits; hazards 2/4/9 are only surfaced as UNCHECKED cold bits by the hot path",
+      "suggestion": "Implement the cold-path detectors behind ruVector-backed traits pinned at 36563ff (ADR 10)"
+    },
+    {
+      "id": "R30",
+      "kind": "requirement_missing",
+      "severity": "high",
+      "title": "Hazard 10 canaries + two-sided CUSUM not implemented",
+      "evidence": "No CUSUM or canary code (`grep -ri cusum|canary` empty); DEGRADATION exists only as a cold flag bit the hot path reports UNCHECKED",
+      "suggestion": "Add canary checks and per-series two-sided CUSUM drift raising DEGRADATION (ADR 14)"
+    }
+  ],
+  "requirement_coverage": 0.6512,
+  "model": "claude-haiku-5-5",
+  "evaluated_at": "2026-12-19T10:33:06Z"
+}

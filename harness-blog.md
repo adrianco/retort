@@ -1,6 +1,6 @@
 # The Stack Under the Model: oMLX, llama.cpp, Hermes, and Why There Are So Many
 
-*Published 2026-07-22 · updated 2026-12-16 — Adrian Cockcroft*
+*Published 2026-07-22 · updated 2026-12-19 — Adrian Cockcroft*
 
 Most benchmarks answer "which *model* is best?" Retort insists that's the wrong unit. A coding result is produced by a whole **stack** — and the model is only one layer of it:
 
@@ -269,6 +269,8 @@ The ramp measures stacks. `develop` uses metaharness to build something: it spli
 * **A stage verdict, not a coverage threshold.** A stage is met only if the judge's `findings.jsonl` lists none of its requirements as missing or partial. Partial counts as unmet, as it does in coverage.
 
 Two consequences. Stage attempts are judged on the whole spec while asked for part of it, so their coverage reads like a failing whole-task run. `retort aggregate` therefore leaves `stages/` out of the master results, `--health` lists develop experiments separately, and their routes reach `optimal.json` from `develop.json`, each tagged with a scope and a source. And `retort recover` should not be run on a develop experiment: its re-judge step would rewrite the findings the router acted on.
+
+Two more lessons from exp-114 (2026-12-19). **A stage's requirements must match what their checks verify.** R36's check needs a fixture to pass in both Rust and Go, but the stage plan gave it to the Rust stage alone, so the Rust judge marked it partial for a Go port that stage was told not to write, then passed it on repair with no Go code at all. Give a requirement to the stage where its whole check can be met. **A killed Hermes run leaves no transcript.** Both local attempts hit the 90-minute hard wall and left empty stdout and no session file, so their tool calls (whether `delegate_task` was used) could only be inferred from the server log: two mid-run drops from about 175k to 16k of context, well below the compaction point. The server log also settled harness-versus-model: 161 of 180 minutes were spent generating, so the model was working, not stuck. Archiving Hermes' session on a timeout is next.
 
 Setting up exp-109 also exposed a false pass. The exp-108 smoke test passed Hermes with the knowledge-base tool, but Hermes' Python (3.11.0) was too old for its own MCP launcher, so no server ever started. The smoke had counted searches in the brain's shared ledger, which other sessions had made, and the grounded answer came from web search. Hermes now runs on Python 3.12.13 with the same packages, and the smoke counts the agent's own successful tool calls in its session log.
 

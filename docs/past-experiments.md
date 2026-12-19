@@ -3410,3 +3410,71 @@ Their configs remain under `experiments/adrianco/experiment-111…113-*/`, and b
 **Why dropped:** the task moved to the v0.1.0 docs on 2026-12-17, and the owner decided not to spend more runs on the pre-release version. The pairing with exp-109/110 was the only reason to keep them on the old docs.
 
 **Carried forward into exp-114** (the v0.1.0 task): exp-111's feedback + repair across all three stages, and exp-112's Qwen4 q4cpp local rung with the `delegate_task` invitation. exp-113's pulled-vs-pushed question is still open and would need a new experiment on the v0.1.0 task.
+
+## exp-114 — metaharness develop on the v0.1.0 plausibility task  — COMPLETE, 2026-12-19
+
+**Intent:** the first run of the updated `plausibility-from-docs`: the v0.1.0 release docs, plausibility @ `ff01167`, with 21 ADRs and 43 requirements against the pre-release task's 16 and 35. It used `retort metaharness develop` with the best develop setup measured so far.
+
+**Design** (`experiments/adrianco/experiment-114-metaharness-develop-plausibility-v010/`):
+- **Stages:** exp-109's three: Rust R1–R22 + R36, Go R23–R25, Lean R34.
+- **Ladders:** local → Haiku 5.5 → Sonnet 5.5 → Opus 5.5, each at `low` then `medium`.
+- **Unchanged from exp-109:** rest-api-crud priors with `similar_start`, a \$40 budget, `tooling: ruvnet-brain`, and 90 min / stall 25 / 400-turn limits per attempt.
+- **Changed from exp-109** (so this is not a clean pair with it):
+  - the v0.1.0 task;
+  - in-climb feedback + repair (`repair: true, feedback_limit: 5`);
+  - Qwen4-35B-A3B on llama.cpp (`q4cpp`) as the local rung instead of the 80B on oMLX, with Hermes invited to use `delegate_task`.
+
+**Smoke (2026-12-18, on exp-114's own workspace):**
+- llama-server `/props`: `n_ctx` 262144, temperature 1.0, top_p 0.95, top_k 20, min_p 0, repeat_penalty 1.0, GGUF snapshot `d41263c4`.
+- Hermes v0.23.0: ALL PASS in 289 s, with `delegate_task` in the session's tool list.
+- Claude Code 2.1.346.
+
+**Result: all three stages met for \$2.74 in 6 attempts, 4 h 29 min.** exp-109 met them for \$19.78 in 15 attempts and 5 h 25 min. Every stage was won by Haiku 5.5.
+
+| stage | attempt | rung | outcome | cost | time |
+|---|---|---|---|---|---|
+| rust | a0 | Haiku 5.5 `low` | 20/23: R5 partial (a generic 4-series simulator, not the three-zone payment topology), R16 partial (summary records lack the bucket sketch), R36 partial (no Go port, see the caveat) | \$1.13 | 14 min |
+| rust | a1 | Qwen4-35B local, repairing a0 | timeout at the 90 min hard wall | \$0 | 90 min |
+| rust | a2 | Haiku 5.5 `medium`, repairing a0 with both failure notes | **met 23/23** | \$0.67 | 8 min |
+| go | a0 | Haiku 5.5 `low` | **met R23–R25 first time** | \$0.29 | 5 min |
+| lean | a0 | Qwen4-35B local | timeout at the 90 min hard wall | \$0 | 90 min |
+| lean | a1 | Haiku 5.5 `low` | **met R34** | \$0.64 | 9 min |
+
+**Checked by hand** (a copy of the final workspace, outside the judge):
+- `cargo test --workspace`: 62 tests pass.
+- `go test` in `go/core`, which runs the port against the golden corpus including the `flood-cluster` fixture, and in `go/processor` (the OTel Collector processor): both pass.
+- `corpus verify`: hashes match and the reference reproduces.
+- `lake build`: 35 jobs.
+- `check_corpus.py`: **the Lean model agrees with the Rust verdicts bit for bit on all 12 scenarios (61,353 records).**
+- About 5,500 lines of Rust, 2,800 of Go and 1,200 of Lean.
+
+**Hypotheses:**
+- **(1) All stages met for under \$19.78: confirmed, at \$2.74.** With three changes at once, the saving cannot be split between them.
+  - Feedback + repair did the work in Rust: Haiku `medium`, handed a0's code and the judge's three findings, met the stage in 8 min for \$0.67. exp-109 climbed six Rust rungs to Opus `low`.
+  - Go needed no feedback. Haiku `low` met R25's fail-open clause first time, where in exp-109/110 it missed that clause repeatedly. The v0.1.0 docs' ADR 8 amendment (cold path over gRPC, fail-open) may state it more plainly. n=1.
+- **(2) Rust would be harder than in exp-109: refuted.** It took 2 cloud attempts instead of 6, though a0 missed R5 as exp-109's Rust rungs did.
+- **(3) The local rung completes without a memory abort: half.**
+  - There was no memory abort. llama-server held the context up to 217,554 tokens.
+  - But both local attempts hit the 90-min wall. The server log shows 161 of the 180 minutes spent *generating*: 462k tokens at 48 tok/s, about 3k tokens per reply, one of 35k. Prompt processing took 15 min. Qwen4 is generation-bound on this task, not stuck. The Lean attempt had written a Lean project (`lakefile.lean`, `Model.lean`, `Test.lean`) when it was killed.
+  - `delegate_task`: the context dropped twice mid-attempt, from about 175k to about 16k, well below the 0.9 compaction threshold. That fits a fresh sub-agent context. It is inferred, not counted: a killed Hermes run leaves empty stdout and no session file.
+
+**Caveats:**
+- **R36 was scoped wrongly (my design error).** Its check needs the near-duplicate-flood fixture to pass in *both* Rust and Go, but the stage plan gave it only to the Rust stage.
+  - The Rust a0 judge therefore marked it partial for a missing Go port that stage was told not to build. The a2 judge then passed it with no Go code, which is lenient.
+  - The finished build does meet R36 in both languages (checked above).
+  - Next time, give R36 to the Go stage, or to both.
+- **The local rung cost no money but used 3 of the 4.5 hours.** The cloud attempts alone took 36 min.
+
+**optimal.json:** `plausibility-from-docs` now has stage routes, all Haiku 5.5:
+- Rust: `medium` repairing `low`, priced as the chain, \$1.80.
+- Go: `low`, \$0.29.
+- Lean: `low`, \$0.64.
+
+The pre-release routes stay under `plausibility-prerelease`.
+
+**Memory's next plan** (`develop.log`): Rust starts at Haiku `medium` (`known-success`), skipping the local rung and Haiku `low`. Go and Lean start at Haiku `low` and skip the local rung. That is ADR-328's open follow-up again: a repair success is read as a cold-start success at the repairing rung.
+
+**Next:**
+- (a) A 90-min wall is too short for a 48 tok/s thinking model on a stage this size. Either give the local rung a longer wall, or drop it from develop ladders for large tasks. Measure which before choosing.
+- (b) Fix the stage scope for R36.
+- (c) Archive Hermes' session file when a run is killed, so tool calls like `delegate_task` are counted, not inferred.

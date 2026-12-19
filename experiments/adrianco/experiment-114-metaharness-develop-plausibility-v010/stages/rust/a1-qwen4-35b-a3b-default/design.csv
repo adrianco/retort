@@ -1,0 +1,2 @@
+run,language,agent,prompt,model,effort,stack,tooling
+0,rust,hermes-local,stage-rust,llamacpp/Qwen4-35B-A3B,default,q4cpp,ruvnet-brain

@@ -21,32 +21,6 @@ DWQ in 0%, at the same 16 GB. See [optimal-blog.md](../optimal-blog.md).
 
 ---
 
-## exp-114 — metaharness develop on the v0.1.0 plausibility task (ADRs 1–21, 43 requirements)  — LAUNCHING 2026-12-18
-
-**Intent:** the first run of the updated `plausibility-from-docs` (the v0.1.0 release docs, plausibility @ `ff01167`: 21 ADRs, 43 requirements, against the pre-release task's 16 and 35). Use `retort metaharness develop` with the best develop setup measured so far, and see what the new docs cost to build through the hot-path milestones.
-
-**Design** (`experiments/adrianco/experiment-114-metaharness-develop-plausibility-v010/develop.yaml`): exp-109's three stages, ladders (local → Haiku 5.5 → Sonnet 5.5 → Opus 5.5, each at `low` then `medium`), rest-api-crud priors with `similar_start`, a \$40 budget, `tooling: ruvnet-brain`, and 90 min / stall 25 / 400-turn limits per attempt. Three changes from exp-109:
-- **The task:** v0.1.0 docs. The Rust stage also owns **R36** (template clusters, ADR 20), the one new hot-path requirement. Stages are Rust R1–R22 + R36, Go R23–R25, Lean R34.
-- **In-climb feedback + repair on** (`repair: true, feedback_limit: 5`, ADR-327 decision 5). exp-110 measured it on Go: \$10.34 over 7 attempts became \$0.47 over 2.
-- **The local rung is Qwen4-35B-A3B on llama.cpp** (`q4cpp`, about 20 GB), not the Qwen3-Coder-Next 80B on oMLX (about 45 GB), which crashed on oMLX's memory guard in exp-109's Go and Lean stages. Hermes is invited to use `delegate_task`: sub-agents with fresh context, one at a time.
-
-**Control:** exp-109 (pre-release docs, no feedback, 80B local rung) met all three stages for \$19.78 in 15 attempts, 5 h 25 min. This is not a clean pair, since the task, feedback and local rung all changed. exp-111, the clean pair, was dropped on 2026-12-18 along with the rest of the pre-release queue.
-
-**Hypotheses:**
-- (1) All three stages are met for less than exp-109's \$19.78, because feedback + repair cuts the failed-climb cost as it did in exp-110.
-- (2) The Rust stage is harder than exp-109's: 23 requirements instead of 22, and longer docs to read. Expect it to start where exp-109's did (Haiku `low`) but climb at least as far.
-- (3) The local Qwen4 rung completes its attempts without a memory abort. Whether it meets a stage is open. `delegate_task` calls are counted; zero calls is recorded as the invitation being ignored.
-
-**Smoke (2026-12-18, on exp-114's own workspace):**
-- llama-server b12977-1579b0254 `/props`: `n_ctx` 262144, temperature 1.0, top_p 0.95, top_k 20, min_p 0, repeat_penalty 1.0, GGUF snapshot `d41263c4`.
-- Hermes v0.23.0 via `scripts/smoke_tooling_mcp.py`: ALL PASS in 289 s: exit 0, 5 successful brain calls, a grounded ANSWER.md, and `delegate_task` in the session's tool list.
-- Claude Code 2.1.346.
-- Dry run: Rust starts at Haiku `low` (similar-success), Go at the local rung, Lean at the ladder start.
-
-**Launch:** `scripts/drive_exp114.sh`, which refuses to start while any run, agent or local server is alive and reaps its own llama-server afterwards.
-
----
-
 ## Toolchain update 2026-11-06 (macOS 27.2) — what every later run is on
 
 **macOS 27.2 broke git silently.** After the OS upgrade, every `git` call failed with "You have not

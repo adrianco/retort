@@ -1,0 +1,514 @@
+{
+ "task": "plausibility-from-docs",
+ "cell_language": "rust",
+ "tooling": "ruvnet-brain",
+ "budget": 40,
+ "repair": true,
+ "feedback_limit": 5,
+ "feedback_via": "prompt",
+ "prompt_extra": {
+  "llamacpp/Qwen4-35B-A3B": "Working method: this is a large codebase and your context is limited. Use the delegate_task tool to hand self-contained sub-tasks (for example: implement one module and make its tests pass) to a sub-agent with a fresh context, ONE AT A TIME, giving each the exact files it needs. Keep the overall plan and the final integration yourself."
+ },
+ "policy": {
+  "similarStart": true,
+  "skipAfterFailures": 1
+ },
+ "memory": "/Users/adriancockcroft/code/retort/experiments/adrianco/experiment-114-metaharness-develop-plausibility-v010/develop-sim.json",
+ "scope": {
+  "ownerId": "retort",
+  "repoId": "retort",
+  "benchmarkId": "retort-develop",
+  "harnessVersion": "retort-develop-1"
+ },
+ "priors": [
+  {
+   "problemKey": "rest-api-crud:c",
+   "rungId": "hermes-local:llamacpp/Qwen4-35B-A3B-mtp",
+   "success": true,
+   "score": 1.0,
+   "diagnosis": "optimal.json local route for rest-api-crud c: Qwen4-35B-A3B + MTP (local llama.cpp, $0) pass 1.0 n=3 $0.000/run",
+   "evidenceIds": [
+    "optimal.json:2026-12-18T06:51:32Z"
+   ]
+  },
+  {
+   "problemKey": "rest-api-crud:c",
+   "rungId": "codex:gpt-6.1-terra@low",
+   "success": true,
+   "score": 1.0,
+   "diagnosis": "optimal.json cloud route for rest-api-crud c: GPT-6.1 Terra (codex, low) pass 1.0 n=2 $0.044/run",
+   "evidenceIds": [
+    "optimal.json:2026-12-18T06:51:32Z"
+   ]
+  },
+  {
+   "problemKey": "rest-api-crud:clojure",
+   "rungId": "hermes-local:llamacpp/Qwen4-35B-A3B-mtp",
+   "success": true,
+   "score": 1.0,
+   "diagnosis": "optimal.json local route for rest-api-crud clojure: Qwen4-35B-A3B + MTP (local llama.cpp, $0) pass 1.0 n=3 $0.000/run",
+   "evidenceIds": [
+    "optimal.json:2026-12-18T06:51:32Z"
+   ]
+  },
+  {
+   "problemKey": "rest-api-crud:clojure",
+   "rungId": "claude-code:claude-haiku-5-5@low",
+   "success": true,
+   "score": 1.0,
+   "diagnosis": "optimal.json cloud route for rest-api-crud clojure: Claude Haiku 5.5 pass 1.0 n=5 $0.015/run",
+   "evidenceIds": [
+    "optimal.json:2026-12-18T06:51:32Z"
+   ]
+  },
+  {
+   "problemKey": "rest-api-crud:cpp",
+   "rungId": "hermes-local:llamacpp/Qwen4-35B-A3B",
+   "success": true,
+   "score": 1.0,
+   "diagnosis": "optimal.json local route for rest-api-crud cpp: Qwen4-35B-A3B (local llama.cpp, $0) pass 1.0 n=6 $0.000/run",
+   "evidenceIds": [
+    "optimal.json:2026-12-18T06:51:32Z"
+   ]
+  },
+  {
+   "problemKey": "rest-api-crud:cpp",
+   "rungId": "claude-code:claude-haiku-5-5@low",
+   "success": true,
+   "score": 1.0,
+   "diagnosis": "optimal.json cloud route for rest-api-crud cpp: Claude Haiku 5.5 pass 1.0 n=4 $0.026/run",
+   "evidenceIds": [
+    "optimal.json:2026-12-18T06:51:32Z"
+   ]
+  },
+  {
+   "problemKey": "rest-api-crud:csharp",
+   "rungId": "hermes-local:llamacpp/Qwen4-35B-A3B",
+   "success": true,
+   "score": 1.0,
+   "diagnosis": "optimal.json local route for rest-api-crud csharp: Qwen4-35B-A3B (local llama.cpp, $0) pass 1.0 n=6 $0.000/run",
+   "evidenceIds": [
+    "optimal.json:2026-12-18T06:51:32Z"
+   ]
+  },
+  {
+   "problemKey": "rest-api-crud:csharp",
+   "rungId": "codex:gpt-5.6-terra",
+   "success": true,
+   "score": 1.0,
+   "diagnosis": "optimal.json cloud route for rest-api-crud csharp: GPT-5.6 Terra (codex) pass 1.0 n=2 $0.373/run",
+   "evidenceIds": [
+    "optimal.json:2026-12-18T06:51:32Z"
+   ]
+  },
+  {
+   "problemKey": "rest-api-crud:elixir",
+   "rungId": "hermes-local:llamacpp/Qwen4-35B-A3B-mtp",
+   "success": true,
+   "score": 1.0,
+   "diagnosis": "optimal.json local route for rest-api-crud elixir: Qwen4-35B-A3B + MTP (local llama.cpp, $0) pass 1.0 n=3 $0.000/run",
+   "evidenceIds": [
+    "optimal.json:2026-12-18T06:51:32Z"
+   ]
+  },
+  {
+   "problemKey": "rest-api-crud:elixir",
+   "rungId": "claude-code:claude-haiku-5-5@low",
+   "success": true,
+   "score": 1.0,
+   "diagnosis": "optimal.json cloud route for rest-api-crud elixir: Claude Haiku 5.5 pass 1.0 n=5 $0.018/run",
+   "evidenceIds": [
+    "optimal.json:2026-12-18T06:51:32Z"
+   ]
+  },
+  {
+   "problemKey": "rest-api-crud:erlang",
+   "rungId": "hermes-local:llamacpp/Qwen4-35B-A3B",
+   "success": true,
+   "score": 1.0,
+   "diagnosis": "optimal.json local route for rest-api-crud erlang: Qwen4-35B-A3B (local llama.cpp, $0) pass 1.0 n=2 $0.000/run",
+   "evidenceIds": [
+    "optimal.json:2026-12-18T06:51:32Z"
+   ]
+  },
+  {
+   "problemKey": "rest-api-crud:erlang",
+   "rungId": "claude-code:claude-haiku-5-5@low",
+   "success": true,
+   "score": 1.0,
+   "diagnosis": "optimal.json cloud route for rest-api-crud erlang: Claude Haiku 5.5 pass 1.0 n=6 $0.043/run",
+   "evidenceIds": [
+    "optimal.json:2026-12-18T06:51:32Z"
+   ]
+  },
+  {
+   "problemKey": "rest-api-crud:go",
+   "rungId": "hermes-local:mlxlocal/mlx-community--Qwen3-Coder-Next-4bit",
+   "success": true,
+   "score": 1.0,
+   "diagnosis": "optimal.json local route for rest-api-crud go: Qwen3-Coder-Next 80B (local, $0, ctx 0.9) pass 1.0 n=3 $0.000/run",
+   "evidenceIds": [
+    "optimal.json:2026-12-18T06:51:32Z"
+   ]
+  },
+  {
+   "problemKey": "rest-api-crud:go",
+   "rungId": "claude-code:claude-haiku-5-5@low",
+   "success": true,
+   "score": 1.0,
+   "diagnosis": "optimal.json cloud route for rest-api-crud go: Claude Haiku 5.5 pass 1.0 n=6 $0.012/run",
+   "evidenceIds": [
+    "optimal.json:2026-12-18T06:51:32Z"
+   ]
+  },
+  {
+   "problemKey": "rest-api-crud:java",
+   "rungId": "hermes-local:mlxlocal/bottlecapai--ThinkingCap-Qwen3.8-27B-MLX-4bit-DWQ",
+   "success": true,
+   "score": 1.0,
+   "diagnosis": "optimal.json local route for rest-api-crud java: ThinkingCap-Qwen3.8-27B DWQ (local, $0, 21 GB) pass 1.0 n=5 $0.000/run",
+   "evidenceIds": [
+    "optimal.json:2026-12-18T06:51:32Z"
+   ]
+  },
+  {
+   "problemKey": "rest-api-crud:java",
+   "rungId": "claude-code:claude-haiku-5-5@low",
+   "success": true,
+   "score": 1.0,
+   "diagnosis": "optimal.json cloud route for rest-api-crud java: Claude Haiku 5.5 pass 1.0 n=5 $0.021/run",
+   "evidenceIds": [
+    "optimal.json:2026-12-18T06:51:32Z"
+   ]
+  },
+  {
+   "problemKey": "rest-api-crud:objc",
+   "rungId": "hermes-local:llamacpp/Qwen4-35B-A3B",
+   "success": true,
+   "score": 1.0,
+   "diagnosis": "optimal.json local route for rest-api-crud objc: Qwen4-35B-A3B (local llama.cpp, $0) pass 1.0 n=6 $0.000/run",
+   "evidenceIds": [
+    "optimal.json:2026-12-18T06:51:32Z"
+   ]
+  },
+  {
+   "problemKey": "rest-api-crud:objc",
+   "rungId": "claude-code:claude-haiku-5-5@low",
+   "success": true,
+   "score": 1.0,
+   "diagnosis": "optimal.json cloud route for rest-api-crud objc: Claude Haiku 5.5 pass 1.0 n=3 $0.041/run",
+   "evidenceIds": [
+    "optimal.json:2026-12-18T06:51:32Z"
+   ]
+  },
+  {
+   "problemKey": "rest-api-crud:python",
+   "rungId": "hermes-local:mlxlocal/mlx-community--Qwen3-Coder-Next-4bit",
+   "success": true,
+   "score": 1.0,
+   "diagnosis": "optimal.json local route for rest-api-crud python: Qwen3-Coder-Next 80B (local, $0, ctx 0.9) pass 1.0 n=3 $0.000/run",
+   "evidenceIds": [
+    "optimal.json:2026-12-18T06:51:32Z"
+   ]
+  },
+  {
+   "problemKey": "rest-api-crud:python",
+   "rungId": "claude-code:claude-haiku-5-5@low",
+   "success": true,
+   "score": 1.0,
+   "diagnosis": "optimal.json cloud route for rest-api-crud python: Claude Haiku 5.5 pass 1.0 n=6 $0.012/run",
+   "evidenceIds": [
+    "optimal.json:2026-12-18T06:51:32Z"
+   ]
+  },
+  {
+   "problemKey": "rest-api-crud:rust",
+   "rungId": "claude-code:claude-haiku-5-5@low",
+   "success": true,
+   "score": 1.0,
+   "diagnosis": "optimal.json cloud route for rest-api-crud rust: Claude Haiku 5.5 pass 1.0 n=7 $0.015/run",
+   "evidenceIds": [
+    "optimal.json:2026-12-18T06:51:32Z"
+   ]
+  },
+  {
+   "problemKey": "rest-api-crud:swift",
+   "rungId": "hermes-local:llamacpp/Qwen4-35B-A3B-mtp",
+   "success": true,
+   "score": 1.0,
+   "diagnosis": "optimal.json local route for rest-api-crud swift: Qwen4-35B-A3B + MTP (local llama.cpp, $0) pass 1.0 n=3 $0.000/run",
+   "evidenceIds": [
+    "optimal.json:2026-12-18T06:51:32Z"
+   ]
+  },
+  {
+   "problemKey": "rest-api-crud:swift",
+   "rungId": "claude-code:claude-haiku-5-5@low",
+   "success": true,
+   "score": 1.0,
+   "diagnosis": "optimal.json cloud route for rest-api-crud swift: Claude Haiku 5.5 pass 1.0 n=5 $0.019/run",
+   "evidenceIds": [
+    "optimal.json:2026-12-18T06:51:32Z"
+   ]
+  },
+  {
+   "problemKey": "rest-api-crud:typescript",
+   "rungId": "hermes-local:llamacpp/Qwen4-35B-A3B",
+   "success": true,
+   "score": 1.0,
+   "diagnosis": "optimal.json local route for rest-api-crud typescript: Qwen4-35B-A3B (local llama.cpp, $0) pass 1.0 n=6 $0.000/run",
+   "evidenceIds": [
+    "optimal.json:2026-12-18T06:51:32Z"
+   ]
+  },
+  {
+   "problemKey": "rest-api-crud:typescript",
+   "rungId": "claude-code:claude-haiku-5-5@low",
+   "success": true,
+   "score": 1.0,
+   "diagnosis": "optimal.json cloud route for rest-api-crud typescript: Claude Haiku 5.5 pass 1.0 n=4 $0.012/run",
+   "evidenceIds": [
+    "optimal.json:2026-12-18T06:51:32Z"
+   ]
+  }
+ ],
+ "optimal_json": {
+  "path": "/Users/adriancockcroft/code/retort/optimal.json",
+  "generated_at": "2026-12-18T06:51:32Z",
+  "master_db_runs": 1997,
+  "task": "rest-api-crud"
+ },
+ "stages": [
+  {
+   "name": "rust",
+   "language": "rust",
+   "problemKey": "plausibility-from-docs:rust",
+   "requirements": [
+    "R1",
+    "R2",
+    "R3",
+    "R4",
+    "R5",
+    "R6",
+    "R7",
+    "R8",
+    "R9",
+    "R10",
+    "R11",
+    "R12",
+    "R13",
+    "R14",
+    "R15",
+    "R16",
+    "R17",
+    "R18",
+    "R19",
+    "R20",
+    "R21",
+    "R22",
+    "R36"
+   ],
+   "ladder": [
+    {
+     "id": "hermes-local:llamacpp/Qwen4-35B-A3B",
+     "agent": "hermes-local",
+     "model": "llamacpp/Qwen4-35B-A3B",
+     "stack": "q4cpp",
+     "cost": 0.0
+    },
+    {
+     "id": "claude-code:claude-haiku-5-5@low",
+     "agent": "claude-code",
+     "model": "claude-haiku-5-5",
+     "effort": "low",
+     "stack": "none",
+     "cost": 0.8
+    },
+    {
+     "id": "claude-code:claude-haiku-5-5@medium",
+     "agent": "claude-code",
+     "model": "claude-haiku-5-5",
+     "effort": "medium",
+     "stack": "none",
+     "cost": 1.2
+    },
+    {
+     "id": "claude-code:claude-sonnet-5-5@low",
+     "agent": "claude-code",
+     "model": "claude-sonnet-5-5",
+     "effort": "low",
+     "stack": "none",
+     "cost": 3.5
+    },
+    {
+     "id": "claude-code:claude-sonnet-5-5@medium",
+     "agent": "claude-code",
+     "model": "claude-sonnet-5-5",
+     "effort": "medium",
+     "stack": "none",
+     "cost": 5.0
+    },
+    {
+     "id": "claude-code:claude-opus-5-5@low",
+     "agent": "claude-code",
+     "model": "claude-opus-5-5",
+     "effort": "low",
+     "stack": "none",
+     "cost": 9.0
+    },
+    {
+     "id": "claude-code:claude-opus-5-5@medium",
+     "agent": "claude-code",
+     "model": "claude-opus-5-5",
+     "effort": "medium",
+     "stack": "none",
+     "cost": 13.0
+    }
+   ]
+  },
+  {
+   "name": "go",
+   "language": "go",
+   "problemKey": "plausibility-from-docs:go",
+   "requirements": [
+    "R23",
+    "R24",
+    "R25"
+   ],
+   "ladder": [
+    {
+     "id": "hermes-local:llamacpp/Qwen4-35B-A3B",
+     "agent": "hermes-local",
+     "model": "llamacpp/Qwen4-35B-A3B",
+     "stack": "q4cpp",
+     "cost": 0.0
+    },
+    {
+     "id": "claude-code:claude-haiku-5-5@low",
+     "agent": "claude-code",
+     "model": "claude-haiku-5-5",
+     "effort": "low",
+     "stack": "none",
+     "cost": 0.8
+    },
+    {
+     "id": "claude-code:claude-haiku-5-5@medium",
+     "agent": "claude-code",
+     "model": "claude-haiku-5-5",
+     "effort": "medium",
+     "stack": "none",
+     "cost": 1.2
+    },
+    {
+     "id": "claude-code:claude-sonnet-5-5@low",
+     "agent": "claude-code",
+     "model": "claude-sonnet-5-5",
+     "effort": "low",
+     "stack": "none",
+     "cost": 3.5
+    },
+    {
+     "id": "claude-code:claude-sonnet-5-5@medium",
+     "agent": "claude-code",
+     "model": "claude-sonnet-5-5",
+     "effort": "medium",
+     "stack": "none",
+     "cost": 5.0
+    },
+    {
+     "id": "claude-code:claude-opus-5-5@low",
+     "agent": "claude-code",
+     "model": "claude-opus-5-5",
+     "effort": "low",
+     "stack": "none",
+     "cost": 9.0
+    },
+    {
+     "id": "claude-code:claude-opus-5-5@medium",
+     "agent": "claude-code",
+     "model": "claude-opus-5-5",
+     "effort": "medium",
+     "stack": "none",
+     "cost": 13.0
+    }
+   ],
+   "dependsOn": "rust",
+   "seed": "best-failed"
+  },
+  {
+   "name": "lean",
+   "language": "lean",
+   "problemKey": "plausibility-from-docs:lean",
+   "requirements": [
+    "R34"
+   ],
+   "ladder": [
+    {
+     "id": "hermes-local:llamacpp/Qwen4-35B-A3B",
+     "agent": "hermes-local",
+     "model": "llamacpp/Qwen4-35B-A3B",
+     "stack": "q4cpp",
+     "cost": 0.0
+    },
+    {
+     "id": "claude-code:claude-haiku-5-5@low",
+     "agent": "claude-code",
+     "model": "claude-haiku-5-5",
+     "effort": "low",
+     "stack": "none",
+     "cost": 0.8
+    },
+    {
+     "id": "claude-code:claude-haiku-5-5@medium",
+     "agent": "claude-code",
+     "model": "claude-haiku-5-5",
+     "effort": "medium",
+     "stack": "none",
+     "cost": 1.2
+    },
+    {
+     "id": "claude-code:claude-sonnet-5-5@low",
+     "agent": "claude-code",
+     "model": "claude-sonnet-5-5",
+     "effort": "low",
+     "stack": "none",
+     "cost": 3.5
+    },
+    {
+     "id": "claude-code:claude-sonnet-5-5@medium",
+     "agent": "claude-code",
+     "model": "claude-sonnet-5-5",
+     "effort": "medium",
+     "stack": "none",
+     "cost": 5.0
+    },
+    {
+     "id": "claude-code:claude-opus-5-5@low",
+     "agent": "claude-code",
+     "model": "claude-opus-5-5",
+     "effort": "low",
+     "stack": "none",
+     "cost": 9.0
+    },
+    {
+     "id": "claude-code:claude-opus-5-5@medium",
+     "agent": "claude-code",
+     "model": "claude-opus-5-5",
+     "effort": "medium",
+     "stack": "none",
+     "cost": 13.0
+    }
+   ],
+   "dependsOn": "go",
+   "seed": "best-failed"
+  }
+ ],
+ "exp_dir": "/Users/adriancockcroft/code/retort/experiments/adrianco/experiment-114-metaharness-develop-plausibility-v010",
+ "attempt_cmd": [
+  "/Users/adriancockcroft/code/retort/.venv/bin/retort",
+  "metaharness",
+  "attempt",
+  "--dir",
+  "/Users/adriancockcroft/code/retort/experiments/adrianco/experiment-114-metaharness-develop-plausibility-v010"
+ ]
+}

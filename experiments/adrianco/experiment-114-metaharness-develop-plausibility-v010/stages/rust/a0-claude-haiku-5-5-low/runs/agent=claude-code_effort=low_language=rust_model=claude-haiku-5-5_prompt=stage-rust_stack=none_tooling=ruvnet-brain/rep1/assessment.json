@@ -1,0 +1,23 @@
+{
+  "severity_counts": {
+    "critical": 0,
+    "high": 1,
+    "medium": 0,
+    "low": 0,
+    "info": 0
+  },
+  "penalty_score": 0.9,
+  "top_findings": [
+    {
+      "id": "R5",
+      "kind": "requirement_partial",
+      "severity": "high",
+      "title": "Simulator models a generic 4-series stand-in, not the three-zone payment topology with observability path, controllers, and logs/traces",
+      "evidence": "Every scenario (e.g. scenarios/clean.toml) defines exactly 4 series: svc.throughput_rps.a (id 1), svc.requests_total.a (id 2), down.throughput_rps.b (id 3), svc.latency_ms.a (id 4) \u2014 only zones a and b, no zone c, and no customer-load / API / fraud-gateway / payment-service components or controllers. ADR 12 (docs/adr/0012-simulator.md:13) and docs/DESIGN.md:282 specify customer load, API, fraud gateway and payment service across zones a,b,c with an observability path (agent, gateway) and controllers emitting metrics, logs AND traces. crates/plausibility-sim/src/generate.rs Input enum (lines 38-46) emits metric Samples only \u2014 no log/trace records (grep for log|trace|span in the sim crate returns nothing). Diurnal load (triangle wave, generate.rs:157) and per-series noise (generate.rs:317) ARE present.",
+      "suggestion": "Model the payment topology: the four named components replicated across three zones with an observability path and at least one controller, emitting correlated logs/traces alongside metrics."
+    }
+  ],
+  "requirement_coverage": 0.4884,
+  "model": "claude-haiku-5-5",
+  "evaluated_at": "2026-12-19T06:35:30Z"
+}

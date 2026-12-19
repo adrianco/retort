@@ -1,6 +1,6 @@
 # Does *How* You Ask Change How Reliable It Is? Testing the Prompt
 
-*Published 2026-06-11 · updated 2026-12-16 — Adrian Cockcroft*
+*Published 2026-06-11 · updated 2026-12-19 — Adrian Cockcroft*
 
 In the [model blog](model-blog.md) I varied the language, the model, and the tooling, and held one big lever deliberately constant: **the prompt**. Every run got the same terse *"implement TASK.md, make the tests pass."* But how you ask plausibly moves reliability as much as which model you pick — and unlike a model upgrade, it's nearly free. This is the experiment that varies it.
 
@@ -119,7 +119,7 @@ Same harsh gate as everything else: a run passes only if its tests actually run 
 
 ## A prompt that says what went wrong (2026-12-16)
 
-The methodologies above tell the agent *how* to work. A different kind of prompt tells it *what it got wrong*. In metaharness's staged build of the design-docs task (exp-109), five Go attempts in a row, from Haiku 5.5 to Opus 5.5, missed the same clause because none of them was shown the judge's finding on the last one. Re-run with the finding in the next attempt's prompt (exp-110): the file and line, the judge's suggested fix, and the failed code to build on. Haiku 5.5 at `medium` fixed it in 67 seconds for two cents, and the stage cost \$0.47 instead of \$10.34. One run, but it is the largest prompt effect measured here: the difference between a methodology and a specific diagnosis. See [metaharness](metaharness-blog.md#update-2026-12-16-metaharness-drives-a-development-task-and-learns-lean).
+The methodologies above tell the agent *how* to work. A different kind of prompt tells it *what it got wrong*. In metaharness's staged build of the design-docs task (exp-109), five Go attempts in a row, from Haiku 5.5 to Opus 5.5, missed the same clause because none of them was shown the judge's finding on the last one. Re-run with the finding in the next attempt's prompt (exp-110): the file and line, the judge's suggested fix, and the failed code to build on. Haiku 5.5 at `medium` fixed it in 67 seconds for two cents, and the stage cost \$0.47 instead of \$10.34. One run, but it is the largest prompt effect measured here: the difference between a methodology and a specific diagnosis. It held on a second stage: on the v0.1.0 docs (exp-114), Haiku `medium` with three findings from Haiku `low`'s Rust attempt met all 23 requirements for \$0.67, where exp-109's Rust climb, without findings, went six rungs to Opus. See [metaharness](metaharness-blog.md#update-2026-12-16-metaharness-drives-a-development-task-and-learns-lean).
 
 ## The adjacent lever: how *hard* it thinks, not how you ask
 
