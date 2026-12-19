@@ -13,6 +13,23 @@ import json
 from pathlib import Path
 from typing import Any
 
+import yaml
+
+
+def _task_label(exp_dir: Path, recorded: str | None) -> str | None:
+    """The task an experiment's develop results belong to.
+
+    ``develop.yaml`` wins over the task name recorded in ``develop.json``, because a task can be
+    relabelled after its results land: when plausibility-from-docs moved to the v0.1.0 docs
+    (2026-12-17), exp-109/110's develop.yaml became ``plausibility-prerelease`` while their
+    develop.json still records the name the task had when they ran.
+    """
+    try:
+        cfg = yaml.safe_load((exp_dir / "develop.yaml").read_text()) or {}
+    except (OSError, yaml.YAMLError):
+        return recorded
+    return cfg.get("task") or recorded
+
 
 def _repair_chain(stage: dict, attempt: dict) -> list[dict]:
     """The winning attempt plus every attempt it repaired, oldest first (ADR-327 decision 5).
@@ -64,7 +81,7 @@ def develop_routes(experiments_root: Path) -> dict[str, dict[str, dict]]:
             rec = json.loads(receipt.read_text())
         except (OSError, ValueError):
             continue
-        task = rec.get("task")
+        task = _task_label(receipt.parent, rec.get("task"))
         for st in rec.get("stages") or []:
             if st.get("skipped") or st.get("termination") != "success" or not st.get("winner"):
                 continue

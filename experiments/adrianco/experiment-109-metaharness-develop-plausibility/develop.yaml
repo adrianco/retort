@@ -12,7 +12,7 @@
 # memory as successes on problems `rest-api-crud:<language>`. With similar_start, a stage whose
 # language has a route starts on that route's rung (go -> local Qwen3-Coder-Next under Hermes,
 # rust -> Haiku low). Lean has no route anywhere: it climbs cold from the bottom of its ladder.
-task: plausibility-from-docs
+task: plausibility-prerelease  # was plausibility-from-docs; relabelled 2026-12-17 when that name moved to the v0.1.0 docs
 cell_language: rust
 tooling: ruvnet-brain
 budget_usd: 40

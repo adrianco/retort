@@ -381,3 +381,15 @@ agentdb.rvf.lock
 
 # macOS Finder metadata
 .DS_Store
+
+# Ruflo local secrets and runtime data
+.env.local
+.env.*.local
+.claude-flow/data/
+.claude-flow/logs/
+.claude-flow/sessions/
+
+# Codex local configuration
+.codex/
+# Claude Flow runtime data
+# Environment variables

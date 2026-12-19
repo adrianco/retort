@@ -1,6 +1,6 @@
 # 14. State memory, canaries and operator feedback
 
-Status: accepted · 10 December 2026
+Status: accepted · 10 December 2026 · amended 16 December 2026 (canary rules, see ADR 19)
 
 ## Context
 
@@ -18,3 +18,7 @@ In order of reliance:
 ## Consequences
 
 Hazard 10 detection does not depend on an unproven embedding. The cost is a canary emitter that must be deployed alongside real sources.
+
+## Amendment, 16 December 2026
+
+Canary gap and path-hold rules: a canary's gap is reported once, and a path hold is armed only by a new failure and ends after 3 clean deliveries. See ADR 19 (amendments of 16 and 17 December 2026).

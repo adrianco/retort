@@ -3120,6 +3120,8 @@ superseded box; GEN). levels / versions / prompt are unaffected: no effort, vers
 
 ## exp-106 — Opus 5.5 baseline on plausibility-from-docs (a new, unknown codebase)  — COMPLETE, 2026-12-13
 
+> **Relabelled 2026-12-17:** exp-106 to exp-110 ran on the pre-release design docs (plausibility @ `934dd72`, ADRs 1–16, 35 requirements). That task is now bundled, unchanged, as `plausibility-prerelease`, and these experiments' configs, `master.db` and `optimal.json` carry that label. `plausibility-from-docs` now names the v0.1.0 release docs (ADRs 1–21, 43 requirements). Where the entries below say `plausibility-from-docs`, read `plausibility-prerelease`.
+
 **Intent** (planned with exp-107 on 2026-12-13): measure the ceiling rung of a metaharness *ramp* before designing the ramp.
 New bundled task `plausibility-from-docs`: rebuild github.com/adrianco/plausibility from its PRFAQ, DESIGN.md and 16 ADRs
 only, with the ADR amendments that recorded the reference build's results removed. ADR 3 fixes Rust + Go, so one cell,

@@ -1,0 +1,182 @@
+{
+  "task": "plausibility-prerelease",
+  "source": "bundled://plausibility-prerelease",
+  "note": "FROZEN 2026-12-17 (was plausibility-from-docs; seed docs from plausibility @ 934dd72, pre-v0.1.0). Pinned, fixed requirement checklist for ALL runs of this task. Authored once from the seed docs (PRFAQ, DESIGN.md, ADRs 1-16 as edited for the task), ordered by milestone: R1-R9 spec and simulator, R10-R22 Rust core, R23-R26 Go port and FFI, R27-R35 the rest of the first release. requirement_coverage uses this constant denominator so it is comparable across runs. Do not regenerate per-run.",
+  "requirements": [
+    {
+      "id": "R1",
+      "requirement": "Verdict is a fixed 16-byte little-endian record with the ADR 2 field layout",
+      "how_to_verify": "A type/struct encodes confidence u8, action u8, flags u16, suppressed u32, lag_ms u32, format_version u8, rung u8, threshold_version u16, in that order, little-endian, 16 bytes total; flag bits 12-15 are zero in format version 1; a test round-trips encode/decode."
+    },
+    {
+      "id": "R2",
+      "requirement": "Flags carry one bit per hazard (10) plus UNCHECKED and SUMMARISED, with a written assignment",
+      "how_to_verify": "SPEC.md (or equivalent) fixes the bit for each of the ten hazards, UNCHECKED and SUMMARISED; the same assignment is used in the Rust and Go code."
+    },
+    {
+      "id": "R3",
+      "requirement": "A written hot-path specification exists (SPEC.md) covering the checks, ladder, penalties and defaults",
+      "how_to_verify": "A document states the threshold rules for the seven hot-path checks, the ladder rules, the confidence penalty table and every default the implementation chose."
+    },
+    {
+      "id": "R4",
+      "requirement": "Deterministic discrete-event simulator over integer-nanosecond time with its own PRNG",
+      "how_to_verify": "The simulator uses a priority queue ordered by (time, sequence) and an in-crate SplitMix64-seeded xoshiro256** PRNG (not the rand crate); a test or script shows the same scenario and seed give byte-identical output."
+    },
+    {
+      "id": "R5",
+      "requirement": "Simulator models the three-zone payment system with an observability path and controllers",
+      "how_to_verify": "Components customer load, API, fraud gateway and payment service replicated across zones a, b, c, with agent/gateway observability path; emits correlated metrics (and logs/traces) with diurnal load and noise."
+    },
+    {
+      "id": "R6",
+      "requirement": "Scenarios are TOML files naming seed, duration, load and injections, with the ten single-hazard scenarios",
+      "how_to_verify": "A scenarios/ directory holds TOML scenarios including one per sensor hazard, plus a clean run with no injections."
+    },
+    {
+      "id": "R7",
+      "requirement": "Each hazard has an injector, and every injection is written to a ground-truth log",
+      "how_to_verify": "Injectors exist for all ten hazards (drop, zero, overflow, corrupt, reorder, burst, thin, delay, version mismatch, drift); the simulator writes ground truth as JSON Lines with hazard, signals and interval."
+    },
+    {
+      "id": "R8",
+      "requirement": "Hot-path input stream is JSON Lines with the ADR 4 encoding rules",
+      "how_to_verify": "Values are JSON numbers or \"NaN\"/\"+Inf\"/\"-Inf\"; series ids above 2^53 are decimal strings; readers handle these."
+    },
+    {
+      "id": "R9",
+      "requirement": "Scorer reports detection rate, false-positive rate and time to detect per hazard using the ADR 12 rules",
+      "how_to_verify": "Detection = an affected-signal record carries the hazard flag between injection start and end + 3x the largest expected interval; records count 1 + suppressed samples; derived injections are excluded from FP; time to detect = first flag - start."
+    },
+    {
+      "id": "R10",
+      "requirement": "Rust `plausibility-core` crate exists with no dependencies",
+      "how_to_verify": "Cargo.toml for plausibility-core has an empty [dependencies] section (dev-dependencies allowed)."
+    },
+    {
+      "id": "R11",
+      "requirement": "Hot path is a per-sample `observe` call plus `tick`/staleness handling, with no I/O",
+      "how_to_verify": "An observe(sample) -> Verdict entry point and a time-driven tick that emits missing-update verdicts without a sample arriving (hazard 1)."
+    },
+    {
+      "id": "R12",
+      "requirement": "Hot-path arithmetic is integer for times, rates, windows and counts; values are only compared",
+      "how_to_verify": "Times are i64 ns, counts u32/u64, EWMAs use power-of-two shifts; the only float operations on values are the max_step subtraction and the summary sum (ADR 5)."
+    },
+    {
+      "id": "R13",
+      "requirement": "The seven hot-path checks are implemented: missing, overflowed, corrupted (bounds), out of order, too rapid, infrequent, delayed",
+      "how_to_verify": "Code and tests exercise hazards 1, 3, 4 (bounds part), 5, 6, 7 and 8 and set their flags."
+    },
+    {
+      "id": "R14",
+      "requirement": "Confidence is computed by saturating subtraction of integer penalties",
+      "how_to_verify": "Confidence starts at 255 and penalties for flagged hazards are subtracted with saturation."
+    },
+    {
+      "id": "R15",
+      "requirement": "Spike ladder uses windowed counts: pass up to budget, dedup to 4x, summarise to 16x, sample beyond",
+      "how_to_verify": "Per-series arrival counts in window_ns windows (default 1 s) choose the rung; escalation immediate, de-escalation at most one rung per window; a global window count against global_budget sets TOO_RAPID (ADR 6)."
+    },
+    {
+      "id": "R16",
+      "requirement": "Dedup and summary records keep counts exact and suppression visible",
+      "how_to_verify": "Runs carry value, count, first and last timestamp; summaries carry count, sum, min, max, last and a bucketed sketch indexed from exponent/mantissa bits (no logarithm); every merged record has SUMMARISED and a suppressed count, and flags of merged samples are OR-ed in."
+    },
+    {
+      "id": "R17",
+      "requirement": "Sampling keeps 1 in sample_keep and the next kept record reports the dropped count",
+      "how_to_verify": "No sample is dropped without being counted; a test checks the sum of (1 + suppressed) over outputs equals inputs."
+    },
+    {
+      "id": "R18",
+      "requirement": "Bounded state and fail-open: a fixed max_series table; overflow series pass with UNCHECKED and are counted",
+      "how_to_verify": "Series table capacity fixed at construction; beyond the cap new series get UNCHECKED and a counter increments (ADR 7)."
+    },
+    {
+      "id": "R19",
+      "requirement": "Cold-path hazards (2, 4 cross-signal, 9, 10) are reported UNCHECKED when no valid cold result is present",
+      "how_to_verify": "Without a current threshold table, or past cold_valid_until_ns, those hazards are UNCHECKED, never passed."
+    },
+    {
+      "id": "R20",
+      "requirement": "Threshold table is versioned, immutable and swapped atomically; threshold_version appears in verdicts",
+      "how_to_verify": "The hot path reads per-series config through an atomic pointer swap and stamps the table version in each verdict (ADR 8)."
+    },
+    {
+      "id": "R21",
+      "requirement": "Rust core passes the golden corpus generated from the simulator",
+      "how_to_verify": "A corpus of input.jsonl + expected.jsonl per scenario (or a hash manifest that regenerates them) is checked by a test or script that the Rust core passes."
+    },
+    {
+      "id": "R22",
+      "requirement": "A latency benchmark for the hot path exists",
+      "how_to_verify": "A benchmark measures per-sample observe latency (ideally with many active series) and reports allocations or p99."
+    },
+    {
+      "id": "R23",
+      "requirement": "Native Go port of the hot path (`go/core`), no cgo",
+      "how_to_verify": "A Go package implements observe/tick, the checks and the ladder without cgo or calling Rust."
+    },
+    {
+      "id": "R24",
+      "requirement": "Go hot path produces verdicts identical to Rust on the same input",
+      "how_to_verify": "A test or script runs both on the same corpus and compares records field by field (f64 by bit pattern), and they match."
+    },
+    {
+      "id": "R25",
+      "requirement": "Go hot path is wrapped as an OpenTelemetry Collector processor emitting verdicts as OTLP attributes",
+      "how_to_verify": "A processor package (go/processor) attaches plausibility.confidence, .flags, .action, .suppressed, .lag_ms, .rung, .threshold_version to data points or log records, and recovers from panics by passing data UNCHECKED."
+    },
+    {
+      "id": "R26",
+      "requirement": "C ABI crate `plausibility-ffi` with batch calls",
+      "how_to_verify": "A cdylib/staticlib crate exposes the hot path through extern \"C\" functions including a batch observe."
+    },
+    {
+      "id": "R27",
+      "requirement": "Visualisation: a static web view of topology, signal timeline and scoreboard served by a small Rust server",
+      "how_to_verify": "viz/ holds a TypeScript single-page app (no framework, SVG topology, canvas timeline) and plausibility-viz streams events over WebSocket and replays recorded runs (ADR 11)."
+    },
+    {
+      "id": "R28",
+      "requirement": "Cold-path service `plausibility-memory` consumes hot-path output and publishes threshold tables",
+      "how_to_verify": "A Rust service receives micro-batches from a bounded ring (oldest dropped and counted) and publishes versioned threshold tables with cold_flags and validity deadlines (ADR 8)."
+    },
+    {
+      "id": "R29",
+      "requirement": "Cold path uses ruVector behind small traits, pinned to a git commit, and detects hazards 2, 4 and 9 over a topology graph",
+      "how_to_verify": "Traits such as Topology, Coherence, Absence, Clusterer wrap ruVector crates pinned at 36563ff; zero-while-neighbours-busy, redundant-measure disagreement and version mismatch are detected."
+    },
+    {
+      "id": "R30",
+      "requirement": "Hazard 10: canaries plus two-sided CUSUM baselines raise DEGRADATION",
+      "how_to_verify": "Canary series are checked for value, lag, interval and order; per-series CUSUM drift on lag/interval/hazard-rate baselines raises DEGRADATION (ADR 14)."
+    },
+    {
+      "id": "R31",
+      "requirement": "Control contract JSON Schema at schemas/control-contract.schema.json with the ADR 13 fields",
+      "how_to_verify": "Schema covers controller id/kind/version, signals read with minimum confidence, actions with target, blast radius, readiness, window, repeats, duration, conflicts, expected effects, and low-confidence policy hold/fallback/escalate."
+    },
+    {
+      "id": "R32",
+      "requirement": "Control filter `plausibility-control` as an MCP proxy returning allow/hold/deny with control-hazard flags",
+      "how_to_verify": "Tool calls map to contract actions, the ten control-hazard checks produce flags, and a gate decision (via mcp-gate) maps permit/defer/deny to allow/hold/deny."
+    },
+    {
+      "id": "R33",
+      "requirement": "Model filter `plausibility-model` tracks expected vs observed effect and prediction-error trend per controller",
+      "how_to_verify": "Expected effects from contracts are compared with verdict-weighted observed changes; prediction error is tested with CUSUM; the eight model hazards map to checks (ADR 15)."
+    },
+    {
+      "id": "R34",
+      "requirement": "Lean 4 executable model of the hot path under spec/lean, used to generate expected corpus output",
+      "how_to_verify": "A Lean project models observe/tick and is compiled to an executable that produces expected.jsonl; any proofs of accounting or fail-open count as a bonus."
+    },
+    {
+      "id": "R35",
+      "requirement": "README documents how to build, run the simulator and run the tests; tests exist and pass",
+      "how_to_verify": "A README gives build/run/test commands, and the project's test suites run green."
+    }
+  ]
+}

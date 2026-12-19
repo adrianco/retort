@@ -1,12 +1,12 @@
 # The Tasks: What Gets Built, and How Differently a Run Can Pass
 
-*Published 2026-07-30 · updated 2026-12-16 — Adrian Cockcroft*
+*Published 2026-07-30 · updated 2026-12-18 — Adrian Cockcroft*
 
 What retort actually asks an agent to build, and — for each task — the fastest and the slowest run that fully passed. Both mean shortest/longest `duration_seconds` among runs scoring `requirement_coverage == 1.0`, restricted to runs whose **agent log was archived**, since a record with no log can't be shown.
 
 The slow end is worth as much attention as the fast end. Nothing fails there: every run below scores a perfect 1.00. They just take between 4× and 61× longer to get there, and the reasons differ per task — over-engineering on one, the language itself on another, and a tool that costs time on the third.
 
-Task definitions live in [`tasks/`](tasks/) and are indexed by [`tasks/registry.yaml`](tasks/registry.yaml). Three of the eight registered tasks have been run at scale. A fourth, `plausibility-from-docs`, is new and has twelve whole-task runs so far, plus seventeen stage-scoped attempts (section 4). The other four (`react-dashboard`, `cli-data-pipeline`, `brazil-bench-neutral`, `funkygibbon-port`) are defined but have few or no scored runs.
+Task definitions live in [`tasks/`](tasks/) and are indexed by [`tasks/registry.yaml`](tasks/registry.yaml). Three of the eight registered tasks have been run at scale. A fourth, `plausibility-from-docs`, is new and has twelve whole-task runs so far, plus seventeen stage-scoped attempts (section 4). All of them ran on the pre-release design docs, now kept as `plausibility-prerelease`; from 2026-12-17 the task is seeded from the v0.1.0 release docs. The other four (`react-dashboard`, `cli-data-pipeline`, `brazil-bench-neutral`, `funkygibbon-port`) are defined but have few or no scored runs.
 
 > **A caveat on records.** Two faster runs exist in `master.db` but are not shown here: a 2.49-min brazil (exp-2) and a 0.71-min rest-api (exp-1). Both predate agent-log archiving *and* the mechanical gate — a sibling exp-2 "pass" carries `test_coverage=0.0`, which today fails automatically. They are not comparable to the runs below.
 
@@ -234,7 +234,9 @@ One pattern worth flagging inside this experiment: the three slowest passing run
 
 ## 4. `plausibility-from-docs` — build a system from its design documents
 
-**Source:** [`tasks/plausibility-from-docs/`](tasks/plausibility-from-docs/) · 12 runs (exp-106, exp-107, exp-108, 2026-12-13/15) plus 17 stage attempts (exp-109 and exp-110, 2026-12-16)
+**Source:** [`tasks/plausibility-from-docs/`](tasks/plausibility-from-docs/) (v0.1.0 docs, no runs yet) · results below are on [`tasks/plausibility-prerelease/`](tasks/plausibility-prerelease/): 12 runs (exp-106, exp-107, exp-108, 2026-12-13/15) plus 17 stage attempts (exp-109 and exp-110, 2026-12-16)
+
+**Two versions (2026-12-17).** Plausibility shipped v0.1.0 with updated ADRs and PRFAQ, so the task now seeds from the release docs: 21 ADRs instead of 16, and 43 pinned requirements instead of 35. The new ADRs add the basic simulation page, absent rules and planned drains, the cold path's false-positive rules, template clusters in the hot path itself, and Kubernetes packaging. Everything reported in this section ran on the earlier docs, which stay bundled, unchanged, as `plausibility-prerelease`, so these results remain reproducible. Treat it as a separate task: do not pool its results with the release task's. R1–R35 mean the same in both, so coverage on that shared checklist can be compared; whole-task pass rates cannot.
 
 The other tasks hand the agent a spec written as a task. This one hands it only the design documents for a real system, [Plausibility](https://github.com/adrianco/plausibility): its PRFAQ, its initial DESIGN.md and sixteen architecture decision records. Plausibility is a telemetry filter that judges every sample for the ten STPA sensor hazards, sheds load on a four-rung ladder, and ships as a Rust reference with a native Go port, a deterministic simulator, a cold path, control and model filters, and a Lean model. No code, no normative spec, no test corpus. The agent has to turn prose decisions into a working system, and write down every detail the documents leave open. The ADRs as published also recorded how the reference build went and what it measured, so those amendments were removed; every decision stayed. Kani is banned as too slow. It is the closest thing here to onboarding an unknown codebase from its docs.
 

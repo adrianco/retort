@@ -4,7 +4,7 @@
 # develop.resolved.json), the same ladders, budget and per-attempt limits.
 repair: true
 feedback_limit: 5
-task: plausibility-from-docs
+task: plausibility-prerelease  # was plausibility-from-docs; relabelled 2026-12-17 when that name moved to the v0.1.0 docs
 cell_language: rust
 tooling: ruvnet-brain
 budget_usd: 40

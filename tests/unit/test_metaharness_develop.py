@@ -259,6 +259,23 @@ def test_a_repair_win_is_published_as_its_repair_chain(tmp_path):
     assert e["repair_chain"] == [lo["id"], med["id"]]
 
 
+
+def test_develop_routes_file_results_under_the_relabelled_task(tmp_path):
+    """plausibility-from-docs moved to the v0.1.0 docs on 2026-12-17; exp-109/110 ran the
+    pre-release docs, so their develop.yaml now says plausibility-prerelease while their
+    develop.json still records the old name. The route must be filed under the relabel, or
+    the pre-release results would masquerade as results on the new task."""
+    from retort.reporting.develop_routes import develop_routes
+
+    exp = tmp_path / "adrianco" / "experiment-109-x"
+    exp.mkdir(parents=True)
+    rung = {"id": "claude-code:claude-haiku-5-5@low", "agent": "claude-code", "model": "claude-haiku-5-5", "effort": "low"}
+    go = {"name": "go", "language": "go", "requirements": ["R23"], "termination": "success", "winner": rung,
+          "attempts": [{"rung": rung, "success": True, "cost": 0.1, "retort": {"duration_s": 60}}]}
+    (exp / "develop.json").write_text(json.dumps({"task": "plausibility-from-docs", "stages": [go]}))
+    (exp / "develop.yaml").write_text("task: plausibility-prerelease  # relabelled\n")
+    assert set(develop_routes(tmp_path)) == {"plausibility-prerelease"}
+
 def _agentdb_exp(tmp_path: Path, **extra) -> Path:
     exp = _exp(tmp_path)
     raw = yaml.safe_load((exp / "develop.yaml").read_text())

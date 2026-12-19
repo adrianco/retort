@@ -37,9 +37,17 @@ tasks:
     source: bundled://plausibility-from-docs
     description: >-
       Rebuild the Plausibility telemetry filter (adrianco/plausibility) from its
-      PRFAQ, DESIGN.md and 16 ADRs only, with implementation results removed from
-      the ADRs. Rust hot path + Go Collector port + simulator, then cold path,
-      control and model filters. The "design docs to system" task.
+      PRFAQ, DESIGN.md and 21 ADRs of the v0.1.0 release only, with implementation
+      results removed from the ADRs. Rust hot path + Go Collector port + simulator,
+      then cold path, control and model filters, basic simulation page, drains and
+      Kubernetes packaging. The "design docs to system" task.
+
+  - name: plausibility-prerelease
+    source: bundled://plausibility-prerelease
+    description: >-
+      FROZEN pre-release version of plausibility-from-docs (seed docs from
+      plausibility @ 934dd72, ADRs 1-16), kept so exp-106..113 stay reproducible.
+      Do not use for new experiments.
 
   - name: react-dashboard
     source: bundled://react-dashboard

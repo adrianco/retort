@@ -7,7 +7,7 @@
 # same cloud rungs. Fresh memory, no priors: the climb starts at the bottom (Haiku low).
 # The local Hermes rung is left out: on this codebase it crashed on oMLX's memory guard after
 # 25 minutes in exp-109, and a crashed attempt is never a repair base, so it tests nothing here.
-task: plausibility-from-docs
+task: plausibility-prerelease  # was plausibility-from-docs; relabelled 2026-12-17 when that name moved to the v0.1.0 docs
 cell_language: rust
 tooling: ruvnet-brain
 budget_usd: 15

@@ -211,3 +211,22 @@ def test_plausibility_task_declares_lean():
     from retort.playpen.task_loader import _load_bundled
 
     assert "lean" in _load_bundled("plausibility-from-docs").toolchains
+
+
+def test_plausibility_prerelease_is_frozen_beside_the_release_task():
+    """2026-12-17: plausibility-from-docs moved to the v0.1.0 docs (ADRs 1-21, 43 requirements);
+    the docs exp-106..113 ran on stay bundled as plausibility-prerelease (ADRs 1-16, 35)."""
+    import json
+
+    from retort.playpen.task_loader import BUNDLED_TASKS_DIR, _load_bundled
+
+    for name, adrs, reqs in (("plausibility-from-docs", 21, 43), ("plausibility-prerelease", 16, 35)):
+        task = _load_bundled(name)
+        assert task.name == name and "lean" in task.toolchains
+        assert len(list((task.support_dir / "docs" / "adr").glob("*.md"))) == adrs
+        req = json.loads((BUNDLED_TASKS_DIR / name / "REQUIREMENTS.json").read_text())
+        assert req["task"] == name and len(req["requirements"]) == reqs
+    # R1-R35 mean the same thing in both, so coverage on the common checklist stays comparable.
+    old, new = (json.loads((BUNDLED_TASKS_DIR / n / "REQUIREMENTS.json").read_text())["requirements"]
+                for n in ("plausibility-prerelease", "plausibility-from-docs"))
+    assert new[:35] == old

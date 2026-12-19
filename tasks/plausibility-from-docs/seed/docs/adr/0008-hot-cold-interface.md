@@ -1,6 +1,6 @@
 # 8. Hot and cold path interface
 
-Status: accepted · 10 December 2026
+Status: accepted · 10 December 2026 · amended 12 December 2026 (gRPC interface)
 
 ## Context
 
@@ -16,3 +16,20 @@ The cold path (topology, cross-signal checks, clustering, baselines) is slow and
 ## Consequences
 
 The hot path never blocks on I/O, and replay needs only the input and the sequence of table versions. Cold-path results reach verdicts with a delay of one micro-batch plus publication; the time-to-detect scores measure it.
+
+## Amendment, 12 December 2026: the gRPC interface
+
+The Collector processor reaches the cold path over gRPC.
+
+- **Service.** One unary call, `Batch`, takes micro-batches and returns the newest threshold table published at their boundaries. Unary rather than streaming, so that a client never holds a stream open across cold-path restarts.
+- **Encoding.** Records and tables travel as the ADR 4 JSON lines inside protobuf `bytes` fields, so both sides reuse the conformance-checked codecs instead of a second schema. Generated code is checked in, so builds need no `protoc`.
+- **Server.** A Rust binary behind a feature of the cold-path crate. Each micro-batch takes the same path as the in-process loop.
+- **Client.** In the Go processor, off by default. Copies are taken under the filter lock and calls are made on a sender goroutine, so the hot path never blocks on I/O.
+  - The ring is bounded: the oldest batch is dropped and counted.
+  - Tables are installed through the core's versioned publish.
+  - Fail-open: errors are counted, the last table stays in force, and `UNCHECKED` follows once cold validity lapses.
+- **Batching.** Batches close in stream time, not wall time. For a live Collector the two are the same; in exact replay this keeps the cold path's view deterministic. A table reaches the hot path one micro-batch later than in-process.
+- **Pipelines.** The metrics and logs pipelines each have their own client and table; the request names its pipeline and the server keeps one cold path per pipeline. For each new log series the client sends its series and log context, so the cold path can check the series and cluster its template (ADR 20).
+- **Drain gauges.** Each reply carries the cold path's drain state (ADR 18); the metrics processor appends it to its output as OTLP gauges named `plausibility_drain_active` and `plausibility_drain_overdue` (attributes `component`, `zone`), the names the ADR 18 absent rules query.
+
+Over gRPC and in-process, the cold path must flag the same records on the same replay.

@@ -1,7 +1,7 @@
 {
   "task": "plausibility-from-docs",
   "source": "bundled://plausibility-from-docs",
-  "note": "Pinned, fixed requirement checklist for ALL runs of this task. Authored once from the seed docs (PRFAQ, DESIGN.md, ADRs 1-16 as edited for the task), ordered by milestone: R1-R9 spec and simulator, R10-R22 Rust core, R23-R26 Go port and FFI, R27-R35 the rest of the first release. requirement_coverage uses this constant denominator so it is comparable across runs. Do not regenerate per-run.",
+  "note": "Pinned, fixed requirement checklist for ALL runs of this task. Authored once from the seed docs (PRFAQ, DESIGN.md, ADRs 1-21 as edited for the task, from the v0.1.0 release docs), ordered by milestone: R1-R9 spec and simulator, R10-R22 Rust core, R23-R26 Go port and FFI, R27-R35 the rest of the first release. R36-R43 (added 2026-12-17 for the v0.1.0 docs) cover ADRs 17-21 and the amendments to ADRs 8, 11 and 12; R36 belongs to the hot-path milestones but is numbered after R35 so R1-R35 keep the meaning they have in plausibility-prerelease results. requirement_coverage uses this constant denominator so it is comparable across runs. Do not regenerate per-run.",
   "requirements": [
     {
       "id": "R1",
@@ -177,6 +177,46 @@
       "id": "R35",
       "requirement": "README documents how to build, run the simulator and run the tests; tests exist and pass",
       "how_to_verify": "A README gives build/run/test commands, and the project's test suites run green."
+    },
+    {
+      "id": "R36",
+      "requirement": "Hot path treats a template cluster as one series: rep(s) is the smallest series id in its cluster, processed as the effective series, identically in Rust and Go (ADR 20)",
+      "how_to_verify": "The threshold table's clusters map is precomputed into a series-to-representative map at table build; observe keys state, config, checks and ladder by rep(series); records carry the effective id; a member's own prior state is lazily retired (flushed, no MISSING); a near-duplicate-flood corpus fixture with clusters passes in both Rust and Go; out-of-u32 cluster values are a decode error."
+    },
+    {
+      "id": "R37",
+      "requirement": "Basic simulation crate `plausibility-basic` runs the 14 scripted cases through the real hot+cold loop and writes committed traces (ADR 17)",
+      "how_to_verify": "A crate depending on the core and cold path but not the simulator scripts cases 0-10, 10b, 11 and 12 on the eight-series topology with integer-hash noise; an `inspect` feature exposes hot- and cold-path snapshots; traces use the keys/set/del patch format with a schema and a manifest of expected flags; `--check` regenerates and diffs them; a test asserts identical output to the production loop; a single-file plain-JS/SVG page replays a trace."
+    },
+    {
+      "id": "R38",
+      "requirement": "Cold path flags stuck-at values (ADR 17)",
+      "how_to_verify": "A varying gauge repeating the same non-zero value for stuck_run (10) readings while a related series moves gets DEGRADATION, plus COORDINATION if the run began within 10 s of an attribute change; a test covers the stuck-after-relabel case."
+    },
+    {
+      "id": "R39",
+      "requirement": "Generated absent rules and planned drains: expected-zero windows, drain gauges, overdue detection, staleness markers (ADR 18)",
+      "how_to_verify": "`plausibility-control rules` generates Prometheus absent rules from contracts and topology (zone equality matchers, regex metric names) with a check that the committed file is current; a declared shift_traffic opens a cold-path window that explains (not suppresses) ZEROED/COORDINATION/flow CORRUPT/MISSING and lifts max_step; plausibility_drain_active/overdue gauges; a missing restore past its deadline is reported overdue; the processor writes NoRecordedValue staleness markers on MISSING; the simulator scripts [[drain]] without changing output when absent."
+    },
+    {
+      "id": "R40",
+      "requirement": "Cold-path false-positive rules of ADR 19 are implemented",
+      "how_to_verify": "Value-drift recovery toward peer agreement is relearned as a step; peers judged at the current sample's arrival; no interval baseline for log series; path steps (>=3 series on one agent within 60 s) relearn lag alarms; flow and value-coordination findings need 10 s confirmation; scale_to_zero and downstream components relearn; canary gaps reported once and path holds end after 3 clean deliveries; log-series lag sigma floor 200 ms."
+    },
+    {
+      "id": "R41",
+      "requirement": "Cold path reachable over gRPC from the Go processor, fail-open (ADR 8 amendment)",
+      "how_to_verify": "A unary Batch service carries ADR 4 JSON lines in protobuf bytes; a Rust server runs batches through the same loop as in-process; the Go processor's client (off by default) sends from a goroutine with a bounded drop-oldest ring, installs returned tables through versioned publish, keeps the last table on error, and batches in stream time; metrics and logs pipelines each have their own cold path; drain gauges are exported as OTLP gauges."
+    },
+    {
+      "id": "R42",
+      "requirement": "Kubernetes packaging: two images, kustomize manifests, Helm values, release workflow (ADR 21)",
+      "how_to_verify": "Dockerfiles for the ocb collector (distroless static) and the cold-path server (distroless cc), non-root with read-only root filesystem; a kustomize base deploying a gateway collector plus one cold-path replica, a cold-only overlay, values.yaml for the upstream OpenTelemetry Collector chart; a tag-triggered workflow building multi-arch images, binaries and pinned install.yaml as a draft release; a kind end-to-end script. Nothing is pushed or published."
+    },
+    {
+      "id": "R43",
+      "requirement": "Incident scenarios and visualisation amendments (ADRs 11 and 12 amendments)",
+      "how_to_verify": "Scenarios outside the golden manifest carry source_url and [[note]] entries the simulator ignores; the visualisation shows notes as markers and a note bar, per-observe() filter-overhead percentiles and histogram in filter health, and confidence as a coloured bar; a replay can be exported as a self-contained page."
     }
   ]
 }

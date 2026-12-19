@@ -5,7 +5,7 @@
 # WHERE the findings are. Repair still seeds the best failed attempt's code. Arms: exp-109 (no feedback),
 # exp-110 (pushed), exp-113 (pulled). tooling: agentdb REPLACES ruvnet-brain: exp-110's Go agents made
 # 0 search_ruvnet calls, so nothing they used is taken away.
-task: plausibility-from-docs
+task: plausibility-prerelease  # was plausibility-from-docs; relabelled 2026-12-17 when that name moved to the v0.1.0 docs
 cell_language: rust
 tooling: agentdb
 feedback_via: agentdb

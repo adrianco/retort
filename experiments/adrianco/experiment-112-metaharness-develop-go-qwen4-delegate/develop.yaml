@@ -8,7 +8,7 @@
 # No workspace scoping: exp-109's Hermes Go attempt read each file once and needed nearly all of
 # them (core crate, ADRs, SPEC); only the simulator could go, and removing it breaks the Cargo
 # workspace. In-climb feedback + repair are on, as in exp-110 (the control for the Haiku rungs).
-task: plausibility-from-docs
+task: plausibility-prerelease  # was plausibility-from-docs; relabelled 2026-12-17 when that name moved to the v0.1.0 docs
 cell_language: rust
 tooling: ruvnet-brain
 budget_usd: 5

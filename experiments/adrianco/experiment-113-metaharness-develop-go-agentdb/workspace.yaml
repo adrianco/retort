@@ -14,7 +14,7 @@ factors:
   tooling: { levels: [none, agentdb] }
 responses: [code_quality, token_efficiency, test_coverage, defect_rate, maintainability, idiomatic]
 tasks:
-  - source: bundled://plausibility-from-docs
+  - source: bundled://plausibility-prerelease  # was plausibility-from-docs; relabelled 2026-12-17 when that name moved to the v0.1.0 docs
 playpen:
   runner: local
   replicates: 1

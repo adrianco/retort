@@ -1,6 +1,6 @@
 # PRFAQ: Plausibility
 
-Draft · 10 December 2026 · Adrian Cockcroft
+Draft · 10 December 2026 · Adrian Cockcroft · updated 17 December 2026 for the v0.1.0 release (getting started, scope)
 
 ## Press release
 
@@ -20,7 +20,7 @@ Cross-signal checks, such as a service reporting zero requests while its upstrea
 
 Plausibility ships with a simulator of a three-zone payment system that injects every hazard on a script and scores the filter against ground truth, a live visualisation of the system with confidence on every signal path, and a Grafana dashboard. The hot path is specified in a Lean 4 model with machine-checked proofs of its accounting and fail-open properties, and the Rust and Go implementations are tested against that model on millions of random streams.
 
-To get started, add the `plausibility` processor to a Collector built with the OpenTelemetry Collector Builder, or run `plausibility-sim --scenario zone-failure` to watch it work.
+To get started on Kubernetes, `kubectl apply -f` the release's `install.yaml` to run the filter as a Collector gateway and point your telemetry at it; or add the `plausibility` processor to your own Collector built with the OpenTelemetry Collector Builder. To watch it work first, open the replays of ten public outages, rebuilt in the simulator, in a browser.
 
 ## Customer FAQ
 
@@ -88,6 +88,8 @@ Every scenario in the simulator records ground truth. Release requires at least 
 - Control contract schema, control filter as an MCP proxy for AI agents, model filter.
 - Simulator, golden corpus, scorer.
 - Local web visualisation, Prometheus and Grafana dashboards.
+- Replays of public incidents rebuilt in the simulator, as self-contained web pages, with a step-by-step explainer.
+- Release packaging: Collector and cold-path container images (amd64, arm64), binaries, Kubernetes manifests and values for the OpenTelemetry Helm chart.
 - ruVector contributions as draft PRs from a fork.
 
 **Out of scope**
