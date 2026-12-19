@@ -21,51 +21,29 @@ DWQ in 0%, at the same 16 GB. See [optimal-blog.md](../optimal-blog.md).
 
 ---
 
-## exp-111 / exp-112 / exp-113 — metaharness develop: feedback across a whole task, a local rung that fits, and pulled vs pushed feedback  — QUEUED 2026-12-16
+## exp-114 — metaharness develop on the v0.1.0 plausibility task (ADRs 1–21, 43 requirements)  — LAUNCHING 2026-12-18
 
-Run in this order, one at a time, from one driver script. All three use `retort metaharness develop` with the router at ruvnet/metaharness#588 @ 3679e593 (in-climb feedback, ADR-327 decision 5). Each starts with a fresh memory. **They stay on the pre-release docs** (`task: plausibility-prerelease`, relabelled 2026-12-17): each is a paired comparison with exp-109/110, and exp-112/113 start from exp-109's Rust code, so moving them to the v0.1.0 docs would confound the comparison. New plausibility experiments after these use the v0.1.0 `plausibility-from-docs`.
+**Intent:** the first run of the updated `plausibility-from-docs` (the v0.1.0 release docs, plausibility @ `ff01167`: 21 ADRs, 43 requirements, against the pre-release task's 16 and 35). Use `retort metaharness develop` with the best develop setup measured so far, and see what the new docs cost to build through the hot-path milestones.
 
-**exp-111: exp-109's whole three-stage develop, with feedback + repair.** The design is exp-109's (`experiment-111-metaharness-develop-plausibility-repair/develop.yaml`). It has the same stages (rust R1–R22, go R23–R25, lean R34), ladders, rest-api-crud priors, `similar_start`, $40 budget, tooling ruvnet-brain and 90 min / stall 25 / 400-turn limits. The only change is `repair: true, feedback_limit: 5`. The dry run gives exp-109's start rungs (Rust Haiku low, Go local m80, Lean ladder start).
-- **Control:** exp-109, which met all three stages for $19.78 in 15 attempts, 5 h 25 min.
-- **Hypothesis:** feedback saves most in Go, as exp-110 showed ($10.34 → $0.47). In Rust, exp-109's four failed rungs missed *different* requirements (R5, R19, R20), so feedback should help less there: each later rung inherits a different problem. Expect the whole task under $12.
-- **Known repeat:** the local m80 rung will probably crash again on oMLX's memory guard in Go and Lean. This is kept on purpose so the only change is feedback. A crashed attempt is never a repair base.
+**Design** (`experiments/adrianco/experiment-114-metaharness-develop-plausibility-v010/develop.yaml`): exp-109's three stages, ladders (local → Haiku 5.5 → Sonnet 5.5 → Opus 5.5, each at `low` then `medium`), rest-api-crud priors with `similar_start`, a \$40 budget, `tooling: ruvnet-brain`, and 90 min / stall 25 / 400-turn limits per attempt. Three changes from exp-109:
+- **The task:** v0.1.0 docs. The Rust stage also owns **R36** (template clusters, ADR 20), the one new hot-path requirement. Stages are Rust R1–R22 + R36, Go R23–R25, Lean R34.
+- **In-climb feedback + repair on** (`repair: true, feedback_limit: 5`, ADR-327 decision 5). exp-110 measured it on Go: \$10.34 over 7 attempts became \$0.47 over 2.
+- **The local rung is Qwen4-35B-A3B on llama.cpp** (`q4cpp`, about 20 GB), not the Qwen3-Coder-Next 80B on oMLX (about 45 GB), which crashed on oMLX's memory guard in exp-109's Go and Lean stages. Hermes is invited to use `delegate_task`: sub-agents with fresh context, one at a time.
 
-**exp-112: Go stage with a local rung that can hold the codebase.** The ladder is local Qwen4-35B-A3B (llama.cpp `q4cpp`, the preset as featured in exp-100/105, ~20 GB vs the 80B's ~45 GB), then Haiku 5.5 low and medium. It starts from the same seed as exp-110 (exp-109's Rust winner) with the same stage prompt, feedback + repair on, and a $5 budget.
-- **Hermes rung prompt:** a per-model `prompt_extra` invites Hermes' `delegate_task`: sub-agents with a fresh, isolated context, one at a time. One local server serves one request well.
-- **No workspace scoping.** exp-109's Hermes Go attempt read each file once and needed nearly all of them (core crate, ADRs, SPEC). Only the simulator could be removed, and removing it breaks the Cargo workspace.
-- **Control:** exp-109's local Go rung, which crashed on oMLX's memory guard after 25 min, and exp-110's Haiku rungs.
-- **Hypotheses:**
-  - (1) The 35B completes the attempt without a memory abort.
-  - (2) Whether it meets R23–R25 is open. Even a partial build is a $0 repair base for Haiku.
-  - (3) `delegate_task` is called at least once. If it is not called, the invitation is recorded as ignored.
-- **Smoke before launch:** llama-server version, the model loads, the live context reaches 262144, sampling is honoured (temperature 1.0, top_k 20), and `delegate_task` is in Hermes' tool list.
+**Control:** exp-109 (pre-release docs, no feedback, 80B local rung) met all three stages for \$19.78 in 15 attempts, 5 h 25 min. This is not a clean pair, since the task, feedback and local rung all changed. exp-111, the clean pair, was dropped on 2026-12-18 along with the rest of the pre-release queue.
 
-**exp-113: Go stage with feedback PULLED from AgentDB instead of pushed into the prompt.** This is exp-110's design (Haiku/Sonnet/Opus ladder, same seed, $15, repair on) with `tooling: agentdb` and `feedback_via: agentdb`.
-- **The store:** retort writes every judged attempt (the judge's findings, with evidence and suggested fix) into one `agentdb@3.10.1` store per experiment.
-- **The agent's view:** every agent gets a read-only view of the store: `AGENTDB_MCP_PROFILE=readonly` plus a deny list, leaving reflexion_retrieve, agentdb_search, agentdb_get and agentdb_list. `AGENTDB_MCP_ALLOW` only adds to a profile, so it cannot narrow one.
-- **The prompt:** a later attempt's prompt says only where the findings are. Repair still seeds the best failed attempt's code.
-- **Why agentdb replaces ruvnet-brain:** exp-110's Go agents made 0 search_ruvnet calls, so nothing they used is taken away.
-- **Arms:** exp-109 (no feedback, $10.34 / 7 attempts), exp-110 (pushed, $0.47 / 2), exp-113 (pulled).
-- **Hypothesis:** pulled feedback works only if the agent looks. If Haiku medium calls `agentdb_get` it should match exp-110. If it does not look, it behaves like a bare repair with no notes. The tool-call count is the measurement.
-- **Caveat on retrieval:** `reflexion_retrieve` and `agentdb_search` show only the episode's task line (the search truncates it to 80 characters), never the critique. The agent must take the second step, `agentdb_get`.
+**Hypotheses:**
+- (1) All three stages are met for less than exp-109's \$19.78, because feedback + repair cuts the failed-climb cost as it did in exp-110.
+- (2) The Rust stage is harder than exp-109's: 23 requirements instead of 22, and longer docs to read. Expect it to start where exp-109's did (Haiku `low`) but climb at least as far.
+- (3) The local Qwen4 rung completes its attempts without a memory abort. Whether it meets a stage is open. `delegate_task` calls are counted; zero calls is recorded as the invitation being ignored.
 
-**Pre-launch smokes (2026-12-16), both PASS:**
-- **agentdb (exp-113 path)**, as a real Haiku 5.5 `medium` repair of exp-110's a0 in a scratch copy of exp-113, with the store pre-seeded with a0's judge findings:
-  - Claude registered exactly the four tools, and the server was `connected`.
-  - Unprompted beyond the pointer, the agent called `reflexion_retrieve`, then `agentdb_search`, then `agentdb_get` (id 1), and got the full critique (evidence and suggested fix).
-  - The repair met R23–R25 for $0.035 in 2 min, and retort recorded it as episode 2.
-  - A write through the agent's view is refused ("not permitted by the active AgentDB capability policy").
-  - This is a smoke, not data. It is not counted in exp-113.
-- **Hermes + Qwen4-35B-A3B q4cpp (exp-112 path)**, via `scripts/smoke_tooling_mcp.py` on exp-112's workspace:
-  - The llama-server build is b12977-1579b0254.
-  - `/props` shows `n_ctx` 262144, temperature 1.0, top_k 20, top_p 0.95, min_p 0 and repeat_penalty 1.0.
-  - Hermes' effective config has context_length 262144, threshold 0.9, max_turns 400 and verify_on_stop false.
-  - `delegate_task` is in the session's tool list.
-  - Hermes made 5 successful brain calls, and the answer was grounded (ALL PASS, 201 s).
+**Smoke (2026-12-18, on exp-114's own workspace):**
+- llama-server b12977-1579b0254 `/props`: `n_ctx` 262144, temperature 1.0, top_p 0.95, top_k 20, min_p 0, repeat_penalty 1.0, GGUF snapshot `d41263c4`.
+- Hermes v0.23.0 via `scripts/smoke_tooling_mcp.py`: ALL PASS in 289 s: exit 0, 5 successful brain calls, a grounded ANSWER.md, and `delegate_task` in the session's tool list.
+- Claude Code 2.1.346.
+- Dry run: Rust starts at Haiku `low` (similar-success), Go at the local rung, Lean at the ladder start.
 
-**Launch:** `scripts/drive_exp111_113.sh`, which refuses to start an experiment while any run, agent or local server is alive.
-
-**After:** write-ups, then move these entries to past-experiments, review every blog, regenerate optimal.json and the GEN tables, and post to PR #588.
+**Launch:** `scripts/drive_exp114.sh`, which refuses to start while any run, agent or local server is alive and reaps its own llama-server afterwards.
 
 ---
 

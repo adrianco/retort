@@ -1,0 +1,39 @@
+# exp-114: metaharness develop on the v0.1.0 plausibility-from-docs (ADRs 1-21, 43 requirements), all three
+# stages (Rust R1-R22 + R36, Go R23-R25, Lean R34), the best develop setup measured so far:
+#  - in-climb feedback + repair ON (ADR-327 decision 5; exp-110: Go stage $10.34/7 attempts -> $0.47/2)
+#  - local rung Qwen4-35B-A3B on llama.cpp (q4cpp, ~20 GB), replacing exp-109's Qwen3-Coder-Next 80B on
+#    oMLX (~45 GB), which crashed on oMLX's memory guard; Hermes is invited to use delegate_task
+#  - otherwise exp-109's ladders, rest-api-crud priors, similar_start, $40 budget, ruvnet-brain tooling.
+# Control: exp-109 (pre-release docs, no feedback, 80B local): all three stages met, $19.78, 15 attempts.
+repair: true
+feedback_limit: 5
+task: plausibility-from-docs  # v0.1.0 release docs
+cell_language: rust
+tooling: ruvnet-brain
+budget_usd: 40
+efforts: [low, medium]
+skip_after_failures: 1
+priors:
+  from_optimal_json: rest-api-crud
+  similar_start: true
+models:
+  local:  {agent: hermes-local, model: llamacpp/Qwen4-35B-A3B, stack: q4cpp, efforts: [], cost: 0,
+           prompt_extra: "Working method: this is a large codebase and your context is limited. Use the delegate_task tool to hand self-contained sub-tasks (for example: implement one module and make its tests pass) to a sub-agent with a fresh context, ONE AT A TIME, giving each the exact files it needs. Keep the overall plan and the final integration yourself."}
+  haiku:  {agent: claude-code, model: claude-haiku-5-5,  cost: {low: 0.8, medium: 1.2}}
+  sonnet: {agent: claude-code, model: claude-sonnet-5-5, cost: {low: 3.5, medium: 5.0}}
+  opus:   {agent: claude-code, model: claude-opus-5-5,   cost: {low: 9.0, medium: 13.0}}
+stages:
+  - name: rust          # milestones 1-2: SPEC.md, simulator, scenarios, scorer, Rust hot path
+    language: rust
+    requirements: [R1-R22, R36]
+    ladder: [local, haiku, sonnet, opus]
+  - name: go            # milestone 3: native Go port + OTel Collector processor
+    language: go
+    requirements: [R23-R25]
+    continue_from: rust
+    ladder: [local, haiku, sonnet, opus]
+  - name: lean          # ADR 9: Lean 4 executable model generating the expected corpus
+    language: lean
+    requirements: [R34]
+    continue_from: go
+    ladder: [local, haiku, sonnet, opus]

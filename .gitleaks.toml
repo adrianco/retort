@@ -1,0 +1,37 @@
+# gitleaks config for retort. Run by .git/hooks/pre-commit (staged changes only) and by hand:
+#   gitleaks git --redact            # whole history
+#   gitleaks dir --redact .          # working tree
+# Extends the default rules; each allowlist below silences a reviewed false-positive class only.
+# Do NOT allowlist experiments/**/runs/ wholesale: agent transcripts are where a real token would leak.
+
+[extend]
+useDefault = true
+
+# Third-party sources an agent's build pulled into its workspace (swift-crypto test vectors etc.).
+[[allowlists]]
+description = "vendored dependency checkouts inside run archives"
+paths = [
+  '''(^|/)\.build/checkouts/''',
+  '''(^|/)(node_modules|deps|vendor|_build)/''',
+]
+
+# Phoenix generates a dummy secret_key_base in every scaffolded app; these are benchmark output.
+[[allowlists]]
+description = "Phoenix scaffold secret_key_base in model-generated apps"
+condition = "AND"
+paths = ['''(^|/)runs/.*/config/[a-z_]+\.exs$''']
+regexTarget = "line"
+regexes = ['''secret_key_base''']
+
+# develop/metaharness diagnoses read "<task> <language>: <model>", which generic-api-key mistakes for key: value.
+[[allowlists]]
+description = "metaharness route diagnosis strings"
+regexTarget = "line"
+regexes = ['''"diagnosis": "optimal\.json (local|cloud) route for ''']
+
+# A test file named in a judge findings list.
+[[allowlists]]
+description = "judge findings referencing test files"
+paths = ['''^experiments/.*/findings\.jsonl$''']
+regexTarget = "match"
+regexes = ['''test_[a-z_]+\.py:''']

@@ -3396,3 +3396,17 @@ requirement subset, ladder and problem key:
 - (a) Re-run the full three-stage develop (exp-109's design) with feedback + repair, to see the whole-task saving.
 - (b) Local rung on Go: Qwen4-35B-A3B (about 20 GB of weights, against the 80B's 45 GB, so it has headroom under oMLX's memory guard) with a scoped workspace, and a prompt line that invites Hermes' `delegate_task` (sub-agents with fresh context, run sequentially on one Mac).
 - (c) `planLadder`: treat a repair success as evidence for the chain, not for a cold start at the repairing rung.
+
+
+## exp-111 / exp-112 / exp-113 — metaharness develop on the pre-release plausibility docs  — DROPPED, 2026-12-18 (never run)
+
+**Planned** on 2026-12-16 as three paired follow-ups to exp-109/110 on the pre-release docs (`plausibility-prerelease`):
+- **exp-111:** exp-109's whole three-stage develop with feedback + repair.
+- **exp-112:** the Go stage with a local Qwen4-35B-A3B rung that fits in memory, with Hermes invited to use `delegate_task`.
+- **exp-113:** the Go stage with feedback pulled from a read-only AgentDB store instead of pushed into the prompt.
+
+Their configs remain under `experiments/adrianco/experiment-111…113-*/`, and both pre-launch smokes passed (agentdb pull path; Hermes + Qwen4 q4cpp).
+
+**Why dropped:** the task moved to the v0.1.0 docs on 2026-12-17, and the owner decided not to spend more runs on the pre-release version. The pairing with exp-109/110 was the only reason to keep them on the old docs.
+
+**Carried forward into exp-114** (the v0.1.0 task): exp-111's feedback + repair across all three stages, and exp-112's Qwen4 q4cpp local rung with the `delegate_task` invitation. exp-113's pulled-vs-pushed question is still open and would need a new experiment on the v0.1.0 task.
