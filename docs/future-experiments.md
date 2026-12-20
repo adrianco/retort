@@ -576,7 +576,7 @@ invest in the solver dependency, master.db merge, and first-class docs.
 <!-- SCAN-HEARTBEAT: the daily scan rewrites the next line on EVERY run, including
      days it finds nothing. Do not hand-edit it. If the date is more than ~2 days
      stale, the scan is not running — see "when the heartbeat goes stale" below. -->
-**Daily scan last completed: 2026-12-19** (scanning for new coding models: 64GB-fittable open weights, and frontier cloud models/versions)
+**Daily scan last completed: 2026-12-20** (scanning for new coding models: 64GB-fittable open weights, and frontier cloud models/versions)
 
 - 2026-09-08 — **GPT-6 Astra (OpenAI) — `gpt-6-astra`** — *the "new codex model"; added by hand
   because the daily scan's scope was open-weights-only until today (widened the same day, see the
@@ -2356,6 +2356,37 @@ survives the toggle, restart the Claude desktop app, which clears the in-memory 
   [ai-tldr](https://ai-tldr.dev/releases/meta-muse-glimmer-1-5/),
   [Mistral 5 Nano/Flash](https://ai-tldr.dev/releases/mistral-5-flash-nano-preview/),
   [BeevR December list](https://beevr.ai/blog/ai-model-releases-december-2026).
+- 2026-12-20 — **Nemotron-Labs Cascade-3 30B-A3B (NVIDIA) — `nvidia/Nemotron-Labs-Cascade-3-30B-A3B`** — *published
+  **2026-12-18**; the successor to the already-listed **Nemotron-Cascade-2-30B-A3B** (2026-07-23 entry), post-trained
+  from the same `NVIDIA-Nemotron-3-Nano-30B-A3B-Base` with Cascade RL + multi-domain on-policy distillation.*
+  **OpenMDW-1.1.** **~31.6B total / ~3B active hybrid Mamba-Transformer MoE** (`nemotron_h`; 52 layers = 23 Mamba + 23
+  MoE + 6 attention; 128 routed experts, 6 active + 1 shared), **1,048,576 context** (config limit). **~17–19 GB at
+  4-bit → fits 64GB with enormous headroom.** Vendor-reported on the HF card: **SWE-bench Verified 75.7**, SWE
+  Multilingual 73.1, SWE-bench Pro v1 59.4, **DeepSWE v1.1 55.4** (Qwen4-35B-A3B 61.8, Inkling 2 Mini 48.2),
+  Terminal-Bench 2.1 85.3 / 4.1 18.5 (Qwen4-35B-A3B 21.2, DaisyRose 12.0), LiveCodeBench v6 84.2; the card charts it
+  against Qwen3.6-35B-A3B (our incumbent), Qwen3.8-27B, Muse Glimmer, Inkling 2 Mini and Qwen4-35B-A3B. Evaluated
+  under mini-swe-agent and **Claude Code 2.1.332**; OpenCode/OpenHands listed as supported harnesses. Tool calls use
+  **`--tool-call-parser qwen3_coder`** (our parser family) with a custom `nano_v3` reasoning parser shipped in the repo.
+  **Serving is the gate:** the repo ships **BF16 only** and documents vLLM/SGLang/Transformers on Hopper/Blackwell; no
+  first-party GGUF or MLX, though HF lists ~54 community quantizations (formats not checked). The `nemotron_h`
+  hybrid arch is the same gate recorded for Lightning / Cascade-2 / Bolt — the 2026-10-16 Bolt entry notes an unsloth
+  Lightning GGUF with Metal instructions suggests llama.cpp now loads it, so one load probe should settle all four.
+  **Record per CLAUDE.md:** recommended sampling is **temperature 1.0 / top_p 0.95 / top_k -1** — the temp-1.0 trap;
+  thinking is **on by default** and prior reasoning is **kept in history** by default (`truncate_history_thinking=false`),
+  the reasoning-resend pattern the hermes-adapted entry found can exhaust a 131K window — set, verify and record both,
+  and smoke-test a real `<tool_call>` through Hermes on the specific quant. **Why it earns a slot:** a 30B-A3B at our
+  incumbent's size class with a direct published head-to-head against it and Qwen4-35B-A3B, a non-Qwen lineage, and a
+  matched-base pair with Cascade-2 (RL-recipe generation as the variable). Judge priority: beside Qwen4-35B-A3B once
+  the `nemotron_h` serving probe passes. *(Also this cycle, 2026-12-19/20: **INTELLECT-4** (Prime Intellect,
+  2026-12-18, open weights) is 284B-A13B, ~142 GB at 4-bit, oversized. **GPT-Live-1.2**, **Inkling Interaction**,
+  **Muse Realtime Voice** are voice/realtime models; **Koa Decisions** (Salesforce) is a decision model; Anthropic's
+  **Rattle** is a programming language, not a model. Codex CLI 0.179.0 and Claude Code 2.1.352/.353 shipped with no new
+  model ids. No new Anthropic, OpenAI or Gemini text model or version beyond the listed Gemini Helium and GPT-6.3 Astra.
+  The New Stack AI category returned HTTP 403; its RSS feed was read and covers through 2026-12-20.)*
+  Sources: [NVIDIA research page](https://research.nvidia.com/labs/nemotron/nemotron-cascade-3/),
+  [HF card](https://huggingface.co/nvidia/Nemotron-Labs-Cascade-3-30B-A3B),
+  [nocode.mba tracker](https://www.nocode.mba/ai-release-tracker/2026/12),
+  [INTELLECT-4](https://www.primeintellect.ai/blog/intellect-4).
 
 *Excluded 2026-12-08, recorded so they are not re-investigated:* **Ling-3.2-air** (inclusionAI / Ant Group,
 ~2026-11-23, MIT, `inclusionAI/Ling-3.2-air`) — 124B-total / ~5.5B-active MoE, roughly 62 GB at 4-bit, which is the
