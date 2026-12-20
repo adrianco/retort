@@ -118,3 +118,92 @@ def test_find_skill_path_from_a_relative_start(tmp_path, monkeypatch):
     (tmp_path / "experiments" / "o" / "exp" / "runs").mkdir(parents=True)
     monkeypatch.chdir(tmp_path / "experiments" / "o")
     assert local_runner._find_skill_path("evaluate-run", start=Path("exp/runs")) is not None
+
+
+def _session_store(home, rows):
+    """A minimal Hermes state.db with (id, parent, started_at, cwd) sessions."""
+    import sqlite3
+
+    home.mkdir(parents=True, exist_ok=True)
+    con = sqlite3.connect(home / "state.db")
+    con.execute("CREATE TABLE sessions (id TEXT PRIMARY KEY, parent_session_id TEXT,"
+                " started_at REAL NOT NULL, cwd TEXT)")
+    con.executemany("INSERT INTO sessions VALUES (?,?,?,?)", rows)
+    con.commit()
+    con.close()
+
+
+def _fake_export(calls):
+    def run(cmd, **kw):
+        sid = cmd[cmd.index("--session-id") + 1]
+        calls.append(sid)
+        return sp.CompletedProcess(cmd, 0, stdout=f'{{"id": "{sid}"}}\n', stderr="")
+    return run
+
+
+def test_killed_run_without_usage_file_is_exported_by_cwd(tmp_path, monkeypatch):
+    """exp-114: both killed local attempts left no transcript, because the
+    session id is only in .hermes_usage.json, which a killed run never writes.
+    The sessions are found by cwd instead: the oneshot session first, then its
+    delegate_task sub-agent; another run's session is not picked up."""
+    ws, home = tmp_path / "ws", tmp_path / "hh"
+    ws.mkdir()
+    _session_store(home, [
+        ("child", "root", 20.0, str(ws)),
+        ("root", None, 10.0, str(ws)),
+        ("other", None, 15.0, str(tmp_path / "elsewhere")),
+    ])
+    calls = []
+    monkeypatch.setattr(local_runner.subprocess, "run", _fake_export(calls))
+    local_runner._export_hermes_session(ws, "/opt/h/hermes", home)
+    assert calls == ["root", "child"]
+    assert (ws / "_hermes_session.jsonl").read_text() == '{"id": "root"}\n{"id": "child"}\n'
+
+
+def test_usage_file_session_is_exported_once_and_first(tmp_path, monkeypatch):
+    ws, home = tmp_path / "ws", tmp_path / "hh"
+    ws.mkdir()
+    (ws / ".hermes_usage.json").write_text('{"session_id": "root"}')
+    _session_store(home, [("root", None, 10.0, str(ws)), ("child", "root", 20.0, str(ws))])
+    calls = []
+    monkeypatch.setattr(local_runner.subprocess, "run", _fake_export(calls))
+    local_runner._export_hermes_session(ws, "hermes", home)
+    assert calls == ["root", "child"]
+
+
+def test_no_store_and_no_usage_file_exports_nothing(tmp_path, monkeypatch):
+    ws = tmp_path / "ws"
+    ws.mkdir()
+    monkeypatch.setattr(local_runner.subprocess, "run",
+                        lambda *a, **k: (_ for _ in ()).throw(AssertionError("ran")))
+    local_runner._export_hermes_session(ws, "hermes", tmp_path / "missing")
+    assert not (ws / "_hermes_session.jsonl").exists()
+
+
+def test_a_killed_hermes_run_exports_its_sessions(tmp_path, monkeypatch):
+    import sys
+    from pathlib import Path
+
+    from retort.config.schema import LocalAgentConfig
+    from retort.playpen.runner import StackConfig, TaskSpec
+
+    sys.path.insert(0, str(Path(__file__).parent))
+    from test_runner import _fake_guard
+
+    exported = []
+    monkeypatch.setattr(local_runner, "_stop_hermes_gateway", lambda hb: True)
+    monkeypatch.setattr(local_runner, "_export_hermes_session",
+                        lambda ws, hb, home=None: exported.append((ws, hb)))
+    monkeypatch.setattr(local_runner, "_run_with_progress_guard",
+                        _fake_guard(kill_reason="wall", elapsed=5400.0))
+    runner = local_runner.LocalRunner(
+        work_dir=tmp_path,
+        local_agents={"hermes-x": LocalAgentConfig(
+            harness="hermes", model="llamacpp/M", bin="/opt/h/hermes")},
+    )
+    stack = StackConfig(language="go", agent="hermes-x", framework="none")
+    task = TaskSpec(name="t", description="d", prompt="hi")
+    env_id = runner.provision(stack, task)
+    art = runner.execute(env_id, stack, task)
+    assert art.exit_code == 124
+    assert len(exported) == 1 and exported[0][1] == "/opt/h/hermes"

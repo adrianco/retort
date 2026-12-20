@@ -3456,7 +3456,9 @@ Their configs remain under `experiments/adrianco/experiment-111…113-*/`, and b
 - **(3) The local rung completes without a memory abort: half.**
   - There was no memory abort. llama-server held the context up to 217,554 tokens.
   - But both local attempts hit the 90-min wall. The server log shows 161 of the 180 minutes spent *generating*: 462k tokens at 48 tok/s, about 3k tokens per reply, one of 35k. Prompt processing took 15 min. Qwen4 is generation-bound on this task, not stuck. The Lean attempt had written a Lean project (`lakefile.lean`, `Model.lean`, `Test.lean`) when it was killed.
-  - `delegate_task`: the context dropped twice mid-attempt, from about 175k to about 16k, well below the 0.9 compaction threshold. That fits a fresh sub-agent context. It is inferred, not counted: a killed Hermes run leaves empty stdout and no session file.
+  - `delegate_task`: **counted, not inferred** (recovered 2026-12-19 from Hermes' session store, by workspace `cwd`; see Next (c)). Each local attempt called it exactly once, and the sub-agent did most of the work. These are the two context drops seen in the server log, from about 175k to about 16k.
+    - Rust a1: the sub-agent ran 50 min (58 tool calls, mostly `patch`, `read_file` and `execute_code`) and reported **completed**: "corpus verified, all tests pass" with 53 `cargo test` passes. The parent was still running when the wall killed it 9 min later.
+    - Lean a0: the sub-agent ran 55 min (53 tool calls, 50 API calls, 6.1M input and 146k output tokens) and was **interrupted** by the kill. It spent the time writing small Lean probe programs (nine of them, e.g. "probe8: sorting, append") to check the Lean 4 API it was unsure of before writing the model. So Qwen4 can write Lean, but it verified each construct empirically, and the real model was never written: the workspace held only a `lakefile.lean` and a 3-line `main` stub.
 
 **Caveats:**
 - **R36 was scoped wrongly (my design error).** Its check needs the near-duplicate-flood fixture to pass in *both* Rust and Go, but the stage plan gave it only to the Rust stage.
@@ -3477,4 +3479,6 @@ The pre-release routes stay under `plausibility-prerelease`.
 **Next:**
 - (a) A 90-min wall is too short for a 48 tok/s thinking model on a stage this size. Either give the local rung a longer wall, or drop it from develop ladders for large tasks. Measure which before choosing.
 - (b) Fix the stage scope for R36.
-- (c) Archive Hermes' session file when a run is killed, so tool calls like `delegate_task` are counted, not inferred.
+- (c) **Done 2026-12-19:** a killed Hermes run now exports its sessions (the oneshot session and any `delegate_task` sub-agents) found by workspace `cwd`, because a killed run writes no `.hermes_usage.json` to carry the session id. The two exp-114 transcripts were backfilled into the local archive (run archives are not committed).
+- (b) **Done 2026-12-19:** `tasks/plausibility-from-docs/README.md` now gives the recommended staging, with R36 in the Go stage.
+- **Decision 2026-12-19 (user):** (a) is skipped. The local rung is parked for large develop stages until the local agent's work context can be isolated (a narrower slice of the task per attempt).

@@ -248,9 +248,14 @@ def _agent_activity_paths(harness: str, env: dict[str, str]) -> tuple[Path, ...]
     session store's activity is this run's.
     """
     if harness == "hermes":
-        home = Path(env.get("HERMES_HOME") or Path.home() / ".hermes")
+        home = _hermes_home(env)
         return (home / "state.db-wal", home / "lcm.db-wal")
     return ()
+
+
+def _hermes_home(env: dict[str, str] | None) -> Path:
+    """Hermes' data dir for this run: ``HERMES_HOME`` if the run's env sets it."""
+    return Path((env or {}).get("HERMES_HOME") or Path.home() / ".hermes")
 
 
 def _run_with_progress_guard(
@@ -968,8 +973,11 @@ class LocalRunner:
                     # keeps going. exp-96's timed-out typescript run carried on
                     # for 66 more minutes, through the next run, holding the
                     # single llama-server slot. Stop it here too.
-                    kill_meta["hermes_gateway_stopped"] = str(
-                        _stop_hermes_gateway(self._hermes_bin_for(stack)))
+                    _hb = self._hermes_bin_for(stack)
+                    kill_meta["hermes_gateway_stopped"] = str(_stop_hermes_gateway(_hb))
+                    # A killed run writes no usage file; export its sessions by
+                    # cwd so the transcript (and delegate_task use) is archived.
+                    _export_hermes_session(info.workspace, _hb, _hermes_home(env))
                 death = self._serving_death(log_mark)
                 if death:
                     kill_meta.update(death)
@@ -1017,7 +1025,7 @@ class LocalRunner:
             # so tool-consultation IS verifiable for local runs (see agent_consulted).
             if self._resolve_harness(stack) == "hermes":
                 _hb = self._hermes_bin_for(stack)
-                _export_hermes_session(info.workspace, _hb)
+                _export_hermes_session(info.workspace, _hb, _hermes_home(env))
                 metadata["hermes_gateway_stopped"] = str(_stop_hermes_gateway(_hb))
                 if toolchain_file is not None:
                     metadata["hermes_toolchain_file"] = str(toolchain_file)
@@ -1739,40 +1747,82 @@ def _stop_hermes_gateway(hermes_bin: str) -> bool:
     return r.returncode == 0
 
 
-def _export_hermes_session(workspace: Path, hermes_bin: str) -> None:
+def _hermes_session_ids_for(workspace: Path, hermes_home: Path) -> list[str]:
+    """Ids of the Hermes sessions whose ``cwd`` is ``workspace``, oldest first.
+
+    That is the oneshot session plus any ``delegate_task`` sub-agent sessions it
+    spawned (they inherit the cwd). Read straight from Hermes' SQLite store,
+    read-only, because a run killed by a guard never writes
+    ``.hermes_usage.json``, so it has no recorded session id. Also,
+    ``hermes sessions export --cwd`` skips a session that was never ended, which is
+    exactly the killed run's own session. Best-effort: any failure returns [].
+    """
+    import sqlite3
+
+    db = hermes_home / "state.db"
+    if not db.is_file():
+        return []
+    try:
+        con = sqlite3.connect(f"file:{db}?mode=ro", uri=True, timeout=5)
+        try:
+            rows = con.execute(
+                "SELECT id FROM sessions WHERE cwd = ? ORDER BY started_at",
+                (str(workspace),),
+            ).fetchall()
+        finally:
+            con.close()
+    except sqlite3.Error:
+        return []
+    return [r[0] for r in rows if r[0]]
+
+
+def _export_hermes_session(
+    workspace: Path, hermes_bin: str, hermes_home: Path | None = None,
+) -> None:
     """Persist the Hermes run's full transcript (with tool calls) to
-    ``_hermes_session.jsonl`` in the workspace.
+    ``_hermes_session.jsonl`` in the workspace: one JSON line per session, the
+    oneshot session first, then any ``delegate_task`` sub-agent sessions.
 
     Hermes writes only a minimal ~11-line stdout with NO tool-call log, so a
     consultation check ("did the agent read GRAPH_REPORT.md / run graphify?")
     can't grep ``_agent_stdout.log`` for a local run the way it can for
     claude-code's stream-json. But Hermes DOES persist the full transcript in its
-    SQLite session store, keyed by the ``session_id`` it records in
-    ``.hermes_usage.json``. Export that session so the transcript is archived with
-    the run and greppable. Best-effort: a missing id / failed export just skips.
+    SQLite session store. The session id comes from ``.hermes_usage.json`` when the
+    run finished; a run killed by the hard wall or stall guard has no usage file, so
+    its sessions are found by workspace cwd instead (exp-114: both killed local
+    attempts left no transcript, so their ``delegate_task`` use had to be inferred
+    from the server log). Best-effort: a missing id / failed export just skips.
     """
     import json as _json
 
+    ids: list[str] = []
     usage = workspace / ".hermes_usage.json"
-    if not usage.is_file():
-        return
-    try:
-        session_id = _json.loads(usage.read_text()).get("session_id")
-    except (OSError, ValueError):
-        return
-    if not session_id:
-        return
-    try:
-        r = subprocess.run(
-            [hermes_bin, "sessions", "export", "--session-id", str(session_id),
-             "--format", "jsonl", "-"],
-            capture_output=True, text=True, timeout=60,
-        )
-    except (OSError, subprocess.SubprocessError):
-        return
-    if r.returncode == 0 and r.stdout:
+    if usage.is_file():
         try:
-            (workspace / "_hermes_session.jsonl").write_text(r.stdout)
+            sid = _json.loads(usage.read_text()).get("session_id")
+        except (OSError, ValueError):
+            sid = None
+        if sid:
+            ids.append(str(sid))
+    home = hermes_home if hermes_home is not None else Path.home() / ".hermes"
+    for sid in _hermes_session_ids_for(workspace, home):
+        if sid not in ids:
+            ids.append(sid)
+    lines: list[str] = []
+    for sid in ids:
+        try:
+            r = subprocess.run(
+                [hermes_bin, "sessions", "export", "--session-id", sid,
+                 "--format", "jsonl", "-"],
+                capture_output=True, text=True, timeout=60,
+            )
+        except (OSError, subprocess.SubprocessError):
+            continue
+        if r.returncode == 0 and r.stdout.strip():
+            lines.append(r.stdout.rstrip("\n"))
+    if lines:
+        try:
+            (workspace / "_hermes_session.jsonl").write_text("\n".join(lines) + "\n")
         except OSError:
             pass
 

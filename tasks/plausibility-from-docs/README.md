@@ -72,3 +72,19 @@ R36 is hot-path template clusters (ADR 20), then the basic simulation, stuck-at
 check, drains and absent rules, the ADR 19 false-positive rules, gRPC, Kubernetes
 packaging, and incident scenarios with the visualisation amendments. Requirement
 coverage is the informative response.
+
+## Staging a develop run
+
+`retort metaharness develop` splits the task into stages, each judged only on
+the requirements it is given. A requirement must go to a stage whose workspace
+can satisfy its `how_to_verify`. Recommended staging, from exp-114:
+
+| Stage | Requirements | Notes |
+| --- | --- | --- |
+| rust | R1–R22 | spec, simulator, Rust core |
+| go | R23–R25, R36 | continues from rust. **R36 belongs here, not in rust**: its check needs the near-duplicate-flood fixture to pass in both Rust and Go, and the Go stage is the first that has both. The Go-stage agent adds the Rust side of ADR 20 as well |
+| lean | R34 | continues from go |
+
+exp-114 put R36 in the rust stage. Its judges disagreed: the first marked it
+partial for a missing Go port that the stage was told not to build, and the
+repair passed it with no Go code at all. Do not repeat that staging.
