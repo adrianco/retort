@@ -1,0 +1,32 @@
+# Experiment 116 — Muse Glimmer 1.5 30B (Meta, released 2026-12-18), dense, first-party INT4 Q4_K GGUF
+# (meta-models/Muse-Glimmer-1.5-30B-GGUF rev 916bf4e6) on llama.cpp 1.2.0 (build 13368) via Hermes v0.23.0.
+# A copy of exp-100's llama.cpp arm with only the model (and llama.cpp 1.1.1 -> 1.2.0) changed; comparator:
+# Qwen4-35B-A3B q4cpp (exp-100). Muse Glimmer 1.0 was never measured (its MLX quant emitted no tool calls).
+# Phase A rest-api-crud x 13 languages n=1; phase B brazil python/go/typescript only if A passes >= 10/13.
+experiment:
+  name: experiment-116-muse-glimmer-15-brazil
+  visibility: public
+factors:
+  language: { levels: [python, go, typescript] }
+  agent: { levels: [hermes-local, hermes-unused] }
+  prompt: { levels: [neutral, none] }
+  stack: { levels: [q4cpp, unused] }
+  model: { levels: [llamacpp/Muse-Glimmer-1.5-30B, llamacpp/unused] }
+responses: [code_quality, token_efficiency, test_coverage, defect_rate, maintainability, idiomatic]
+tasks:
+  - source: github://brazil-bench/benchmark-template/brazilian-soccer-mcp-guide.md
+playpen:
+  runner: local
+  replicates: 1
+  timeout_minutes: 150
+  stall_minutes: 40
+  max_turns: 400
+  stack_presets: stacks.yaml
+  prompts_dir: prompts
+  local_agents:
+    hermes-local:
+      harness: hermes
+      bin: /Users/adriancockcroft/code/hermes-agent/.venv/bin/hermes
+design: { screening_resolution: 3, significance_threshold: 0.10 }
+promotion: { screening_to_trial: { p_value: 0.10 }, trial_to_production: { posterior_confidence: 0.80 } }
+evaluation: { enabled: true, model: opus-4.8 }

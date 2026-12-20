@@ -484,6 +484,22 @@ def test_persist_design_matrix_idempotent(tmp_path: Path):
     engine.dispose()
 
 
+class TestRowsOption:
+    def test_parse_rows(self):
+        from retort.cli import _parse_rows
+        assert _parse_rows(None) is None
+        assert _parse_rows("3") == {3}
+        assert _parse_rows("0-2, 5") == {0, 1, 2, 5}
+
+    @pytest.mark.parametrize("bad", ["x", "3-1", "-1", "1-"])
+    def test_parse_rows_rejects_bad_specs(self, bad):
+        import click
+
+        from retort.cli import _parse_rows
+        with pytest.raises(click.ClickException):
+            _parse_rows(bad)
+
+
 class TestShardLogic:
     def test_no_shard_owns_everything(self):
         from retort.cli import _parse_shard, _shard_owns
@@ -802,6 +818,20 @@ class TestRunDesignFlag:
         assert result.exit_code == 0, result.output
         # Should see exactly 2 run entries in dry-run output
         assert result.output.count("[RUN ]") == 2
+
+    def test_rows_runs_only_the_given_design_positions(self, tmp_path: Path):
+        """--rows 1 lists only the second CSV row: a driver can run one cell at a
+        time (and hold one back from the daily scan) with row positions stable."""
+        cfg = self._make_workspace(tmp_path)
+        design_csv = self._make_design_csv(tmp_path)
+        result = CliRunner().invoke(cli, [
+            "run", "--phase", "screening", "--config", str(cfg),
+            "--design", str(design_csv), "--rows", "1", "--dry-run",
+        ])
+        assert result.exit_code == 0, result.output
+        assert result.output.count("[RUN ]") == 1
+        run_lines = [l for l in result.output.splitlines() if "[RUN ]" in l]
+        assert "typescript" in run_lines[0] and "python" not in run_lines[0]
 
     def test_design_csv_must_exist(self, tmp_path: Path):
         """--design pointing to a missing file should fail with exit code != 0."""

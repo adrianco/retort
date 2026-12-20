@@ -84,6 +84,11 @@ OPENAI_PRICES: dict[str, TokenPrice] = {
     # ladder is not published. NOT MODELLED: >272K-input prompts bill 2x input/1.5x output.
     "gpt-6.2-sol": TokenPrice(2.00, 0.10, 10.00),
     "gpt-6.2-astra": TokenPrice(8.00, 0.40, 40.00),
+    # GPT-6.3 Astra -- released 2026-12-11. Verified 2026-12-19 against
+    # developers.openai.com/api/docs/models/gpt-6.3-astra: $8 / cached $0.40 / $40,
+    # cache write $10 (30-min) / $20 (12-hour) = 1.25x input (gpt-6 rule). Effort ladder
+    # low/medium/high/xhigh/max. NOT MODELLED: >272K-input prompts bill $16/$0.80/$60.
+    "gpt-6.3-astra": TokenPrice(8.00, 0.40, 40.00),
     # GPT-5.6
     "gpt-5.6-sol": TokenPrice(5.00, 0.50, 30.00),
     "gpt-5.6-terra": TokenPrice(2.50, 0.25, 15.00),

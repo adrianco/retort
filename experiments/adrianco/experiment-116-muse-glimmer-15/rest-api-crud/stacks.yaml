@@ -1,0 +1,46 @@
+# exp-116: Muse Glimmer 1.5 30B dense INT4 Q4_K on llama.cpp 1.2.0 (build 13368; the muse-glimmer arch
+# is in-tree). Serving flags as exp-100. SMOKE 2026-12-19 (bare llama-server, these flags, --jinja):
+# n_ctx 262144 loads; /props temp 1.0 / top_p 0.95 / top_k 64 / min_p 0 / repeat 1.0 (the card's
+# recommendation); native tool call parsed from the GGUF's own template (write_file with correct args);
+# temp 0 byte-identical x2; reasoning_effort reaches the model (low 259 reasoning chars vs default 1754).
+# reasoning_effort is NOT set: Hermes sends none, so runs use the template default, xhigh (the card's
+# recommendation for coding/agentic work). Generation ~17.7 tok/s (dense 30B; Qwen4-A3B ~48).
+serving:
+  backend: llamacpp
+  llama_bin: /opt/homebrew/bin/llama-server     # 1.2.0 (build 13368)
+  ngl: 999
+  hermes_bin: /Users/adriancockcroft/code/hermes-agent/.venv/bin/hermes
+  host: 127.0.0.1
+  port: 8081
+  hermes_config: /Users/adriancockcroft/.hermes/config.yaml
+  log: /Users/adriancockcroft/.retort/llama-exp116.log
+  warm_timeout_s: 900
+  serve_flags:
+  - --cache-type-k
+  - q8_0
+  - --cache-type-v
+  - q8_0
+  - --flash-attn
+  - 'on'
+  - --parallel
+  - '1'
+  - --batch-size
+  - '2048'
+  - --ubatch-size
+  - '512'
+presets:
+  q4cpp:
+    model: Muse-Glimmer-1.5-30B
+    gguf: /Users/adriancockcroft/.cache/huggingface/hub/models--meta-models--Muse-Glimmer-1.5-30B-GGUF/snapshots/916bf4e6737f6e99751310a7d4c569f21da516aa/Muse-Glimmer-1.5-30B-INT4-Q4_K.gguf
+    context_length: 262144
+    context_threshold: 0.9
+    # verify_on_stop OFF, explicitly, as in exp-100 (a protected manifest edit detached an unattended run).
+    hermes:
+      agent:
+        verify_on_stop: false
+    sampling:
+      temperature: 1.0
+      top_p: 0.95
+      top_k: 64
+      min_p: 0.0              # explicit: llama.cpp's own default is 0.05; Qwen's config / oMLX use 0
+      repetition_penalty: 1.0

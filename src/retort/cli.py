@@ -117,6 +117,18 @@ def _ordered_runs(run_configs, reps, reload_key_fn=None):
     ),
 )
 @click.option(
+    "--rows",
+    type=str,
+    default=None,
+    help=(
+        "Execute only these design rows (0-based positions, e.g. '3' or "
+        "'0-2,5'). The whole design is still persisted, so row positions stay "
+        "stable across calls; other rows are left untouched. Lets a driver run "
+        "one cell at a time and hold a cell back (e.g. to avoid the daily scan) "
+        "without --resume re-running crashed cells it has already recorded."
+    ),
+)
+@click.option(
     "--design",
     "design_csv",
     type=click.Path(exists=True),
@@ -187,6 +199,7 @@ def run_experiments(
     resume: bool,
     retry_failed: bool,
     shard: str | None,
+    rows: str | None,
     design_csv: str | None,
     install_toolchains: bool | None,
     repair_from: str | None,
@@ -234,6 +247,7 @@ def run_experiments(
         raise click.ClickException("--retry-failed requires --resume.")
 
     shard_index, shard_total = _parse_shard(shard)
+    only_rows = _parse_rows(rows)
 
     # Generate (or load) design matrix
     if design_csv is not None:
@@ -374,6 +388,8 @@ def run_experiments(
         will_other_shard = 0
         for rep, i, run_config in _ordered_runs(design.run_configs(), reps, _reload_key_fn):
             config_key = json.dumps(run_config, sort_keys=True)
+            if only_rows is not None and i not in only_rows:
+                continue
             if not _shard_owns(config_key, rep, shard_index, shard_total):
                 will_other_shard += 1
                 click.echo(f"  [shrd] Run {i+1} rep {rep}: {run_config}")
@@ -731,6 +747,8 @@ def run_experiments(
                 stack = StackConfig.from_run_config(run_config)
                 config_key = json.dumps(run_config, sort_keys=True)
                 label = f"[{run_idx+1}/{design.num_runs} rep {rep}/{reps}]"
+                if only_rows is not None and run_idx not in only_rows:
+                    continue
                 if not _shard_owns(config_key, rep, shard_index, shard_total):
                     # Belongs to a different shard. Don't even mark it skipped —
                     # another polecat will pick it up.
@@ -1163,6 +1181,29 @@ def _parse_shard(spec: str | None) -> tuple[int, int]:
     if idx < 0 or idx >= total:
         raise click.ClickException(f"--shard INDEX must be in [0, {total - 1}], got {idx}")
     return (idx, total)
+
+
+def _parse_rows(spec: str | None) -> set[int] | None:
+    """Parse '--rows 0-2,5' into {0, 1, 2, 5}. None ⇒ None (every row)."""
+    if spec is None or not spec.strip():
+        return None
+    out: set[int] = set()
+    for part in spec.split(","):
+        part = part.strip()
+        try:
+            if "-" in part:
+                lo, _, hi = part.partition("-")
+                a, b = int(lo), int(hi)
+                if a > b:
+                    raise ValueError(f"descending range {part!r}")
+                out.update(range(a, b + 1))
+            else:
+                out.add(int(part))
+        except ValueError as exc:
+            raise click.ClickException(f"--rows: bad entry {part!r}: {exc}") from None
+    if any(r < 0 for r in out):
+        raise click.ClickException("--rows: row indices must be >= 0")
+    return out
 
 
 def _estimate_run_timeout(session, run_config: dict, fallback_minutes: int) -> int:

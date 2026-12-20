@@ -149,6 +149,7 @@ def test_gpt61_terra_is_priced_and_charges_cache_writes():
 @pytest.mark.parametrize("model,uncached,cached,out", [
     ("gpt-6.2-sol", 2.00, 0.10, 10.00),
     ("gpt-6.2-astra", 8.00, 0.40, 40.00),
+    ("gpt-6.3-astra", 8.00, 0.40, 40.00),
 ])
 def test_gpt62_is_priced_at_its_own_rates_and_charges_cache_writes(model, uncached, cached, out):
     # Without these rows normalize_model returns None and a run reports $0 (scan, 2026-11-18).

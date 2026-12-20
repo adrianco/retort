@@ -1,0 +1,32 @@
+# Experiment 115 — GPT-6.3 Astra (released 2026-12-11) via Codex at LOW effort, n=1 screen, all 13
+# languages on both tasks. A copy of exp-98's Astra arm with only the model changed; the comparator is
+# gpt-6.2-astra low from exp-98 (same list price: $8 / cached $0.40 / $40).
+#
+# SMOKE 2026-12-19, codex-cli 0.179.0 (upgraded from 0.177.4; exp-98 ran 0.171.0), clean CODEX_HOME with
+# auth.json only: id resolves; effort reaches the model (6x6 count, correct 297200 at both levels;
+# reasoning tokens 20 low vs 230 high); usage incl. cached input reported. pricing.py row added
+# 2026-12-19 from OpenAI's model page. Judge: opus-4.8 as in exp-98. n=1 is a screen.
+experiment:
+  name: experiment-115-gpt63-astra-brazil
+  visibility: public
+factors:
+  language: { levels: [python, go, typescript, rust, java, clojure, erlang, elixir, csharp, c, cpp, swift, objc] }
+  agent: { levels: [codex, claude-code] }
+  prompt: { levels: [neutral, none] }
+  model: { levels: [gpt-6.3-astra, gpt-6.2-astra] }   # 2 levels required; design.csv runs 6.3 only
+  effort: { levels: [low, default] }
+responses: [code_quality, token_efficiency, test_coverage, defect_rate, maintainability, idiomatic]
+tasks:
+  - source: github://brazil-bench/benchmark-template/brazilian-soccer-mcp-guide.md
+playpen:
+  runner: local
+  replicates: 1
+  timeout_minutes: 150
+  stall_minutes: 40
+  max_turns: 200
+  prompts_dir: prompts
+  local_agents:
+    codex: { harness: codex, model: gpt-6.3-astra }
+design: { screening_resolution: 3, significance_threshold: 0.10 }
+promotion: { screening_to_trial: { p_value: 0.10 }, trial_to_production: { posterior_confidence: 0.80 } }
+evaluation: { enabled: true, model: opus-4.8 }
