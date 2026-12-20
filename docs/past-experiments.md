@@ -3496,6 +3496,7 @@ Planned 2026-12-19 (the plan, with versions and smoke results, is kept below). D
 | rest-api-crud | 12/13 | 13/13 | \$3.90 | \$4.47 | 109 s / 107 s | 2.48M / 2.61M |
 | brazil | 12/13 | 12/13 | \$9.85 | \$10.80 | 255 s / 255 s | 6.62M / 6.98M |
 
+- **Java on brazil passed only on the self-repair retry**, which counts half, so the board scores 6.3's hard grid 11/13 at 1.00 (pass-proportion 0.88). 6.2's routine swift was likewise a retry pass.
 - **C# failed the same way in both tasks, after the self-repair retry.** 6.3 wrote its tests as a console program (`PASS health`, `PASS lifecycle`, …) and wired it into `dotnet test` with an `AfterTargets="VSTest"` exec, instead of using xunit/NUnit/MSTest. So `dotnet test` discovers no tests, and `retort diagnose` classes it GENUINE. It is a model choice, not the offline sandbox: the agent listed `~/.nuget/packages`, which holds xunit 2.9.3 and Microsoft.NET.Test.Sdk, before choosing not to use them. 6.2 Astra used xunit on rest-api-crud (pass) and also had no test framework on brazil C# (its one miss in exp-98).
 - **The hypothesis held:** about all cells pass, and 6.3 is not dearer than 6.2. It is cheaper. Most cells cost \$0.21–0.37 on rest-api-crud and \$0.61–0.79 on brazil; java and C# (\$0.96–0.98 on brazil) are dearest.
 - **`agent_steps` is not comparable with exp-98.** codex 0.179 logs a new `tool_call` item (14 per run on average) that 0.171 did not, so steps rose from 10–18 to 25–47 per run. Counted like for like, 6.3 ran 13.5 shell commands per run against 6.2's 10.9.
