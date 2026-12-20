@@ -3482,3 +3482,85 @@ The pre-release routes stay under `plausibility-prerelease`.
 - (c) **Done 2026-12-19:** a killed Hermes run now exports its sessions (the oneshot session and any `delegate_task` sub-agents) found by workspace `cwd`, because a killed run writes no `.hermes_usage.json` to carry the session id. The two exp-114 transcripts were backfilled into the local archive (run archives are not committed).
 - (b) **Done 2026-12-19:** `tasks/plausibility-from-docs/README.md` now gives the recommended staging, with R36 in the Go stage.
 - **Decision 2026-12-19 (user):** (a) is skipped. The local rung is parked for large develop stages until the local agent's work context can be isolated (a narrower slice of the task per attempt).
+
+## exp-115 + exp-116 — the two new models from the 2026-12-18 scan  — COMPLETE, 2026-12-20
+
+Planned 2026-12-19 (the plan, with versions and smoke results, is kept below). Driven one cell at a time by `scripts/drive_exp115_116.py` with `retort run --rows N`. It ran from 2026-12-19 19:25 to 2026-12-20 04:28 PST, clear of the ~08:06 daily scan, and every cell recorded on its first try. Smoke cells are in each experiment's `smoke/` dir and are not counted below.
+
+### exp-115 — GPT-6.3 Astra `low`, 13 languages × 2 tasks (codex-cli 0.179.0)
+
+**Result: 24/26, failing only C# in both tasks. 9–13% cheaper per task than 6.2 Astra (exp-98), at the same list price and the same wall-clock time.**
+
+| task | 6.3 pass | 6.2 pass | 6.3 cost (13 cells) | 6.2 cost | mean time 6.3 / 6.2 | tokens 6.3 / 6.2 |
+|---|---|---|---|---|---|---|
+| rest-api-crud | 12/13 | 13/13 | \$3.90 | \$4.47 | 109 s / 107 s | 2.48M / 2.61M |
+| brazil | 12/13 | 12/13 | \$9.85 | \$10.80 | 255 s / 255 s | 6.62M / 6.98M |
+
+- **C# failed the same way in both tasks, after the self-repair retry.** 6.3 wrote its tests as a console program (`PASS health`, `PASS lifecycle`, …) and wired it into `dotnet test` with an `AfterTargets="VSTest"` exec, instead of using xunit/NUnit/MSTest. So `dotnet test` discovers no tests, and `retort diagnose` classes it GENUINE. It is a model choice, not the offline sandbox: the agent listed `~/.nuget/packages`, which holds xunit 2.9.3 and Microsoft.NET.Test.Sdk, before choosing not to use them. 6.2 Astra used xunit on rest-api-crud (pass) and also had no test framework on brazil C# (its one miss in exp-98).
+- **The hypothesis held:** about all cells pass, and 6.3 is not dearer than 6.2. It is cheaper. Most cells cost \$0.21–0.37 on rest-api-crud and \$0.61–0.79 on brazil; java and C# (\$0.96–0.98 on brazil) are dearest.
+- **`agent_steps` is not comparable with exp-98.** codex 0.179 logs a new `tool_call` item (14 per run on average) that 0.171 did not, so steps rose from 10–18 to 25–47 per run. Counted like for like, 6.3 ran 13.5 shell commands per run against 6.2's 10.9.
+- **Featured?** No. It is not the cheapest 1.00 in any cell (Haiku 5.5 and Luna stay cheaper), so 6.3 replaces 6.2 as the Astra row and nothing else moves.
+
+### exp-116 — Muse Glimmer 1.5 30B (dense, INT4 Q4_K GGUF) on llama.cpp 1.2.0 + Hermes v0.23.0
+
+**Result: 13/13 on rest-api-crud and 3/3 on brazil, all at n=1, inside the walls, with no retry and no stall kill.** It is the first local stack to clear all 13 languages in one pass at the 60-min wall. Qwen4-35B-A3B in the same arm (exp-100) passed 10/13; objc, erlang and elixir hit the wall and passed only with a 120-min wall or repeats.
+
+| language | Muse s | Muse turns | Qwen4 s | Qwen4 turns |
+|---|---|---|---|---|
+| python | 884 | 20 | 267 | 17 |
+| typescript | 595 | 20 | 281 | 18 |
+| csharp | 616 | 20 | 471 | 39 |
+| go | 583 | 18 | 479 | 17 |
+| cpp | 1511 | 37 | 856 | 35 |
+| java | 734 | 26 | 892 | 24 |
+| rust | 622 | 25 | 1099 | 24 |
+| clojure | 639 | 29 | 2300 | 60 |
+| c | 862 | 25 | 2451 | 39 |
+| swift | 1293 | 49 | 2615 | 92 |
+| objc | 1140 | 26 | wall (3602) | — |
+| erlang | 1820 | 81 | wall (3602) | — |
+| elixir | 1222 | 54 | wall (3603) | — |
+| **brazil** python / go / ts | 2641 / 3160 / 2220 | 43 / 48 / 54 | 1792 / 1979 / 4029 | 59 / 49 / 92 |
+
+- **The hypothesis (about 6/13, decided by speed) was wrong, and the reason is turns, not speed.** Muse generates at 15.9 tok/s, a third of Qwen4's 48, and is 1.2–3.3× slower on the easy languages. But on the hard ones it does not wander: swift took 49 turns against Qwen4's 92, clojure 29 against 60, and erlang finished in 81 turns where Qwen4 at the 120-min wall needed 209. Total routine time was 3.5 h against Qwen4's 6.3 h. A smoke test on python measured speed only, which is the language where Muse is relatively slowest.
+- **Where the time goes** (llama-server's own per-call timings, the new serving-log telemetry, backfilled): 159k generated tokens over 457 calls, about 350 tokens per reply. **Decode was 80% of the agent's time (9,979 s of 12,521), prefill 13%**, tools the rest. It is generation-bound at the template-default `reasoning_effort` (xhigh). A run at `high` or `medium` is the obvious way to speed it up, and needs measuring.
+- **Context was never the constraint.** Peak context was 28–74K on routine (erlang highest) and 78–96K on brazil, under 37% of the 262K window, and **LCM never compacted** (0 summary nodes in every run).
+- **Cost:** \$0 in API spend, like every local row. Brazil 3/3 here matches Qwen4's 3/3 on those languages.
+- **Caveat:** exp-116's brazil `stacks.yaml` kept exp-100's serving-log path, so its server lines were appended to `~/.retort/llama-exp100-brazil.log` (the last 3 of its 4 server launches). The GGUF loaded there is Muse's (rev `916bf4e6`); only the file name is wrong.
+
+**What changed in retort while writing this up (2026-12-20):**
+- **Hermes runs now record context.** The llama.cpp peak-context regex matched `n_prompt_tokens`, a line llama.cpp 1.x never prints, so no llama.cpp run since exp-90 had a peak context. The prompt is now derived per call: end-of-call `n_tokens` minus the call's generated tokens. Hermes runs also record `mean_context_tokens` (prompt tokens / API calls), `compactions` (LCM summary nodes of the run's sessions, sub-agents included), and, on llama.cpp, `serving_calls`, `prefill_seconds` and `decode_seconds`.
+- **Backfill:** `scripts/backfill_hermes_context.py` wrote mean context and compactions into 335 archived Hermes runs across 53 experiment dirs, and the serving-log metrics into exp-116, whose server was restarted for each cell, matched to each run by Hermes' own call count. Older experiments shared one server across cells, so they get no backfilled peak. Older Hermes left cache reads out of `input_tokens`; the parser detects that from the file's own total. 28 archived runs compacted (most on brazil, at about 110–160K mean context). 15 pre-2026-12-14 second-try runs have a peak covering only the repair attempt, so their mean exceeds it; they are left as recorded.
+
+**Next:**
+- (a) Muse Glimmer 1.5 at `reasoning_effort: high`/`medium` on the routine grid: it is decode-bound, so fewer reasoning tokens may cut time without costing passes.
+- (b) Muse on the local rung of a develop ladder (exp-114's role), now that it clears the hard languages. That is still parked by the 2026-12-19 decision until the work context can be isolated.
+
+### The plan as written, 2026-12-19
+
+Run in this order, one cell at a time, by `scripts/drive_exp115_116.py`. It uses the new `retort run --rows N`
+to start each cell only if it cannot overlap the ~08:06 daily scan, and retries a cell that went unrecorded
+(exp-98 ran out of Codex quota twice).
+
+**exp-115 — GPT-6.3 Astra (OpenAI, 2026-12-11) at `low`, 13 languages × both tasks, n=1** (`experiments/adrianco/experiment-115-gpt63-astra/`).
+- **Design:** an exact copy of exp-98's Astra arm. Only the model changes. The control is `gpt-6.2-astra` low from exp-98: routine 13/13, brazil 12/13 (C# miss), brazil mean 255 s.
+- **Versions:** codex-cli **0.179.0** (exp-98 ran 0.171.0; upgraded from 0.177.4 today); judge opus-4.8 via Claude Code 2.1.346, as in exp-98.
+- **Smoke, 2026-12-19:**
+  - The id resolves. Effort reaches the model: 20 reasoning tokens at `low` vs 230 at `high`, both 297200.
+  - Usage, including cached input, is reported. `pricing.py` row added ($8 / $0.40 / $40, unchanged from 6.2).
+  - One brazil Rust cell through retort passed: 207 s, $0.62, coverage 1.00. That cell used external crates, so the 0.177+ "approval requests are rejected" notice does not break dependency builds.
+- **Hypothesis:** same list price as 6.2, so cost and clock decide it. 6.3 Astra passes ~all 26 cells, and is no more than 10% dearer per cell than 6.2 Astra (point releases have gone both ways: 6.2 Astra 2–3× cheaper than 6 Astra; Fable 5.2 dearer than 5.1). Featured only if it becomes the cheapest 1.00 in some cell.
+
+**exp-116 — Muse Glimmer 1.5 30B (Meta, 2026-12-18), dense, local** (`experiments/adrianco/experiment-116-muse-glimmer-15/`).
+- **Design:** an exact copy of exp-100's llama.cpp arm: Hermes v0.23.0, 60 min wall / 25 min stall on routine, 150 / 40 on brazil.
+  - Phase A: rest-api-crud × 13 languages, n=1.
+  - Phase B: brazil python/go/typescript, only if A passes ≥ 10/13.
+  - The control is Qwen4-35B-A3B q4cpp in this same arm of exp-100: 10/13 at the 60-min wall (objc, erlang and elixir hit it; 13/13 came later with repeats and a 120-min wall). Glimmer 1.0 was never measured (its MLX quant emitted no tool calls).
+- **Stack:** first-party INT4 Q4_K GGUF (`meta-models/Muse-Glimmer-1.5-30B-GGUF` rev `916bf4e6`, 15.7 GB) on llama.cpp **1.2.0 (build 13368)**, upgraded from 1.1.1 today; the `muse-glimmer` arch is in-tree.
+- **Smoke, 2026-12-19** (bare llama-server with retort's flags):
+  - `n_ctx` 262144 loads. `/props`: temperature 1.0, top_p 0.95, top_k 64, min_p 0, repeat 1.0, the card's recommendation.
+  - A native tool call parsed from the GGUF's own template.
+  - temp 0 is byte-identical across two runs. `reasoning_effort` reaches the model (low: 259 reasoning chars, default: 1754). It is left unset, so runs use the template default, **xhigh**, which the card recommends for coding.
+  - **Generation is ~17.7 tok/s**, about a third of Qwen4-A3B's 48.
+  - **Hermes smoke via retort:** a python routine cell passed in 742 s (coverage 0.97), with 22 real tool calls (`terminal`, `write_file`, `patch`, …). Qwen4 took 267 s on the same cell, so Glimmer is ~2.8× slower end to end.
+- **Hypothesis:** the speed decides it. At ~2.8× Qwen4's time, every cell Qwen4 needed more than ~21 min for (rust, clojure, c, swift, and the three it timed out on) will hit the 60-min wall. Expect about 6/13 (python, typescript, csharp, go, cpp, java), below Qwen4's 10/13, so phase B is likely skipped. A pass on any cell is still the first Meta-lineage result on the board.

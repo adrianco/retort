@@ -41,35 +41,6 @@ Upgraded the same day (user rule: run the latest versions and record them):
 | Hermes venv Python | 3.11.0 | **3.12.13** (2026-12-15, same packages) | Hermes' MCP launcher needs `tarfile` `filter=` (≥3.11.4): on 3.11.0 no MCP server could start. Found by the exp-109 smoke |
 | Hermes agent | v0.22.2 | **v0.23.0** | exp-96 smoke (2026-11-12): first try crashed in 10 s, because `--provider llamacpp` now means Hermes' own managed server (#67). It also migrates its config to v52 (`model: {default, context_length}`, `agent.max_turns`) and then ignores root keys. Both fixed in retort (c4275b7b). Re-smoke: python pass in 140 s, real tool calls, server `/props` temp 0.6 / top_p 0.95 / top_k 20 / repeat 1.0 / n_ctx 262144, and Hermes' resolver returns 262144 with or without the pin. **Also:** its gateway needs `stop --yes` (#69), and its terminal uses a login-shell PATH (Node 22, python.org python3), not retort's. retort now pins it via `terminal.shell_init_files` (#71) |
 
-## exp-115 + exp-116 — the two new models from the 2026-12-18 scan  — PLANNED 2026-12-19
-
-Run in this order, one cell at a time, by `scripts/drive_exp115_116.py`. It uses the new `retort run --rows N`
-to start each cell only if it cannot overlap the ~08:06 daily scan, and retries a cell that went unrecorded
-(exp-98 ran out of Codex quota twice).
-
-**exp-115 — GPT-6.3 Astra (OpenAI, 2026-12-11) at `low`, 13 languages × both tasks, n=1** (`experiments/adrianco/experiment-115-gpt63-astra/`).
-- **Design:** an exact copy of exp-98's Astra arm. Only the model changes. The control is `gpt-6.2-astra` low from exp-98: routine 13/13, brazil 12/13 (C# miss), brazil mean 255 s.
-- **Versions:** codex-cli **0.179.0** (exp-98 ran 0.171.0; upgraded from 0.177.4 today); judge opus-4.8 via Claude Code 2.1.346, as in exp-98.
-- **Smoke, 2026-12-19:**
-  - The id resolves. Effort reaches the model: 20 reasoning tokens at `low` vs 230 at `high`, both 297200.
-  - Usage, including cached input, is reported. `pricing.py` row added ($8 / $0.40 / $40, unchanged from 6.2).
-  - One brazil Rust cell through retort passed: 207 s, $0.62, coverage 1.00. That cell used external crates, so the 0.177+ "approval requests are rejected" notice does not break dependency builds.
-- **Hypothesis:** same list price as 6.2, so cost and clock decide it. 6.3 Astra passes ~all 26 cells, and is no more than 10% dearer per cell than 6.2 Astra (point releases have gone both ways: 6.2 Astra 2–3× cheaper than 6 Astra; Fable 5.2 dearer than 5.1). Featured only if it becomes the cheapest 1.00 in some cell.
-
-**exp-116 — Muse Glimmer 1.5 30B (Meta, 2026-12-18), dense, local** (`experiments/adrianco/experiment-116-muse-glimmer-15/`).
-- **Design:** an exact copy of exp-100's llama.cpp arm: Hermes v0.23.0, 60 min wall / 25 min stall on routine, 150 / 40 on brazil.
-  - Phase A: rest-api-crud × 13 languages, n=1.
-  - Phase B: brazil python/go/typescript, only if A passes ≥ 10/13.
-  - The control is Qwen4-35B-A3B q4cpp in this same arm of exp-100: 10/13 at the 60-min wall (objc, erlang and elixir hit it; 13/13 came later with repeats and a 120-min wall). Glimmer 1.0 was never measured (its MLX quant emitted no tool calls).
-- **Stack:** first-party INT4 Q4_K GGUF (`meta-models/Muse-Glimmer-1.5-30B-GGUF` rev `916bf4e6`, 15.7 GB) on llama.cpp **1.2.0 (build 13368)**, upgraded from 1.1.1 today; the `muse-glimmer` arch is in-tree.
-- **Smoke, 2026-12-19** (bare llama-server with retort's flags):
-  - `n_ctx` 262144 loads. `/props`: temperature 1.0, top_p 0.95, top_k 64, min_p 0, repeat 1.0, the card's recommendation.
-  - A native tool call parsed from the GGUF's own template.
-  - temp 0 is byte-identical across two runs. `reasoning_effort` reaches the model (low: 259 reasoning chars, default: 1754). It is left unset, so runs use the template default, **xhigh**, which the card recommends for coding.
-  - **Generation is ~17.7 tok/s**, about a third of Qwen4-A3B's 48.
-  - **Hermes smoke via retort:** a python routine cell passed in 742 s (coverage 0.97), with 22 real tool calls (`terminal`, `write_file`, `patch`, …). Qwen4 took 267 s on the same cell, so Glimmer is ~2.8× slower end to end.
-- **Hypothesis:** the speed decides it. At ~2.8× Qwen4's time, every cell Qwen4 needed more than ~21 min for (rust, clojure, c, swift, and the three it timed out on) will hit the 60-min wall. Expect about 6/13 (python, typescript, csharp, go, cpp, java), below Qwen4's 10/13, so phase B is likely skipped. A pass on any cell is still the first Meta-lineage result on the board.
-
 ---
 
 ## PLAN 2026-10-17 — run order for the next batch (autonomous; one experiment at a time)

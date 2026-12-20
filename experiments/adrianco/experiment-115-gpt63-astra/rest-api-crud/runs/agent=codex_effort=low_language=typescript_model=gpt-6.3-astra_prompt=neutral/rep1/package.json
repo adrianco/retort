@@ -1,0 +1,17 @@
+{
+  "name": "book-collection",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=24"
+  },
+  "scripts": {
+    "build": "tsc",
+    "start": "node server.ts",
+    "test": "node --test api.test.ts"
+  },
+  "devDependencies": {
+    "@types/node": "^24",
+    "typescript": "^5.9.0"
+  }
+}

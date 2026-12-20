@@ -1070,10 +1070,10 @@ class LocalRunner:
             # Peak context this run actually needed — the largest prompt the model
             # was fed. Says whether a big context window is earning its keep, and
             # a ballooning context is a leading indicator of a non-terminating run.
+            # The serving log also gives the call count and, on llama.cpp, how the
+            # run's model time split between reading the prompt and generating.
             if log_mark is not None and self.stack_manager is not None:
-                peak = self.stack_manager.peak_prompt_tokens(log_mark)
-                if peak:
-                    metadata["max_context_tokens"] = str(peak)
+                metadata.update(self.stack_manager.serving_stats(log_mark))
 
             # The agent died: was it the SERVER that died under it? (#59) A
             # server exit mid-session leaves the agent failing with an empty or
@@ -1890,7 +1890,9 @@ def _parse_agent_usage(
     return 0, {}
 
 
-def _parse_hermes_usage(workspace: Path | None) -> tuple[int, dict[str, str]]:
+def _parse_hermes_usage(
+    workspace: Path | None, hermes_home: Path | None = None
+) -> tuple[int, dict[str, str]]:
     """Read Hermes' ``--usage-file`` JSON (.hermes_usage.json) from the playpen.
 
     Fields: input_tokens / output_tokens / total_tokens / estimated_cost_usd /
@@ -1919,7 +1921,82 @@ def _parse_hermes_usage(workspace: Path | None) -> tuple[int, dict[str, str]]:
     # driver of time and cost.
     if data.get("api_calls") is not None:
         metadata["num_turns"] = str(data["api_calls"])
+    metadata.update(_hermes_context_metadata(data, workspace, hermes_home))
     return int(total or 0), metadata
+
+
+def _hermes_prompt_tokens(usage: dict) -> int:
+    """All prompt tokens a Hermes run sent, cached or not.
+
+    Hermes changed what ``input_tokens`` means. Older releases (exp-31..64) counted
+    only the uncached part, with ``total = input + output + cache_read``
+    (361,648 + 81,218 + 4,753,408 = 5,196,274). Current ones include the cache,
+    with ``total = input + output`` (454,796 + 13,077 = 467,873). Tell them apart
+    by the file's own total, so an old run's prompt is not read as ~5% of itself.
+    """
+    inp = int(usage.get("input_tokens") or 0)
+    out = int(usage.get("output_tokens") or 0)
+    cached = int(usage.get("cache_read_tokens") or 0) + int(usage.get("cache_write_tokens") or 0)
+    total = usage.get("total_tokens")
+    if cached and total is not None and int(total) == inp + out + cached:
+        return inp + cached
+    return inp
+
+
+def _hermes_context_metadata(
+    usage: dict, workspace: Path, hermes_home: Path | None = None
+) -> dict[str, str]:
+    """Context telemetry for a Hermes run, from its usage file and session stores.
+
+    Hermes streams nothing while it works and reports no per-call usage, so the
+    peak context comes from the serving log (``serving_stats``). These two come
+    from Hermes itself, and work for archived runs too (``retort recover``):
+
+    * ``mean_context_tokens`` — prompt tokens / ``api_calls``: the average prompt
+      per model call (see ``_hermes_prompt_tokens`` for what counts).
+    * ``compactions`` — LCM summary nodes written for the run's sessions (root
+      plus ``delegate_task`` children) in ``lcm.db``. A run that compacted hit its
+      context threshold; one that didn't never needed its window.
+    """
+    import sqlite3
+
+    out: dict[str, str] = {}
+    calls = usage.get("api_calls") or 0
+    prompt = _hermes_prompt_tokens(usage)
+    if calls and prompt:
+        out["mean_context_tokens"] = str(round(prompt / int(calls)))
+    home = hermes_home or _hermes_home(None)
+    ids = [str(usage["session_id"])] if usage.get("session_id") else []
+    ids += [i for i in _hermes_session_ids_for(workspace, home) if i not in ids]
+    if not ids:
+        return out
+    try:
+        state = sqlite3.connect(f"file:{home / 'state.db'}?mode=ro", uri=True)
+        try:
+            marks = ",".join("?" * len(ids))
+            ids += [
+                r[0] for r in state.execute(
+                    f"SELECT id FROM sessions WHERE parent_session_id IN ({marks})", ids
+                ) if r[0] not in ids
+            ]
+        finally:
+            state.close()
+    except sqlite3.Error:
+        pass
+    try:
+        lcm = sqlite3.connect(f"file:{home / 'lcm.db'}?mode=ro", uri=True)
+        try:
+            marks = ",".join("?" * len(ids))
+            (n,) = lcm.execute(
+                f"SELECT COUNT(*) FROM summary_nodes WHERE depth = 0 AND session_id IN ({marks})",
+                ids,
+            ).fetchone()
+        finally:
+            lcm.close()
+        out["compactions"] = str(n)
+    except sqlite3.Error:
+        pass
+    return out
 
 
 def _parse_float(value: str | None, default: float) -> float:

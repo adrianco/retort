@@ -1,0 +1,14 @@
+{
+  "type": "module",
+  "scripts": {
+    "build": "tsc",
+    "test": "npm run build && node --test dist/test.js",
+    "start": "node dist/server.js"
+  },
+  "dependencies": {
+    "@types/node": "^22.20.0",
+    "csv-parse": "^5.6.0",
+    "prettier": "https://registry.npmjs.org/prettier/-/prettier-3.8.3.tgz",
+    "typescript": "^5.9.3"
+  }
+}

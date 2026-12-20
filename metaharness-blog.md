@@ -1,6 +1,6 @@
 # Stop Choosing a Model: a Router Picked One per Language and Passed 26 of 26 for a Ninth of the Price
 
-*Published 2026-12-04 · updated 2026-12-19 — Adrian Cockcroft*
+*Published 2026-12-04 · updated 2026-12-20 — Adrian Cockcroft*
 
 Every new model release asks the same question: which one should I use? I've spent months answering it with [retort](https://github.com/adrianco/retort), a benchmark that measures whole coding *stacks* (model × thinking level × agent × serving layer) by how often an unattended run completely implements a spec, in thirteen programming languages. The answer it keeps giving is that there isn't one best model. The cheapest stack that reliably works is different for Rust than for C#, different for a routine REST API than for a twelve-capability MCP server, and sometimes it's a free model running on my laptop.
 
@@ -90,6 +90,7 @@ What does it cost to run each benchmark once in every language? Every fixed clou
 | **metaharness-routed, exp-99** | 13/13 | 1.00 | $0.72 | 67 | 13 |
 | gpt-6.1-terra @ low | 11/13 | 0.94 | $0.76 | 30 | 23 |
 | gpt-6.2-sol @ low | 12/13 | 0.96 | $1.90 | 35 | 13 |
+| gpt-6.3-astra @ low | 12/13 | 0.92 | $3.90 | 24 | 13 |
 | gpt-6.2-astra @ low | 12/13 | 0.96 | $4.47 | 23 | 13 |
 | claude-opus-5-5 @ low | 13/13 | 1.00 | $6.26 | 22 | 78 |
 | claude-fable-5-2 @ low | 13/13 | 1.00 | $12.17 | 23 | 13 |
@@ -106,6 +107,7 @@ What does it cost to run each benchmark once in every language? Every fixed clou
 | **metaharness-routed, exp-99** | 13/13 | 1.00 | $4.83 | 106 | 13 |
 | gpt-6.2-sol @ low | 12/13 | 0.92 | $6.86 | 120 | 13 |
 | gpt-5.6-terra @ low | 2/13 | 0.23 | $9.82 | 77 | 13 |
+| gpt-6.3-astra @ low | 11/13 | 0.88 | $9.85 | 55 | 13 |
 | gpt-6.2-astra @ low | 12/13 | 0.92 | $10.80 | 55 | 13 |
 | claude-opus-5-5 @ low | 13/13 | 1.00 | $29.66 | 112 | 32 |
 | claude-fable-5-2 @ low | 13/13 | 1.00 | $70.59 | 165 | 13 |
@@ -124,6 +126,7 @@ What does it cost to run each benchmark once in every language? Every fixed clou
 | claude-haiku-5-5 @ low | 12/12 | 1.00 | $0.31 | 25 | 42 |
 | gpt-6.1-terra @ low | 11/12 | 0.96 | $0.58 | 23 | 20 |
 | gpt-6.2-sol @ low | 12/12 | 1.00 | $1.52 | 29 | 12 |
+| gpt-6.3-astra @ low | 12/12 | 1.00 | $3.40 | 20 | 12 |
 | gpt-6.2-astra @ low | 11/12 | 0.96 | $3.93 | 20 | 12 |
 | claude-opus-5-5 @ low | 12/12 | 1.00 | $5.87 | 20 | 72 |
 | claude-fable-5-2 @ low | 12/12 | 1.00 | $11.42 | 22 | 12 |
@@ -266,6 +269,8 @@ Every answer says which feed it was trained on (path, SHA-256, generation time, 
 ## What's next
 
 - **Make the free route faster, then re-route: done (exp-104).** MTP moved four languages from Haiku back to \$0, and the budgeted routine benchmark now costs eight cents. The remaining slow cell is Erlang: MTP passed it once in two, and plain Qwen4 twice in three, so it stays on Haiku.
+
+- **A second free model in the feed (exp-116, 2026-12-20).** Muse Glimmer 1.5 30B passed all 13 routine languages once each, every one inside the hour, including Erlang in 30 minutes where plain Qwen4 took 65 on average. In the published routes it now takes only Rust, the one language where Qwen4 has a crash on record; everywhere else the router's tie-break prefers Qwen4's better-replicated \$0 cells. Under the budgeted settings (`--min-n 2 --max-minutes 30`) its single runs don't qualify yet. Next: a second run of Muse on Erlang, C, Clojure, Swift and Elixir, then route the budgeted routine benchmark again. If they hold, Erlang leaves Haiku and the routine benchmark could run fully free inside the budget.
 
 - **The hard benchmark with a budget: done (exp-105), and it did not pay.** 12/13 for \$4.23 in 356 minutes. Free local cells are worth too little on hard work to justify their time and variance. On hard work, route cloud-only or use a short budget.
 - **Weight by evidence and time: done, partly.** `--min-n` and `--max-minutes` (exp-102) are filters. The next step is a real objective that prices time, so "\$0 but two hours" can be weighed against "\$0.02 and two minutes" instead of cut off at a threshold.

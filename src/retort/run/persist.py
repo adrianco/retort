@@ -32,6 +32,16 @@ from retort.run.attempts import VERIFIED_COST_BASES, attempt1_metrics
 _REP_DIR_RE = re.compile(r"rep\d+$")
 
 
+# Run metadata keys persisted as `_<key>` metrics (see _store_run_result).
+_CONTEXT_METADATA_METRICS = (
+    "max_context_tokens",
+    "mean_context_tokens",
+    "compactions",
+    "serving_calls",
+    "prefill_seconds",
+    "decode_seconds",
+)
+
 def _factor_match_sql(run_config: dict, col: str = "run_config_json") -> tuple[str, list]:
     """Build a WHERE fragment matching EVERY factor in a run_config.
 
@@ -632,14 +642,15 @@ def _store_run_result(
     # Peak context: the largest prompt the model was fed during this run. `_tokens`
     # is the run's TOTAL spend; this is its high-water CONTEXT mark — a different
     # question, and the one that says whether the context window is sized right.
-    _peak = (artifacts.metadata or {}).get("max_context_tokens")
-    if _peak:
+    # The rest are context telemetry for agents that report no per-turn usage
+    # (Hermes): mean prompt per call, LCM compactions, serving-log call count, and
+    # llama.cpp's prefill/decode split. A 0 is a real reading, so test for None.
+    for _key in _CONTEXT_METADATA_METRICS:
+        _val = (artifacts.metadata or {}).get(_key)
+        if _val is None or _val == "":
+            continue
         try:
-            session.add(RunResult(
-                run_id=run.id,
-                metric_name="_max_context_tokens",
-                value=float(_peak),
-            ))
+            session.add(RunResult(run_id=run.id, metric_name=f"_{_key}", value=float(_val)))
         except (TypeError, ValueError):
             pass
     # Flag a run that only reached its outcome on the self-repair SECOND attempt.

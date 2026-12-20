@@ -92,9 +92,52 @@ _SAMPLING_KEYS = ("temperature", "top_p", "top_k", "min_p", "repetition_penalty"
 # oMLX logs the prompt length of every completion:
 #   "Chat completion: 88 tokens in 2.58s (52.0 tok/s), prompt: 21806, finish_reason=..."
 _OMLX_PROMPT_RE = re.compile(r"prompt:\s*(\d+)")
-# llama-server logs per-slot prompt token counts, e.g.
-#   "slot update_slots: id  0 | task 0 | n_prompt_tokens = 21806 ..."
-_LLAMA_PROMPT_RE = re.compile(r"n_prompt_tokens\s*[=:]\s*(\d+)")
+# llama-server (1.x) never logs a call's prompt size on its own line, so the
+# old ``n_prompt_tokens`` pattern matched nothing and every llama.cpp run since
+# exp-90 recorded no peak context (removed 2026-12-20). Per task it logs, at info level:
+#   "slot print_timing: id  0 | task 206 | prompt eval time =  2094.50 ms /   547 tokens (...)"
+#   "slot print_timing: id  0 | task 206 |        eval time =  4785.99 ms /    82 tokens (...)"
+#   "slot      release: id  0 | task 206 | stop processing: n_tokens = 16012, truncated = 0"
+# ``prompt eval`` counts only the tokens NOT served from the prompt cache, so the
+# prompt is the end-of-call context minus that call's generated tokens:
+# 16012 - 82 = 15930. See ``llama_call_readings``.
+_LLAMA_TASK_RE = re.compile(r"\| task (\d+) \|(.*)$")
+_LLAMA_PREFILL_RE = re.compile(r"prompt eval time\s*=\s*([\d.]+) ms /\s*(\d+) tokens")
+_LLAMA_DECODE_RE = re.compile(r"(?<!prompt )eval time\s*=\s*([\d.]+) ms /\s*(\d+) tokens")
+_LLAMA_RELEASE_RE = re.compile(r"stop processing: n_tokens\s*=\s*(\d+)")
+
+
+def llama_call_readings(text: str) -> list[dict]:
+    """One reading per completed llama-server call in ``text``, in log order.
+
+    Each reading has ``prompt`` (context the call was fed: end-of-call
+    ``n_tokens`` minus its generated tokens), ``generated``, and ``prefill_s`` /
+    ``decode_s`` (the server's own timings). A call missing its release line
+    (server killed mid-call) is dropped: its context is unknown.
+    """
+    calls: dict[str, dict] = {}
+    out: list[dict] = []
+    for line in text.splitlines():
+        m = _LLAMA_TASK_RE.search(line)
+        if not m:
+            continue
+        task, rest = m.group(1), m.group(2)
+        c = calls.setdefault(task, {})
+        if (pm := _LLAMA_PREFILL_RE.search(rest)):
+            c["prefill_s"] = float(pm.group(1)) / 1000.0
+        elif (dm := _LLAMA_DECODE_RE.search(rest)):
+            c["decode_s"] = float(dm.group(1)) / 1000.0
+            c["generated"] = int(dm.group(2))
+        elif (rm := _LLAMA_RELEASE_RE.search(rest)):
+            total = int(rm.group(1))
+            calls.pop(task, None)
+            out.append({
+                "prompt": max(0, total - c.get("generated", 0)),
+                "generated": c.get("generated", 0),
+                "prefill_s": c.get("prefill_s", 0.0),
+                "decode_s": c.get("decode_s", 0.0),
+            })
+    return out
 
 # swiftlet-server logs one line per completion to stderr:
 #   "[chatcmpl-1a2b3c4d] 21806 prompt + 238 generated, prefill 12.4s, 7.30 tok/s"
@@ -365,18 +408,46 @@ class _BaseStackManager:
         except OSError:
             return 0
 
-    def peak_prompt_tokens(self, since_offset: int) -> int | None:
-        """Largest prompt (context) the model was fed since ``since_offset`` —
-        best-effort, parsed from the serving log (returns None if unavailable)."""
+    def _serving_log_since(self, since_offset: int) -> str | None:
         path = Path(self.serving.get("log", "/tmp/serving.log"))
         try:
             with open(path, "rb") as f:
                 f.seek(since_offset)
-                chunk = f.read()
+                return f.read().decode("utf-8", "replace")
         except OSError:
             return None
-        peaks = self._prompt_re.findall(chunk.decode("utf-8", "replace"))
-        return max((int(p) for p in peaks), default=None)
+
+    def call_readings(self, text: str) -> list[dict]:
+        """Per-call readings (``prompt`` at least) parsed from serving-log text."""
+        return [{"prompt": int(p)} for p in self._prompt_re.findall(text)]
+
+    def peak_prompt_tokens(self, since_offset: int) -> int | None:
+        """Largest prompt (context) the model was fed since ``since_offset`` —
+        best-effort, parsed from the serving log (returns None if unavailable)."""
+        text = self._serving_log_since(since_offset)
+        if text is None:
+            return None
+        return max((c["prompt"] for c in self.call_readings(text)), default=None)
+
+    def serving_stats(self, since_offset: int) -> dict[str, str]:
+        """Run telemetry from the serving log since ``since_offset``, as run metadata.
+
+        ``max_context_tokens`` (peak prompt), ``serving_calls``, and — where the
+        server logs timings (llama.cpp) — ``prefill_seconds`` / ``decode_seconds``:
+        time spent reading the prompt vs generating. Empty if nothing was logged.
+        """
+        text = self._serving_log_since(since_offset)
+        calls = self.call_readings(text) if text else []
+        if not calls:
+            return {}
+        stats = {
+            "max_context_tokens": str(max(c["prompt"] for c in calls)),
+            "serving_calls": str(len(calls)),
+        }
+        if any("prefill_s" in c for c in calls):
+            stats["prefill_seconds"] = f"{sum(c.get('prefill_s', 0.0) for c in calls):.1f}"
+            stats["decode_seconds"] = f"{sum(c.get('decode_s', 0.0) for c in calls):.1f}"
+        return stats
 
     # -- shared internals ---------------------------------------------------
 
@@ -745,7 +816,8 @@ class LlamaCppStackManager(_BaseStackManager):
     llama-server downloads), served under the preset's ``model`` name via ``--alias``.
     """
 
-    _prompt_re = _LLAMA_PROMPT_RE
+    def call_readings(self, text: str) -> list[dict]:
+        return llama_call_readings(text)
 
     #: retort runs llama.cpp stacks as ``--provider llamacpp``. Hermes v0.23.0 made
     #: ``llamacpp`` an alias for ITS OWN managed local server, and with no config
@@ -990,6 +1062,9 @@ class MultiStackManager:
 
     def peak_prompt_tokens(self, since_offset: int) -> int | None:
         return self._subs[self._active].peak_prompt_tokens(since_offset) if self._active else None
+
+    def serving_stats(self, since_offset: int) -> dict[str, str]:
+        return self._subs[self._active].serving_stats(since_offset) if self._active else {}
 
     def serving_death_report(self, since_offset: int | None = None) -> dict | None:
         if not self._active:

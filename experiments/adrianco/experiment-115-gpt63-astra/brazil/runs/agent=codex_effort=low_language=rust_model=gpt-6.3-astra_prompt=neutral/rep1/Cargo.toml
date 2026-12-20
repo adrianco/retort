@@ -1,0 +1,11 @@
+[package]
+name="soccer"
+version="0.1.0"
+edition="2021"
+[[bin]]
+name="soccer"
+path="main.rs"
+[dependencies]
+csv="1.4"
+serde_json="1"
+unicode-normalization="0.1"

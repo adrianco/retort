@@ -103,3 +103,28 @@ def test_persist_reexports_verified_cost_bases():
     from retort.run import persist
     assert persist.VERIFIED_COST_BASES == frozenset({"list", "list-price-per-token"})
     assert json.dumps(sorted(persist.VERIFIED_COST_BASES))
+
+
+def test_store_run_result_persists_hermes_context_telemetry_including_zero(tmp_path):
+    """A Hermes run's context telemetry lands as metrics; 0 compactions is a real
+    reading (the run never hit its threshold), not a missing one."""
+    from retort.run.persist import _store_run_result
+    from retort.scoring.collector import ScoreVector
+    from retort.storage.database import create_tables, get_engine, get_session_factory
+    from retort.storage.models import RunResult
+
+    engine = get_engine(tmp_path / "retort.db")
+    create_tables(engine)
+    session = get_session_factory(engine)()
+    art = RunArtifacts(metadata={
+        "max_context_tokens": "74294", "mean_context_tokens": "50005", "compactions": "0",
+        "serving_calls": "82", "prefill_seconds": "224.6", "decode_seconds": "1533.4"})
+    _store_run_result(session, {"language": "erlang", "model": "llamacpp/m"}, "screening",
+                      0, 1, art, ScoreVector(scores={}))
+    session.commit()
+    m = {r.metric_name: r.value for r in session.query(RunResult).all()}
+    assert m["_max_context_tokens"] == 74294.0
+    assert m["_mean_context_tokens"] == 50005.0
+    assert m["_compactions"] == 0.0
+    assert m["_serving_calls"] == 82.0
+    assert m["_prefill_seconds"] == 224.6 and m["_decode_seconds"] == 1533.4

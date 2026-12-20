@@ -1,10 +1,12 @@
 # The Optimal Stack
 
-*Living document — last updated 2026-12-19 (first published 2026-07-14). This records **what to run today**: the leading stacks, and the exact configuration each one needs. It is not a history. Superseded stacks and rejected configurations are not discussed here; they are retired, and retirement is the point.*
+*Living document — last updated 2026-12-20 (first published 2026-07-14). This records **what to run today**: the leading stacks, and the exact configuration each one needs. It is not a history. Superseded stacks and rejected configurations are not discussed here; they are retired, and retirement is the point.*
 
 ---
 
 > **Restated 2026-10-19 — a second-chance pass now counts half.** The metric is the probability a single *unattended* run is completely correct, and `aggregate` has always defined a pass that needed the self-repair second attempt as **half credit**. This page's generator counted it as a full pass, so every cell holding one overstated reliability (issue #53, fixed). The tables below are regenerated under the documented rule. The headline casualty: **the Qwen 80B's TypeScript cell is 0.83, not 1.00** (3 passes in 3 runs, one only on the second attempt), so no local stack now clears TypeScript unattended. Opus 5, Terra and GPT-5.6 Luna also dip by a point or two, and Terra's hard-task figure drops to 0.55.
+
+> **Added 2026-12-20 — Muse Glimmer 1.5 30B joins as a second free local stack; GPT-6.3 Astra measured, not featured.** Muse Glimmer 1.5 (Meta's dense 30B, first-party INT4 Q4_K GGUF) on llama.cpp 1.2.0 + Hermes v0.23.0 passed **13/13 routine and 3/3 hard (python, go, typescript)** at one run per cell, every run on the first attempt and inside the 60-minute wall (exp-116). Configuration: the model card's sampling (temperature 1.0, top_p 0.95, top_k 64, min_p 0, no repetition penalty), `reasoning_effort` left at the template default (xhigh), context 262144 with `lcm` at `context_threshold` 0.9. Peak context stayed under 96K and it never compacted. It is the free route for **rust**, where Qwen4 has a crash in three runs; elsewhere Qwen4 keeps the \$0 routes, because at equal cost the router prefers the better-replicated cell. Pick Muse over Qwen4 when the language is a niche one and a one-hour wall matters: it took 10–30 minutes where Qwen4 took 38–77. **GPT-6.3 Astra** at `low` (exp-115) passed 12/13 on each task at 9–13% less than 6.2 Astra. It misses C# on both, and is not the cheapest 1.00 anywhere.
 
 > **Added 2026-12-19 — on the v0.1.0 plausibility docs, Haiku 5.5 built every stage (exp-114).** The first run of the release task (21 ADRs, 43 requirements) used `retort metaharness develop` with feedback and repair on. It met all three stages for **\$2.74 in 6 attempts**, and never needed Sonnet or Opus. Rust (R1–R22 + R36) was **Haiku 5.5 `low`, then Haiku 5.5 `medium` repairing it, \$1.80**. Go (R23–R25) was **Haiku 5.5 `low`, \$0.29**, and Lean (R34) **Haiku 5.5 `low`, \$0.64**. They are in `optimal.json` under plausibility-from-docs, marked with `scope` and `source`. One climb each, stage-scoped, not whole-task passes. For a staged build from design docs, **start at Haiku 5.5 with repair on, and keep the free local rung off large stages**: Qwen4-35B hit the 90-minute wall twice while still generating, which cost three of the four and a half hours. See [metaharness](metaharness-blog.md#update-2026-12-19-the-v010-docs-built-for-274).
 >
@@ -81,7 +83,7 @@ The machine-readable form of the table below is committed at **[`optimal.json`](
 | **java** | Haiku 5.5 @ `low` <sub>n=5</sub> | 1.00 | $0.02 | ThinkingCap-Qwen3.8-27B DWQ (local, $0, 21 GB) @ `default` <sub>n=5</sub> | Haiku 5.5 @ `low` <sub>n=6</sub> | 1.00 | $0.34 |
 | **objc** | Haiku 5.5 @ `low` <sub>n=3</sub> | 1.00 | $0.04 | Qwen4-35B-A3B (local llama.cpp, $0) @ `default` <sub>n=6</sub> | Haiku 5.5 @ `low` <sub>n=6</sub> | 1.00 | $0.37 |
 | **python** | Haiku 5.5 @ `low` <sub>n=6</sub> | 1.00 | $0.01 | Qwen3-Coder-Next 80B @ `default` <sub>n=3</sub> | Haiku 5.5 @ `low` <sub>n=4</sub> | 1.00 | $0.21 |
-| **rust** | Haiku 5.5 @ `low` <sub>n=7</sub> | 1.00 | $0.02 | — | Haiku 5.5 @ `low` <sub>n=6</sub> | 1.00 | $0.24 |
+| **rust** | Haiku 5.5 @ `low` <sub>n=7</sub> | 1.00 | $0.02 | Muse Glimmer 1.5 30B (local llama.cpp, $0) @ `default` <sub>n=1</sub> | Haiku 5.5 @ `low` <sub>n=6</sub> | 1.00 | $0.24 |
 | **swift** | Haiku 5.5 @ `low` <sub>n=5</sub> | 1.00 | $0.02 | Qwen4-35B-A3B + MTP (local llama.cpp, $0) @ `default` <sub>n=3</sub> | Haiku 5.5 @ `low` <sub>n=6</sub> | 1.00 | $0.27 |
 | **typescript** | Haiku 5.5 @ `low` <sub>n=4</sub> | 1.00 | $0.01 | Qwen4-35B-A3B (local llama.cpp, $0) @ `default` <sub>n=6</sub> | Haiku 5.5 @ `low` <sub>n=4</sub> | 1.00 | $0.13 |
 <!-- GEN:per-language-routing END -->
@@ -130,6 +132,7 @@ npx retort-route route --task rest-api-crud --language rust   # from any repo
 | **metaharness-routed, exp-99** | 13/13 | 1.00 | $0.72 | 67 | 13 |
 | gpt-6.1-terra @ low | 11/13 | 0.94 | $0.76 | 30 | 23 |
 | gpt-6.2-sol @ low | 12/13 | 0.96 | $1.90 | 35 | 13 |
+| gpt-6.3-astra @ low | 12/13 | 0.92 | $3.90 | 24 | 13 |
 | gpt-6.2-astra @ low | 12/13 | 0.96 | $4.47 | 23 | 13 |
 | claude-opus-5-5 @ low | 13/13 | 1.00 | $6.26 | 22 | 78 |
 | claude-fable-5-2 @ low | 13/13 | 1.00 | $12.17 | 23 | 13 |
@@ -146,6 +149,7 @@ npx retort-route route --task rest-api-crud --language rust   # from any repo
 | **metaharness-routed, exp-99** | 13/13 | 1.00 | $4.83 | 106 | 13 |
 | gpt-6.2-sol @ low | 12/13 | 0.92 | $6.86 | 120 | 13 |
 | gpt-5.6-terra @ low | 2/13 | 0.23 | $9.82 | 77 | 13 |
+| gpt-6.3-astra @ low | 11/13 | 0.88 | $9.85 | 55 | 13 |
 | gpt-6.2-astra @ low | 12/13 | 0.92 | $10.80 | 55 | 13 |
 | claude-opus-5-5 @ low | 13/13 | 1.00 | $29.66 | 112 | 32 |
 | claude-fable-5-2 @ low | 13/13 | 1.00 | $70.59 | 165 | 13 |
@@ -164,6 +168,7 @@ npx retort-route route --task rest-api-crud --language rust   # from any repo
 | claude-haiku-5-5 @ low | 12/12 | 1.00 | $0.31 | 25 | 42 |
 | gpt-6.1-terra @ low | 11/12 | 0.96 | $0.58 | 23 | 20 |
 | gpt-6.2-sol @ low | 12/12 | 1.00 | $1.52 | 29 | 12 |
+| gpt-6.3-astra @ low | 12/12 | 1.00 | $3.40 | 20 | 12 |
 | gpt-6.2-astra @ low | 11/12 | 0.96 | $3.93 | 20 | 12 |
 | claude-opus-5-5 @ low | 12/12 | 1.00 | $5.87 | 20 | 72 |
 | claude-fable-5-2 @ low | 12/12 | 1.00 | $11.42 | 22 | 12 |
@@ -200,6 +205,7 @@ Reliability, cost and time are all reported **per task size** — routine and ha
 |---|---:|---:|---:|
 | **Qwen4-35B-A3B (local llama.cpp, $0)** | 0.97 · 0.75 | $0.00 · $0.00 | 1521 s · 4544 s |
 | **Qwen4-35B-A3B + MTP (local llama.cpp, $0)** | 0.93 · 1.00 | $0.00 · $0.00 | 1751 s · 4398 s |
+| **Muse Glimmer 1.5 30B (local llama.cpp, $0)** | 1.00 · 1.00 | $0.00 · $0.00 | 963 s · 2674 s |
 | **Claude Opus 5.5** | 1.00 · 1.00 | $1.00 · $2.57 | 208 s · 567 s |
 | **Claude Haiku 5.5** | 0.99 · 0.98 | $0.05 · $0.36 | 157 s · 498 s |
 | **Claude Opus 5** | 0.99 · 0.96 | $3.29 · $28.71 | 554 s · 2868 s |
@@ -270,21 +276,21 @@ Reliability, cost and time are all reported **per task size** — routine and ha
 **Start from the per-language success rate, not a single headline number.** This is the matrix that matters — routine pass-proportion for each language × stack, `pass (n)`, generated from `master.db`. A blank cell means we have no qualified runs there. Read *down* a column to see where a model is weak (Opus 4.8 dips on Java; the 35B is weak on Rust and TypeScript; the 80B is 1.00 on Python/Go/TypeScript and 0.33 on Rust), and *across* a row to pick the cheapest stack that actually passes *that* language:
 
 <!-- GEN:per-language-matrix START -->
-| Language | Qwen4 35B local | Qwen4 MTP local | Opus 5.5 | Haiku 5.5 | Opus 5 | Fable 5 | Terra | Terra 6.1 | Sol 6.2 | Luna | Sonnet 5 | Opus 4.8 | Opus 4.7 | Qwen 35B local | Qwen 80B local | ThinkingCap 27B local |
-|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|
-| **c** | 1.00 (2) | 1.00 (3) | 1.00 (6) | 1.00 (4) | 1.00 (1) | 1.00 (1) | 1.00 (1) | 1.00 (2) | 1.00 (1) | — | — | 1.00 (1) | — | 0.50 (1) | — | — |
-| **clojure** | 1.00 (2) | 1.00 (3) | 1.00 (6) | 1.00 (5) | 0.50 (1) | 1.00 (3) | 1.00 (1) | 1.00 (1) | 1.00 (1) | — | — | 1.00 (6) | 1.00 (6) | 0.00 (4) | 0.00 (3) | — |
-| **cpp** | 1.00 (6) | — | 1.00 (6) | 1.00 (4) | 1.00 (1) | 1.00 (1) | 1.00 (1) | 1.00 (1) | 1.00 (1) | — | — | 1.00 (1) | — | 0.00 (1) | — | — |
-| **csharp** | 1.00 (6) | — | 1.00 (6) | 0.83 (3) | 1.00 (1) | 1.00 (1) | 1.00 (2) | 0.67 (3) | 0.50 (1) | — | 1.00 (3) | 1.00 (1) | — | 0.00 (4) | 0.00 (3) | — |
-| **elixir** | 1.00 (2) | 1.00 (3) | 1.00 (6) | 1.00 (5) | 1.00 (1) | 1.00 (1) | 1.00 (1) | 1.00 (3) | 1.00 (1) | — | — | 1.00 (3) | 1.00 (3) | 0.00 (4) | 0.00 (3) | — |
-| **erlang** | 1.00 (2) | 0.50 (2) | 1.00 (6) | 1.00 (6) | 1.00 (1) | 1.00 (1) | 1.00 (1) | 1.00 (3) | 1.00 (1) | — | — | 1.00 (3) | 1.00 (3) | 0.00 (4) | 0.00 (3) | — |
-| **go** | 1.00 (1) | — | 1.00 (30) | 1.00 (21) | 1.00 (10) | 1.00 (3) | 1.00 (10) | 1.00 (1) | 1.00 (1) | 1.00 (3) | 1.00 (3) | 1.00 (7) | 1.00 (6) | 0.76 (37) | 1.00 (3) | 1.00 (3) |
-| **java** | 1.00 (1) | — | 1.00 (6) | 1.00 (5) | 1.00 (1) | 1.00 (1) | 1.00 (1) | 1.00 (1) | 1.00 (1) | — | — | 0.83 (6) | 1.00 (6) | 0.25 (4) | 0.00 (3) | 1.00 (5) |
-| **objc** | 1.00 (6) | — | 1.00 (6) | 1.00 (3) | 1.00 (1) | 1.00 (1) | 1.00 (1) | 1.00 (4) | 1.00 (1) | — | — | 1.00 (1) | — | 0.50 (1) | — | — |
-| **python** | 1.00 (1) | — | 1.00 (30) | 1.00 (21) | 1.00 (26) | 1.00 (18) | 1.00 (10) | 0.50 (1) | 1.00 (1) | 1.00 (3) | 1.00 (3) | 1.00 (22) | 1.00 (21) | 0.73 (55) | 1.00 (3) | 1.00 (3) |
-| **rust** | 0.67 (3) | — | 1.00 (6) | 1.00 (7) | 1.00 (1) | 1.00 (3) | 1.00 (1) | 1.00 (1) | 1.00 (1) | — | 1.00 (3) | 1.00 (6) | 1.00 (6) | 0.14 (18) | 0.33 (3) | 0.67 (3) |
-| **swift** | 1.00 (2) | 1.00 (3) | 1.00 (6) | 1.00 (5) | 1.00 (1) | 1.00 (1) | 1.00 (1) | 1.00 (3) | 1.00 (1) | — | — | 1.00 (1) | — | 0.00 (1) | — | — |
-| **typescript** | 1.00 (6) | 1.00 (1) | 1.00 (6) | 1.00 (4) | 1.00 (1) | 1.00 (1) | 0.50 (1) | 1.00 (1) | 1.00 (1) | 0.00 (3) | 1.00 (3) | 1.00 (7) | 1.00 (6) | 0.32 (19) | 0.83 (3) | 0.83 (3) |
+| Language | Qwen4 35B local | Qwen4 MTP local | Muse Glimmer local | Opus 5.5 | Haiku 5.5 | Opus 5 | Fable 5 | Terra | Terra 6.1 | Sol 6.2 | Luna | Sonnet 5 | Opus 4.8 | Opus 4.7 | Qwen 35B local | Qwen 80B local | ThinkingCap 27B local |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|
+| **c** | 1.00 (2) | 1.00 (3) | 1.00 (1) | 1.00 (6) | 1.00 (4) | 1.00 (1) | 1.00 (1) | 1.00 (1) | 1.00 (2) | 1.00 (1) | — | — | 1.00 (1) | — | 0.50 (1) | — | — |
+| **clojure** | 1.00 (2) | 1.00 (3) | 1.00 (1) | 1.00 (6) | 1.00 (5) | 0.50 (1) | 1.00 (3) | 1.00 (1) | 1.00 (1) | 1.00 (1) | — | — | 1.00 (6) | 1.00 (6) | 0.00 (4) | 0.00 (3) | — |
+| **cpp** | 1.00 (6) | — | 1.00 (1) | 1.00 (6) | 1.00 (4) | 1.00 (1) | 1.00 (1) | 1.00 (1) | 1.00 (1) | 1.00 (1) | — | — | 1.00 (1) | — | 0.00 (1) | — | — |
+| **csharp** | 1.00 (6) | — | 1.00 (1) | 1.00 (6) | 0.83 (3) | 1.00 (1) | 1.00 (1) | 1.00 (2) | 0.67 (3) | 0.50 (1) | — | 1.00 (3) | 1.00 (1) | — | 0.00 (4) | 0.00 (3) | — |
+| **elixir** | 1.00 (2) | 1.00 (3) | 1.00 (1) | 1.00 (6) | 1.00 (5) | 1.00 (1) | 1.00 (1) | 1.00 (1) | 1.00 (3) | 1.00 (1) | — | — | 1.00 (3) | 1.00 (3) | 0.00 (4) | 0.00 (3) | — |
+| **erlang** | 1.00 (2) | 0.50 (2) | 1.00 (1) | 1.00 (6) | 1.00 (6) | 1.00 (1) | 1.00 (1) | 1.00 (1) | 1.00 (3) | 1.00 (1) | — | — | 1.00 (3) | 1.00 (3) | 0.00 (4) | 0.00 (3) | — |
+| **go** | 1.00 (1) | — | 1.00 (1) | 1.00 (30) | 1.00 (21) | 1.00 (10) | 1.00 (3) | 1.00 (10) | 1.00 (1) | 1.00 (1) | 1.00 (3) | 1.00 (3) | 1.00 (7) | 1.00 (6) | 0.76 (37) | 1.00 (3) | 1.00 (3) |
+| **java** | 1.00 (1) | — | 1.00 (1) | 1.00 (6) | 1.00 (5) | 1.00 (1) | 1.00 (1) | 1.00 (1) | 1.00 (1) | 1.00 (1) | — | — | 0.83 (6) | 1.00 (6) | 0.25 (4) | 0.00 (3) | 1.00 (5) |
+| **objc** | 1.00 (6) | — | 1.00 (1) | 1.00 (6) | 1.00 (3) | 1.00 (1) | 1.00 (1) | 1.00 (1) | 1.00 (4) | 1.00 (1) | — | — | 1.00 (1) | — | 0.50 (1) | — | — |
+| **python** | 1.00 (1) | — | 1.00 (1) | 1.00 (30) | 1.00 (21) | 1.00 (26) | 1.00 (18) | 1.00 (10) | 0.50 (1) | 1.00 (1) | 1.00 (3) | 1.00 (3) | 1.00 (22) | 1.00 (21) | 0.73 (55) | 1.00 (3) | 1.00 (3) |
+| **rust** | 0.67 (3) | — | 1.00 (1) | 1.00 (6) | 1.00 (7) | 1.00 (1) | 1.00 (3) | 1.00 (1) | 1.00 (1) | 1.00 (1) | — | 1.00 (3) | 1.00 (6) | 1.00 (6) | 0.14 (18) | 0.33 (3) | 0.67 (3) |
+| **swift** | 1.00 (2) | 1.00 (3) | 1.00 (1) | 1.00 (6) | 1.00 (5) | 1.00 (1) | 1.00 (1) | 1.00 (1) | 1.00 (3) | 1.00 (1) | — | — | 1.00 (1) | — | 0.00 (1) | — | — |
+| **typescript** | 1.00 (6) | 1.00 (1) | 1.00 (1) | 1.00 (6) | 1.00 (4) | 1.00 (1) | 1.00 (1) | 0.50 (1) | 1.00 (1) | 1.00 (1) | 0.00 (3) | 1.00 (3) | 1.00 (7) | 1.00 (6) | 0.32 (19) | 0.83 (3) | 0.83 (3) |
 <!-- GEN:per-language-matrix END -->
 
 **The language split: Python and Go run locally for free (on the 80B at full context; TypeScript reaches 0.83 there, one pass short of unattended), Java does on ThinkingCap-Qwen3.8-27B (3/3, exp-89); every other language means cloud.** The 80B (`Qwen3-Coder-Next`, at `context_threshold: 0.9`) is reliable on all three — **Python 1.00, Go 1.00, TypeScript 1.00** (exp-38, n=3 each) — the last only after raising compaction to full context (it was 0.33 below that). The 35B is the faster alternative but only on **Python 0.72 and Go 0.75**; it manages just **0.28** on TypeScript and **0.18** on Rust even at its tuned config, so its blended figure sits below both of its good languages — exactly why this document leads with the matrix, not an average. **Rust and the five niche languages (clojure/csharp/elixir/java/erlang) still go to cloud** — the 80B either near-misses (Rust 0.33, java/erlang) or can't produce working code at all (clojure/csharp/elixir score a genuine 0.00). So local has two stacks for Python/Go and one (the 80B at 0.9) that adds TypeScript.
@@ -432,7 +438,7 @@ These tables are regenerated from `master.db` by `retort report optimal` — run
 | **java** | ThinkingCap-Qwen3.8-27B DWQ (local, $0, 21 GB) ($0) | 1.00 | 5 |
 | **objc** | Qwen4-35B-A3B (local llama.cpp, $0) ($0) | 1.00 | 6 |
 | **python** | Qwen3-Coder-Next 80B (local, $0, ctx 0.9) ($0) | 1.00 | 3 |
-| **rust** | Claude Haiku 5.5 ($0.02) | 1.00 | 7 |
+| **rust** | Muse Glimmer 1.5 30B (local llama.cpp, $0) ($0) | 1.00 | 1 |
 | **swift** | Qwen4-35B-A3B + MTP (local llama.cpp, $0) ($0) | 1.00 | 3 |
 | **typescript** | Qwen4-35B-A3B (local llama.cpp, $0) ($0) | 1.00 | 6 |
 <!-- GEN:per-language END -->

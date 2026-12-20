@@ -45,6 +45,14 @@ TELEMETRY = {
     # `tokens`, which is the run's total spend. Answers "is the context window
     # sized right?", and a ballooning context predicts a non-terminating run.
     "_max_context_tokens": "max_context_tokens",
+    # Context telemetry for agents with no per-turn usage (Hermes), from its
+    # usage file, lcm.db and the serving log — see local_runner._hermes_context_metadata
+    # and _BaseStackManager.serving_stats.
+    "_mean_context_tokens": "mean_context_tokens",
+    "_compactions": "compactions",
+    "_serving_calls": "serving_calls",
+    "_prefill_seconds": "prefill_seconds",
+    "_decode_seconds": "decode_seconds",
     # 1.0 when the run only reached its outcome on the self-repair SECOND attempt.
     # A `second_try` pass counts at HALF credit toward pass-proportion.
     "_second_try": "second_try",

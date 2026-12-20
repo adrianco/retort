@@ -1,0 +1,3 @@
+# No third-party dependencies: the server uses only the Python standard
+# library (http.server + sqlite3). pytest is needed only to run tests:
+#   pip install pytest

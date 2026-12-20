@@ -1,7 +1,7 @@
 {
   "source": "retort report optimal (master.db)",
-  "generated_at": "2026-12-19T10:36:11Z",
-  "master_db_runs": 1997,
+  "generated_at": "2026-12-20T12:42:48Z",
+  "master_db_runs": 2039,
   "objective": "cheapest featured stack per language/task that clears its pass-bar",
   "notes": {
     "generated_at": "UTC timestamp of this file's last regeneration, and the master.db run count behind it. Regenerate with `retort report optimal --routing-json optimal.json`. If this is old, the routes are too: nothing recomputes them automatically.",
@@ -40,6 +40,21 @@
       "hard": {
         "pass": 1.0,
         "n": 7,
+        "cost": 0.0
+      }
+    },
+    {
+      "stack": "Muse Glimmer 1.5 30B (local llama.cpp, $0)",
+      "short": "Muse Glimmer local",
+      "kind": "local",
+      "routine": {
+        "pass": 1.0,
+        "n": 13,
+        "cost": 0.0
+      },
+      "hard": {
+        "pass": 1.0,
+        "n": 3,
         "cost": 0.0
       }
     },
@@ -303,6 +318,18 @@
             "kind": "local"
           },
           {
+            "stack": "Muse Glimmer 1.5 30B (local llama.cpp, $0)",
+            "models": [
+              "llamacpp/Muse-Glimmer-1.5-30B"
+            ],
+            "effort": "default",
+            "cost": 0.0,
+            "pass": 1.0,
+            "n": 1,
+            "minutes": 14.4,
+            "kind": "local"
+          },
+          {
             "stack": "GPT-6.1 Terra (codex, low)",
             "models": [
               "gpt-6.1-terra"
@@ -452,6 +479,18 @@
             "kind": "local"
           },
           {
+            "stack": "Muse Glimmer 1.5 30B (local llama.cpp, $0)",
+            "models": [
+              "llamacpp/Muse-Glimmer-1.5-30B"
+            ],
+            "effort": "default",
+            "cost": 0.0,
+            "pass": 1.0,
+            "n": 1,
+            "minutes": 10.6,
+            "kind": "local"
+          },
+          {
             "stack": "Claude Haiku 5.5",
             "models": [
               "claude-haiku-5-5"
@@ -586,6 +625,18 @@
             "pass": 1.0,
             "n": 6,
             "minutes": 26.0,
+            "kind": "local"
+          },
+          {
+            "stack": "Muse Glimmer 1.5 30B (local llama.cpp, $0)",
+            "models": [
+              "llamacpp/Muse-Glimmer-1.5-30B"
+            ],
+            "effort": "default",
+            "cost": 0.0,
+            "pass": 1.0,
+            "n": 1,
+            "minutes": 25.2,
             "kind": "local"
           },
           {
@@ -726,6 +777,18 @@
             "kind": "local"
           },
           {
+            "stack": "Muse Glimmer 1.5 30B (local llama.cpp, $0)",
+            "models": [
+              "llamacpp/Muse-Glimmer-1.5-30B"
+            ],
+            "effort": "default",
+            "cost": 0.0,
+            "pass": 1.0,
+            "n": 1,
+            "minutes": 10.3,
+            "kind": "local"
+          },
+          {
             "stack": "GPT-5.6 Terra (codex)",
             "models": [
               "gpt-5.6-terra"
@@ -848,6 +911,18 @@
             "pass": 1.0,
             "n": 2,
             "minutes": 40.9,
+            "kind": "local"
+          },
+          {
+            "stack": "Muse Glimmer 1.5 30B (local llama.cpp, $0)",
+            "models": [
+              "llamacpp/Muse-Glimmer-1.5-30B"
+            ],
+            "effort": "default",
+            "cost": 0.0,
+            "pass": 1.0,
+            "n": 1,
+            "minutes": 20.4,
             "kind": "local"
           },
           {
@@ -997,6 +1072,18 @@
             "pass": 1.0,
             "n": 2,
             "minutes": 65.5,
+            "kind": "local"
+          },
+          {
+            "stack": "Muse Glimmer 1.5 30B (local llama.cpp, $0)",
+            "models": [
+              "llamacpp/Muse-Glimmer-1.5-30B"
+            ],
+            "effort": "default",
+            "cost": 0.0,
+            "pass": 1.0,
+            "n": 1,
+            "minutes": 30.3,
             "kind": "local"
           },
           {
@@ -1170,6 +1257,18 @@
             "pass": 1.0,
             "n": 1,
             "minutes": 8.0,
+            "kind": "local"
+          },
+          {
+            "stack": "Muse Glimmer 1.5 30B (local llama.cpp, $0)",
+            "models": [
+              "llamacpp/Muse-Glimmer-1.5-30B"
+            ],
+            "effort": "default",
+            "cost": 0.0,
+            "pass": 1.0,
+            "n": 1,
+            "minutes": 9.7,
             "kind": "local"
           },
           {
@@ -1586,6 +1685,18 @@
             "kind": "local"
           },
           {
+            "stack": "Muse Glimmer 1.5 30B (local llama.cpp, $0)",
+            "models": [
+              "llamacpp/Muse-Glimmer-1.5-30B"
+            ],
+            "effort": "default",
+            "cost": 0.0,
+            "pass": 1.0,
+            "n": 1,
+            "minutes": 12.2,
+            "kind": "local"
+          },
+          {
             "stack": "Claude Haiku 5.5",
             "models": [
               "claude-haiku-5-5"
@@ -1719,6 +1830,18 @@
             "pass": 1.0,
             "n": 6,
             "minutes": 27.0,
+            "kind": "local"
+          },
+          {
+            "stack": "Muse Glimmer 1.5 30B (local llama.cpp, $0)",
+            "models": [
+              "llamacpp/Muse-Glimmer-1.5-30B"
+            ],
+            "effort": "default",
+            "cost": 0.0,
+            "pass": 1.0,
+            "n": 1,
+            "minutes": 19.0,
             "kind": "local"
           },
           {
@@ -1880,6 +2003,18 @@
             "pass": 1.0,
             "n": 1,
             "minutes": 4.5,
+            "kind": "local"
+          },
+          {
+            "stack": "Muse Glimmer 1.5 30B (local llama.cpp, $0)",
+            "models": [
+              "llamacpp/Muse-Glimmer-1.5-30B"
+            ],
+            "effort": "default",
+            "cost": 0.0,
+            "pass": 1.0,
+            "n": 1,
+            "minutes": 14.7,
             "kind": "local"
           },
           {
@@ -2394,8 +2529,31 @@
           "minutes": 1.2,
           "kind": "cloud"
         },
-        "local": null,
+        "local": {
+          "stack": "Muse Glimmer 1.5 30B (local llama.cpp, $0)",
+          "models": [
+            "llamacpp/Muse-Glimmer-1.5-30B"
+          ],
+          "effort": "default",
+          "cost": 0.0,
+          "pass": 1.0,
+          "n": 1,
+          "minutes": 10.4,
+          "kind": "local"
+        },
         "candidates": [
+          {
+            "stack": "Muse Glimmer 1.5 30B (local llama.cpp, $0)",
+            "models": [
+              "llamacpp/Muse-Glimmer-1.5-30B"
+            ],
+            "effort": "default",
+            "cost": 0.0,
+            "pass": 1.0,
+            "n": 1,
+            "minutes": 10.4,
+            "kind": "local"
+          },
           {
             "stack": "Claude Haiku 5.5",
             "models": [
@@ -2570,6 +2728,18 @@
             "kind": "local"
           },
           {
+            "stack": "Muse Glimmer 1.5 30B (local llama.cpp, $0)",
+            "models": [
+              "llamacpp/Muse-Glimmer-1.5-30B"
+            ],
+            "effort": "default",
+            "cost": 0.0,
+            "pass": 1.0,
+            "n": 1,
+            "minutes": 21.5,
+            "kind": "local"
+          },
+          {
             "stack": "Claude Haiku 5.5",
             "models": [
               "claude-haiku-5-5"
@@ -2716,6 +2886,18 @@
             "pass": 1.0,
             "n": 1,
             "minutes": 9.8,
+            "kind": "local"
+          },
+          {
+            "stack": "Muse Glimmer 1.5 30B (local llama.cpp, $0)",
+            "models": [
+              "llamacpp/Muse-Glimmer-1.5-30B"
+            ],
+            "effort": "default",
+            "cost": 0.0,
+            "pass": 1.0,
+            "n": 1,
+            "minutes": 9.9,
             "kind": "local"
           },
           {
@@ -3320,6 +3502,18 @@
             "kind": "local"
           },
           {
+            "stack": "Muse Glimmer 1.5 30B (local llama.cpp, $0)",
+            "models": [
+              "llamacpp/Muse-Glimmer-1.5-30B"
+            ],
+            "effort": "default",
+            "cost": 0.0,
+            "pass": 1.0,
+            "n": 1,
+            "minutes": 52.7,
+            "kind": "local"
+          },
+          {
             "stack": "GPT-5.6 Terra (codex)",
             "models": [
               "gpt-5.6-terra"
@@ -3731,6 +3925,18 @@
             "kind": "local"
           },
           {
+            "stack": "Muse Glimmer 1.5 30B (local llama.cpp, $0)",
+            "models": [
+              "llamacpp/Muse-Glimmer-1.5-30B"
+            ],
+            "effort": "default",
+            "cost": 0.0,
+            "pass": 1.0,
+            "n": 1,
+            "minutes": 44.0,
+            "kind": "local"
+          },
+          {
             "stack": "Claude Haiku 5.5",
             "models": [
               "claude-haiku-5-5"
@@ -4139,6 +4345,18 @@
             "pass": 1.0,
             "n": 2,
             "minutes": 69.7,
+            "kind": "local"
+          },
+          {
+            "stack": "Muse Glimmer 1.5 30B (local llama.cpp, $0)",
+            "models": [
+              "llamacpp/Muse-Glimmer-1.5-30B"
+            ],
+            "effort": "default",
+            "cost": 0.0,
+            "pass": 1.0,
+            "n": 1,
+            "minutes": 37.0,
             "kind": "local"
           },
           {

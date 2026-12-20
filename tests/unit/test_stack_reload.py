@@ -357,3 +357,55 @@ def test_kill_port_asks_lsof_for_the_listener_only(tmp_path: Path, monkeypatch):
         "serving: {backend: llamacpp, port: 8081}\npresets: {s1: {model: m, gguf: /x.gguf}}\n"))
     m._kill_port()
     assert seen[0][:3] == ["lsof", "-ti", "tcp:8081"] and "-sTCP:LISTEN" in seen[0]
+
+
+_LLAMA_LOG = """\
+0.00.099.005 I srv    load_model: loading model '/m/Muse.gguf'
+0.03.858.246 I slot print_timing: id  0 | task 0 | prompt eval time =     792.70 ms /   153 tokens (    5.18 ms per token,   193.01 tokens per second)
+0.03.858.250 I slot print_timing: id  0 | task 0 |        eval time =      60.00 ms /     1 tokens (   60.00 ms per token,    16.67 tokens per second)
+0.03.858.266 I slot      release: id  0 | task 0 | stop processing: n_tokens = 154, truncated = 0
+1.10.184.289 I slot print_timing: id  0 | task 206 | prompt eval time =    2094.50 ms /   547 tokens (    3.83 ms per token,   261.16 tokens per second)
+1.10.184.291 I slot print_timing: id  0 | task 206 |        eval time =    4785.99 ms /    82 tokens (   59.09 ms per token,    16.92 tokens per second)
+1.10.184.292 I slot print_timing: id  0 | task 206 |       total time =    6880.49 ms /   629 tokens
+1.10.184.677 I slot      release: id  0 | task 206 | stop processing: n_tokens = 16012, truncated = 0
+1.11.000.000 I slot print_timing: id  0 | task 300 | prompt eval time =    100.00 ms /    10 tokens (...)
+"""
+
+
+def test_llama_call_readings_derive_the_prompt_from_the_release_line():
+    """llama.cpp 1.x never logs a call's prompt size; the old `n_prompt_tokens`
+    pattern matched nothing, so no llama.cpp run since exp-90 had a peak context.
+    The prompt is end-of-call n_tokens minus that call's generated tokens (prompt
+    eval counts only cache misses). A call cut off before release is dropped."""
+    from retort.playpen.stack_reload import llama_call_readings
+
+    calls = llama_call_readings(_LLAMA_LOG)
+    assert [c["prompt"] for c in calls] == [153, 15930]
+    assert calls[1]["generated"] == 82
+    assert calls[1]["prefill_s"] == pytest.approx(2.0945)
+    assert calls[1]["decode_s"] == pytest.approx(4.78599)
+
+
+def test_llama_serving_stats_cover_only_this_run(tmp_path: Path):
+    log = tmp_path / "serving.log"
+    log.write_text(_LLAMA_LOG)
+    lc = tmp_path / "lc.yaml"
+    lc.write_text(f"serving: {{backend: llamacpp, log: {log}}}\npresets: {{s1: {{model: m, gguf: r/x:Q4}}}}\n")
+    m = make_stack_manager(lc)
+    assert m.peak_prompt_tokens(0) == 15930
+    stats = m.serving_stats(0)
+    assert stats == {"max_context_tokens": "15930", "serving_calls": "2",
+                     "prefill_seconds": "2.9", "decode_seconds": "4.8"}
+    # From an offset past the first call, only the later call counts.
+    mark = _LLAMA_LOG.index("1.10.184.289")
+    assert m.serving_stats(mark)["serving_calls"] == "1"
+    # Nothing logged since the mark: no telemetry rather than a zero.
+    assert m.serving_stats(len(_LLAMA_LOG)) == {}
+
+
+def test_omlx_serving_stats_have_no_timing_split(tmp_path: Path):
+    log = tmp_path / "serving.log"
+    log.write_text("Chat completion: 88 tokens in 2.58s (52.0 tok/s), prompt: 21806, finish_reason=stop\n")
+    reg = _registry(tmp_path, f"serving: {{backend: omlx, log: {log}}}\npresets: {{s1: {{model: m}}}}\n")
+    assert make_stack_manager(reg).serving_stats(0) == {
+        "max_context_tokens": "21806", "serving_calls": "1"}

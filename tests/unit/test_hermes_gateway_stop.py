@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import json
 import subprocess as sp
 
 from retort.playpen import local_runner
@@ -207,3 +208,61 @@ def test_a_killed_hermes_run_exports_its_sessions(tmp_path, monkeypatch):
     art = runner.execute(env_id, stack, task)
     assert art.exit_code == 124
     assert len(exported) == 1 and exported[0][1] == "/opt/h/hermes"
+
+
+def _lcm_store(home, nodes):
+    """A minimal Hermes lcm.db with (session_id, depth) summary nodes."""
+    import sqlite3
+
+    con = sqlite3.connect(home / "lcm.db")
+    con.execute("CREATE TABLE summary_nodes (node_id INTEGER PRIMARY KEY, session_id TEXT,"
+                " depth INTEGER, created_at REAL)")
+    con.executemany("INSERT INTO summary_nodes (session_id, depth, created_at) VALUES (?,?,0)", nodes)
+    con.commit()
+    con.close()
+
+
+def test_hermes_usage_reports_mean_context_and_compactions(tmp_path):
+    """Hermes reports no per-call usage, so a Hermes run had no context metric.
+    Mean prompt per call comes from the usage file; compactions are the LCM
+    summary nodes of the run's sessions, delegate_task children included —
+    a higher-depth node (a summary of summaries) and another run's are not."""
+    ws, home = tmp_path / "ws", tmp_path / "hh"
+    ws.mkdir()
+    _session_store(home, [
+        ("root", None, 10.0, str(ws)),
+        ("child", "root", 20.0, str(ws)),
+        ("other", None, 15.0, str(tmp_path / "elsewhere")),
+    ])
+    _lcm_store(home, [("root", 0), ("root", 0), ("child", 0), ("root", 1), ("other", 0)])
+    (ws / ".hermes_usage.json").write_text(json.dumps(
+        {"input_tokens": 502748, "output_tokens": 7044, "total_tokens": 509792,
+         "api_calls": 22, "session_id": "root"}))
+    total, meta = local_runner._parse_hermes_usage(ws, home)
+    assert total == 509792
+    assert meta["mean_context_tokens"] == "22852"
+    assert meta["compactions"] == "3"
+
+
+def test_hermes_compactions_absent_without_an_lcm_store(tmp_path):
+    """No lcm.db (another context engine): no reading, not a false zero."""
+    ws, home = tmp_path / "ws", tmp_path / "hh"
+    ws.mkdir()
+    _session_store(home, [("root", None, 10.0, str(ws))])
+    meta = local_runner._hermes_context_metadata(
+        {"input_tokens": 100, "api_calls": 4, "session_id": "root"}, ws, home)
+    assert meta == {"mean_context_tokens": "25"}
+
+
+def test_old_hermes_usage_counts_cache_reads_in_the_prompt(tmp_path):
+    """Older Hermes (exp-31) left cache reads OUT of input_tokens; its total gives
+    it away (total = input + output + cache_read). Reading input_tokens alone made
+    exp-31's mean prompt 4.3K against a 92K peak."""
+    old = {"input_tokens": 361648, "output_tokens": 81218, "cache_read_tokens": 4753408,
+           "cache_write_tokens": 0, "total_tokens": 5196274, "api_calls": 84}
+    new = {"input_tokens": 454796, "output_tokens": 13077, "cache_read_tokens": 448655,
+           "total_tokens": 467873, "api_calls": 18}
+    assert local_runner._hermes_prompt_tokens(old) == 361648 + 4753408
+    assert local_runner._hermes_prompt_tokens(new) == 454796
+    meta = local_runner._hermes_context_metadata(old, tmp_path, tmp_path / "nohome")
+    assert meta["mean_context_tokens"] == str(round((361648 + 4753408) / 84))

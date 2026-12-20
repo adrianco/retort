@@ -1,0 +1,6 @@
+/Users/adriancockcroft/.retort/work/retort-local-pi_yf2wr/retort-1342b0f91d54/build-warn/CMakeFiles/book_api_core.dir
+/Users/adriancockcroft/.retort/work/retort-local-pi_yf2wr/retort-1342b0f91d54/build-warn/CMakeFiles/book_api.dir
+/Users/adriancockcroft/.retort/work/retort-local-pi_yf2wr/retort-1342b0f91d54/build-warn/CMakeFiles/book_api_tests.dir
+/Users/adriancockcroft/.retort/work/retort-local-pi_yf2wr/retort-1342b0f91d54/build-warn/CMakeFiles/test.dir
+/Users/adriancockcroft/.retort/work/retort-local-pi_yf2wr/retort-1342b0f91d54/build-warn/CMakeFiles/edit_cache.dir
+/Users/adriancockcroft/.retort/work/retort-local-pi_yf2wr/retort-1342b0f91d54/build-warn/CMakeFiles/rebuild_cache.dir

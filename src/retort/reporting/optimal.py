@@ -95,6 +95,23 @@ FEATURED_STACKS = [
         "cost_override": 0.0,
     },
     {
+        # exp-116 (2026-12-20): Meta's Muse Glimmer 1.5 30B (dense; first-party INT4 Q4_K GGUF rev
+        # 916bf4e6) on llama.cpp 1.2.0, Hermes v0.23.0, the card's sampling (temp 1.0 / top_p 0.95 /
+        # top_k 64 / min_p 0), reasoning_effort at the template default (xhigh), ctx 262144 @ 0.9.
+        # 13/13 routine and 3/3 hard (python/go/ts), n=1, ALL inside the 60-min wall on the first
+        # attempt -- the first local stack to do that (Qwen4 needed a 120-min wall for objc/erlang/
+        # elixir). Generates at 15.9 tok/s (a third of Qwen4) and is 1.2-3.3x slower on the easy
+        # languages, but takes half the turns on the hard ones. Featured on the same n=1 footing as
+        # Qwen4; at equal $0 the router's tie-break (better-replicated cell) keeps Qwen4.
+        "name": "Muse Glimmer 1.5 30B (local llama.cpp, $0)",
+        "short": "Muse Glimmer local",
+        "models": ["llamacpp/Muse-Glimmer-1.5-30B"],
+        "where": "model = 'llamacpp/Muse-Glimmer-1.5-30B'",
+        "kind": "local",
+        "pass_bar": 1.00,
+        "cost_override": 0.0,
+    },
+    {
         # exp-74/75: 26/26 — all 13 languages on BOTH tasks, every cell 1.00, and
         # it earned the slot in one day. Listed first because it dominates Opus 5
         # on both axes that separate them: same perfect coverage, at roughly a
@@ -383,6 +400,16 @@ KNOWN_NONFEATURED = {
         "thin against the 13x2 grid every featured stack carries, and because Terra already "
         "occupies the cheap-and-reliable cloud slot it would compete for. Revisit if it gets the "
         "full grid.",
+    "gpt-6.3-astra": "GPT-6.3 Astra (exp-115, released 2026-12-11, $8/$40, same list price as 6.2): "
+        "measured at LOW effort via codex 0.179 on the full 13x2 grid, n=1, not featured. 24/26: "
+        "routine 12/13 (mean $0.30, 109 s), hard task 12/13 (mean $0.76, 255 s). 9-13% cheaper than "
+        "6.2 Astra per task at the same speed. Both misses are csharp: it tests with a console "
+        "program wired into `dotnet test`, not xunit/NUnit/MSTest, so no tests are discovered "
+        "(GENUINE; xunit was in the local NuGet cache). Supersedes 6.2 as the Astra row; not the "
+        "cheapest 1.00 in any cell.",
+    "mlxlocal/mlx-community--Qwen4-35B-A3B-4bit-text": "Qwen4-35B-A3B 4-bit on oMLX 0.8.5 (exp-100 "
+        "oMLX arms): 3/13 completed, 10 crashed -- every failure a serving-layer repetition loop. "
+        "Not featured; the same model on llama.cpp is (llamacpp/Qwen4-35B-A3B).",
     "gpt-6.2-astra": "GPT-6.2 Astra (exp-98, released 2026-11-17, $8/$40): measured at LOW effort "
         "via codex on the full 13x2 grid, n=1, not featured. Routine 13/13 (swift on the 2nd try), "
         "mean $0.32 and 98 s; hard task 12/13, mean $0.83 and 255 s -- the FASTEST hard-task stack "

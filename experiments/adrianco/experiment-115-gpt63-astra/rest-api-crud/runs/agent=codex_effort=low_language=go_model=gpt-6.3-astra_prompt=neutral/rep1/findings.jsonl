@@ -1,0 +1,4 @@
+{"id": "E1", "kind": "enhancement", "severity": "info", "title": "POST sets a Location header on the created resource", "evidence": "main.go:186 sets Location: /books/{id} on 201", "suggestion": "None — beyond spec, good REST hygiene"}
+{"id": "E2", "kind": "enhancement", "severity": "info", "title": "405 Method Not Allowed with Allow header for unsupported methods", "evidence": "main.go:119-122 methodError sets Allow and returns 405", "suggestion": "None — beyond spec"}
+{"id": "E3", "kind": "enhancement", "severity": "info", "title": "Request body size limited and trailing JSON rejected", "evidence": "main.go:161-165 MaxBytesReader(1MiB) + second Decode must be io.EOF", "suggestion": "None — hardening beyond spec"}
+{"id": "E4", "kind": "enhancement", "severity": "info", "title": "/health returns 503 when the DB ping fails", "evidence": "main.go:68-70 PingContext gates the 200 status", "suggestion": "None — meaningful health check beyond spec"}
