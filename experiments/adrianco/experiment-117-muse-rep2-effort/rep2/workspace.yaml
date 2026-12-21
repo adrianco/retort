@@ -1,0 +1,34 @@
+# Experiment 117 — Muse Glimmer 1.5 30B follow-up to exp-116 (same GGUF rev 916bf4e6, llama.cpp 1.2.0,
+# same serving flags and sampling), on Hermes v1.0.8 (exp-116 ran v0.23.0; upgraded per run-latest rule).
+# Phase A: a second rep of the five slowest/hardest exp-116 languages (erlang, c, clojure, swift, elixir)
+# at the template default effort (xhigh), so the time-limited router has n=2 on them.
+experiment:
+  name: experiment-117-muse-rep2
+  visibility: public
+factors:
+  language: { levels: [python, go, typescript, c, clojure, cpp, csharp, elixir, erlang, java, objc, rust, swift] }
+  agent: { levels: [hermes-local, hermes-unused] }
+  prompt: { levels: [neutral, none] }
+  stack: { levels: [q4cpp, unused] }
+  model:
+    levels:
+      - llamacpp/Muse-Glimmer-1.5-30B
+      - llamacpp/unused
+responses: [code_quality, token_efficiency, test_coverage, defect_rate, maintainability, idiomatic]
+tasks:
+  - source: bundled://rest-api-crud
+playpen:
+  runner: local
+  replicates: 1
+  timeout_minutes: 60
+  stall_minutes: 25
+  max_turns: 400
+  stack_presets: stacks.yaml
+  prompts_dir: prompts
+  local_agents:
+    hermes-local:
+      harness: hermes
+      bin: /Users/adriancockcroft/code/hermes-agent/.venv/bin/hermes
+design: { screening_resolution: 3, significance_threshold: 0.10 }
+promotion: { screening_to_trial: { p_value: 0.10 }, trial_to_production: { posterior_confidence: 0.80 } }
+evaluation: { enabled: true, model: opus-4.8 }

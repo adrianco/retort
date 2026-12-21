@@ -1,0 +1,14 @@
+run,language,agent,prompt,stack,model
+0,python,hermes-local,neutral,q4med,llamacpp/Muse-Glimmer-1.5-30B-medium
+1,go,hermes-local,neutral,q4med,llamacpp/Muse-Glimmer-1.5-30B-medium
+2,typescript,hermes-local,neutral,q4med,llamacpp/Muse-Glimmer-1.5-30B-medium
+3,c,hermes-local,neutral,q4med,llamacpp/Muse-Glimmer-1.5-30B-medium
+4,clojure,hermes-local,neutral,q4med,llamacpp/Muse-Glimmer-1.5-30B-medium
+5,cpp,hermes-local,neutral,q4med,llamacpp/Muse-Glimmer-1.5-30B-medium
+6,csharp,hermes-local,neutral,q4med,llamacpp/Muse-Glimmer-1.5-30B-medium
+7,elixir,hermes-local,neutral,q4med,llamacpp/Muse-Glimmer-1.5-30B-medium
+8,erlang,hermes-local,neutral,q4med,llamacpp/Muse-Glimmer-1.5-30B-medium
+9,java,hermes-local,neutral,q4med,llamacpp/Muse-Glimmer-1.5-30B-medium
+10,objc,hermes-local,neutral,q4med,llamacpp/Muse-Glimmer-1.5-30B-medium
+11,rust,hermes-local,neutral,q4med,llamacpp/Muse-Glimmer-1.5-30B-medium
+12,swift,hermes-local,neutral,q4med,llamacpp/Muse-Glimmer-1.5-30B-medium
