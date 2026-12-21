@@ -103,6 +103,8 @@ FEATURED_STACKS = [
         # elixir). Generates at 15.9 tok/s (a third of Qwen4) and is 1.2-3.3x slower on the easy
         # languages, but takes half the turns on the hard ones. Featured on the same n=1 footing as
         # Qwen4; at equal $0 the router's tie-break (better-replicated cell) keeps Qwen4.
+        # exp-117 (2026-12-21): rep 2 on erlang/c/clojure/swift/elixir (Hermes v1.0.8), 5/5, each 10-55%
+        # slower than rep 1. The medium-effort arm is a separate id (KNOWN_NONFEATURED).
         "name": "Muse Glimmer 1.5 30B (local llama.cpp, $0)",
         "short": "Muse Glimmer local",
         "models": ["llamacpp/Muse-Glimmer-1.5-30B"],
@@ -400,6 +402,12 @@ KNOWN_NONFEATURED = {
         "thin against the 13x2 grid every featured stack carries, and because Terra already "
         "occupies the cheap-and-reliable cloud slot it would compete for. Revisit if it gets the "
         "full grid.",
+    "llamacpp/Muse-Glimmer-1.5-30B-medium": "Muse Glimmer 1.5 30B at reasoning_effort MEDIUM (exp-117, "
+        "llama-server --reasoning-effort medium; served under its own id so it never pools into the featured "
+        "default-effort stack). 13/13 routine, n=1, Hermes v1.0.8, 202 min for the grid against 209 min at the "
+        "default (exp-116, Hermes v0.23.0). Halves the thinking per reply in a probe, but more turns on some "
+        "languages ate most of the saving; vs the same-Hermes default reruns (exp-117 rep2) it is ~20% faster "
+        "on erlang/c/clojure/swift/elixir. Not featured: no pass or cost difference, timing within run-to-run noise.",
     "gpt-6.3-astra": "GPT-6.3 Astra (exp-115, released 2026-12-11, $8/$40, same list price as 6.2): "
         "measured at LOW effort via codex 0.179 on the full 13x2 grid, n=1, not featured. 24/26: "
         "routine 12/13 (mean $0.30, 109 s), hard task 12/13 (mean $0.76, 255 s). 9-13% cheaper than "

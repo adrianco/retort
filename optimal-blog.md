@@ -1,10 +1,12 @@
 # The Optimal Stack
 
-*Living document — last updated 2026-12-20 (first published 2026-07-14). This records **what to run today**: the leading stacks, and the exact configuration each one needs. It is not a history. Superseded stacks and rejected configurations are not discussed here; they are retired, and retirement is the point.*
+*Living document — last updated 2026-12-21 (first published 2026-07-14). This records **what to run today**: the leading stacks, and the exact configuration each one needs. It is not a history. Superseded stacks and rejected configurations are not discussed here; they are retired, and retirement is the point.*
 
 ---
 
 > **Restated 2026-10-19 — a second-chance pass now counts half.** The metric is the probability a single *unattended* run is completely correct, and `aggregate` has always defined a pass that needed the self-repair second attempt as **half credit**. This page's generator counted it as a full pass, so every cell holding one overstated reliability (issue #53, fixed). The tables below are regenerated under the documented rule. The headline casualty: **the Qwen 80B's TypeScript cell is 0.83, not 1.00** (3 passes in 3 runs, one only on the second attempt), so no local stack now clears TypeScript unattended. Opus 5, Terra and GPT-5.6 Luna also dip by a point or two, and Terra's hard-task figure drops to 0.55.
+
+> **Added 2026-12-21 — Muse Glimmer 1.5: second runs pass, medium effort is no faster.** A second run on Erlang, C, Clojure, Swift and Elixir passed 5/5 on Hermes v1.0.8 (exp-117), so Muse is 18/18 on the routine task; each second run was 10–55% slower than the first. With those runs its Erlang mean is 34.9 minutes, over a 30-minute budget, so a time-budgeted route still sends Erlang to Haiku. At `reasoning_effort` medium (served under its own id, not pooled) it passed 13/13, one on a retry, in 202 minutes against 209 at the default: keep the default.
 
 > **Added 2026-12-20 — Muse Glimmer 1.5 30B joins as a second free local stack; GPT-6.3 Astra measured, not featured.** Muse Glimmer 1.5 (Meta's dense 30B, first-party INT4 Q4_K GGUF) on llama.cpp 1.2.0 + Hermes v0.23.0 passed **13/13 routine and 3/3 hard (python, go, typescript)** at one run per cell, every run on the first attempt and inside the 60-minute wall (exp-116). Configuration: the model card's sampling (temperature 1.0, top_p 0.95, top_k 64, min_p 0, no repetition penalty), `reasoning_effort` left at the template default (xhigh), context 262144 with `lcm` at `context_threshold` 0.9. Peak context stayed under 96K and it never compacted. It is the free route for **rust**, where Qwen4 has a crash in three runs; elsewhere Qwen4 keeps the \$0 routes, because at equal cost the router prefers the better-replicated cell. Pick Muse over Qwen4 when the language is a niche one and a one-hour wall matters: it took 10–30 minutes where Qwen4 took 38–77. **GPT-6.3 Astra** at `low` (exp-115) passed 12/13 on each task at 9–13% less than 6.2 Astra. It misses C# on both, and is not the cheapest 1.00 anywhere.
 
@@ -205,7 +207,7 @@ Reliability, cost and time are all reported **per task size** — routine and ha
 |---|---:|---:|---:|
 | **Qwen4-35B-A3B (local llama.cpp, $0)** | 0.97 · 0.75 | $0.00 · $0.00 | 1521 s · 4544 s |
 | **Qwen4-35B-A3B + MTP (local llama.cpp, $0)** | 0.93 · 1.00 | $0.00 · $0.00 | 1751 s · 4398 s |
-| **Muse Glimmer 1.5 30B (local llama.cpp, $0)** | 1.00 · 1.00 | $0.00 · $0.00 | 963 s · 2674 s |
+| **Muse Glimmer 1.5 30B (local llama.cpp, $0)** | 1.00 · 1.00 | $0.00 · $0.00 | 1114 s · 2674 s |
 | **Claude Opus 5.5** | 1.00 · 1.00 | $1.00 · $2.57 | 208 s · 567 s |
 | **Claude Haiku 5.5** | 0.99 · 0.98 | $0.05 · $0.36 | 157 s · 498 s |
 | **Claude Opus 5** | 0.99 · 0.96 | $3.29 · $28.71 | 554 s · 2868 s |
@@ -278,18 +280,18 @@ Reliability, cost and time are all reported **per task size** — routine and ha
 <!-- GEN:per-language-matrix START -->
 | Language | Qwen4 35B local | Qwen4 MTP local | Muse Glimmer local | Opus 5.5 | Haiku 5.5 | Opus 5 | Fable 5 | Terra | Terra 6.1 | Sol 6.2 | Luna | Sonnet 5 | Opus 4.8 | Opus 4.7 | Qwen 35B local | Qwen 80B local | ThinkingCap 27B local |
 |---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|
-| **c** | 1.00 (2) | 1.00 (3) | 1.00 (1) | 1.00 (6) | 1.00 (4) | 1.00 (1) | 1.00 (1) | 1.00 (1) | 1.00 (2) | 1.00 (1) | — | — | 1.00 (1) | — | 0.50 (1) | — | — |
-| **clojure** | 1.00 (2) | 1.00 (3) | 1.00 (1) | 1.00 (6) | 1.00 (5) | 0.50 (1) | 1.00 (3) | 1.00 (1) | 1.00 (1) | 1.00 (1) | — | — | 1.00 (6) | 1.00 (6) | 0.00 (4) | 0.00 (3) | — |
+| **c** | 1.00 (2) | 1.00 (3) | 1.00 (2) | 1.00 (6) | 1.00 (4) | 1.00 (1) | 1.00 (1) | 1.00 (1) | 1.00 (2) | 1.00 (1) | — | — | 1.00 (1) | — | 0.50 (1) | — | — |
+| **clojure** | 1.00 (2) | 1.00 (3) | 1.00 (2) | 1.00 (6) | 1.00 (5) | 0.50 (1) | 1.00 (3) | 1.00 (1) | 1.00 (1) | 1.00 (1) | — | — | 1.00 (6) | 1.00 (6) | 0.00 (4) | 0.00 (3) | — |
 | **cpp** | 1.00 (6) | — | 1.00 (1) | 1.00 (6) | 1.00 (4) | 1.00 (1) | 1.00 (1) | 1.00 (1) | 1.00 (1) | 1.00 (1) | — | — | 1.00 (1) | — | 0.00 (1) | — | — |
 | **csharp** | 1.00 (6) | — | 1.00 (1) | 1.00 (6) | 0.83 (3) | 1.00 (1) | 1.00 (1) | 1.00 (2) | 0.67 (3) | 0.50 (1) | — | 1.00 (3) | 1.00 (1) | — | 0.00 (4) | 0.00 (3) | — |
-| **elixir** | 1.00 (2) | 1.00 (3) | 1.00 (1) | 1.00 (6) | 1.00 (5) | 1.00 (1) | 1.00 (1) | 1.00 (1) | 1.00 (3) | 1.00 (1) | — | — | 1.00 (3) | 1.00 (3) | 0.00 (4) | 0.00 (3) | — |
-| **erlang** | 1.00 (2) | 0.50 (2) | 1.00 (1) | 1.00 (6) | 1.00 (6) | 1.00 (1) | 1.00 (1) | 1.00 (1) | 1.00 (3) | 1.00 (1) | — | — | 1.00 (3) | 1.00 (3) | 0.00 (4) | 0.00 (3) | — |
+| **elixir** | 1.00 (2) | 1.00 (3) | 1.00 (2) | 1.00 (6) | 1.00 (5) | 1.00 (1) | 1.00 (1) | 1.00 (1) | 1.00 (3) | 1.00 (1) | — | — | 1.00 (3) | 1.00 (3) | 0.00 (4) | 0.00 (3) | — |
+| **erlang** | 1.00 (2) | 0.50 (2) | 1.00 (2) | 1.00 (6) | 1.00 (6) | 1.00 (1) | 1.00 (1) | 1.00 (1) | 1.00 (3) | 1.00 (1) | — | — | 1.00 (3) | 1.00 (3) | 0.00 (4) | 0.00 (3) | — |
 | **go** | 1.00 (1) | — | 1.00 (1) | 1.00 (30) | 1.00 (21) | 1.00 (10) | 1.00 (3) | 1.00 (10) | 1.00 (1) | 1.00 (1) | 1.00 (3) | 1.00 (3) | 1.00 (7) | 1.00 (6) | 0.76 (37) | 1.00 (3) | 1.00 (3) |
 | **java** | 1.00 (1) | — | 1.00 (1) | 1.00 (6) | 1.00 (5) | 1.00 (1) | 1.00 (1) | 1.00 (1) | 1.00 (1) | 1.00 (1) | — | — | 0.83 (6) | 1.00 (6) | 0.25 (4) | 0.00 (3) | 1.00 (5) |
 | **objc** | 1.00 (6) | — | 1.00 (1) | 1.00 (6) | 1.00 (3) | 1.00 (1) | 1.00 (1) | 1.00 (1) | 1.00 (4) | 1.00 (1) | — | — | 1.00 (1) | — | 0.50 (1) | — | — |
 | **python** | 1.00 (1) | — | 1.00 (1) | 1.00 (30) | 1.00 (21) | 1.00 (26) | 1.00 (18) | 1.00 (10) | 0.50 (1) | 1.00 (1) | 1.00 (3) | 1.00 (3) | 1.00 (22) | 1.00 (21) | 0.73 (55) | 1.00 (3) | 1.00 (3) |
 | **rust** | 0.67 (3) | — | 1.00 (1) | 1.00 (6) | 1.00 (7) | 1.00 (1) | 1.00 (3) | 1.00 (1) | 1.00 (1) | 1.00 (1) | — | 1.00 (3) | 1.00 (6) | 1.00 (6) | 0.14 (18) | 0.33 (3) | 0.67 (3) |
-| **swift** | 1.00 (2) | 1.00 (3) | 1.00 (1) | 1.00 (6) | 1.00 (5) | 1.00 (1) | 1.00 (1) | 1.00 (1) | 1.00 (3) | 1.00 (1) | — | — | 1.00 (1) | — | 0.00 (1) | — | — |
+| **swift** | 1.00 (2) | 1.00 (3) | 1.00 (2) | 1.00 (6) | 1.00 (5) | 1.00 (1) | 1.00 (1) | 1.00 (1) | 1.00 (3) | 1.00 (1) | — | — | 1.00 (1) | — | 0.00 (1) | — | — |
 | **typescript** | 1.00 (6) | 1.00 (1) | 1.00 (1) | 1.00 (6) | 1.00 (4) | 1.00 (1) | 1.00 (1) | 0.50 (1) | 1.00 (1) | 1.00 (1) | 0.00 (3) | 1.00 (3) | 1.00 (7) | 1.00 (6) | 0.32 (19) | 0.83 (3) | 0.83 (3) |
 <!-- GEN:per-language-matrix END -->
 

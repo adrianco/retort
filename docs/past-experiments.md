@@ -3565,3 +3565,116 @@ to start each cell only if it cannot overlap the ~08:06 daily scan, and retries 
   - **Generation is ~17.7 tok/s**, about a third of Qwen4-A3B's 48.
   - **Hermes smoke via retort:** a python routine cell passed in 742 s (coverage 0.97), with 22 real tool calls (`terminal`, `write_file`, `patch`, …). Qwen4 took 267 s on the same cell, so Glimmer is ~2.8× slower end to end.
 - **Hypothesis:** the speed decides it. At ~2.8× Qwen4's time, every cell Qwen4 needed more than ~21 min for (rust, clojure, c, swift, and the three it timed out on) will hit the 60-min wall. Expect about 6/13 (python, typescript, csharp, go, cpp, java), below Qwen4's 10/13, so phase B is likely skipped. A pass on any cell is still the first Meta-lineage result on the board.
+
+## exp-117 — Muse Glimmer 1.5: a second run on five languages, then the grid at medium effort  — COMPLETE, 2026-12-21
+
+`experiments/adrianco/experiment-117-muse-rep2-effort/` (`smoke/`, `rep2/`, `medium/`), driven one cell at a time by
+`scripts/drive_exp117.py`, 2026-12-20 22:27 to 2026-12-21 04:48 PST (clear of the daily scan; no orphans). Same GGUF,
+llama.cpp 1.2.0, serving flags and sampling as exp-116; **Hermes v1.0.8** (exp-116 ran v0.23.0).
+
+**Result: 18/18 passed, 17 on the first attempt. Neither hypothesis about time held up.**
+
+### Phase A — second run at the default effort (xhigh), Hermes 1.0.8
+
+| language | exp-116 run 1 (Hermes 0.23) | exp-117 run 2 (Hermes 1.0.8) | turns 1 → 2 | peak context 1 → 2 |
+|---|---|---|---|---|
+| erlang | pass, 30.3 min | pass, 39.5 min | 81 → 105 | 74K → 84K |
+| c | pass, 14.4 | pass, 16.6 | 25 → 18 | 35K → 31K |
+| clojure | pass, 10.6 | pass, 16.6 | 29 → 53 | 32K → 45K |
+| swift | pass, 21.5 | pass, 30.6 | 49 → 68 | 56K → 71K |
+| elixir | pass, 20.4 | pass, 22.2 | 54 → 60 | 50K → 51K |
+| **total** | **5/5, 97 min** | **5/5, 126 min (+29%)** | 238 → 304 | |
+
+- Hypothesis (a), "the second run matches the first", holds for passes: 10/10 runs over the two reps, all inside the
+  60-min wall, 0 compactions. Muse now has n=2 on these five cells.
+- Every second run was slower (by 10-55%), mostly through more turns. With n=1 per Hermes version this cannot be split
+  between Hermes 1.0.8 and run-to-run spread; the spread alone is that wide elsewhere in the data (Qwen4's C# averaged 17 min,
+  yet one run took 47). **The routing consequence is concrete:** Muse's erlang mean is now 34.9 min, over the budgeted router's
+  30-min limit, so **erlang stays on Haiku**. `retort-route route --task rest-api-crud --min-n 2 --max-minutes 30` gives
+  the same 13 routes as before (Qwen4/Qwen4-MTP/80B on ten, Haiku on erlang, java, rust): Muse's n=2 cells tie on $0
+  with Qwen4's better-replicated ones, and java and rust have only one Muse run. No re-run of the routed benchmark was
+  needed: nothing it would do has changed.
+
+### Phase B — 13 languages at `--reasoning-effort medium` (served as `Muse-Glimmer-1.5-30B-medium`)
+
+| language | default (exp-116) | medium (exp-117) | turns default → medium |
+|---|---|---|---|
+| python | 14.7 min | 6.7 | 20 → 13 |
+| go | 9.7 | 9.4 | 18 → 20 |
+| typescript | 9.9 | 10.4 | 20 → 22 |
+| c | 14.4 | 21.6 | 25 → 29 |
+| clojure | 10.6 | 15.4 | 29 → 36 |
+| cpp | 25.2 | 17.2 | 37 → 30 |
+| csharp | 10.3 | 10.8 | 20 → 28 |
+| elixir | 20.4 | 21.7 (second-try pass) | 54 → 45 |
+| erlang | 30.3 | 26.6 | 81 → 55 |
+| java | 12.2 | 16.0 | 26 → 26 |
+| objc | 19.0 | 20.4 | 26 → 25 |
+| rust | 10.4 | 10.8 | 25 → 25 |
+| swift | 21.5 | 15.0 | 49 → 30 |
+| **total** | **13/13, 209 min** | **13/13 (one second try), 202 min (-3%)** | 430 → 384 |
+
+- Hypothesis (b), ">= 30% less time", is **refuted**. The grid took 3% less time. Against the same-Hermes default
+  reruns (Phase A) the five shared languages took 100 min against 126 (-20%), but that baseline is itself n=1.
+- Why so little: the probe halved the thinking per reply (2.35K vs 5.3K reasoning chars), but in the agent loop decode
+  per server call went *up* (26 s mean vs 22 s), while calls went down 23% (354 vs 457). Medium wins big where the
+  default had wandered (python, erlang, swift, cpp: fewer turns) and loses where it took extra turns (c, clojure,
+  csharp, java). Peak context ran higher on several (c 46K vs 35K). The effect is inside the run-to-run spread.
+- **elixir passed only on the self-repair attempt.** Attempt 1 (17 min, 32 calls, the agent reported 13 tests passing)
+  scored test_coverage 0 at the gate, which zeroes every metric. On re-test the archived attempt-1 code passes 13/13
+  `mix test` and today's scorers give test_coverage 1.0 and code_quality 1.0, so it looks like a transient tooling
+  failure, not the model. A suspect: the agent left a Hermes background `mix run --no-halt` (its live smoke test), but
+  a re-run with that process alive did not reproduce the failure. Kept as recorded (second try, half credit), not
+  rescored. Its peak-context and prefill/decode figures cover the repair attempt only.
+- Two `500 ... does not match the expected peg-native format` tool-call parse errors in the server log (python and
+  erlang cells): llama.cpp rejected a malformed tool call, Hermes retried, both cells passed.
+- Not featured: no pass or cost difference and a timing difference within the noise. Mapped in KNOWN_NONFEATURED.
+  Provenance reports `rev=None` for the medium id, because the alias does not match the GGUF file name; the GGUF path in
+  `_effective_stack.json`'s launch command is the same rev `916bf4e6`.
+
+### Context telemetry (first experiment recorded with it live)
+
+All 18 runs and the smoke have peak and mean context, compactions (all 0), server calls and the prefill/decode split.
+Peak context ranged 24K (python, medium) to 84K (erlang run 2), about a third of the 262K window at most. Decode was
+80% of wall time at the default (exp-116) and 77% at medium (understated: elixir's first attempt is missing), which is why halving the thinking per reply did not help: it saved
+reasoning tokens per call but the calls themselves did not get shorter.
+
+### Next
+
+- Effort is not the lever for Muse's speed: generation speed is (dense 30B, 16 tok/s). The remaining options are a
+  faster serving layer (MTP or a draft model, if Meta ships one), or nothing; Muse is already 18/18 inside the wall.
+- Erlang needs a free model under 30 min mean to leave Haiku. Neither Muse (34.9) nor Qwen4 is there.
+
+### The plan as written, 2026-12-20
+
+**Intent.** exp-116 put Muse Glimmer 1.5 30B at 13/13 routine inside the 60-min wall, n=1. Two open questions:
+(a) the time-limited router counts only cells with two runs, so the five slow languages need a second run before it
+can route the routine grid to free models; (b) 80% of exp-116's model time was decode at the template default effort
+(xhigh). Does less thinking cut the time without losing passes?
+
+**Design.** Same GGUF (rev 916bf4e6), llama.cpp 1.2.0, serving flags, sampling (temp 1.0 / top_p 0.95 / top_k 64 /
+min_p 0 / repeat 1.0) and ctx 262144 @ 0.9 as exp-116. **Hermes v0.23.0 -> v1.0.8** (run-latest rule; a major
+version, so the smoke below is the gate). One cell at a time via `scripts/drive_exp117.py`, holding clear of the
+~08:00 scan.
+- **Phase A** (`rep2/`): erlang, c, clojure, swift, elixir at the default effort, n=1 each (rep 2 of exp-116's stack).
+- **Phase B** (`medium/`): all 13 routine languages with `llama-server --reasoning-effort medium`, n=1, served under
+  a distinct id `llamacpp/Muse-Glimmer-1.5-30B-medium` so it never pools into the featured default-effort stack
+  (the MTP precedent).
+
+**Hypotheses.** (a) the second run matches the first (5/5); a failure would mean exp-116's clean sweep was partly
+luck. (b) medium cuts mean wall time by >= 30% (fewer generated tokens per reply) at the cost of at most one or two
+hard-language passes (erlang, cpp, swift, the ones that took longest).
+
+**Verify before the grid.** Smoke (`smoke/`, python, default effort) on Hermes 1.0.8: real tool calls, a pass,
+provenance shows ctx 262144 / threshold 0.9 / sampling, the usage file and lcm/state stores still read (mean context,
+compactions). Medium: a direct probe of the server with the flag shows far fewer reasoning characters than the
+default (the exp-116 smoke saw low 259 vs default 1754).
+
+**Smoke results (2026-12-20, before launch).** Hermes 1.0.8: python PASS in 724 s (exp-116: 884 s), 17 API calls,
+requirement coverage 1.0, effective ctx 262144 / threshold 0.9 / the preset sampling in `_effective_stack.json`; the
+usage file is the current convention (total = input + output); every context field recorded (peak 27.6K, mean 22.5K,
+0 compactions read from lcm.db, prefill 75.5 s / decode 439.7 s). Medium probe (bare llama-server, same flags, one
+IPv4-validator prompt at temp 0, x2): reasoning 5,576 / 5,125 chars and 1,809 / 1,615 completion tokens at the
+default, 2,344 / 2,370 chars and 881 / 859 tokens at `--reasoning-effort medium` -- the flag takes effect, about half
+the thinking. (The two temp-0 replies were not byte-identical this time; runs are at temp 1.0, so this does not bear
+on the grid.)

@@ -1,6 +1,6 @@
 # The Stack Under the Model: oMLX, llama.cpp, Hermes, and Why There Are So Many
 
-*Published 2026-07-22 · updated 2026-12-20 — Adrian Cockcroft*
+*Published 2026-07-22 · updated 2026-12-21 — Adrian Cockcroft*
 
 Most benchmarks answer "which *model* is best?" Retort insists that's the wrong unit. A coding result is produced by a whole **stack** — and the model is only one layer of it:
 
@@ -114,6 +114,8 @@ Two smaller layers sit between the agent and the model, and they've caused more 
 The lesson threaded through the whole project: **a set-but-unverified knob in one of these quiet layers produces confident, wrong results.** Retort's provenance records the *effective* value of each, because the config file's value and the value the model actually ran at have diverged more than once. The corollary is that a knob nobody *records* is worse still — thinking level was an uncontrolled variable across every experiment here until it was made a factor, and [versions-blog.md](versions-blog.md) now says so in place of the conclusion it had drawn without it.
 
 **A context meter that read nothing for four months (found 2026-12-20).** Hermes streams nothing while it works and reports no per-call usage, so for local runs retort reads the context size from the serving engine's log. On oMLX that worked. On llama.cpp it looked for a line, `n_prompt_tokens`, that llama.cpp's current release never prints, so every llama.cpp run since exp-90 recorded no peak context, and nothing complained. The prompt size is now worked out per call from what llama.cpp does log: the context at the end of the call minus the tokens it generated. Hermes runs also record their mean prompt per call, how many times `lcm` compacted, and, on llama.cpp, how the model's time split between reading the prompt and generating. Backfilled across 335 archived Hermes runs, it shows Muse Glimmer 1.5 (exp-116) peaked at 96K tokens of a 262K window and never compacted, and that it spent 80% of its time generating and 13% reading. So it is slow because it writes long replies at 16 tokens a second, not because it rereads a growing context.
+
+**A major Hermes upgrade, gated by one cell (2026-12-20).** Hermes went from v0.23.0 to v1.0.8 between exp-116 and exp-117, thirty thousand commits. The rule is to run the latest versions, so it was upgraded, with the old environment kept for rollback, and one python cell had to pass before anything else ran. It passed in 724 seconds, with the effective context, sampling and compaction threshold all as configured, and its usage file in the format retort expects. Every second run that followed on the new Hermes was slower than its first run on the old one (10–55% over five languages), which a single run per version can't pin on either cause; the write-up records the upgrade beside the numbers rather than treating the runs as comparable. One run in exp-117 is a reminder of what the coverage gate does: an Elixir attempt whose agent reported 13 passing tests scored test coverage 0 at the gate, which zeroes every metric and triggers the self-repair retry. Re-tested afterwards, the same code passes 13/13 and scores 1.0. The cause was not reproduced, so the run stays a second-try pass at half credit.
 
 ---
 

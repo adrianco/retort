@@ -1,6 +1,6 @@
 # How Reliable Is Your AI Coding Stack? I Measured It
 
-*Published 2026-06-11 · updated 2026-12-20 — Adrian Cockcroft*
+*Published 2026-06-11 · updated 2026-12-21 — Adrian Cockcroft*
 
 ---
 
@@ -8,8 +8,9 @@ Every few weeks a new frontier model tops the leaderboards, and the implicit adv
 
 Those are the variables that decide a real project. So I built **[retort](https://github.com/adrianco/retort)** to measure them properly — with statistical Design of Experiments, the same technique you'd use to tune a manufacturing process. Vary the factors you care about (here: programming **language** × **model version** × **tooling** — and, newly, the **coding agent**, the **prompt methodology**, and **local self-hosted models**), run a factorial grid on a real task, score every cell, and let the analysis tell you which factors actually matter. And because retort accumulates results across a shared database, each new model just gets *added* to what's already known — the point of the project is to measure how each new release behaves without re-running everything. It now spans two tasks, **thirteen** languages, the Claude Sonnet/Opus lines (plus a fast-mode variant, the tier-above Fable 5, and the newest Opus 5), **OpenAI's Codex line (GPT-5.6)**, and **local models running for free on a laptop**.
 
-## What's new (2026-12-20)
+## What's new (2026-12-21)
 
+- **Muse Glimmer 1.5 held up on a second run, and turning its thinking down did not make it faster (2026-12-21).** A second run of the five slowest routine languages (Erlang, C, Clojure, Swift, Elixir) passed all five, so Muse is now 18 for 18 on the routine task, every run inside the hour (exp-117). Each second run was slower than the first, by 10–55%; the agent harness also moved from Hermes 0.23 to 1.0.8 in between, so the two causes can't be separated. At `reasoning_effort` medium instead of the default xhigh, it passed all 13 again (Elixir on a retry, apparently a scoring glitch), but the whole grid took 202 minutes against 209. Medium halves the thinking in each reply, yet the replies didn't get much shorter in the agent loop: it saved turns on some languages and spent extra on others. Effort is not the lever for this model's speed.
 - **A free model passed all thirteen routine languages on the first try, inside the hour (2026-12-20).** Meta's Muse Glimmer 1.5, a dense 30B released two days earlier, ran on the same 64 GB Mac through llama.cpp and Hermes and passed every routine language once each, plus the hard task in python, go and typescript (exp-116). No run needed a retry, and no routine run took more than about half an hour. Qwen4-35B-A3B, the previous free pick, hit the 60-minute wall on Objective-C, Erlang and Elixir and needed two hours for them. Muse generates at only 16 tokens a second, a third of Qwen4's speed, and is up to three times slower on the easy languages, but on the hard ones it takes about half the turns: Swift in 49 to Qwen4's 92. It is now on the board, and it is the free route for Rust, where Qwen4 has one crash in three. One run per cell, so treat it as a strong screen, not a settled number.
 - **GPT-6.3 Astra is 9–13% cheaper than 6.2 Astra at the same speed, and still misses C# (2026-12-20).** Same list price, \$8/\$40, run through Codex at low effort on the full 13×2 grid (exp-115). It passed 12 of 13 on each task, at \$0.30 a routine run and \$0.76 a hard one, with the hard task again about four minutes a run. Both misses are C#: it tested with a console program hooked into `dotnet test` instead of a test framework, so no tests were found. It replaces 6.2 as the Astra row and changes no recommendation.
 - **On the v0.1.0 design docs, Haiku 5.5 built every stage for \$2.74 (2026-12-19).** exp-114 ran the staged build on the release docs (21 ADRs, 43 requirements) with the judge's findings fed to each next attempt. Haiku 5.5 won all three stages: Rust as `low` then `medium` repairing it (\$1.80), Go and Lean each first time at `low` (\$0.29, \$0.64). Sonnet and Opus were never reached. I checked it by hand, and the Lean model agrees with the Rust verdicts bit for bit on 61,353 records. The free local Qwen4-35B didn't crash this time but hit the 90-minute wall twice while still generating, at 48 tokens a second ([metaharness](metaharness-blog.md#update-2026-12-19-the-v010-docs-built-for-274)).
@@ -93,7 +94,7 @@ Here is the full board, every model measured on the two tasks — **pass-proport
 |---|---|---:|---:|---:|---:|
 | **Qwen4-35B-A3B (local llama.cpp, $0)** | **local · $0** | 0.97 (40) | $0 | 0.75 (8) | $0 |
 | **Qwen4-35B-A3B + MTP (local llama.cpp, $0)** | **local · $0** | 0.93 (15) | $0 | **1.00 (7)** | $0 |
-| **Muse Glimmer 1.5 30B (local llama.cpp, $0)** | **local · $0** | **1.00 (13)** | $0 | **1.00 (3)** | $0 |
+| **Muse Glimmer 1.5 30B (local llama.cpp, $0)** | **local · $0** | **1.00 (18)** | $0 | **1.00 (3)** | $0 |
 | Claude Opus 5.5 | cloud | **1.00 (126)** | $1.00 | **1.00 (38)** | $2.57 |
 | Claude Haiku 5.5 | cloud | 0.99 (93) | $0.05 | 0.98 (65) | $0.36 |
 | Claude Opus 5 | cloud | 0.99 (47) | $3.29 | 0.96 (23) | $28.71 |

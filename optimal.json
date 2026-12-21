@@ -1,7 +1,7 @@
 {
   "source": "retort report optimal (master.db)",
-  "generated_at": "2026-12-20T12:42:48Z",
-  "master_db_runs": 2039,
+  "generated_at": "2026-12-21T12:54:16Z",
+  "master_db_runs": 2057,
   "objective": "cheapest featured stack per language/task that clears its pass-bar",
   "notes": {
     "generated_at": "UTC timestamp of this file's last regeneration, and the master.db run count behind it. Regenerate with `retort report optimal --routing-json optimal.json`. If this is old, the routes are too: nothing recomputes them automatically.",
@@ -49,7 +49,7 @@
       "kind": "local",
       "routine": {
         "pass": 1.0,
-        "n": 13,
+        "n": 18,
         "cost": 0.0
       },
       "hard": {
@@ -325,8 +325,8 @@
             "effort": "default",
             "cost": 0.0,
             "pass": 1.0,
-            "n": 1,
-            "minutes": 14.4,
+            "n": 2,
+            "minutes": 15.5,
             "kind": "local"
           },
           {
@@ -486,8 +486,8 @@
             "effort": "default",
             "cost": 0.0,
             "pass": 1.0,
-            "n": 1,
-            "minutes": 10.6,
+            "n": 2,
+            "minutes": 13.6,
             "kind": "local"
           },
           {
@@ -921,8 +921,8 @@
             "effort": "default",
             "cost": 0.0,
             "pass": 1.0,
-            "n": 1,
-            "minutes": 20.4,
+            "n": 2,
+            "minutes": 21.3,
             "kind": "local"
           },
           {
@@ -1082,8 +1082,8 @@
             "effort": "default",
             "cost": 0.0,
             "pass": 1.0,
-            "n": 1,
-            "minutes": 30.3,
+            "n": 2,
+            "minutes": 34.9,
             "kind": "local"
           },
           {
@@ -2735,8 +2735,8 @@
             "effort": "default",
             "cost": 0.0,
             "pass": 1.0,
-            "n": 1,
-            "minutes": 21.5,
+            "n": 2,
+            "minutes": 26.1,
             "kind": "local"
           },
           {

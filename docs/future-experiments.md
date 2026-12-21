@@ -21,40 +21,6 @@ DWQ in 0%, at the same 16 GB. See [optimal-blog.md](../optimal-blog.md).
 
 ---
 
-## exp-117 — Muse Glimmer 1.5: a second rep on five languages, then the grid at medium effort — PLANNED 2026-12-20
-
-**Intent.** exp-116 put Muse Glimmer 1.5 30B at 13/13 routine inside the 60-min wall, n=1. Two open questions:
-(a) the time-limited router counts only cells with two runs, so the five slow languages need a second run before it
-can route the routine grid to free models; (b) 80% of exp-116's model time was decode at the template default effort
-(xhigh). Does less thinking cut the time without losing passes?
-
-**Design.** Same GGUF (rev 916bf4e6), llama.cpp 1.2.0, serving flags, sampling (temp 1.0 / top_p 0.95 / top_k 64 /
-min_p 0 / repeat 1.0) and ctx 262144 @ 0.9 as exp-116. **Hermes v0.23.0 -> v1.0.8** (run-latest rule; a major
-version, so the smoke below is the gate). One cell at a time via `scripts/drive_exp117.py`, holding clear of the
-~08:00 scan.
-- **Phase A** (`rep2/`): erlang, c, clojure, swift, elixir at the default effort, n=1 each (rep 2 of exp-116's stack).
-- **Phase B** (`medium/`): all 13 routine languages with `llama-server --reasoning-effort medium`, n=1, served under
-  a distinct id `llamacpp/Muse-Glimmer-1.5-30B-medium` so it never pools into the featured default-effort stack
-  (the MTP precedent).
-
-**Hypotheses.** (a) the second run matches the first (5/5); a failure would mean exp-116's clean sweep was partly
-luck. (b) medium cuts mean wall time by >= 30% (fewer generated tokens per reply) at the cost of at most one or two
-hard-language passes (erlang, cpp, swift, the ones that took longest).
-
-**Verify before the grid.** Smoke (`smoke/`, python, default effort) on Hermes 1.0.8: real tool calls, a pass,
-provenance shows ctx 262144 / threshold 0.9 / sampling, the usage file and lcm/state stores still read (mean context,
-compactions). Medium: a direct probe of the server with the flag shows far fewer reasoning characters than the
-default (the exp-116 smoke saw low 259 vs default 1754).
-
-**Smoke results (2026-12-20, before launch).** Hermes 1.0.8: python PASS in 724 s (exp-116: 884 s), 17 API calls,
-requirement coverage 1.0, effective ctx 262144 / threshold 0.9 / the preset sampling in `_effective_stack.json`; the
-usage file is the current convention (total = input + output); every context field recorded (peak 27.6K, mean 22.5K,
-0 compactions read from lcm.db, prefill 75.5 s / decode 439.7 s). Medium probe (bare llama-server, same flags, one
-IPv4-validator prompt at temp 0, x2): reasoning 5,576 / 5,125 chars and 1,809 / 1,615 completion tokens at the
-default, 2,344 / 2,370 chars and 881 / 859 tokens at `--reasoning-effort medium` -- the flag takes effect, about half
-the thinking. (The two temp-0 replies were not byte-identical this time; runs are at temp 1.0, so this does not bear
-on the grid.)
-
 ## Toolchain update 2026-11-06 (macOS 27.2) — what every later run is on
 
 **macOS 27.2 broke git silently.** After the OS upgrade, every `git` call failed with "You have not
