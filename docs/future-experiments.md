@@ -577,7 +577,7 @@ invest in the solver dependency, master.db merge, and first-class docs.
 <!-- SCAN-HEARTBEAT: the daily scan rewrites the next line on EVERY run, including
      days it finds nothing. Do not hand-edit it. If the date is more than ~2 days
      stale, the scan is not running — see "when the heartbeat goes stale" below. -->
-**Daily scan last completed: 2026-12-20** (scanning for new coding models: 64GB-fittable open weights, and frontier cloud models/versions)
+**Daily scan last completed: 2026-12-21** (scanning for new coding models: 64GB-fittable open weights, and frontier cloud models/versions)
 
 - 2026-09-08 — **GPT-6 Astra (OpenAI) — `gpt-6-astra`** — *the "new codex model"; added by hand
   because the daily scan's scope was open-weights-only until today (widened the same day, see the
@@ -2388,6 +2388,14 @@ survives the toggle, restart the Claude desktop app, which clears the in-memory 
   [HF card](https://huggingface.co/nvidia/Nemotron-Labs-Cascade-3-30B-A3B),
   [nocode.mba tracker](https://www.nocode.mba/ai-release-tracker/2026/12),
   [INTELLECT-4](https://www.primeintellect.ai/blog/intellect-4).
+
+*Excluded 2026-12-21, recorded so it is not re-investigated:* **GPT-Ada** (OpenAI, 2026-12-21 per the nocode.mba
+tracker) — a limited-access model for 3D world creation and engineering work, offered only to selected companies
+through a "Voyager" program; no public API id, price or `codex` access, same class as GPT-6 Cyber. Not confirmed on
+OpenAI's own pages by this scan. No new 64GB-fittable open-weight coder and no new Track B model or version since
+Gemini Helium and GPT-6.3 Astra. The New Stack AI category returned HTTP 403; its RSS feed was read through
+2026-12-21 and carries no model launch. Sources: https://www.nocode.mba/ai-release-tracker/2026/12#gpt-ada ·
+https://openai.com/index/next-generation-game-development/ · https://thenewstack.io/feed/
 
 *Excluded 2026-12-08, recorded so they are not re-investigated:* **Ling-3.2-air** (inclusionAI / Ant Group,
 ~2026-11-23, MIT, `inclusionAI/Ling-3.2-air`) — 124B-total / ~5.5B-active MoE, roughly 62 GB at 4-bit, which is the
