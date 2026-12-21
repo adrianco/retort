@@ -1,0 +1,31 @@
+# Experiment 118 — Muse Glimmer 1.5 30B on the hard task (brazil-bench) in the four main languages, long wall.
+# Same stack as exp-117 (GGUF rev 916bf4e6, llama.cpp 1.2.0, Hermes v1.0.8, card sampling, effort = template
+# default xhigh, ctx 262144 @ 0.9). Copy of exp-116's brazil arm with: rust added, wall 150 -> 240 min,
+# stall 40 -> 60 min. python/go/typescript are rep 2 (exp-116 rep 1 passed in 37-53 min on Hermes 0.23).
+experiment:
+  name: experiment-118-muse-brazil-long
+  visibility: public
+factors:
+  language: { levels: [python, go, typescript, rust] }
+  agent: { levels: [hermes-local, hermes-unused] }
+  prompt: { levels: [neutral, none] }
+  stack: { levels: [q4cpp, unused] }
+  model: { levels: [llamacpp/Muse-Glimmer-1.5-30B, llamacpp/unused] }
+responses: [code_quality, token_efficiency, test_coverage, defect_rate, maintainability, idiomatic]
+tasks:
+  - source: github://brazil-bench/benchmark-template/brazilian-soccer-mcp-guide.md
+playpen:
+  runner: local
+  replicates: 1
+  timeout_minutes: 240
+  stall_minutes: 60
+  max_turns: 400
+  stack_presets: stacks.yaml
+  prompts_dir: prompts
+  local_agents:
+    hermes-local:
+      harness: hermes
+      bin: /Users/adriancockcroft/code/hermes-agent/.venv/bin/hermes
+design: { screening_resolution: 3, significance_threshold: 0.10 }
+promotion: { screening_to_trial: { p_value: 0.10 }, trial_to_production: { posterior_confidence: 0.80 } }
+evaluation: { enabled: true, model: opus-4.8 }
