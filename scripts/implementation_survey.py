@@ -57,7 +57,6 @@ def classify(run_dir: Path) -> dict:
     if not files:
         return {"classified": False}
     text = "\n".join(f.read_text(errors="replace") for f in files)
-    low = text.lower()
     loc = text.count("\n")
 
     def any_of(*pats: str) -> bool:

@@ -58,11 +58,10 @@ def main() -> int:
     print( "                     NOT evidence about conformance either way)")
     print()
 
-    clean = [r for r in measured if not hard_failures(r)]
     dirty = [r for r in measured if hard_failures(r)]
     rate = len(dirty) / len(measured) if measured else 0.0
     print(f"HARD VIOLATIONS: {len(dirty)}/{len(measured)} measured runs ({rate:.0%})")
-    print(f"  a real client rejects a tool, or the server breaks its own declared contract")
+    print("  a real client rejects a tool, or the server breaks its own declared contract")
     print()
 
     print("by hard check:")

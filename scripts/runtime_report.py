@@ -55,8 +55,8 @@ def main() -> int:
     print(f"\n## Produced-program runtime — {args.task}")
     print(f"Probe: identical call, {rt.WARMUP_ITERS} warm-up + "
           f"{rt.TIMED_ITERS} timed iterations, median reported.\n")
-    print(f"| language | cold start | steady median | min | max | n |")
-    print(f"|---|---:|---:|---:|---:|---:|")
+    print("| language | cold start | steady median | min | max | n |")
+    print("|---|---:|---:|---:|---:|---:|")
     for r in sorted(ok, key=lambda x: x.steady_median_ms or 9e9):
         print(f"| {r.language} | {r.cold_start_ms:.0f} ms | "
               f"**{r.steady_median_ms:.0f} ms** | {r.steady_min_ms:.0f} | "

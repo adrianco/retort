@@ -170,7 +170,7 @@ def main() -> int:
             rows.append(v)
             print(f"  {lang:11s} {v['verdict']:15s} {v['detail'][:80]}", file=sys.stderr)
 
-    print(f"\n| language | dedup verdict | Flamengo 2019 played | evidence |")
+    print("\n| language | dedup verdict | Flamengo 2019 played | evidence |")
     print("|---|---|---:|---|")
     for r in rows:
         p = r["played"] if r["played"] is not None else "—"

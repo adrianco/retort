@@ -22,7 +22,6 @@ from __future__ import annotations
 import json
 import subprocess
 import sys
-import time
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
@@ -103,7 +102,7 @@ def main() -> int:
                 o = e.stdout.decode() if isinstance(e.stdout, bytes) else (e.stdout or "")
                 err = e.stderr.decode() if isinstance(e.stderr, bytes) else (e.stderr or "")
             except Exception as ex:                       # noqa: BLE001
-                rc, o, err = f"EXC", "", str(ex)
+                rc, o, err = "EXC", "", str(ex)
             kind, why = verdict(rc, o, err, r["note"])
         tag = f"{r['language']}/{r['model']}{('@'+r['effort']) if r['effort'] else ''}"
         print(f"  {kind:8s} {tag:34s} {why}")
