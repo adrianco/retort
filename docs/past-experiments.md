@@ -3678,3 +3678,84 @@ IPv4-validator prompt at temp 0, x2): reasoning 5,576 / 5,125 chars and 1,809 / 
 default, 2,344 / 2,370 chars and 881 / 859 tokens at `--reasoning-effort medium` -- the flag takes effect, about half
 the thinking. (The two temp-0 replies were not byte-identical this time; runs are at temp 1.0, so this does not bear
 on the grid.)
+
+## exp-118 — Muse Glimmer 1.5 on the hard task, four main languages, 240-min wall  — COMPLETE, 2026-12-21
+
+`experiments/adrianco/experiment-118-muse-brazil-long/brazil/`, driven by `scripts/drive_exp118.py`,
+2026-12-21 09:30-12:45 PST, one cell at a time, no orphans. Stack as exp-117 (Hermes v1.0.8).
+
+**Result: python, go and typescript passed again on the first attempt. Rust crashed on a harness fault, so it says
+nothing about the model.**
+
+| language | exp-116 run 1 (Hermes 0.23) | exp-118 run 2 (Hermes 1.0.8) | turns 1 → 2 | peak context 1 → 2 |
+|---|---|---|---|---|
+| python | pass, 44.0 min | pass, 57.8 min | 43 → 54 | 91K → 99K |
+| go | pass, 52.7 | pass, 34.2 | 48 → 35 | 96K → 62K |
+| typescript | pass, 37.0 | pass, 30.1 | 54 → 43 | 78K → 65K |
+| rust | — | **CRASH at 60.3 min (harness)** | 34 | 262K (the window) |
+
+- Hypothesis held for the three: 6/6 over two runs, mean 41 min (30-58), all far inside even the old 150-min wall;
+  no compactions. Unlike the routine reruns, these were not uniformly slower on Hermes 1.0.8 (go and typescript were
+  faster). Muse is now hard-task n=2 on python/go/typescript, 1.00 each, in the routes as the \$0 candidate.
+- **Rust: the agent's own edit tool flooded its context.** Hermes runs a post-write lint after every `patch` /
+  `write_file`; for `.rs` that is `rustfmt --check FILE`, and its output goes back to the model **untruncated, with ANSI
+  colour codes**. Muse's 964-line `src/query.rs` was not rustfmt-formatted, so every patch, however small (one
+  10-line diff), returned the whole-file formatting diff: **65-78K characters per patch, eight times**. The prompt went
+  46K → 98K → 152K → ... → 251K tokens in jumps of about 50K. Then **lcm never compacted** although the prompt sat
+  above its 0.9 threshold (236K) for 14 calls, and the next request was 262,357 tokens against a 262,144 window:
+  llama.cpp refused it and the run ended. Status `crashed` (retried on `--resume`); excluded from the featured stack
+  in `optimal.py` like Qwen4's wall truncations.
+  - The lint is not new in 1.0: v0.23.0 has the same `rustfmt --check` linter. It never mattered before because no
+    local stack had run brazil in rust, and routine rust files are small. It has **no config switch**; it is skipped
+    only when an LSP server handles `.rs` or the workspace is untrusted.
+  - lcm failing to compact near the window is the second sighting (exp-114's local rung, harness-blog). The plugin is
+    at `d2618c7` (2026-07-09); upstream has 422 newer commits, including threshold fixes. Its token estimate falls back
+    to chars/4 because `tiktoken` is not installed in Hermes' venv.
+
+### Does the local stack call home? (`scripts/netwatch.py`, every 2 s for the whole run)
+
+| process | distinct sockets | to non-loopback addresses |
+|---|---|---|
+| llama-server (Muse) | 166 | **0** — listens on 127.0.0.1:8081 only |
+| Hermes (agent + gateway) | 13 | **0** — loopback to the model server and its own gateway |
+| agent's child commands | 3 | 3: `pip install` → 151.101.x.223 (Fastly, PyPI) ×2; `npm install` → 104.16.3.34 (Cloudflare, npm registry) |
+
+- Cross-checked against every tool call in the four session logs: the only network command the model chose was
+  `timeout 15 curl -I https://crates.io` (rust, a registry reachability check), which the 2-s sampler missed —
+  the sampling limit, which is why the logs are the second half of the check. The `kaggle.com` URLs in tool arguments
+  are dataset citations copied from TASK.md into READMEs, never fetched.
+- Static: GGUF weights are data, and llama.cpp runs the chat template in a sandboxed Jinja with no I/O; llama.cpp has
+  no telemetry. Hermes has an opt-in "shared metrics" uploader (`telemetry.shared_metrics.enabled/send`, both false
+  by default and unset here; endpoint telemetry.nousresearch.com) and a passive update check (`updates.check`, on by
+  default) — neither was seen in this run.
+- **Conclusion: no component called its maker. The model can reach the network only through the agent's terminal,
+  and every use of it here was a package registry.**
+
+### Next
+
+- Re-run rust after fixing the harness: options are (a) upgrade hermes-lcm to upstream and verify it compacts near the
+  window; (b) stop the rustfmt flood (truncate lint output, or have the agent's workspace skip the per-file
+  `rustfmt --check`, e.g. by enabling rust-analyzer as the LSP tier); (c) both. A smoke that forces a large tool output
+  is the verification.
+
+### The plan as written, 2026-12-21
+
+**Intent (user, 2026-12-21: "try out muse on the brazil-bench task on the four main languages with a long timeout").**
+exp-116 passed brazil python/go/typescript at n=1 (37-53 min, peak context 78-96K, no compactions) on Hermes 0.23.
+Does it hold on a second run, and can it do rust, the fourth main language, which no local stack has passed on the
+hard task?
+
+**Design.** `experiments/adrianco/experiment-118-muse-brazil-long/brazil/`: exp-116's brazil arm with rust added and
+the wall raised 150 -> **240 min** (stall 40 -> 60). Stack exactly as exp-117 (GGUF rev 916bf4e6, llama.cpp 1.2.0,
+Hermes v1.0.8, card sampling, template-default effort xhigh, ctx 262144 @ 0.9). n=1 each, one cell at a time via
+`scripts/drive_exp118.py` (holds clear of the ~08:00 scan). Stack verified by exp-117's smoke and 18 runs; no new
+parameter. **Hypothesis:** python/go/typescript pass again in 35-70 min (slower than exp-116, as every exp-117 rerun
+was); rust is the open question: Qwen4 never ran it on brazil locally; guess 50/50, and if it passes, 90+ min.
+
+**Side measurement: does the local stack call out?** `scripts/netwatch.py` runs alongside and records every internet
+socket held by llama-server, Hermes (and its gateway) and the agent's child commands, with first-seen time. Expected:
+llama-server listens on 127.0.0.1 only and makes no outbound connection (GGUF weights are data; the chat template is
+sandboxed Jinja with no I/O). Hermes: loopback to the model server, plus its passive update check (`updates.check`,
+on by default); its "shared metrics" telemetry to telemetry.nousresearch.com is opt-in and off (`enabled`/`send`
+false by default; not set in our config). Agent children: package registries (pip, npm, crates.io, Go proxy) and
+anything the model chose to fetch, cross-checked against the session logs.

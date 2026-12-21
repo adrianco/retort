@@ -21,28 +21,6 @@ DWQ in 0%, at the same 16 GB. See [optimal-blog.md](../optimal-blog.md).
 
 ---
 
-## exp-118 — Muse Glimmer 1.5 on the hard task, four main languages, long wall — PLANNED 2026-12-21
-
-**Intent (user, 2026-12-21: "try out muse on the brazil-bench task on the four main languages with a long timeout").**
-exp-116 passed brazil python/go/typescript at n=1 (37-53 min, peak context 78-96K, no compactions) on Hermes 0.23.
-Does it hold on a second run, and can it do rust, the fourth main language, which no local stack has passed on the
-hard task?
-
-**Design.** `experiments/adrianco/experiment-118-muse-brazil-long/brazil/`: exp-116's brazil arm with rust added and
-the wall raised 150 -> **240 min** (stall 40 -> 60). Stack exactly as exp-117 (GGUF rev 916bf4e6, llama.cpp 1.2.0,
-Hermes v1.0.8, card sampling, template-default effort xhigh, ctx 262144 @ 0.9). n=1 each, one cell at a time via
-`scripts/drive_exp118.py` (holds clear of the ~08:00 scan). Stack verified by exp-117's smoke and 18 runs; no new
-parameter. **Hypothesis:** python/go/typescript pass again in 35-70 min (slower than exp-116, as every exp-117 rerun
-was); rust is the open question: Qwen4 never ran it on brazil locally; guess 50/50, and if it passes, 90+ min.
-
-**Side measurement: does the local stack call out?** `scripts/netwatch.py` runs alongside and records every internet
-socket held by llama-server, Hermes (and its gateway) and the agent's child commands, with first-seen time. Expected:
-llama-server listens on 127.0.0.1 only and makes no outbound connection (GGUF weights are data; the chat template is
-sandboxed Jinja with no I/O). Hermes: loopback to the model server, plus its passive update check (`updates.check`,
-on by default); its "shared metrics" telemetry to telemetry.nousresearch.com is opt-in and off (`enabled`/`send`
-false by default; not set in our config). Agent children: package registries (pip, npm, crates.io, Go proxy) and
-anything the model chose to fetch, cross-checked against the session logs.
-
 ## Toolchain update 2026-11-06 (macOS 27.2) — what every later run is on
 
 **macOS 27.2 broke git silently.** After the OS upgrade, every `git` call failed with "You have not

@@ -108,7 +108,12 @@ FEATURED_STACKS = [
         "name": "Muse Glimmer 1.5 30B (local llama.cpp, $0)",
         "short": "Muse Glimmer local",
         "models": ["llamacpp/Muse-Glimmer-1.5-30B"],
-        "where": "model = 'llamacpp/Muse-Glimmer-1.5-30B'",
+        # exp-118 (2026-12-21): brazil python/go/typescript rep 2, 3/3 (30-58 min, 240-min wall). The rust
+        # cell CRASHED on a harness fault, excluded here: Hermes' post-edit `rustfmt --check` lint returns the
+        # whole-file formatting diff (~72K chars) on every patch, and lcm never compacted, so the request hit
+        # 262,357 > 262,144 tokens. Not a model result (see past-experiments exp-118).
+        "where": ("model = 'llamacpp/Muse-Glimmer-1.5-30B' AND NOT (experiment LIKE "
+                  "'%experiment-118-muse-brazil-long-brazil' AND language = 'rust' AND requirement_coverage IS NULL)"),
         "kind": "local",
         "pass_bar": 1.00,
         "cost_override": 0.0,

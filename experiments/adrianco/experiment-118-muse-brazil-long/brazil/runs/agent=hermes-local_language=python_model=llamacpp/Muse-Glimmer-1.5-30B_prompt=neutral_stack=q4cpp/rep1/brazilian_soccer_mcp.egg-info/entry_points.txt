@@ -1,0 +1,2 @@
+[console_scripts]
+brazilian-soccer-mcp = brazil_soccer.server:main
