@@ -577,7 +577,7 @@ invest in the solver dependency, master.db merge, and first-class docs.
 <!-- SCAN-HEARTBEAT: the daily scan rewrites the next line on EVERY run, including
      days it finds nothing. Do not hand-edit it. If the date is more than ~2 days
      stale, the scan is not running — see "when the heartbeat goes stale" below. -->
-**Daily scan last completed: 2026-12-21** (scanning for new coding models: 64GB-fittable open weights, and frontier cloud models/versions)
+**Daily scan last completed: 2026-12-22** (scanning for new coding models: 64GB-fittable open weights, and frontier cloud models/versions)
 
 - 2026-09-08 — **GPT-6 Astra (OpenAI) — `gpt-6-astra`** — *the "new codex model"; added by hand
   because the daily scan's scope was open-weights-only until today (widened the same day, see the
@@ -2388,6 +2388,56 @@ survives the toggle, restart the Claude desktop app, which clears the in-memory 
   [HF card](https://huggingface.co/nvidia/Nemotron-Labs-Cascade-3-30B-A3B),
   [nocode.mba tracker](https://www.nocode.mba/ai-release-tracker/2026/12),
   [INTELLECT-4](https://www.primeintellect.ai/blog/intellect-4).
+
+- 2026-12-22 — **Claude Opus 5.6 (Anthropic) — `claude-opus-5-6`** — *released **2026-12-21**; the point release after
+  the featured `claude-opus-5-5` (exp-74/75), at the same list price.* From Anthropic's own docs: **$4 in / $20 out per
+  1M**, cache read **$0.20**, cache writes $5 (5m) / $8 (1h), batch half price, **no long-context surcharge**; fast mode
+  $8 / $40. **1M context**, 128K max output, knowledge cutoff Oct 2026. Effort **low / medium (API default) / high /
+  xhigh / max**. Thinking is adaptive and **always on** (`disabled` returns 400); `temperature`/`top_p`/`top_k` and forced
+  tool choice are rejected. Reach it with `claude --model claude-opus-5-6` (Bedrock `global.anthropic.claude-opus-5-6`).
+  The minimum Claude Code version and its default effort there were not found, and the CLI last recorded here (2.1.330)
+  predates the release: prove the id resolves and that `total_cost_usd` matches list on a smoke cell (the
+  `costBasis: unknown` trap). `src/retort/pricing.py` is OpenAI-only and needs no entry.
+  **Fallback trap, wider than 5.5's:** classifiers can reroute a request to an older model: biology to Opus 5,
+  cryptography/advanced maths and LLM-pretraining research to Opus 5.5, with Opus 4.8 also a permitted fallback. Retort's
+  tasks should not trigger them, but check the archive's `model` / fallback records before calling a result "5.6".
+  Vendor-reported: FrontierCode 2.0 57.6 (xhigh), Terminal-Bench 4.1 73.0; at medium, FrontierCode **56 vs Opus 5.5's 31
+  at a lower cost per rollout**. **Framing:** a matched Opus 5.5 → 5.6 cell at `low` on exp-75's grid is the clean
+  point-release question, and 5.5 is the board leader, so this can change the recommendation. Routine and brazil are
+  saturated, so it measures cost and clock; the capability claim needs the harder-than-brazil task (exp-73).
+  Sources: [Anthropic model page](https://platform.claude.com/docs/en/models/opus-5-6/overview),
+  [pricing](https://platform.claude.com/docs/en/about-claude/pricing),
+  [announcement](https://www.anthropic.com/claude-opus-5-6-and-sonnet-5-6),
+  [The New Stack](https://thenewstack.io/anthropic-opus-sonnet-5-6/).
+- 2026-12-22 — **Claude Sonnet 5.6 (Anthropic) — `claude-sonnet-5-6`** — *released **2026-12-21** with Opus 5.6; the
+  successor to `claude-sonnet-5-5` (exp-77).* From Anthropic's own docs: **$2 in / $10 out per 1M**, unchanged, with cache
+  read **$0.10** (half the $0.20 recorded for 5.5 in the 2026-09-29 entry), cache writes $2.50 (5m) / $4 (1h), batch half
+  price, no long-context surcharge, no fast mode listed. **1M context**, 128K max output, knowledge cutoff Oct 2026, same
+  tokenizer as 5.5. Effort **low / medium / high / xhigh / max, API default `medium`, where 5.5 defaulted to `high`**: an
+  unpinned 5.5 vs 5.6 comparison would confound model with effort, so set and record it. Thinking is always on, and 5.5's
+  **`between_tools` setting now returns 400**; sampling parameters and forced tool choice are rejected as on Opus 5.6.
+  Reach it with `claude --model claude-sonnet-5-6`, with the same CLI-version and cost smoke check as above. Classifier
+  fallbacks go to Sonnet 5.5 (biology, cryptography) or Sonnet 5 (cyber).
+  Vendor-reported: FrontierCode 2.0 52.1 (xhigh), Terminal-Bench 4.1 67.9. **Anthropic itself says it costs more to run:**
+  about 10% more than 5.5 at default effort in Claude Code, and on FrontierCode $0.59 vs $0.37 a rollout at medium, or
+  $0.48 at low. **Framing:** same token price but a higher claimed cost per task is §2's "is the point release more
+  expensive" question, and retort measures it directly: matched 5.5 vs 5.6 at `low`. Run it beside Opus 5.6 at `low`,
+  since Opus's lead over Sonnet on cost per task is what decides which to feature.
+  Sources: [Anthropic model page](https://platform.claude.com/docs/en/models/sonnet-5-6/overview),
+  [pricing](https://platform.claude.com/docs/en/about-claude/pricing),
+  [announcement](https://www.anthropic.com/claude-opus-5-6-and-sonnet-5-6),
+  [The New Stack](https://thenewstack.io/anthropic-opus-sonnet-5-6/).
+
+*Not a candidate yet, 2026-12-22, re-check when weights land:* **Kimi K3.2 Flash** (Moonshot, 2026-12-22) — coding- and
+agent-capable, 1M context, API planned at $0.30 / $1.20 per 1M. Moonshot promises API access and open weights "in the
+coming weeks", but no parameter count is published, so its fit in 64GB is unknown; today it runs only in Kimi's own
+products, not via `claude` or `codex`. *Excluded:* **GPT-6.2 Cyber** (new coverage of the limited-access model already
+excluded 2026-12-08) and Mistral's **Voxtral 3.1** speech models (2026-12-21). The New Stack's 2026-12-21 "Malicious Qwen4
+model on Hugging Face targets coding agents" story is a malware warning, not a release: pull the listed Qwen4-35B-A3B only
+from the `Qwen`, `ggml-org` or `mlx-community` repos linked in its entry. The New Stack AI category was readable this run
+through the browser pane. Sources: https://www.kimi.ai/blog/kimi-k3-2-flash ·
+https://www.nocode.mba/ai-release-tracker/2026/12 · https://llmgateway.io/timeline/2026 ·
+https://thenewstack.io/qwen4-hugging-face-malware/
 
 *Excluded 2026-12-21, recorded so it is not re-investigated:* **GPT-Ada** (OpenAI, 2026-12-21 per the nocode.mba
 tracker) — a limited-access model for 3D world creation and engineering work, offered only to selected companies
