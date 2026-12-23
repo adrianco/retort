@@ -577,7 +577,7 @@ invest in the solver dependency, master.db merge, and first-class docs.
 <!-- SCAN-HEARTBEAT: the daily scan rewrites the next line on EVERY run, including
      days it finds nothing. Do not hand-edit it. If the date is more than ~2 days
      stale, the scan is not running — see "when the heartbeat goes stale" below. -->
-**Daily scan last completed: 2026-12-22** (scanning for new coding models: 64GB-fittable open weights, and frontier cloud models/versions)
+**Daily scan last completed: 2026-12-23** (scanning for new coding models: 64GB-fittable open weights, and frontier cloud models/versions)
 
 - 2026-09-08 — **GPT-6 Astra (OpenAI) — `gpt-6-astra`** — *the "new codex model"; added by hand
   because the daily scan's scope was open-weights-only until today (widened the same day, see the
@@ -2427,6 +2427,87 @@ survives the toggle, restart the Claude desktop app, which clears the in-memory 
   [pricing](https://platform.claude.com/docs/en/about-claude/pricing),
   [announcement](https://www.anthropic.com/claude-opus-5-6-and-sonnet-5-6),
   [The New Stack](https://thenewstack.io/anthropic-opus-sonnet-5-6/).
+- 2026-12-23 — **SubQ Savant 1.5 (Subquadratic) — `subq-savant-1.5`** — *released **2026-12-21**; the first non-OpenAI,
+  non-Anthropic cloud candidate here whose vendor documents driving it from the **Codex CLI**.* From the vendor's docs
+  and launch post: list **$0.10 in / $0.50 out per 1M, cached input $0.01** (exactly Luna 6's row, and Haiku 5.5's
+  ≤100K rate), **50% off until 2026-12-27**, and no long-context surcharge. **4M context.** No open weights found. Effort
+  **low / high (default) / max**; `none` returns 400. Temperature is fixed at 1. Function calling with parallel calls.
+  **Reach it with** a custom Codex provider (`base_url = "https://api.subq.ai/v1"`, `wire_api = "responses"`, plus a model
+  catalog file). Claude Code needs a translating proxy (LiteLLM or claude-code-router). **Gates:** (1) the docs call 1.5
+  "early access", and their Codex guide uses `subq-savant-latest`, which the docs map to **1.4**, so pin
+  `subq-savant-1.5` and confirm the id that served the run. (2) It needs a SubQ API key, and retort's per-run `CODEX_HOME`
+  must carry the provider block. (3) The guide was tested on codex 0.173; 0.171.0 is the version recorded here.
+  (4) **⚠ NOT in `src/retort/pricing.py`** (checked 2026-12-23): a run has no computed cost. Add
+  `TokenPrice(0.10, 0.01, 0.50)` and keep it at list price through the discount. Cache-write pricing was not found.
+  Reported in the launch post, attributed to Artificial Analysis: Coding Agent Index **51.3** (Haiku 5.5 29.6, Sonnet 5.5
+  56.3, Opus 5.5 58.2) and Terminal-Bench 4.1 49.0. **Framing:** a direct cheap-tier rival to **Luna 6 and Haiku 5.5** at
+  the same list price, where pass-proportion is still a live response. A routine grid costs very little.
+  Sources: [launch post](https://subq.ai/subq-savant-1-5),
+  [models and pricing](https://docs.subq.ai/using-the-api/models/),
+  [Codex guide](https://docs.subq.ai/cookbook/coding-agents/codex/),
+  [Claude Code guide](https://docs.subq.ai/cookbook/coding-agents/claude-code/).
+- 2026-12-23 — **Swift-Qwen4-35B-A3B (ukisai) — `ukisai/Swift-Qwen4-35B-A3B`** — *repo created 2026-12-07 per the HF API;
+  a fine-tune of the already-listed **Qwen4-35B-A3B** (2026-12-04 entry) for shorter reasoning.* **Apache 2.0**, same
+  MoE and n-gram table as the base (57B stored), run at 262,144 context. **Fit:** the card gives Q4_K_M as **33.6 GiB** on
+  disk, more than the 28–30 GB the 2026-12-04 entry estimated; that still fits 64GB. Vendor-reported against its own
+  base: **Terminal-Bench 2.1 77.1 vs 70.1 with about 48% fewer tokens**, DeepSWE v1.1 53.4 vs 52.2, LiveCodeBench 72.2 vs
+  65.0. (That base DeepSWE figure is below the 61.8 the 2026-12-04 entry quotes, so do not mix the two sources.)
+  **Serving:** first-party GGUF and **MLX 4/6/8-bit** builds. oMLX or llama.cpp must support the Qwen4 arch, the same gate
+  as the base. The card documents vLLM's **`qwen4` tool-call parser**, not `qwen3_coder`, so smoke-test a real
+  `<tool_call>` through Hermes. **Record per CLAUDE.md:** sampling is **temperature 1.0 / top_p 0.95 / top_k 20** (the
+  temp-1.0 trap) and effort defaults to `xhigh`. **Why it earns a slot:** the ThinkingCap question asked on our
+  incumbent's successor, with tokens and wall-clock as the response. It needs a stock Qwen4-35B-A3B cell as control.
+  Sources: [HF card](https://huggingface.co/ukisai/Swift-Qwen4-35B-A3B),
+  [MLX 4-bit](https://huggingface.co/ukisai/Swift-Qwen4-35B-A3B-MLX-4bit),
+  [GGUF](https://huggingface.co/ukisai/Swift-Qwen4-35B-A3B-GGUF).
+- 2026-12-23 — **Ternary Bonsai 2.5 27B (PrismML) — `prism-ml/Ternary-Bonsai-2.5-27B-GGUF`** — *a gap entry from
+  November 2026 (exact day not on the card); the successor to the listed **Ternary Bonsai 2 27B** (2026-09-28 entry), and
+  it removes that entry's serving blocker.* **Apache 2.0**, a ternary build of **Qwen3.8-27B**, 262K context,
+  **~6–8 GB**. The new **`Q2_0` GGUF runs on stock llama.cpp from b11556** (0.9.0 / b12110 is recorded here), and there is
+  an MLX build, `prism-ml/Ternary-Bonsai-2.5-27B-mlx-2bit`. **Older llama.cpp builds load `Q2_0` silently and
+  produce garbage**; the `PTQ1_0` / `PQ2_0` files still need PrismML's fork. Vendor-reported agentic coding, 2.5 vs 2.0 vs
+  full precision: **SWE-bench Verified 75.6 / 60.8 / 80.6**, Terminal-Bench 2.1 60.1 / 52.8 / 70.8, DeepSWE
+  27.0 / 0.0 / 30.1. **Record per CLAUDE.md:** thinking is on, effort defaults to `xhigh` (`low` behaves like `xhigh`),
+  sampling is **temperature 1.0 / top_p 0.95 / top_k 20 / min_p 0**, and llama.cpp's own min_p default is 0.05. The card
+  names no tool-call parser, so smoke-test one. **Run 2.5 in place of 2.0** as the §3 quant-level probe, measure the
+  **stall rate** first, and run the stock Qwen3.8-27B 4-bit control beside it.
+  Sources: [HF card](https://huggingface.co/prism-ml/Ternary-Bonsai-2.5-27B-GGUF),
+  [MLX 2-bit](https://huggingface.co/prism-ml/Ternary-Bonsai-2.5-27B-mlx-2bit).
+- 2026-12-23 — **Matilda Quokka 1 40B (Maincode) — `Maincode/Matilda-Quokka-1-40B` — BLOCKED on serving here** — *repo
+  created ~2026-12-14, changelog through 2026-12-21; the first Maincode-lineage candidate.* **Apache 2.0**, **39.1B
+  dense** (96 layers), built by joining pretrained layers from two Qwen 27B-class models with a new relay layer. 262,144
+  context configured, though long-context quality is unmeasured. A Q4_K_M GGUF ships with no size on the card: **~22–24 GB
+  estimated, fits 64GB**. Vendor-reported: **SWE-bench Verified 73.8** (Qwen4-35B-A3B 72.6 on its harness), Terminal-Bench
+  2.1 71.2, SWE-bench Pro 62.9 (Qwen4-35B-A3B 75.2). Tool calls use **`qwen3_coder`**, our parser family. **The gate:**
+  stock llama.cpp, Ollama and LM Studio fail with `unknown model architecture: 'quokka'`; the GGUF needs Maincode's
+  patched llama.cpp, and no MLX build is named. Sampling is temperature 1.0 / top_p 0.95 / top_k 20, and the card warns
+  that **0.6 loops more often**, which bears on our usual lower-temperature presets. Thinking is on at `xhigh`, with prior
+  reasoning preserved. Dense 40B will be slow on this box (see Ripple-65B). Priority: with IQuest-Coder-V1-40B, below the
+  MoEs. Re-check when the arch reaches mainline.
+  Sources: [HF card](https://huggingface.co/Maincode/Matilda-Quokka-1-40B),
+  [GGUF](https://huggingface.co/Maincode/Matilda-Quokka-1-40B-GGUF).
+- 2026-12-23 — **Sabi-Noema 1.5 (sabicap) — `sabicap/sabi-noema-1.5` — needs a patched runtime** — *a gap entry (repo
+  created ~2026-11-20, updated mid-December); another post-train of the listed **Qwen3.8-27B**, explicitly for agentic
+  coding.* **Apache 2.0**, 27B, 262,144 context, **Q4_K_M 16 GB**. It adds a second pass through part of the network
+  ("LoopRes"), so it is also a looped model like Inkling 2 Mini. Vendor-reported against its base: **Terminal-Bench 2.1
+  78.7 vs 73.0**, DeepSWE 50.4 vs 42.5, SWE-bench Multilingual 77.3 vs 70.0, but lower on LiveCodeBench v6 (87.4 vs 90.3)
+  and BFCL v4 multi-turn (55.3 vs 58.0). **The trap:** stock vLLM, SGLang and llama.cpp **silently skip the second pass**
+  and serve a weaker model with no error. A cell needs the vendor's llama.cpp patch and proof that the pass runs. No MLX
+  build is named. Parser `qwen3_xml` / `qwen3_coder`; sampling temperature 1.0 / top_p 0.95 / top_k 20. Priority: below
+  DaisyRose-27B and the hermes-adapted LoRA, which ask similar questions on the same base without a patched runtime.
+  *(Also this cycle, not candidates:* **SmolSwarm-9B** (Hugging Face Swarms) is a multi-agent maths model with no coding
+  evaluation. **edama-petit-0.1-31b-a3b** (Third Intelligence) is a Japanese/English research preview whose card calls
+  its function calling weak. **Loyal 6GB** and **Loyal-Puli-30B** (LoyalAI) are ternary personal assistants, not coders,
+  and Puli's licence bars automated workflows with Claude or Claude Code. **Relic-Y2K-20B** knows only pre-2000 text.
+  **Perplexity Hydra 1 Flash** (321B) is oversized. **GLM-5.4** weights are on Hugging Face at 754B, oversized. DeepSeek
+  V4.1 Flash 1214 Uncensored is a variant of an excluded model. No new Anthropic, OpenAI or Gemini model since the
+  2026-12-21 Claude 5.6 pair. The New Stack's AI category returned HTTP 403 to the fetcher and showed no article list in
+  the browser pane, so its homepage was read instead, through 2026-12-23, with no further model launch.
+  MarkTechPost returned HTTP 403.)*
+  Sources: [HF card](https://huggingface.co/sabicap/sabi-noema-1.5),
+  [GGUF](https://huggingface.co/sabicap/sabi-noema-1.5-GGUF),
+  [nocode.mba tracker](https://www.nocode.mba/ai-release-tracker/2026/12),
+  [LLM Gateway timeline](https://llmgateway.io/timeline/2026).
 
 *Not a candidate yet, 2026-12-22, re-check when weights land:* **Kimi K3.2 Flash** (Moonshot, 2026-12-22) — coding- and
 agent-capable, 1M context, API planned at $0.30 / $1.20 per 1M. Moonshot promises API access and open weights "in the
