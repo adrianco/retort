@@ -578,6 +578,35 @@ def _lcm_env(lcm_cfg: object) -> dict[str, str]:
     return out
 
 
+def _hermes_context_engine_problem(hermes_config: str | None) -> str | None:
+    """Why the configured Hermes context engine would silently NOT load, or None.
+
+    exp-119 smoke (2026-12-23): hermes-lcm >= 6d5b946 refuses to open an ``lcm.db``
+    readable by group/other (mode 0644), Hermes logs "Context engine 'lcm' not found"
+    and falls back to its built-in compressor, and the run proceeds at a different
+    compaction policy with nothing in the result to show it. Fail the run up front
+    instead. Also checks the plugin directory exists."""
+    if not hermes_config or not Path(hermes_config).exists():
+        return None
+    try:
+        import yaml as _yaml
+
+        cfg = _yaml.safe_load(Path(hermes_config).read_text()) or {}
+    except Exception:  # noqa: BLE001 — unreadable config is reported elsewhere
+        return None
+    engine = (cfg.get("context") or {}).get("engine")
+    if engine != "lcm":
+        return None
+    home = Path(hermes_config).parent
+    if not (home / "plugins" / "hermes-lcm").is_dir():
+        return f"context.engine is lcm but {home / 'plugins' / 'hermes-lcm'} is missing"
+    db = Path(os.environ.get("LCM_DATABASE_PATH") or home / "lcm.db")
+    if db.exists() and db.stat().st_mode & 0o077:
+        return (f"hermes-lcm refuses {db} with mode {oct(db.stat().st_mode & 0o777)}: "
+                f"Hermes would fall back to its built-in compressor. chmod 600 {db}*")
+    return None
+
+
 def _serving_death_message(death: dict[str, str]) -> str:
     """The error text for a run whose serving layer died under it (#59)."""
     msg = f"SERVING LAYER DIED mid-run ({death.get('serving_exit') or 'status unknown'})"
@@ -695,6 +724,15 @@ class LocalRunner:
                     "protected_instruction_files": security.get(
                         "protected_instruction_files", True),
                 }
+                # The context-engine plugin is part of the stack too (exp-119: an lcm
+                # upgrade changed compaction). Record its git commit.
+                lcm_dir = Path(cfg_path).parent / "plugins" / "hermes-lcm"
+                if (cfg.get("context") or {}).get("engine") and lcm_dir.is_dir():
+                    rev = subprocess.run(["git", "-C", str(lcm_dir), "rev-parse", "HEAD"],
+                                         capture_output=True, text=True, timeout=10)
+                    data["hermes_effective"]["context_engine"] = {
+                        "engine": (cfg.get("context") or {}).get("engine"),
+                        "lcm_plugin_commit": rev.stdout.strip() or None}
             presets = getattr(self.stack_manager, "presets", {}) or {}
             if preset in presets:
                 p = presets[preset]
@@ -905,6 +943,12 @@ class LocalRunner:
         if pin_problem:
             return RunArtifacts(output_dir=info.workspace,
                                 stderr=f"HARNESS: {pin_problem}", exit_code=1)
+        if self.stack_manager is not None and self._resolve_harness(stack) == "hermes":
+            engine_problem = _hermes_context_engine_problem(
+                (self.stack_manager.serving or {}).get("hermes_config"))
+            if engine_problem:
+                return RunArtifacts(output_dir=info.workspace,
+                                    stderr=f"HARNESS: {engine_problem}", exit_code=1)
 
         try:
             cmd = self._build_agent_command(stack, task, info.workspace)

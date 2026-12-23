@@ -36,7 +36,9 @@ no token cap. All eight giant results were inside that tail, so nothing was elig
    - `fresh_tail_max_tokens: 65536`;
    - `large_output_externalization_enabled: true`;
    - `large_output_active_replay_stubbing_enabled: true`;
-   - `large_output_active_replay_stub_threshold_tokens: 12000`.
+   - `large_output_active_replay_stub_threshold_tokens: 12000`;
+   - added after the smoke: `dynamic_leaf_chunk_enabled: true`, `dynamic_leaf_chunk_max: 40000`, and
+     Hermes `compression.context_total_ceiling_seconds: 3600`.
 3. Hermes' rustfmt lint is left as is: no config switch exists, and patching the agent is out of scope.
    The lcm settings must contain it.
 
@@ -45,6 +47,26 @@ no token cap. All eight giant results were inside that tail, so nothing was elig
 - With stubbing on, the per-request prompt must not grow by about 20K tokens per output.
 - At a low test threshold, compaction must fire with the tail cap, and must not fire without it
   (reproducing exp-118).
+
+**Smoke results (2026-12-23, `~/.retort/work/smoke119`, four `python3 big.py N` calls of 80K chars each):**
+- **The upgraded plugin did not load at first.** lcm 6d5b946 refuses an `lcm.db` with mode 0644. Hermes
+  logged "Context engine 'lcm' not found", fell back to its built-in compressor, and ran on silently.
+  The first two smoke cases therefore tested nothing. A sessions-only Hermes gateway also outlives a
+  call and keeps the plugin state (and LCM_* env) of the call that spawned it. Fixed: `chmod 600 lcm.db*`;
+  the smoke stops the gateway per case; retort now fails a Hermes run up front if lcm would not load
+  (`_hermes_context_engine_problem`), and records the lcm plugin commit per run.
+- The exp-118 cause is confirmed from its own log: "LCM compression no-op: raw backlog outside fresh
+  tail is below leaf chunk threshold" at every attempt from 236,856 tokens to the overflow.
+- **Tail cap works** (16K cap, threshold 0.15): compaction #1 took 7 messages to 3 (39.1K -> 15.8K tokens)
+  in 405 s on Muse, and the agent still returned the right line.
+- **Active-replay stubbing does nothing within one Hermes turn.** lcm ingests at session end or
+  compaction, and a retort run is one turn. The real settings (0.9, 65K cap, stubbing at 12K) grew
+  the prompt by 21K per output to 100K with no stub. It stays on but is not the bound.
+- **Dynamic leaf chunks work** (chunk max 12K, same test): three compactions of 2 leaf passes each kept
+  the prompt at about 32K; the first took 194 s (vs 405 s for one whole pass), the answer was right.
+- Added for the run: `dynamic_leaf_chunk_enabled` (at most 40K per summary call) and Hermes
+  `compression.context_total_ceiling_seconds: 3600` (default 600 s; a whole 170K backlog in one
+  call would outlast it).
 
 **Run:** exp-118's brazil config, rust only, n=1, 240-min wall, plus netwatch.
 

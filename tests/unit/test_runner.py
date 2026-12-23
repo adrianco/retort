@@ -1446,6 +1446,28 @@ def test_build_env_exports_preset_lcm_map(tmp_path, monkeypatch):
     assert env["LCM_LARGE_OUTPUT_EXTERNALIZATION_ENABLED"] == "true"
 
 
+def test_hermes_context_engine_problem(tmp_path, monkeypatch):
+    """exp-119: hermes-lcm refuses a group/other-readable lcm.db and Hermes silently
+    falls back to its built-in compressor -- the preflight must catch it."""
+    from retort.playpen.local_runner import _hermes_context_engine_problem
+
+    monkeypatch.delenv("LCM_DATABASE_PATH", raising=False)
+    cfg = tmp_path / "config.yaml"
+    assert _hermes_context_engine_problem(str(cfg)) is None          # no config
+    cfg.write_text("context:\n  engine: compressor\n")
+    assert _hermes_context_engine_problem(str(cfg)) is None          # not lcm
+    cfg.write_text("context:\n  engine: lcm\n")
+    assert "missing" in _hermes_context_engine_problem(str(cfg))     # no plugin dir
+    (tmp_path / "plugins" / "hermes-lcm").mkdir(parents=True)
+    assert _hermes_context_engine_problem(str(cfg)) is None          # no db yet: fine
+    db = tmp_path / "lcm.db"
+    db.write_bytes(b"")
+    db.chmod(0o644)
+    assert "chmod 600" in _hermes_context_engine_problem(str(cfg))
+    db.chmod(0o600)
+    assert _hermes_context_engine_problem(str(cfg)) is None
+
+
 def test_graphify_prompt_injection():
     """tooling:graphify tells the agent to consult graphify-out/ before editing."""
     from retort.playpen.local_runner import _build_agent_prompt

@@ -1,0 +1,65 @@
+# exp-116: Muse Glimmer 1.5 30B dense INT4 Q4_K on llama.cpp 1.2.0 (build 13368; the muse-glimmer arch
+# is in-tree). Serving flags as exp-100. SMOKE 2026-12-19 (bare llama-server, these flags, --jinja):
+# n_ctx 262144 loads; /props temp 1.0 / top_p 0.95 / top_k 64 / min_p 0 / repeat 1.0 (the card's
+# recommendation); native tool call parsed from the GGUF's own template (write_file with correct args);
+# temp 0 byte-identical x2; reasoning_effort reaches the model (low 259 reasoning chars vs default 1754).
+# reasoning_effort is NOT set: Hermes sends none, so runs use the template default, xhigh (the card's
+# recommendation for coding/agentic work). Generation ~17.7 tok/s (dense 30B; Qwen4-A3B ~48).
+serving:
+  backend: llamacpp
+  llama_bin: /opt/homebrew/bin/llama-server     # 1.2.0 (build 13368)
+  ngl: 999
+  hermes_bin: /Users/adriancockcroft/code/hermes-agent/.venv/bin/hermes
+  host: 127.0.0.1
+  port: 8081
+  hermes_config: /Users/adriancockcroft/.hermes/config.yaml
+  log: /Users/adriancockcroft/.retort/llama-exp119-rust.log
+  warm_timeout_s: 900
+  serve_flags:
+  - --cache-type-k
+  - q8_0
+  - --cache-type-v
+  - q8_0
+  - --flash-attn
+  - 'on'
+  - --parallel
+  - '1'
+  - --batch-size
+  - '2048'
+  - --ubatch-size
+  - '512'
+presets:
+  q4cpp:
+    model: Muse-Glimmer-1.5-30B
+    gguf: /Users/adriancockcroft/.cache/huggingface/hub/models--meta-models--Muse-Glimmer-1.5-30B-GGUF/snapshots/916bf4e6737f6e99751310a7d4c569f21da516aa/Muse-Glimmer-1.5-30B-INT4-Q4_K.gguf
+    context_length: 262144
+    context_threshold: 0.9
+    # exp-119: lcm 6d5b946 (was d2618c7). exp-118 rust overflowed because the 32-message protected
+    # tail had no token cap and held eight 65-78K-char rustfmt lint diffs ("LCM compression no-op: raw
+    # backlog outside fresh tail is below leaf chunk threshold", 14 times). SMOKE 2026-12-23
+    # (~/.retort/work/smoke119): with a 16K tail cap at threshold 0.15, compaction fired (7 msgs -> 3,
+    # 39.1K -> 15.8K tokens, 405 s on Muse) and the answer survived. Active-replay stubbing did NOT
+    # act within one Hermes turn (lcm ingests at session end / compaction, and a retort run is one
+    # turn), so it is left on but is not what bounds the context. Dynamic leaf chunks keep each
+    # summary call <= 40K tokens (a whole 170K backlog in one call would outlast Hermes' ceiling).
+    lcm:
+      fresh_tail_max_tokens: 65536
+      dynamic_leaf_chunk_enabled: true
+      dynamic_leaf_chunk_max: 40000
+      large_output_externalization_enabled: true
+      large_output_active_replay_stubbing_enabled: true
+      large_output_active_replay_stub_threshold_tokens: 12000
+    # verify_on_stop OFF, explicitly, as in exp-100 (a protected manifest edit detached an unattended run).
+    hermes:
+      agent:
+        verify_on_stop: false
+      # Hermes' compaction ceiling is 600 s by default (progress-aware, but capped); a 40K-token
+      # summary took 405 s on Muse in the smoke. Raise it so a slow, progressing summary completes.
+      compression:
+        context_total_ceiling_seconds: 3600
+    sampling:
+      temperature: 1.0
+      top_p: 0.95
+      top_k: 64
+      min_p: 0.0              # explicit: llama.cpp's own default is 0.05; Qwen's config / oMLX use 0
+      repetition_penalty: 1.0
