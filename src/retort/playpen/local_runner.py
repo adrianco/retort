@@ -561,6 +561,23 @@ def _upstream_pin(stack: StackConfig) -> list[str]:
     return [p.strip() for p in raw.split("|") if p.strip()]
 
 
+def _lcm_env(lcm_cfg: object) -> dict[str, str]:
+    """A preset's ``lcm:`` map as LCM_* env vars: ``{fresh_tail_max_tokens: 65536}`` ->
+    ``{"LCM_FRESH_TAIL_MAX_TOKENS": "65536"}``. Booleans become "true"/"false"; a
+    non-mapping (absent, null) yields nothing."""
+    if not isinstance(lcm_cfg, dict):
+        return {}
+    out: dict[str, str] = {}
+    for key, value in lcm_cfg.items():
+        if value is None:
+            continue
+        name = str(key).upper()
+        if not name.startswith("LCM_"):
+            name = "LCM_" + name
+        out[name] = ("true" if value else "false") if isinstance(value, bool) else str(value)
+    return out
+
+
 def _serving_death_message(death: dict[str, str]) -> str:
     """The error text for a run whose serving layer died under it (#59)."""
     msg = f"SERVING LAYER DIED mid-run ({death.get('serving_exit') or 'status unknown'})"
@@ -685,6 +702,7 @@ class LocalRunner:
                     "model": p.get("model"),
                     "context_length": p.get("context_length"),
                     "context_threshold": p.get("context_threshold"),
+                    "lcm": p.get("lcm"),
                     "sampling": p.get("sampling"),
                 }
             # The server's actual command line: serving flags (MTP, KV-cache type, ...)
@@ -1546,6 +1564,12 @@ class LocalRunner:
             threshold = preset.get("context_threshold")
             if threshold is not None:
                 env["LCM_CONTEXT_THRESHOLD"] = str(threshold)
+            # Further lcm knobs as `presets.<name>.lcm: {fresh_tail_max_tokens: 65536, ...}`,
+            # exported as LCM_<KEY> (exp-119: the fresh-tail token cap and large-output
+            # stubbing, after exp-118 rust overflowed with 8 giant tool results all inside
+            # the count-only protected tail). Booleans become "true"/"false".
+            for key, value in _lcm_env(preset.get("lcm")).items():
+                env[key] = value
         return env
 
     def _post_run_evaluate(self, run_dir: Path) -> None:

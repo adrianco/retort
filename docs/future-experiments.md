@@ -21,6 +21,39 @@ DWQ in 0%, at the same 16 GB. See [optimal-blog.md](../optimal-blog.md).
 
 ---
 
+## exp-119 — fix the Hermes context overflow, then re-run Muse brazil rust  — PLANNED 2026-12-23
+
+**Why.** exp-118 rust crashed at 60 min. The context overflowed: eight `patch` results each carried a
+65-78K-char `rustfmt --check` diff from Hermes' post-write lint. lcm sat above its 0.9 threshold for 14 calls
+without compacting. **Cause:** lcm d2618c7 protects the newest `fresh_tail_count` = 32 messages, with
+no token cap. All eight giant results were inside that tail, so nothing was eligible to compact.
+
+**Fix (a harness change, recorded per preset in provenance):**
+1. Upgrade hermes-lcm d2618c7 -> upstream 6d5b946. That version adds `LCM_FRESH_TAIL_MAX_TOKENS` and
+   active-replay stubbing of oversized tool results.
+2. New retort preset field `lcm: {...}`, exported as `LCM_<KEY>` env vars and recorded in provenance
+   `preset_config.lcm`. For this run:
+   - `fresh_tail_max_tokens: 65536`;
+   - `large_output_externalization_enabled: true`;
+   - `large_output_active_replay_stubbing_enabled: true`;
+   - `large_output_active_replay_stub_threshold_tokens: 12000`.
+3. Hermes' rustfmt lint is left as is: no config switch exists, and patching the agent is out of scope.
+   The lcm settings must contain it.
+
+**Smoke before the run** (bare llama-server with exp-118 flags, Hermes direct):
+- Make the agent produce several ~80K-char tool outputs.
+- With stubbing on, the per-request prompt must not grow by about 20K tokens per output.
+- At a low test threshold, compaction must fire with the tail cap, and must not fire without it
+  (reproducing exp-118).
+
+**Run:** exp-118's brazil config, rust only, n=1, 240-min wall, plus netwatch.
+
+**Hypothesis:** the run completes without overflow. Muse passing rust is a coin flip: Qwen4 and the 35B
+have both found brazil rust hard. A clean fail is still a valid result. A second overflow means the fix
+did not work.
+
+---
+
 ## Toolchain update 2026-11-06 (macOS 27.2) — what every later run is on
 
 **macOS 27.2 broke git silently.** After the OS upgrade, every `git` call failed with "You have not
@@ -39,6 +72,7 @@ Upgraded the same day (user rule: run the latest versions and record them):
 | codex-cli | 0.167.2 | **0.171.0** (2026-11-22, brew cask) | `gpt-6.2-sol` / `gpt-6.2-astra` smoke (exp-98); 0.167.x ran exp-92/93 |
 | llama.cpp (brew) | 0.7.0 (b11669) | **0.9.0 (b12110)** | Nemotron Bolt probe: no longer crashes (see exp-90) |
 | Hermes venv Python | 3.11.0 | **3.12.13** (2026-12-15, same packages) | Hermes' MCP launcher needs `tarfile` `filter=` (≥3.11.4): on 3.11.0 no MCP server could start. Found by the exp-109 smoke |
+| hermes-lcm plugin | d2618c7 (2026-07-09) | **6d5b946** (upstream main 2026-12-07; rollback tag `retort-rollback-d2618c7`, db copy `lcm.db.pre-upgrade-d2618c7`) | exp-119 smoke (see exp-119) |
 | Hermes agent | v0.23.0 | **v1.0.8** (2026-12-20; old venv kept as `.venv-v0230`) | exp-117 smoke (see exp-117) |
 | Hermes agent | v0.22.2 | **v0.23.0** | exp-96 smoke (2026-11-12): first try crashed in 10 s, because `--provider llamacpp` now means Hermes' own managed server (#67). It also migrates its config to v52 (`model: {default, context_length}`, `agent.max_turns`) and then ignores root keys. Both fixed in retort (c4275b7b). Re-smoke: python pass in 140 s, real tool calls, server `/props` temp 0.6 / top_p 0.95 / top_k 20 / repeat 1.0 / n_ctx 262144, and Hermes' resolver returns 262144 with or without the pin. **Also:** its gateway needs `stop --yes` (#69), and its terminal uses a login-shell PATH (Node 22, python.org python3), not retort's. retort now pins it via `terminal.shell_init_files` (#71) |
 

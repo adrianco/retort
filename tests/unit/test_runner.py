@@ -1415,6 +1415,37 @@ def test_build_env_exports_context_threshold(tmp_path, monkeypatch):
     assert "LCM_CONTEXT_THRESHOLD" not in env3
 
 
+def test_build_env_exports_preset_lcm_map(tmp_path, monkeypatch):
+    """A preset's `lcm:` map is exported as LCM_<KEY> env vars (exp-119: fresh-tail
+    token cap + large-output stubbing); booleans become true/false, None is skipped."""
+    from retort.playpen.local_runner import LocalRunner, _lcm_env
+    from retort.playpen.runner import StackConfig
+
+    for k in ("LCM_FRESH_TAIL_MAX_TOKENS", "LCM_LARGE_OUTPUT_EXTERNALIZATION_ENABLED"):
+        monkeypatch.delenv(k, raising=False)
+    assert _lcm_env(None) == {}
+    assert _lcm_env({"fresh_tail_max_tokens": 65536, "LCM_X": "y", "skip": None,
+                     "large_output_externalization_enabled": True, "off": False}) == {
+        "LCM_FRESH_TAIL_MAX_TOKENS": "65536", "LCM_X": "y",
+        "LCM_LARGE_OUTPUT_EXTERNALIZATION_ENABLED": "true", "LCM_OFF": "false"}
+
+    runner = LocalRunner(work_dir=tmp_path)
+
+    class _SM:
+        presets = {"p": {"context_threshold": 0.9,
+                         "lcm": {"fresh_tail_max_tokens": 65536,
+                                 "large_output_externalization_enabled": True}}}
+        serving = {}
+
+    runner.stack_manager = _SM()
+    env = runner._build_env(
+        StackConfig(language="rust", agent="hermes-local", framework="", extra={"stack": "p"})
+    )
+    assert env["LCM_CONTEXT_THRESHOLD"] == "0.9"
+    assert env["LCM_FRESH_TAIL_MAX_TOKENS"] == "65536"
+    assert env["LCM_LARGE_OUTPUT_EXTERNALIZATION_ENABLED"] == "true"
+
+
 def test_graphify_prompt_injection():
     """tooling:graphify tells the agent to consult graphify-out/ before editing."""
     from retort.playpen.local_runner import _build_agent_prompt
