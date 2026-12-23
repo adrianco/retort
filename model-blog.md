@@ -1,6 +1,6 @@
 # How Reliable Is Your AI Coding Stack? I Measured It
 
-*Published 2026-06-11 · updated 2026-12-21 — Adrian Cockcroft*
+*Published 2026-06-11 · updated 2026-12-23 — Adrian Cockcroft*
 
 ---
 
@@ -10,6 +10,7 @@ Those are the variables that decide a real project. So I built **[retort](https:
 
 ## What's new (2026-12-21)
 
+- **A free model passed the hard task in Rust, the first to do so (2026-12-23).** Muse Glimmer 1.5 30B built the twelve-capability server in Rust on the first try, in 48 minutes, on the same 64 GB Mac (exp-119). It is the first local model to pass the hard task in Rust; none had tried before. That makes it 7 of 7 on the hard task in the four main languages. The run followed a fix to the agent harness: exp-118's Rust attempt had crashed when the context filled with formatting diffs, and the context engine now compacts in that situation. This time the formatting diffs came back (12 of them, 181,000 characters), but the run finished at 149K tokens, before compaction was needed. One run is not a reliable route yet; a second would make it one.
 - **Muse Glimmer 1.5 repeated its hard-task passes, and it does not phone home (2026-12-21).** A second run of the hard task (exp-118) passed Python, Go and TypeScript again, in 30–58 minutes, so the free model is 6 of 6 there over two runs. Rust, attempted locally on this task for the first time, crashed for a harness reason, not a model one: after every edit, the agent harness ran a Rust formatting check and fed the whole-file diff back to the model, about 20,000 tokens a time, until the context window overflowed. I also watched every network connection the local stack made for the whole run. The model server made none, and neither did the agent harness. The only outbound traffic came from the agent's own commands, all of it to package registries (PyPI, npm, and one reachability check of crates.io).
 - **Muse Glimmer 1.5 held up on a second run, and turning its thinking down did not make it faster (2026-12-21).** A second run of the five slowest routine languages (Erlang, C, Clojure, Swift, Elixir) passed all five, so Muse is now 18 for 18 on the routine task, every run inside the hour (exp-117). Each second run was slower than the first, by 10–55%; the agent harness also moved from Hermes 0.23 to 1.0.8 in between, so the two causes can't be separated. At `reasoning_effort` medium instead of the default xhigh, it passed all 13 again (Elixir on a retry, apparently a scoring glitch), but the whole grid took 202 minutes against 209. Medium halves the thinking in each reply, yet the replies didn't get much shorter in the agent loop: it saved turns on some languages and spent extra on others. Effort is not the lever for this model's speed.
 - **A free model passed all thirteen routine languages on the first try, inside the hour (2026-12-20).** Meta's Muse Glimmer 1.5, a dense 30B released two days earlier, ran on the same 64 GB Mac through llama.cpp and Hermes and passed every routine language once each, plus the hard task in python, go and typescript (exp-116). No run needed a retry, and no routine run took more than about half an hour. Qwen4-35B-A3B, the previous free pick, hit the 60-minute wall on Objective-C, Erlang and Elixir and needed two hours for them. Muse generates at only 16 tokens a second, a third of Qwen4's speed, and is up to three times slower on the easy languages, but on the hard ones it takes about half the turns: Swift in 49 to Qwen4's 92. It is now on the board, and it is the free route for Rust, where Qwen4 has one crash in three. One run per cell, so treat it as a strong screen, not a settled number.
@@ -95,7 +96,7 @@ Here is the full board, every model measured on the two tasks — **pass-proport
 |---|---|---:|---:|---:|---:|
 | **Qwen4-35B-A3B (local llama.cpp, $0)** | **local · $0** | 0.97 (40) | $0 | 0.75 (8) | $0 |
 | **Qwen4-35B-A3B + MTP (local llama.cpp, $0)** | **local · $0** | 0.93 (15) | $0 | **1.00 (7)** | $0 |
-| **Muse Glimmer 1.5 30B (local llama.cpp, $0)** | **local · $0** | **1.00 (18)** | $0 | **1.00 (6)** | $0 |
+| **Muse Glimmer 1.5 30B (local llama.cpp, $0)** | **local · $0** | **1.00 (18)** | $0 | **1.00 (7)** | $0 |
 | Claude Opus 5.5 | cloud | **1.00 (126)** | $1.00 | **1.00 (38)** | $2.57 |
 | Claude Haiku 5.5 | cloud | 0.99 (93) | $0.05 | 0.98 (65) | $0.36 |
 | Claude Opus 5 | cloud | 0.99 (47) | $3.29 | 0.96 (23) | $28.71 |

@@ -112,6 +112,9 @@ FEATURED_STACKS = [
         # cell CRASHED on a harness fault, excluded here: Hermes' post-edit `rustfmt --check` lint returns the
         # whole-file formatting diff (~72K chars) on every patch, and lcm never compacted, so the request hit
         # 262,357 > 262,144 tokens. Not a model result (see past-experiments exp-118).
+        # exp-119 (2026-12-23): the rust cell re-run after the fix (lcm 6d5b946, 65K fresh-tail token cap,
+        # dynamic leaf chunks): PASS first try, 48.0 min. Peak context 149K, 0 compactions, so the fix was
+        # not exercised and the stack is equivalent to the exp-116/118 one; pooled. Hard 4/4 (rust n=1).
         "where": ("model = 'llamacpp/Muse-Glimmer-1.5-30B' AND NOT (experiment LIKE "
                   "'%experiment-118-muse-brazil-long-brazil' AND language = 'rust' AND requirement_coverage IS NULL)"),
         "kind": "local",

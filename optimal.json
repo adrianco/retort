@@ -1,7 +1,7 @@
 {
   "source": "retort report optimal (master.db)",
-  "generated_at": "2026-12-21T20:54:11Z",
-  "master_db_runs": 2061,
+  "generated_at": "2026-12-23T18:50:41Z",
+  "master_db_runs": 2062,
   "objective": "cheapest featured stack per language/task that clears its pass-bar",
   "notes": {
     "generated_at": "UTC timestamp of this file's last regeneration, and the master.db run count behind it. Regenerate with `retort report optimal --routing-json optimal.json`. If this is old, the routes are too: nothing recomputes them automatically.",
@@ -54,7 +54,7 @@
       },
       "hard": {
         "pass": 1.0,
-        "n": 6,
+        "n": 7,
         "cost": 0.0
       }
     },
@@ -4168,8 +4168,31 @@
           "minutes": 6.2,
           "kind": "cloud"
         },
-        "local": null,
+        "local": {
+          "stack": "Muse Glimmer 1.5 30B (local llama.cpp, $0)",
+          "models": [
+            "llamacpp/Muse-Glimmer-1.5-30B"
+          ],
+          "effort": "default",
+          "cost": 0.0,
+          "pass": 1.0,
+          "n": 1,
+          "minutes": 48.0,
+          "kind": "local"
+        },
         "candidates": [
+          {
+            "stack": "Muse Glimmer 1.5 30B (local llama.cpp, $0)",
+            "models": [
+              "llamacpp/Muse-Glimmer-1.5-30B"
+            ],
+            "effort": "default",
+            "cost": 0.0,
+            "pass": 1.0,
+            "n": 1,
+            "minutes": 48.0,
+            "kind": "local"
+          },
           {
             "stack": "Claude Haiku 5.5",
             "models": [

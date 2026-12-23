@@ -1,10 +1,12 @@
 # The Optimal Stack
 
-*Living document — last updated 2026-12-21 (first published 2026-07-14). This records **what to run today**: the leading stacks, and the exact configuration each one needs. It is not a history. Superseded stacks and rejected configurations are not discussed here; they are retired, and retirement is the point.*
+*Living document — last updated 2026-12-23 (first published 2026-07-14). This records **what to run today**: the leading stacks, and the exact configuration each one needs. It is not a history. Superseded stacks and rejected configurations are not discussed here; they are retired, and retirement is the point.*
 
 ---
 
 > **Restated 2026-10-19 — a second-chance pass now counts half.** The metric is the probability a single *unattended* run is completely correct, and `aggregate` has always defined a pass that needed the self-repair second attempt as **half credit**. This page's generator counted it as a full pass, so every cell holding one overstated reliability (issue #53, fixed). The tables below are regenerated under the documented rule. The headline casualty: **the Qwen 80B's TypeScript cell is 0.83, not 1.00** (3 passes in 3 runs, one only on the second attempt), so no local stack now clears TypeScript unattended. Opus 5, Terra and GPT-5.6 Luna also dip by a point or two, and Terra's hard-task figure drops to 0.55.
+
+> **Added 2026-12-23 (exp-119) — Muse passes the hard task in Rust, the first free model to do it** (48 min, \$0, first try, n=1). No local stack had attempted brazil in Rust before, so the free route there is new: the unbudgeted router now sends hard Rust to Muse instead of Haiku 5.5 `low`. With `--min-n 2` it stays on Haiku until a second run. Before the re-run the Hermes context engine was upgraded so that a flood of large tool results can be compacted (see harness). This run never reached the threshold, so the fix was not exercised.
 
 > **Added 2026-12-21 (exp-118) — Muse on the hard task: 6/6 over two runs in python, go and typescript** (30–58 min, \$0), now the free candidate there with n=2. Its Rust attempt crashed on a harness fault (Hermes' post-edit `rustfmt --check` returned the whole-file diff after every patch until the 262K context overflowed) and is excluded. A network watch during the run found no outbound connection from llama-server or Hermes; only the agent's package installs reached the internet.
 
@@ -209,7 +211,7 @@ Reliability, cost and time are all reported **per task size** — routine and ha
 |---|---:|---:|---:|
 | **Qwen4-35B-A3B (local llama.cpp, $0)** | 0.97 · 0.75 | $0.00 · $0.00 | 1521 s · 4544 s |
 | **Qwen4-35B-A3B + MTP (local llama.cpp, $0)** | 0.93 · 1.00 | $0.00 · $0.00 | 1751 s · 4398 s |
-| **Muse Glimmer 1.5 30B (local llama.cpp, $0)** | 1.00 · 1.00 | $0.00 · $0.00 | 1114 s · 2558 s |
+| **Muse Glimmer 1.5 30B (local llama.cpp, $0)** | 1.00 · 1.00 | $0.00 · $0.00 | 1114 s · 2604 s |
 | **Claude Opus 5.5** | 1.00 · 1.00 | $1.00 · $2.57 | 208 s · 567 s |
 | **Claude Haiku 5.5** | 0.99 · 0.98 | $0.05 · $0.36 | 157 s · 498 s |
 | **Claude Opus 5** | 0.99 · 0.96 | $3.29 · $28.71 | 554 s · 2868 s |

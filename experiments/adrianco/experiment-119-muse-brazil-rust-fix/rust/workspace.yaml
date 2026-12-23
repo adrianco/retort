@@ -7,7 +7,8 @@ experiment:
   name: experiment-119-muse-brazil-rust-fix
   visibility: public
 factors:
-  language: { levels: [rust, python]   # only design row 0 (rust) runs }
+  # only design row 0 (rust) runs
+  language: { levels: [rust, python] }
   agent: { levels: [hermes-local, hermes-unused] }
   prompt: { levels: [neutral, none] }
   stack: { levels: [q4cpp, unused] }

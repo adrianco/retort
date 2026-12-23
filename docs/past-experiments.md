@@ -3759,3 +3759,108 @@ sandboxed Jinja with no I/O). Hermes: loopback to the model server, plus its pas
 on by default); its "shared metrics" telemetry to telemetry.nousresearch.com is opt-in and off (`enabled`/`send`
 false by default; not set in our config). Agent children: package registries (pip, npm, crates.io, Go proxy) and
 anything the model chose to fetch, cross-checked against the session logs.
+
+
+## exp-119 — Hermes context-overflow fix, then Muse Glimmer 1.5 on brazil rust — COMPLETE, 2026-12-23
+
+**Result: PASS on the first try, 48.0 min, requirement coverage 1.0, $0.** Muse Glimmer 1.5 30B is the
+**first local stack to pass brazil-bench in rust**, and the first to attempt it (master.db had no local
+brazil rust run, and optimal.json's brazil rust route had `"local": null`). Brazil-bench on Muse is now 7/7:
+python, go and typescript n=2 each, rust n=1.
+
+| | exp-118 rust (crashed) | exp-119 rust |
+|---|---|---|
+| outcome | harness crash at 60.3 min (overflow) | PASS, 48.0 min |
+| lcm | d2618c7, 32-message tail, no token cap | 6d5b946, 65K-token tail cap, dynamic leaf chunks |
+| peak context | 262,357 (> 262,144) | 149,085 |
+| compactions | 0 (14 no-ops) | 0 (threshold never reached) |
+| calls | 34 | 61 (prefill 573 s, decode 2,233 s) |
+| rustfmt lint diffs in tool results | 8, 65-78K chars each | 12, 181K chars in total, largest 59K |
+| code | (none archived) | 1,427 lines of Rust |
+
+Judge scores: code_quality 0.83, test_coverage 1.0, defect_rate 0.90, idiomatic 0.68, maintainability 0.35.
+
+**The fix was not exercised.** The lint flood happened again: 12 `patch` results carried whole-file
+`rustfmt --check` diffs. But this run finished before the context reached the 0.9 threshold (236K), so lcm
+never had to compact. The smoke tests below are the evidence that the fix works; this run is evidence that
+Muse can do the task. Because the lcm change only acts above the threshold, the stack this run measured is
+equivalent to exp-116/118's, so the cell is pooled into the featured Muse stack.
+
+**Routes.** Unbudgeted, the router now sends brazil rust to Muse ($0, n=1) instead of Claude Haiku 5.5 `low`
+($0.36/run, n=6). The budgeted router (`--min-n 2 --max-minutes 90`) keeps Haiku, because Muse has n=1 on rust.
+python and typescript stay on Muse, go on Qwen4.
+
+**Correction to the plan.** The hypothesis said "Qwen4 and the 35B have both found brazil rust hard". Wrong:
+no local stack had ever run brazil in rust (exp-118's own diagnosis said so).
+
+**Netwatch.** llama-server: 62 sockets, all loopback. Agent children: `curl -sI https://crates.io/...` and
+`cargo test` to the crates registry (Fastly). **New:** the Hermes *gateway* made one HTTPS connection at
+startup to 76.76.21.22, a shared Vercel address. None of the 388 hostnames in Hermes' code or plugins
+resolves to it. `portal.nousresearch.com` is a candidate: it sits on `cname.vercel-dns.com`, whose
+addresses rotate in 76.76.21.x, and the agent log one second earlier reports "Nous Portal runtime
+credentials unavailable". A second Hermes start, with a Python `getaddrinfo` hook, made **no** lookups,
+so the connection is periodic, not per session. Unattributed: naming it needs the TLS hostname. Next time,
+put the getaddrinfo hook on the driver's PYTHONPATH. The model server still makes no outbound connections.
+
+**Harness changes kept** (`250f674f`):
+- hermes-lcm 6d5b946; preset field `lcm:` -> `LCM_*` env, recorded in provenance;
+- `_hermes_context_engine_problem` preflight: a Hermes run fails up front if lcm would not load;
+- the lcm plugin commit is recorded in each run's `_effective_stack.json`;
+- `~/.hermes/lcm.db*` are now mode 0600.
+
+**Next.** A rust rep 2 would make the route budget-eligible (min-n 2). The fix itself is only proven at
+smoke scale; the first real run that crosses the threshold should be checked for `LCM compaction #` lines.
+
+### Plan as written (2026-12-23), with smoke results
+
+
+**Why.** exp-118 rust crashed at 60 min. The context overflowed: eight `patch` results each carried a
+65-78K-char `rustfmt --check` diff from Hermes' post-write lint. lcm sat above its 0.9 threshold for 14 calls
+without compacting. **Cause:** lcm d2618c7 protects the newest `fresh_tail_count` = 32 messages, with
+no token cap. All eight giant results were inside that tail, so nothing was eligible to compact.
+
+**Fix (a harness change, recorded per preset in provenance):**
+1. Upgrade hermes-lcm d2618c7 -> upstream 6d5b946. That version adds `LCM_FRESH_TAIL_MAX_TOKENS` and
+   active-replay stubbing of oversized tool results.
+2. New retort preset field `lcm: {...}`, exported as `LCM_<KEY>` env vars and recorded in provenance
+   `preset_config.lcm`. For this run:
+   - `fresh_tail_max_tokens: 65536`;
+   - `large_output_externalization_enabled: true`;
+   - `large_output_active_replay_stubbing_enabled: true`;
+   - `large_output_active_replay_stub_threshold_tokens: 12000`;
+   - added after the smoke: `dynamic_leaf_chunk_enabled: true`, `dynamic_leaf_chunk_max: 40000`, and
+     Hermes `compression.context_total_ceiling_seconds: 3600`.
+3. Hermes' rustfmt lint is left as is: no config switch exists, and patching the agent is out of scope.
+   The lcm settings must contain it.
+
+**Smoke before the run** (bare llama-server with exp-118 flags, Hermes direct):
+- Make the agent produce several ~80K-char tool outputs.
+- With stubbing on, the per-request prompt must not grow by about 20K tokens per output.
+- At a low test threshold, compaction must fire with the tail cap, and must not fire without it
+  (reproducing exp-118).
+
+**Smoke results (2026-12-23, `~/.retort/work/smoke119`, four `python3 big.py N` calls of 80K chars each):**
+- **The upgraded plugin did not load at first.** lcm 6d5b946 refuses an `lcm.db` with mode 0644. Hermes
+  logged "Context engine 'lcm' not found", fell back to its built-in compressor, and ran on silently.
+  The first two smoke cases therefore tested nothing. A sessions-only Hermes gateway also outlives a
+  call and keeps the plugin state (and LCM_* env) of the call that spawned it. Fixed: `chmod 600 lcm.db*`;
+  the smoke stops the gateway per case; retort now fails a Hermes run up front if lcm would not load
+  (`_hermes_context_engine_problem`), and records the lcm plugin commit per run.
+- The exp-118 cause is confirmed from its own log: "LCM compression no-op: raw backlog outside fresh
+  tail is below leaf chunk threshold" at every attempt from 236,856 tokens to the overflow.
+- **Tail cap works** (16K cap, threshold 0.15): compaction #1 took 7 messages to 3 (39.1K -> 15.8K tokens)
+  in 405 s on Muse, and the agent still returned the right line.
+- **Active-replay stubbing does nothing within one Hermes turn.** lcm ingests at session end or
+  compaction, and a retort run is one turn. The real settings (0.9, 65K cap, stubbing at 12K) grew
+  the prompt by 21K per output to 100K with no stub. It stays on but is not the bound.
+- **Dynamic leaf chunks work** (chunk max 12K, same test): three compactions of 2 leaf passes each kept
+  the prompt at about 32K; the first took 194 s (vs 405 s for one whole pass), the answer was right.
+- Added for the run: `dynamic_leaf_chunk_enabled` (at most 40K per summary call) and Hermes
+  `compression.context_total_ceiling_seconds: 3600` (default 600 s; a whole 170K backlog in one
+  call would outlast it).
+
+**Run:** exp-118's brazil config, rust only, n=1, 240-min wall, plus netwatch.
+
+**Hypothesis:** the run completes without overflow. Muse passing rust is a coin flip: Qwen4 and the 35B
+have both found brazil rust hard. A clean fail is still a valid result. A second overflow means the fix
+did not work.
