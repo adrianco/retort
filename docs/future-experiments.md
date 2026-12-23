@@ -35,6 +35,7 @@ Upgraded the same day (user rule: run the latest versions and record them):
 
 | tool | was | now | verified by |
 |---|---|---|---|
+| Claude Code CLI | 2.1.346 | **2.1.357** (2026-12-23, npm) | exp-123 smoke (Opus/Sonnet 5.6 ids, effort, cost) |
 | Claude Code CLI | 2.1.325 | **2.1.330** (2026-11-22) | 2.1.325 Fable 5.2 id + `--effort` smoke (exp-97); 2.1.322 ran exp-94/95 |
 | codex-cli | 0.167.2 | **0.171.0** (2026-11-22, brew cask) | `gpt-6.2-sol` / `gpt-6.2-astra` smoke (exp-98); 0.167.x ran exp-92/93 |
 | llama.cpp (brew) | 0.7.0 (b11669) | **0.9.0 (b12110)** | Nemotron Bolt probe: no longer crashes (see exp-90) |
@@ -42,6 +43,62 @@ Upgraded the same day (user rule: run the latest versions and record them):
 | hermes-lcm plugin | d2618c7 (2026-07-09) | **6d5b946** (upstream main 2026-12-07; rollback tag `retort-rollback-d2618c7`, db copy `lcm.db.pre-upgrade-d2618c7`) | exp-119 smoke (see exp-119) |
 | Hermes agent | v0.23.0 | **v1.0.8** (2026-12-20; old venv kept as `.venv-v0230`) | exp-117 smoke (see exp-117) |
 | Hermes agent | v0.22.2 | **v0.23.0** | exp-96 smoke (2026-11-12): first try crashed in 10 s, because `--provider llamacpp` now means Hermes' own managed server (#67). It also migrates its config to v52 (`model: {default, context_length}`, `agent.max_turns`) and then ignores root keys. Both fixed in retort (c4275b7b). Re-smoke: python pass in 140 s, real tool calls, server `/props` temp 0.6 / top_p 0.95 / top_k 20 / repeat 1.0 / n_ctx 262144, and Hermes' resolver returns 262144 with or without the pin. **Also:** its gateway needs `stop --yes` (#69), and its terminal uses a login-shell PATH (Node 22, python.org python3), not retort's. retort now pins it via `terminal.shell_init_files` (#71) |
+
+---
+
+## PLAN 2026-12-23 — exp-120 to exp-123 (user: "run replicas for the four main languages for brazil-bench muse, then try more languages and replicas and then do a metaharness plausibility run to see if it works. There is also opus 5.6 etc. to test against 5.5 versions, use a fractional test of model/level/language to see how the cost and time varies.")
+
+Run in that order, one at a time. exp-120 and exp-121 are chained in `scripts/drive_exp120_121.py` (holds clear of
+the ~08:00 scan, reaps llama-server, one `scripts/netwatch.py` per experiment). Claude Code upgraded 2.1.346 →
+**2.1.357** before anything started (it judges exp-120/121 and drives exp-122/123's cloud rungs).
+
+### exp-120 — Muse Glimmer 1.5 brazil replicas, four main languages
+
+`experiments/adrianco/experiment-120-muse-brazil-reps/brazil/`. python/go/typescript rep 3 (2/2 each so far), rust
+rep 2 (exp-119 passed; exp-118's harness crash is excluded). Stack exactly exp-119's (GGUF 916bf4e6, llama.cpp
+1.2.0, Hermes v1.0.8, hermes-lcm 6d5b946 with the 65K fresh-tail cap, 40K dynamic chunks and the 3600 s
+compaction ceiling, card sampling, effort xhigh by template default, 262144 @ 0.9), wall 240 / stall 60. No new
+parameter (verified by exp-119's smoke and live run). **Hypothesis:** 4/4 pass, 30-60 min each; rust is the
+uncertain one (the rustfmt flood recurs; if the context crosses 236K, this is the first live test of the lcm fix,
+and it should compact rather than crash).
+
+### exp-121 — rust rep 3, and four more languages at n=1
+
+`experiments/adrianco/experiment-121-muse-brazil-morelang/brazil/`: rust (rep 3, so all four main languages are
+n=3), then java, csharp, clojure, swift (all passed routine on Muse; no local stack has run brazil in them). Same
+stack. **Hypothesis:** java and csharp pass (verbose but mainstream); swift and clojure are coin flips (clojure is
+the hardest brazil language for cloud models too: 39/54 completed in master.db). Per memory, new languages are
+screened at n=1 and deepened only where interesting.
+
+### exp-122 — metaharness develop on plausibility, Muse as the local rung
+
+`experiments/adrianco/experiment-122-metaharness-develop-plausibility-muse/`. exp-114's design (v0.1.0
+plausibility-from-docs, three stages, ladders local → Haiku → Sonnet → Opus 5.5 at low/medium, repair + feedback,
+ruvnet-brain tooling, $40 budget) with: local rung **Qwen4-35B → Muse Glimmer 1.5** on the exp-119 stack; wall
+90 → **240 min**, stall 25 → 60 (Muse decodes ~17.7 tok/s against Qwen4's ~48, and Qwen4 hit the 90-min wall twice
+in exp-114); **no priors / `similar_start: false`**, so every stage starts at the local rung (exp-114's
+rest-api-crud priors started rust and go at Haiku, so the local model was never tried first); R36 moved to the go
+stage (the README's staging fix). `--dry-run` confirms each stage starts at `hermes-local:Muse`. This revisits the
+2026-12-19 decision to park the local rung for large stages, because Muse now passes the hard task and the lcm fix
+bounds context. **Hypothesis:** Muse meets the go stage (small: R23-R25 + R36) locally; rust (R1-R22, ~5,500
+lines in exp-114) is ~50/50 inside 240 min and is the first develop attempt likely to exercise lcm compaction;
+Lean is unlikely (Qwen4 spent its whole attempt probing Lean syntax). Whatever the local rung misses, Haiku
+repairs, so the run should still meet all stages, for ≤ exp-114's $2.74 if Muse wins any stage. Worst case
+~12 h of local wall time.
+
+### exp-123 — Claude 5.5 vs 5.6, fractional model × effort × language
+
+`experiments/adrianco/experiment-123-claude56-fractional/rest-api-crud/`. Models claude-opus-5-5, -5-6,
+claude-sonnet-5-5, -5-6; effort low/medium/high/xhigh (pinned on every row: Sonnet 5.6's default moved to medium);
+languages python/go/typescript/rust. A **1/2 fraction of 64 = 32 runs**: model × effort fully crossed, each cell
+twice on two different languages, assigned by two Latin squares so every model × language and effort × language
+pair also appears exactly twice (three-way interaction aliased). `max` left out ($8-11 and 30-50 min a run on
+5.5). Both versions run fresh, same day, same CLI. Response is **cost, wall-clock, tokens** (routine is saturated).
+**Smoke first:** both 5.6 ids resolve, `--effort` moves thinking tokens monotonically, `total_cost_usd` matches
+list, and no classifier fallback in the archived model field. **Hypotheses:** Opus 5.6 is cheaper than 5.5 at
+equal effort (vendor: higher score at lower cost per rollout at medium); Sonnet 5.6 costs ~10% more than 5.5 at
+equal effort (vendor's own figure); the effort ladder dominates the model effect (5.5's routine ladder spans
+5× in cost low → xhigh). Estimated ~$25 + judge.
 
 ---
 

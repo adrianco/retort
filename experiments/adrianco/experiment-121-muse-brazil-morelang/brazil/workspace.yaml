@@ -1,0 +1,31 @@
+# Experiment 121 — Muse Glimmer 1.5 30B on brazil-bench: rust rep 3, plus a first screen (n=1) in four more
+# languages (java, csharp, clojure, swift; all passed the routine task on Muse in exp-116/117).
+# Stack exactly as exp-119/120, wall 240 / stall 60. No new parameter.
+experiment:
+  name: experiment-121-muse-brazil-morelang
+  visibility: public
+factors:
+  # all five rows run, n=1 each
+  language: { levels: [rust, java, csharp, clojure, swift] }
+  agent: { levels: [hermes-local, hermes-unused] }
+  prompt: { levels: [neutral, none] }
+  stack: { levels: [q4cpp, unused] }
+  model: { levels: [llamacpp/Muse-Glimmer-1.5-30B, llamacpp/unused] }
+responses: [code_quality, token_efficiency, test_coverage, defect_rate, maintainability, idiomatic]
+tasks:
+  - source: github://brazil-bench/benchmark-template/brazilian-soccer-mcp-guide.md
+playpen:
+  runner: local
+  replicates: 1
+  timeout_minutes: 240
+  stall_minutes: 60
+  max_turns: 400
+  stack_presets: stacks.yaml
+  prompts_dir: prompts
+  local_agents:
+    hermes-local:
+      harness: hermes
+      bin: /Users/adriancockcroft/code/hermes-agent/.venv/bin/hermes
+design: { screening_resolution: 3, significance_threshold: 0.10 }
+promotion: { screening_to_trial: { p_value: 0.10 }, trial_to_production: { posterior_confidence: 0.80 } }
+evaluation: { enabled: true, model: opus-4.8 }

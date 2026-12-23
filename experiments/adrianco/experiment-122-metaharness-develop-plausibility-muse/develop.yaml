@@ -1,0 +1,43 @@
+# exp-122: metaharness develop on the v0.1.0 plausibility-from-docs (ADRs 1-21, 43 requirements), all three
+# stages, with Muse Glimmer 1.5 30B (llama.cpp, the exp-119 stack incl. the lcm fix) as the LOCAL rung.
+# Question: does the develop loop work with a local rung that can now pass the hard task (brazil 4/4 langs)?
+# Changes from exp-114 (control: met all stages, $2.74, 6 attempts, every stage won by Haiku 5.5; both
+# Qwen4-35B local attempts hit the 90-min wall):
+#  - local rung Qwen4-35B-A3B -> Muse Glimmer 1.5 30B (dense, ~17.7 tok/s vs ~48), wall 90 -> 240 min,
+#    stall 25 -> 60 (workspace.yaml) -- brazil took Muse 30-58 min; this task is ~3-4x the code
+#  - NO priors / similar_start: every stage starts at the local rung, so Muse is actually tried first
+#    (exp-114's rest-api-crud priors started rust and go at Haiku)
+#  - R36 moved to the go stage (tasks/plausibility-from-docs/README.md, the exp-114 staging error)
+# Unchanged: ladders local -> Haiku -> Sonnet -> Opus 5.5 at low then medium, repair + feedback on,
+# ruvnet-brain tooling, $40 budget, delegate_task invitation for the local rung.
+repair: true
+feedback_limit: 5
+task: plausibility-from-docs  # v0.1.0 release docs (plausibility @ ff01167)
+cell_language: rust
+tooling: ruvnet-brain
+budget_usd: 40
+efforts: [low, medium]
+skip_after_failures: 1
+priors:
+  similar_start: false
+models:
+  local:  {agent: hermes-local, model: llamacpp/Muse-Glimmer-1.5-30B, stack: q4cpp, efforts: [], cost: 0,
+           prompt_extra: "Working method: this is a large codebase and your context is limited. Use the delegate_task tool to hand self-contained sub-tasks (for example: implement one module and make its tests pass) to a sub-agent with a fresh context, ONE AT A TIME, giving each the exact files it needs. Keep the overall plan and the final integration yourself."}
+  haiku:  {agent: claude-code, model: claude-haiku-5-5,  cost: {low: 0.8, medium: 1.2}}
+  sonnet: {agent: claude-code, model: claude-sonnet-5-5, cost: {low: 3.5, medium: 5.0}}
+  opus:   {agent: claude-code, model: claude-opus-5-5,   cost: {low: 9.0, medium: 13.0}}
+stages:
+  - name: rust          # milestones 1-2: SPEC.md, simulator, scenarios, scorer, Rust hot path
+    language: rust
+    requirements: [R1-R22]
+    ladder: [local, haiku, sonnet, opus]
+  - name: go            # milestone 3: native Go port + OTel Collector processor; R36 (flood fixture in both)
+    language: go
+    requirements: [R23-R25, R36]
+    continue_from: rust
+    ladder: [local, haiku, sonnet, opus]
+  - name: lean          # ADR 9: Lean 4 executable model generating the expected corpus
+    language: lean
+    requirements: [R34]
+    continue_from: go
+    ladder: [local, haiku, sonnet, opus]

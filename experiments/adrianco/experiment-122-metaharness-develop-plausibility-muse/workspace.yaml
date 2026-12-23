@@ -1,0 +1,32 @@
+# Experiment 122 -- METAHARNESS DEVELOP on the v0.1.0 plausibility-from-docs (ADRs 1-21, 43 requirements),
+# all three stages, feedback + repair on, local rung Muse Glimmer 1.5 30B (llama.cpp q4cpp, exp-119 stack).
+# Control: exp-114. Wall 90 -> 240 min, stall 25 -> 60 (Muse decodes ~17.7 tok/s; brazil took it 30-58 min).
+experiment:
+  name: experiment-122-metaharness-develop-plausibility-muse
+  visibility: public
+factors:
+  language: { levels: [rust, go] }
+  agent: { levels: [hermes-local, claude-code] }
+  prompt: { levels: [stage-rust, stage-go, stage-lean, none] }
+  model: { levels: [llamacpp/Muse-Glimmer-1.5-30B, claude-haiku-5-5, claude-sonnet-5-5, claude-opus-5-5] }
+  effort: { levels: [default, low, medium] }
+  stack: { levels: [none, q4cpp] }
+  tooling: { levels: [none, ruvnet-brain] }
+responses: [code_quality, token_efficiency, test_coverage, defect_rate, maintainability, idiomatic]
+tasks:
+  - source: bundled://plausibility-from-docs  # v0.1.0 release docs (plausibility @ ff01167)
+playpen:
+  runner: local
+  replicates: 1
+  timeout_minutes: 240
+  stall_minutes: 60
+  max_turns: 400
+  stack_presets: stacks.yaml
+  prompts_dir: prompts
+  local_agents:
+    hermes-local:
+      harness: hermes
+      bin: /Users/adriancockcroft/code/hermes-agent/.venv/bin/hermes
+design: { screening_resolution: 3, significance_threshold: 0.10 }
+promotion: { screening_to_trial: { p_value: 0.10 }, trial_to_production: { posterior_confidence: 0.80 } }
+evaluation: { enabled: true, model: opus-4.8 }

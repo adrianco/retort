@@ -1,0 +1,42 @@
+# Experiment 123 — Claude 5.5 vs 5.6 (Opus and Sonnet), a fractional model x effort x language test.
+# RESPONSE: cost, wall-clock and tokens. rest-api-crud is saturated (every claude-opus-5-5 / sonnet-5-5 row
+# scores coverage 1.00 at every effort), so pass-proportion is checked but not expected to move.
+#
+# Opus 5.6 / Sonnet 5.6 released 2026-12-21 (candidate entries 2026-12-22, docs/future-experiments.md).
+# Same list prices as 5.5 (Opus $4/$20, Sonnet $2/$10); Anthropic says Sonnet 5.6 costs ~10% more per task in
+# Claude Code and that Opus 5.6 at medium beats 5.5 at lower cost per rollout. Effort is PINNED on every row
+# (Sonnet's API default moved high -> medium, so an unpinned comparison would confound model with effort).
+#
+# DESIGN: a 1/2 fraction of the 4 x 4 x 4 = 64-cell full factorial, 32 runs, hand-written (design.csv).
+# model (4) x effort (low/medium/high/xhigh) are fully crossed and each cell runs TWICE, on two different
+# languages; the language is assigned by two Latin squares (lang = (i+j) mod 4 and (i+j+2) mod 4), so every
+# model x language and effort x language pair also appears exactly twice. Model x effort is estimable with
+# language balanced; the three-way interaction is aliased (assumed small). `max` is left out: it costs
+# $8-11 and 30-50 min a run on 5.5 and would dominate the bill without changing the operating point.
+# Both 5.5 and 5.6 run FRESH, same day, same CLI (2.1.357), so the version contrast is not confounded with
+# CLI version or date; the exp-74/77 5.5 rows remain a second baseline.
+#
+# SMOKE before launch: both 5.6 ids resolve (canonicalModel), --effort moves thinking tokens monotonically,
+# total_cost_usd is non-zero and matches list, and the archive's model field is not a classifier fallback.
+experiment:
+  name: experiment-123-claude56-fractional
+  visibility: public
+factors:
+  model: { levels: [claude-opus-5-5, claude-opus-5-6, claude-sonnet-5-5, claude-sonnet-5-6] }
+  effort: { levels: [low, medium, high, xhigh] }
+  language: { levels: [python, go, typescript, rust] }
+  # HELD at neutral (every 5.5 baseline row is neutral); two levels only because the registry needs >= 2.
+  prompt: { levels: [neutral, none] }
+responses: [code_quality, token_efficiency, test_coverage, defect_rate, maintainability, idiomatic]
+tasks:
+  - source: bundled://rest-api-crud
+playpen:
+  runner: local
+  replicates: 1
+  timeout_minutes: 60
+  stall_minutes: 25
+  max_turns: 200
+  prompts_dir: prompts
+design: { screening_resolution: 3, significance_threshold: 0.10 }
+promotion: { screening_to_trial: { p_value: 0.10 }, trial_to_production: { posterior_confidence: 0.80 } }
+evaluation: { enabled: true, model: opus-4.8 }

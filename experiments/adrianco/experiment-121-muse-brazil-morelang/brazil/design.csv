@@ -1,0 +1,6 @@
+run,language,agent,prompt,stack,model
+0,rust,hermes-local,neutral,q4cpp,llamacpp/Muse-Glimmer-1.5-30B
+1,java,hermes-local,neutral,q4cpp,llamacpp/Muse-Glimmer-1.5-30B
+2,csharp,hermes-local,neutral,q4cpp,llamacpp/Muse-Glimmer-1.5-30B
+3,clojure,hermes-local,neutral,q4cpp,llamacpp/Muse-Glimmer-1.5-30B
+4,swift,hermes-local,neutral,q4cpp,llamacpp/Muse-Glimmer-1.5-30B
