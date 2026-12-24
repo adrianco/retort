@@ -609,7 +609,7 @@ invest in the solver dependency, master.db merge, and first-class docs.
 <!-- SCAN-HEARTBEAT: the daily scan rewrites the next line on EVERY run, including
      days it finds nothing. Do not hand-edit it. If the date is more than ~2 days
      stale, the scan is not running — see "when the heartbeat goes stale" below. -->
-**Daily scan last completed: 2026-12-23** (scanning for new coding models: 64GB-fittable open weights, and frontier cloud models/versions)
+**Daily scan last completed: 2026-12-24** (scanning for new coding models: 64GB-fittable open weights, and frontier cloud models/versions)
 
 - 2026-09-08 — **GPT-6 Astra (OpenAI) — `gpt-6-astra`** — *the "new codex model"; added by hand
   because the daily scan's scope was open-weights-only until today (widened the same day, see the
@@ -2502,6 +2502,49 @@ survives the toggle, restart the Claude desktop app, which clears the in-memory 
   [GGUF](https://huggingface.co/sabicap/sabi-noema-1.5-GGUF),
   [nocode.mba tracker](https://www.nocode.mba/ai-release-tracker/2026/12),
   [LLM Gateway timeline](https://llmgateway.io/timeline/2026).
+
+- 2026-12-24 — **Muse-Glimmer-1.5-30B-Coder393-EfficientThink (nerkyor) —
+  `nerkyor/Muse-Glimmer-1.5-30B-Coder393-EfficientThink`** — *repo created 2026-12-22; a community RL post-train of the
+  listed **Muse Glimmer 1.5 30B** (2026-12-18 entry), the model exp-122 uses as its local rung, aimed at shorter
+  reasoning.* **Apache 2.0** (inherited, plus a `USAGE_POLICY.md`), ~28B dense, 1,048,576 context in the GGUF metadata.
+  **16.65 GiB at ~5.1 bpw GGUF, 19.15 GiB MLX `oQ4e`: fits 64GB.** Self-reported against its base: **37.5% fewer thinking
+  tokens** on a 798-item suite at about equal accuracy (731 vs 732 correct), LiveCodeBench subset 96/100 vs 93/100. **No
+  SWE-bench, Terminal-Bench or tool-use result**, so whether the saving survives an agent loop is unknown. **Serving:**
+  the GGUFs are custom quants and need a llama.cpp that supports the Muse Glimmer 1.5 arch. The MLX builds were never run
+  on a Mac by the author, and an `oQ4e` build is what gave Muse Glimmer 1.0 its false zero. Tool calls use Muse's own
+  `<atem:function_calls>` format, so smoke-test a real one through Hermes. **Record per CLAUDE.md:** the author evaluated at
+  temperature 1.0 / top_p 0.95 / top_k 20 with effort `xhigh` (the template default) and does not call those recommended
+  settings. **Why it earns a slot:** Muse decodes at only ~17.7 tok/s here, so fewer thinking tokens is the lever that
+  matters most for it. Run it against stock Muse Glimmer 1.5 on the same quant scheme, with tokens and wall-clock as the
+  response. Pull only the files needed; the whole repo is about 309 GB.
+  Source: [HF card](https://huggingface.co/nerkyor/Muse-Glimmer-1.5-30B-Coder393-EfficientThink).
+- 2026-12-24 — **Nemotron-Labs Dory2.0 4B (NVIDIA) — `nvidia/NVIDIA-Nemotron-Labs-Dory2.0-4B-BF16` — BLOCKED on serving,
+  re-check** — *released **2026-12-22**; a looped 4B research model, general reasoning and agents rather than
+  coder-specialised.* **OpenMDW-1.1**, 4.1B params, 256K context. The BF16 GGUF is 8.24 GB (no 4-bit GGUF listed; roughly
+  2.5–3 GB is this scan's estimate), so it fits trivially. Its **loop count K is selectable per request, 1 to 4** (2
+  recommended). Vendor-reported **SWE-bench Verified: 47.1 at K=1, 65.5 at K=4**, against Qwen3.5-9B 61.0 and our
+  incumbent Qwen3.6-35B-A3B 69.9. Tool calls use **`qwen3_coder`**, our parser family. **The gate:** stock llama.cpp does
+  not support it. The card pins a fork (`shan18/llama.cpp`, branch `nemotron-academia`) while upstream PR #32766 is
+  pending; no MLX build is named. **Record per CLAUDE.md:** temperature 1.0 / top_p 0.95 (the temp-1.0 trap), thinking on
+  by default, and K, with proof that the runtime actually ran K loops. **Why list it:** loop count as a per-request factor
+  on fixed weights is the test-time-compute dial the Inkling 2 Mini entry wanted, at a size that is quick to run. Priority:
+  with the small models (Nanbeige, the 9Bs), once the PR merges.
+  *(Also this cycle, not candidates:* **Hy4.1 flash** (Tencent, announced 2026-12-24, open weights) is 220B total with 12B
+  active; even without its 64B Engram table, ~156B is about 78 GB at 4-bit, oversized. **Neutrino-2** (Fermion Research,
+  2026-12-23) is a 4.84 GB quant of the listed Inkling 2 Mini that runs only in Fermion's own runtime, under a restricted
+  licence. **Qwen4-27B-A3B-Coder** (ManniX-ITA, 2026-12-16) is an untrained expert-prune of the listed Qwen4-35B-A3B,
+  27.2 GB at IQ4_XS, with no agentic score. **Smaug-Inkling-2-Mini-3D-Coder-Dial** (Abacus.AI) is tuned only for Three.js
+  pages. **DeepSeek V4.1 Flash 1214 Uncensored** is a variant of an excluded model. **Caspian OCR Mini**, **Pangram 4.2**,
+  **EverWorld-Omni**, **ZONOS3-Small** and **NeuTTS Mini-1** are OCR, AI-text-detection, video or audio models. **Kimi K3.2
+  Flash** still has no weights or API. No new Anthropic, OpenAI or Gemini model since the 2026-12-21 Claude 5.6 pair, which
+  exp-123 already measured. The New Stack's AI page was readable in the browser pane; its newest stories, through
+  2026-12-23, carry no further model launch.)*
+  Sources: [HF card](https://huggingface.co/nvidia/NVIDIA-Nemotron-Labs-Dory2.0-4B-BF16),
+  [GGUF](https://huggingface.co/nvidia/NVIDIA-Nemotron-Labs-Dory2.0-4B-GGUF),
+  [Hy4.1 flash](https://huggingface.co/tencent/Hy4.1-flash),
+  [newaimodels.org December log](https://newaimodels.org/releases/2026-12),
+  [llm-releases.com](https://www.llm-releases.com/),
+  [The New Stack AI](https://thenewstack.io/ai/).
 
 *Not a candidate yet, 2026-12-22, re-check when weights land:* **Kimi K3.2 Flash** (Moonshot, 2026-12-22) — coding- and
 agent-capable, 1M context, API planned at $0.30 / $1.20 per 1M. Moonshot promises API access and open weights "in the
