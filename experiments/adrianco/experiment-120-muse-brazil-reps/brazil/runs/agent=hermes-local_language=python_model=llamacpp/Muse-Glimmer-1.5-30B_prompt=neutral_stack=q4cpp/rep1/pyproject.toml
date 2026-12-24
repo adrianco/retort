@@ -1,0 +1,20 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "brazilian-soccer-mcp"
+version = "1.0.0"
+description = "MCP server (stdio JSON-RPC) for Brazilian soccer match/player data"
+requires-python = ">=3.10"
+dependencies = []
+
+[project.scripts]
+brazilian-soccer-mcp = "soccer.mcp_server:main"
+brazilian-soccer = "soccer.cli:main"
+
+[tool.setuptools.packages.find]
+include = ["soccer*"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]

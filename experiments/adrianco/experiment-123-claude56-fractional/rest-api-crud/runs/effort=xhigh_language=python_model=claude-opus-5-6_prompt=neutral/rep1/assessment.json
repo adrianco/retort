@@ -1,0 +1,23 @@
+{
+  "severity_counts": {
+    "critical": 0,
+    "high": 1,
+    "medium": 0,
+    "low": 0,
+    "info": 0
+  },
+  "penalty_score": 0.9,
+  "top_findings": [
+    {
+      "id": "DEP-1",
+      "kind": "test_failure",
+      "severity": "high",
+      "title": "requirements.txt declares lookalike 'httpx2', not 'httpx' that TestClient imports",
+      "evidence": "requirements.txt:4 'httpx2>=2,<3  # used by fastapi.testclient'; the httpx2-2.18.2 wheel ships a top-level 'httpx2' module (verified: no 'httpx' module), while starlette/fastapi TestClient does 'import httpx'. A clean 'pip install -r requirements.txt && pytest' therefore fails collection with ModuleNotFoundError: No module named 'httpx'. The run scored test_coverage=1.0 only because the scorer env already had the real httpx 0.28.1, which requirements.txt never declares.",
+      "suggestion": "Replace 'httpx2>=2,<3' with the real client, e.g. 'httpx>=0.28,<1'. 'httpx2' is an off-brand lookalike (depends on httpcore2) and is also a mild supply-chain risk; pin the canonical httpx."
+    }
+  ],
+  "requirement_coverage": 1.0,
+  "model": "claude-opus-5-6",
+  "evaluated_at": "2026-12-24T06:03:36Z"
+}

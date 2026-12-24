@@ -6,6 +6,8 @@
 
 > **Restated 2026-10-19 — a second-chance pass now counts half.** The metric is the probability a single *unattended* run is completely correct, and `aggregate` has always defined a pass that needed the self-repair second attempt as **half credit**. This page's generator counted it as a full pass, so every cell holding one overstated reliability (issue #53, fixed). The tables below are regenerated under the documented rule. The headline casualty: **the Qwen 80B's TypeScript cell is 0.83, not 1.00** (3 passes in 3 runs, one only on the second attempt), so no local stack now clears TypeScript unattended. Opus 5, Terra and GPT-5.6 Luna also dip by a point or two, and Terra's hard-task figure drops to 0.55.
 
+> **Added 2026-12-23 (exp-120, exp-121, exp-123) — Muse passes the hard task 16 times in 16, in eight languages; Opus and Sonnet 5.6 measured, not featured.** Muse Glimmer 1.5 now has three hard-task runs each in python, go, typescript and rust, all first-try passes, plus one each in java, csharp, clojure and swift (clojure on the second attempt after the judge caught a head-to-head bug), every run inside an hour at \$0. The free hard-task routes for rust, typescript, java, csharp and swift are now Muse. Python and go stay on Qwen4 because the two tie on cost, pass rate and n, and the router breaks ties by stack order, not speed (Muse is faster: 48 against 62–84 min). Opus 5.6 and Sonnet 5.6 passed all 32 routine runs, but their effort dial barely changes cost: at `low` each costs about twice its 5.5 predecessor, at `xhigh` less. The 5.5s at `low` remain the cheaper operating points, so no recommendation changes.
+
 > **Added 2026-12-23 (exp-119) — Muse passes the hard task in Rust, the first free model to do it** (48 min, \$0, first try, n=1). No local stack had attempted brazil in Rust before, so the free route there is new: the unbudgeted router now sends hard Rust to Muse instead of Haiku 5.5 `low`. With `--min-n 2` it stays on Haiku until a second run. Before the re-run the Hermes context engine was upgraded so that a flood of large tool results can be compacted (see harness). This run never reached the threshold, so the fix was not exercised.
 
 > **Added 2026-12-21 (exp-118) — Muse on the hard task: 6/6 over two runs in python, go and typescript** (30–58 min, \$0), now the free candidate there with n=2. Its Rust attempt crashed on a harness fault (Hermes' post-edit `rustfmt --check` returned the whole-file diff after every patch until the 262K context overflowed) and is excluded. A network watch during the run found no outbound connection from llama-server or Hermes; only the agent's package installs reached the internet.
@@ -140,7 +142,7 @@ npx retort-route route --task rest-api-crud --language rust   # from any repo
 | gpt-6.2-sol @ low | 12/13 | 0.96 | $1.90 | 35 | 13 |
 | gpt-6.3-astra @ low | 12/13 | 0.92 | $3.90 | 24 | 13 |
 | gpt-6.2-astra @ low | 12/13 | 0.96 | $4.47 | 23 | 13 |
-| claude-opus-5-5 @ low | 13/13 | 1.00 | $6.26 | 22 | 78 |
+| claude-opus-5-5 @ low | 13/13 | 1.00 | $6.21 | 22 | 80 |
 | claude-fable-5-2 @ low | 13/13 | 1.00 | $12.17 | 23 | 13 |
 | claude-fable-5 @ default | 13/13 | 1.00 | $28.53 | 52 | 24 |
 | claude-opus-5 @ default | 12/13 | 0.96 | $40.05 (partly unpriced) | 136 | 16 |
@@ -176,7 +178,7 @@ npx retort-route route --task rest-api-crud --language rust   # from any repo
 | gpt-6.2-sol @ low | 12/12 | 1.00 | $1.52 | 29 | 12 |
 | gpt-6.3-astra @ low | 12/12 | 1.00 | $3.40 | 20 | 12 |
 | gpt-6.2-astra @ low | 11/12 | 0.96 | $3.93 | 20 | 12 |
-| claude-opus-5-5 @ low | 12/12 | 1.00 | $5.87 | 20 | 72 |
+| claude-opus-5-5 @ low | 12/12 | 1.00 | $5.81 | 20 | 74 |
 | claude-fable-5-2 @ low | 12/12 | 1.00 | $11.42 | 22 | 12 |
 | claude-opus-4-8 @ default | 11/12 | 0.99 | $13.14 | 59 | 49 |
 | claude-fable-5 @ default | 12/12 | 1.00 | $25.27 | 48 | 23 |
@@ -211,8 +213,8 @@ Reliability, cost and time are all reported **per task size** — routine and ha
 |---|---:|---:|---:|
 | **Qwen4-35B-A3B (local llama.cpp, $0)** | 0.97 · 0.75 | $0.00 · $0.00 | 1521 s · 4544 s |
 | **Qwen4-35B-A3B + MTP (local llama.cpp, $0)** | 0.93 · 1.00 | $0.00 · $0.00 | 1751 s · 4398 s |
-| **Muse Glimmer 1.5 30B (local llama.cpp, $0)** | 1.00 · 1.00 | $0.00 · $0.00 | 1114 s · 2604 s |
-| **Claude Opus 5.5** | 1.00 · 1.00 | $1.00 · $2.57 | 208 s · 567 s |
+| **Muse Glimmer 1.5 30B (local llama.cpp, $0)** | 1.00 · 0.97 | $0.00 · $0.00 | 1114 s · 2780 s |
+| **Claude Opus 5.5** | 1.00 · 1.00 | $0.99 · $2.57 | 206 s · 567 s |
 | **Claude Haiku 5.5** | 0.99 · 0.98 | $0.05 · $0.36 | 157 s · 498 s |
 | **Claude Opus 5** | 0.99 · 0.96 | $3.29 · $28.71 | 554 s · 2868 s |
 | **Claude Fable 5** | 1.00 · 1.00 | $1.58 · $10.47 | 166 s · 1090 s |
@@ -290,13 +292,13 @@ Reliability, cost and time are all reported **per task size** — routine and ha
 | **csharp** | 1.00 (6) | — | 1.00 (1) | 1.00 (6) | 0.83 (3) | 1.00 (1) | 1.00 (1) | 1.00 (2) | 0.67 (3) | 0.50 (1) | — | 1.00 (3) | 1.00 (1) | — | 0.00 (4) | 0.00 (3) | — |
 | **elixir** | 1.00 (2) | 1.00 (3) | 1.00 (2) | 1.00 (6) | 1.00 (5) | 1.00 (1) | 1.00 (1) | 1.00 (1) | 1.00 (3) | 1.00 (1) | — | — | 1.00 (3) | 1.00 (3) | 0.00 (4) | 0.00 (3) | — |
 | **erlang** | 1.00 (2) | 0.50 (2) | 1.00 (2) | 1.00 (6) | 1.00 (6) | 1.00 (1) | 1.00 (1) | 1.00 (1) | 1.00 (3) | 1.00 (1) | — | — | 1.00 (3) | 1.00 (3) | 0.00 (4) | 0.00 (3) | — |
-| **go** | 1.00 (1) | — | 1.00 (1) | 1.00 (30) | 1.00 (21) | 1.00 (10) | 1.00 (3) | 1.00 (10) | 1.00 (1) | 1.00 (1) | 1.00 (3) | 1.00 (3) | 1.00 (7) | 1.00 (6) | 0.76 (37) | 1.00 (3) | 1.00 (3) |
+| **go** | 1.00 (1) | — | 1.00 (1) | 1.00 (32) | 1.00 (21) | 1.00 (10) | 1.00 (3) | 1.00 (10) | 1.00 (1) | 1.00 (1) | 1.00 (3) | 1.00 (3) | 1.00 (7) | 1.00 (6) | 0.76 (37) | 1.00 (3) | 1.00 (3) |
 | **java** | 1.00 (1) | — | 1.00 (1) | 1.00 (6) | 1.00 (5) | 1.00 (1) | 1.00 (1) | 1.00 (1) | 1.00 (1) | 1.00 (1) | — | — | 0.83 (6) | 1.00 (6) | 0.25 (4) | 0.00 (3) | 1.00 (5) |
 | **objc** | 1.00 (6) | — | 1.00 (1) | 1.00 (6) | 1.00 (3) | 1.00 (1) | 1.00 (1) | 1.00 (1) | 1.00 (4) | 1.00 (1) | — | — | 1.00 (1) | — | 0.50 (1) | — | — |
-| **python** | 1.00 (1) | — | 1.00 (1) | 1.00 (30) | 1.00 (21) | 1.00 (26) | 1.00 (18) | 1.00 (10) | 0.50 (1) | 1.00 (1) | 1.00 (3) | 1.00 (3) | 1.00 (22) | 1.00 (21) | 0.73 (55) | 1.00 (3) | 1.00 (3) |
-| **rust** | 0.67 (3) | — | 1.00 (1) | 1.00 (6) | 1.00 (7) | 1.00 (1) | 1.00 (3) | 1.00 (1) | 1.00 (1) | 1.00 (1) | — | 1.00 (3) | 1.00 (6) | 1.00 (6) | 0.14 (18) | 0.33 (3) | 0.67 (3) |
+| **python** | 1.00 (1) | — | 1.00 (1) | 1.00 (32) | 1.00 (21) | 1.00 (26) | 1.00 (18) | 1.00 (10) | 0.50 (1) | 1.00 (1) | 1.00 (3) | 1.00 (3) | 1.00 (22) | 1.00 (21) | 0.73 (55) | 1.00 (3) | 1.00 (3) |
+| **rust** | 0.67 (3) | — | 1.00 (1) | 1.00 (8) | 1.00 (7) | 1.00 (1) | 1.00 (3) | 1.00 (1) | 1.00 (1) | 1.00 (1) | — | 1.00 (3) | 1.00 (6) | 1.00 (6) | 0.14 (18) | 0.33 (3) | 0.67 (3) |
 | **swift** | 1.00 (2) | 1.00 (3) | 1.00 (2) | 1.00 (6) | 1.00 (5) | 1.00 (1) | 1.00 (1) | 1.00 (1) | 1.00 (3) | 1.00 (1) | — | — | 1.00 (1) | — | 0.00 (1) | — | — |
-| **typescript** | 1.00 (6) | 1.00 (1) | 1.00 (1) | 1.00 (6) | 1.00 (4) | 1.00 (1) | 1.00 (1) | 0.50 (1) | 1.00 (1) | 1.00 (1) | 0.00 (3) | 1.00 (3) | 1.00 (7) | 1.00 (6) | 0.32 (19) | 0.83 (3) | 0.83 (3) |
+| **typescript** | 1.00 (6) | 1.00 (1) | 1.00 (1) | 1.00 (8) | 1.00 (4) | 1.00 (1) | 1.00 (1) | 0.50 (1) | 1.00 (1) | 1.00 (1) | 0.00 (3) | 1.00 (3) | 1.00 (7) | 1.00 (6) | 0.32 (19) | 0.83 (3) | 0.83 (3) |
 <!-- GEN:per-language-matrix END -->
 
 **The language split: Python and Go run locally for free (on the 80B at full context; TypeScript reaches 0.83 there, one pass short of unattended), Java does on ThinkingCap-Qwen3.8-27B (3/3, exp-89); every other language means cloud.** The 80B (`Qwen3-Coder-Next`, at `context_threshold: 0.9`) is reliable on all three — **Python 1.00, Go 1.00, TypeScript 1.00** (exp-38, n=3 each) — the last only after raising compaction to full context (it was 0.33 below that). The 35B is the faster alternative but only on **Python 0.72 and Go 0.75**; it manages just **0.28** on TypeScript and **0.18** on Rust even at its tuned config, so its blended figure sits below both of its good languages — exactly why this document leads with the matrix, not an average. **Rust and the five niche languages (clojure/csharp/elixir/java/erlang) still go to cloud** — the 80B either near-misses (Rust 0.33, java/erlang) or can't produce working code at all (clojure/csharp/elixir score a genuine 0.00). So local has two stacks for Python/Go and one (the 80B at 0.9) that adds TypeScript.

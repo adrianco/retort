@@ -1,0 +1,181 @@
+{
+  "agent_config": {
+    "hermes": {
+      "_config_version": 60,
+      "context_engine": "lcm",
+      "context_length": 262144,
+      "context_length_by_preset": {
+        "q4cpp": 262144
+      },
+      "context_length_llamacpp_provider": 262144,
+      "context_length_model_section": 262144,
+      "context_length_top_level": null,
+      "context_length_unset_per_model": false,
+      "context_threshold_by_preset": {
+        "q4cpp": 0.9
+      },
+      "max_turns": 400,
+      "model": "Muse-Glimmer-1.5-30B",
+      "plugins": [
+        "hermes-lcm"
+      ],
+      "pre_reload_snapshot": true,
+      "provider_api": "http://127.0.0.1:8081/v1",
+      "provider_api_llamacpp": "http://127.0.0.1:8081/v1",
+      "terminal_shell_init_files": [
+        "/Users/adriancockcroft/.retort/work/hermes-toolchain.sh"
+      ]
+    }
+  },
+  "agents": {
+    "hermes-local": "hermes"
+  },
+  "harness": {
+    "local_agents": {
+      "hermes-local": {
+        "harness": "hermes",
+        "model": null
+      }
+    },
+    "max_turns": 400,
+    "no_write_abort_after": 3,
+    "playpen_root": "/Users/adriancockcroft/.retort/work",
+    "replicates": 1,
+    "runner": "local",
+    "stack_presets": "stacks.yaml",
+    "stall_minutes": 60,
+    "timeout_minutes": 240
+  },
+  "host": {
+    "cpu": "Apple M5 Pro",
+    "iogpu_wired_limit_mb": "0",
+    "machine": "Mac17,9",
+    "platform": "macOS-27.2.1-arm64-arm-64bit-Mach-O",
+    "python": "3.13.14",
+    "ram_bytes": "68719476736"
+  },
+  "metaharness": {
+    "diagnose": {
+      "effort": "low",
+      "model": "claude-sonnet-5-5",
+      "pinned": false,
+      "source": "tier:mid"
+    },
+    "eval_preflight": {
+      "effort": "low",
+      "model": "claude-haiku-5-5",
+      "pinned": false,
+      "source": "tier:cheap"
+    },
+    "evaluator": {
+      "effort": "default",
+      "model": "claude-opus-4-8",
+      "pinned": true,
+      "source": "pin"
+    },
+    "experiment": {
+      "effort": "default",
+      "model": "",
+      "pinned": true,
+      "source": "pin"
+    },
+    "issue_filing": {
+      "effort": "low",
+      "model": "claude-haiku-5-5",
+      "pinned": false,
+      "source": "tier:cheap"
+    },
+    "judge_atdd": {
+      "effort": "default",
+      "model": "claude-opus-4-8",
+      "pinned": true,
+      "source": "pin"
+    },
+    "judge_idiomatic": {
+      "effort": "default",
+      "model": "claude-haiku-4-5",
+      "pinned": true,
+      "source": "pin"
+    },
+    "judge_mcp_facts": {
+      "effort": "default",
+      "model": "claude-opus-4-8",
+      "pinned": true,
+      "source": "pin"
+    },
+    "requirements_gen": {
+      "effort": "low",
+      "model": "claude-sonnet-5-5",
+      "pinned": false,
+      "source": "tier:mid"
+    }
+  },
+  "models": {
+    "Muse-Glimmer-1.5-30B": {
+      "repo": "meta-Muse-Glimmer-1.5-30B-GGUF",
+      "revision": "916bf4e6737f6e99751310a7d4c569f21da516aa",
+      "served_as": "Muse-Glimmer-1.5-30B",
+      "size": "15G",
+      "snapshot_path": "/Users/adriancockcroft/.cache/huggingface/hub/models--meta-models--Muse-Glimmer-1.5-30B-GGUF/snapshots/916bf4e6737f6e99751310a7d4c569f21da516aa"
+    }
+  },
+  "retort": {
+    "branch": "main",
+    "commit": "a42d028034ba585edbf786c81e22cfe16c7af2b2",
+    "dirty": true
+  },
+  "serving": {
+    "backend": "llamacpp",
+    "sampling_by_preset": {
+      "q4cpp": {
+        "min_p": 0.0,
+        "repetition_penalty": 1.0,
+        "temperature": 1.0,
+        "top_k": 64,
+        "top_p": 0.95
+      }
+    }
+  },
+  "stack_presets": {
+    "q4cpp": {
+      "context_length": 262144,
+      "context_threshold": 0.9,
+      "gguf": "/Users/adriancockcroft/.cache/huggingface/hub/models--meta-models--Muse-Glimmer-1.5-30B-GGUF/snapshots/916bf4e6737f6e99751310a7d4c569f21da516aa/Muse-Glimmer-1.5-30B-INT4-Q4_K.gguf",
+      "hermes": {
+        "agent": {
+          "verify_on_stop": false
+        },
+        "compression": {
+          "context_total_ceiling_seconds": 3600
+        }
+      },
+      "lcm": {
+        "dynamic_leaf_chunk_enabled": true,
+        "dynamic_leaf_chunk_max": 40000,
+        "fresh_tail_max_tokens": 65536,
+        "large_output_active_replay_stub_threshold_tokens": 12000,
+        "large_output_active_replay_stubbing_enabled": true,
+        "large_output_externalization_enabled": true
+      },
+      "model": "Muse-Glimmer-1.5-30B",
+      "sampling": {
+        "min_p": 0.0,
+        "repetition_penalty": 1.0,
+        "temperature": 1.0,
+        "top_k": 64,
+        "top_p": 0.95
+      }
+    }
+  },
+  "tools": {
+    "cargo": "cargo 1.100.0 (3acc79c0c 2026-11-05) (Homebrew)",
+    "claude": "2.1.357 (Claude Code)",
+    "go": "go version go1.27.4 darwin/arm64",
+    "hermes": "Hermes Agent v1.0.8 (2026.9.24) \u00b7 stable \u00b7 local a6a705983d77",
+    "hermes_bin": "/Users/adriancockcroft/code/hermes-agent/.venv/bin/hermes",
+    "llama_server": "version: 1.2.0 (build 13368, commit 7b923e60a)",
+    "node": "v26.13.1",
+    "omlx": "0.5.0rc1",
+    "omp": "omp/19.2.1"
+  }
+}

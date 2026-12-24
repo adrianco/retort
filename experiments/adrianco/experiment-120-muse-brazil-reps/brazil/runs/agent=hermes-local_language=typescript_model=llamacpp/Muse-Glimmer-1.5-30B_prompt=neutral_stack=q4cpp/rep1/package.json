@@ -1,0 +1,20 @@
+{
+  "name": "brazilian-soccer-mcp",
+  "version": "1.0.0",
+  "description": "MCP server providing a knowledge-graph interface for Brazilian soccer data (players, teams, matches, competitions)",
+  "type": "commonjs",
+  "main": "dist/src/index.js",
+  "bin": { "brazilian-soccer-mcp": "dist/src/index.js" },
+  "scripts": {
+    "build": "tsc -p tsconfig.json",
+    "start": "node dist/src/index.js",
+    "test": "npm run build && node --test dist/test/",
+    "typecheck": "tsc -p tsconfig.json --noEmit"
+  },
+  "license": "CC-BY-4.0",
+  "engines": { "node": ">=20" },
+  "devDependencies": {
+    "@types/node": "^22.0.0",
+    "typescript": "^5.0.0"
+  }
+}

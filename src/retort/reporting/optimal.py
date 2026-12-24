@@ -115,6 +115,9 @@ FEATURED_STACKS = [
         # exp-119 (2026-12-23): the rust cell re-run after the fix (lcm 6d5b946, 65K fresh-tail token cap,
         # dynamic leaf chunks): PASS first try, 48.0 min. Peak context 149K, 0 compactions, so the fix was
         # not exercised and the stack is equivalent to the exp-116/118 one; pooled. Hard 4/4 (rust n=1).
+        # exp-120/121 (2026-12-23/24): brazil reps -- python/go/ts rep 3, rust reps 2-3 -- and a first screen in
+        # java/csharp/clojure/swift: 9/9 first try, 36-59 min, peak 165K, 0 compactions. Hard now 16/16
+        # (four main languages n=3, the other four n=1).
         "where": ("model = 'llamacpp/Muse-Glimmer-1.5-30B' AND NOT (experiment LIKE "
                   "'%experiment-118-muse-brazil-long-brazil' AND language = 'rust' AND requirement_coverage IS NULL)"),
         "kind": "local",
@@ -469,6 +472,16 @@ KNOWN_NONFEATURED = {
         "35/36 on the routine task across the effort ladder in python and go; isolated (exp-78) "
         "low is ~$0.10 a run. Not featured: 2 languages on 1 task, and Haiku 5.5 (featured) clears "
         "the same cells at 1.00 for ~9x less.",
+    "claude-opus-5-6": "Opus 5.6 (exp-123, released 2026-12-21, same $4/$20 list as 5.5): measured, not "
+        "featured. 8/8 routine (python/go/typescript/rust, effort low..xhigh, CLI 2.1.357, same day as fresh 5.5 "
+        "runs). Its effort ladder is nearly FLAT: $0.37-0.54 a run low->xhigh (5.5: $0.17-1.66). So it is 2.2x "
+        "DEARER than 5.5 at low ($0.38 vs $0.17: ~3x the output tokens in fewer turns) and 3.1x cheaper at xhigh; "
+        "mean over the four levels $0.44 vs $0.73. Not featured: routine only, and Opus 5.5 at low is still the "
+        "cheaper Opus operating point. Needs the hard task before it can replace 5.5.",
+    "claude-sonnet-5-6": "Sonnet 5.6 (exp-123, released 2026-12-21, $2/$10 as 5.5): measured, not featured. "
+        "8/8 routine across low..xhigh. Mean $0.23 vs 5.5's $0.22 (+6%, Anthropic says ~10%); 2.1x dearer "
+        "than 5.5 at low ($0.16 vs $0.08), 0.7x at xhigh. Not featured: Haiku 5.5 clears the routine cells "
+        "for ~$0.02.",
     "mlxlocal/mlx-community--Qwen3.8-27B-4bit": "Qwen3.8-27B dense 4-bit (exp-87): screened, not "
         "featured -- wrote complete, well-tested code then never declared itself done (60-min wall on "
         "python). Its shorter-trace fine-tune ThinkingCap (exp-88) is the build that terminates.",

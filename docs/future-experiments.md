@@ -52,23 +52,9 @@ Run in that order, one at a time. exp-120 and exp-121 are chained in `scripts/dr
 the ~08:00 scan, reaps llama-server, one `scripts/netwatch.py` per experiment). Claude Code upgraded 2.1.346 →
 **2.1.357** before anything started (it judges exp-120/121 and drives exp-122/123's cloud rungs).
 
-### exp-120 — Muse Glimmer 1.5 brazil replicas, four main languages
-
-`experiments/adrianco/experiment-120-muse-brazil-reps/brazil/`. python/go/typescript rep 3 (2/2 each so far), rust
-rep 2 (exp-119 passed; exp-118's harness crash is excluded). Stack exactly exp-119's (GGUF 916bf4e6, llama.cpp
-1.2.0, Hermes v1.0.8, hermes-lcm 6d5b946 with the 65K fresh-tail cap, 40K dynamic chunks and the 3600 s
-compaction ceiling, card sampling, effort xhigh by template default, 262144 @ 0.9), wall 240 / stall 60. No new
-parameter (verified by exp-119's smoke and live run). **Hypothesis:** 4/4 pass, 30-60 min each; rust is the
-uncertain one (the rustfmt flood recurs; if the context crosses 236K, this is the first live test of the lcm fix,
-and it should compact rather than crash).
-
-### exp-121 — rust rep 3, and four more languages at n=1
-
-`experiments/adrianco/experiment-121-muse-brazil-morelang/brazil/`: rust (rep 3, so all four main languages are
-n=3), then java, csharp, clojure, swift (all passed routine on Muse; no local stack has run brazil in them). Same
-stack. **Hypothesis:** java and csharp pass (verbose but mainstream); swift and clojure are coin flips (clojure is
-the hardest brazil language for cloud models too: 39/54 completed in master.db). Per memory, new languages are
-screened at n=1 and deepened only where interesting.
+exp-120 and exp-121 are done (past-experiments.md, 2026-12-23: 9/9 passed). **Order changed:** exp-123 ran
+first (cloud, ~2 h, started 21:30), because a 12-hour exp-122 started at night would overlap the ~08:06 daily scan;
+exp-122 starts after 08:30.
 
 ### exp-122 — metaharness develop on plausibility, Muse as the local rung
 
@@ -86,19 +72,7 @@ Lean is unlikely (Qwen4 spent its whole attempt probing Lean syntax). Whatever t
 repairs, so the run should still meet all stages, for ≤ exp-114's $2.74 if Muse wins any stage. Worst case
 ~12 h of local wall time.
 
-### exp-123 — Claude 5.5 vs 5.6, fractional model × effort × language
-
-`experiments/adrianco/experiment-123-claude56-fractional/rest-api-crud/`. Models claude-opus-5-5, -5-6,
-claude-sonnet-5-5, -5-6; effort low/medium/high/xhigh (pinned on every row: Sonnet 5.6's default moved to medium);
-languages python/go/typescript/rust. A **1/2 fraction of 64 = 32 runs**: model × effort fully crossed, each cell
-twice on two different languages, assigned by two Latin squares so every model × language and effort × language
-pair also appears exactly twice (three-way interaction aliased). `max` left out ($8-11 and 30-50 min a run on
-5.5). Both versions run fresh, same day, same CLI. Response is **cost, wall-clock, tokens** (routine is saturated).
-**Smoke first:** both 5.6 ids resolve, `--effort` moves thinking tokens monotonically, `total_cost_usd` matches
-list, and no classifier fallback in the archived model field. **Hypotheses:** Opus 5.6 is cheaper than 5.5 at
-equal effort (vendor: higher score at lower cost per rollout at medium); Sonnet 5.6 costs ~10% more than 5.5 at
-equal effort (vendor's own figure); the effort ladder dominates the model effect (5.5's routine ladder spans
-5× in cost low → xhigh). Estimated ~$25 + judge.
+exp-123 is done (past-experiments.md, 2026-12-23).
 
 ---
 
@@ -2447,44 +2421,6 @@ survives the toggle, restart the Claude desktop app, which clears the in-memory 
   [nocode.mba tracker](https://www.nocode.mba/ai-release-tracker/2026/12),
   [INTELLECT-4](https://www.primeintellect.ai/blog/intellect-4).
 
-- 2026-12-22 — **Claude Opus 5.6 (Anthropic) — `claude-opus-5-6`** — *released **2026-12-21**; the point release after
-  the featured `claude-opus-5-5` (exp-74/75), at the same list price.* From Anthropic's own docs: **$4 in / $20 out per
-  1M**, cache read **$0.20**, cache writes $5 (5m) / $8 (1h), batch half price, **no long-context surcharge**; fast mode
-  $8 / $40. **1M context**, 128K max output, knowledge cutoff Oct 2026. Effort **low / medium (API default) / high /
-  xhigh / max**. Thinking is adaptive and **always on** (`disabled` returns 400); `temperature`/`top_p`/`top_k` and forced
-  tool choice are rejected. Reach it with `claude --model claude-opus-5-6` (Bedrock `global.anthropic.claude-opus-5-6`).
-  The minimum Claude Code version and its default effort there were not found, and the CLI last recorded here (2.1.330)
-  predates the release: prove the id resolves and that `total_cost_usd` matches list on a smoke cell (the
-  `costBasis: unknown` trap). `src/retort/pricing.py` is OpenAI-only and needs no entry.
-  **Fallback trap, wider than 5.5's:** classifiers can reroute a request to an older model: biology to Opus 5,
-  cryptography/advanced maths and LLM-pretraining research to Opus 5.5, with Opus 4.8 also a permitted fallback. Retort's
-  tasks should not trigger them, but check the archive's `model` / fallback records before calling a result "5.6".
-  Vendor-reported: FrontierCode 2.0 57.6 (xhigh), Terminal-Bench 4.1 73.0; at medium, FrontierCode **56 vs Opus 5.5's 31
-  at a lower cost per rollout**. **Framing:** a matched Opus 5.5 → 5.6 cell at `low` on exp-75's grid is the clean
-  point-release question, and 5.5 is the board leader, so this can change the recommendation. Routine and brazil are
-  saturated, so it measures cost and clock; the capability claim needs the harder-than-brazil task (exp-73).
-  Sources: [Anthropic model page](https://platform.claude.com/docs/en/models/opus-5-6/overview),
-  [pricing](https://platform.claude.com/docs/en/about-claude/pricing),
-  [announcement](https://www.anthropic.com/claude-opus-5-6-and-sonnet-5-6),
-  [The New Stack](https://thenewstack.io/anthropic-opus-sonnet-5-6/).
-- 2026-12-22 — **Claude Sonnet 5.6 (Anthropic) — `claude-sonnet-5-6`** — *released **2026-12-21** with Opus 5.6; the
-  successor to `claude-sonnet-5-5` (exp-77).* From Anthropic's own docs: **$2 in / $10 out per 1M**, unchanged, with cache
-  read **$0.10** (half the $0.20 recorded for 5.5 in the 2026-09-29 entry), cache writes $2.50 (5m) / $4 (1h), batch half
-  price, no long-context surcharge, no fast mode listed. **1M context**, 128K max output, knowledge cutoff Oct 2026, same
-  tokenizer as 5.5. Effort **low / medium / high / xhigh / max, API default `medium`, where 5.5 defaulted to `high`**: an
-  unpinned 5.5 vs 5.6 comparison would confound model with effort, so set and record it. Thinking is always on, and 5.5's
-  **`between_tools` setting now returns 400**; sampling parameters and forced tool choice are rejected as on Opus 5.6.
-  Reach it with `claude --model claude-sonnet-5-6`, with the same CLI-version and cost smoke check as above. Classifier
-  fallbacks go to Sonnet 5.5 (biology, cryptography) or Sonnet 5 (cyber).
-  Vendor-reported: FrontierCode 2.0 52.1 (xhigh), Terminal-Bench 4.1 67.9. **Anthropic itself says it costs more to run:**
-  about 10% more than 5.5 at default effort in Claude Code, and on FrontierCode $0.59 vs $0.37 a rollout at medium, or
-  $0.48 at low. **Framing:** same token price but a higher claimed cost per task is §2's "is the point release more
-  expensive" question, and retort measures it directly: matched 5.5 vs 5.6 at `low`. Run it beside Opus 5.6 at `low`,
-  since Opus's lead over Sonnet on cost per task is what decides which to feature.
-  Sources: [Anthropic model page](https://platform.claude.com/docs/en/models/sonnet-5-6/overview),
-  [pricing](https://platform.claude.com/docs/en/about-claude/pricing),
-  [announcement](https://www.anthropic.com/claude-opus-5-6-and-sonnet-5-6),
-  [The New Stack](https://thenewstack.io/anthropic-opus-sonnet-5-6/).
 - 2026-12-23 — **SubQ Savant 1.5 (Subquadratic) — `subq-savant-1.5`** — *released **2026-12-21**; the first non-OpenAI,
   non-Anthropic cloud candidate here whose vendor documents driving it from the **Codex CLI**.* From the vendor's docs
   and launch post: list **$0.10 in / $0.50 out per 1M, cached input $0.01** (exactly Luna 6's row, and Haiku 5.5's

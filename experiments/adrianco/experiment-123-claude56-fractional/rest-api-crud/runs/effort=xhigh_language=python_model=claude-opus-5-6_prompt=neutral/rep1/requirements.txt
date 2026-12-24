@@ -1,0 +1,6 @@
+fastapi>=0.168,<1
+uvicorn>=0.58,<1
+
+# Tests
+pytest>=9,<10
+httpx2>=2,<3  # used by fastapi.testclient

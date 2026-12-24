@@ -1,0 +1,9 @@
+{:paths ["src" "resources"]
+ :deps {org.clojure/clojure {:mvn/version "1.12.0"}
+        org.clojure/data.csv {:mvn/version "1.1.0"}
+        cheshire/cheshire {:mvn/version "6.2.0"}
+        org.clojure/tools.cli {:mvn/version "1.0.206"}}
+ :aliases {:test {:extra-paths ["test"]
+                  :extra-deps {org.clojure/test.check {:mvn/version "1.1.1"}}
+                  :main-opts ["-m" "bsoccer.test-runner"]}
+           :run {:main-opts ["-m" "bsoccer.core"]}}}

@@ -1,7 +1,7 @@
 {
   "source": "retort report optimal (master.db)",
-  "generated_at": "2026-12-23T18:50:41Z",
-  "master_db_runs": 2062,
+  "generated_at": "2026-12-24T07:48:09Z",
+  "master_db_runs": 2103,
   "objective": "cheapest featured stack per language/task that clears its pass-bar",
   "notes": {
     "generated_at": "UTC timestamp of this file's last regeneration, and the master.db run count behind it. Regenerate with `retort report optimal --routing-json optimal.json`. If this is old, the routes are too: nothing recomputes them automatically.",
@@ -53,8 +53,8 @@
         "cost": 0.0
       },
       "hard": {
-        "pass": 1.0,
-        "n": 7,
+        "pass": 0.97,
+        "n": 16,
         "cost": 0.0
       }
     },
@@ -64,8 +64,8 @@
       "kind": "cloud",
       "routine": {
         "pass": 1.0,
-        "n": 126,
-        "cost": 1.0
+        "n": 134,
+        "cost": 0.99
       },
       "hard": {
         "pass": 1.0,
@@ -1456,11 +1456,11 @@
             "models": [
               "claude-opus-5-5"
             ],
-            "effort": "default",
-            "cost": 0.5768207,
+            "effort": "medium",
+            "cost": 0.5737190857142858,
             "pass": 1.0,
-            "n": 6,
-            "minutes": 1.7,
+            "n": 7,
+            "minutes": 2.0,
             "kind": "cloud"
           },
           {
@@ -1468,11 +1468,11 @@
             "models": [
               "claude-opus-5-5"
             ],
-            "effort": "medium",
-            "cost": 0.6047570666666666,
+            "effort": "default",
+            "cost": 0.5768207,
             "pass": 1.0,
             "n": 6,
-            "minutes": 2.1,
+            "minutes": 1.7,
             "kind": "cloud"
           },
           {
@@ -1566,10 +1566,10 @@
               "claude-opus-5-5"
             ],
             "effort": "xhigh",
-            "cost": 1.8330431333333335,
+            "cost": 1.8143334,
             "pass": 1.0,
-            "n": 3,
-            "minutes": 6.2,
+            "n": 4,
+            "minutes": 6.5,
             "kind": "cloud"
           },
           {
@@ -2179,10 +2179,10 @@
               "claude-opus-5-5"
             ],
             "effort": "low",
-            "cost": 0.3482304,
+            "cost": 0.32192354285714286,
             "pass": 1.0,
-            "n": 6,
-            "minutes": 0.9,
+            "n": 7,
+            "minutes": 0.8,
             "kind": "cloud"
           },
           {
@@ -2339,10 +2339,10 @@
               "claude-opus-5-5"
             ],
             "effort": "high",
-            "cost": 0.8365683,
+            "cost": 0.8451432285714287,
             "pass": 1.0,
-            "n": 6,
-            "minutes": 3.0,
+            "n": 7,
+            "minutes": 3.1,
             "kind": "cloud"
           },
           {
@@ -2615,6 +2615,18 @@
             "kind": "cloud"
           },
           {
+            "stack": "Claude Opus 5.5",
+            "models": [
+              "claude-opus-5-5"
+            ],
+            "effort": "medium",
+            "cost": 0.3992194,
+            "pass": 1.0,
+            "n": 1,
+            "minutes": 1.6,
+            "kind": "cloud"
+          },
+          {
             "stack": "Claude Opus 4.8",
             "models": [
               "claude-opus-4-8",
@@ -2673,6 +2685,18 @@
             "pass": 1.0,
             "n": 1,
             "minutes": 5.2,
+            "kind": "cloud"
+          },
+          {
+            "stack": "Claude Opus 5.5",
+            "models": [
+              "claude-opus-5-5"
+            ],
+            "effort": "xhigh",
+            "cost": 1.5698646,
+            "pass": 1.0,
+            "n": 1,
+            "minutes": 6.4,
             "kind": "cloud"
           }
         ]
@@ -2942,10 +2966,22 @@
               "claude-opus-5-5"
             ],
             "effort": "low",
-            "cost": 0.36445016666666663,
+            "cost": 0.33735682857142857,
             "pass": 1.0,
-            "n": 6,
-            "minutes": 1.0,
+            "n": 7,
+            "minutes": 0.9,
+            "kind": "cloud"
+          },
+          {
+            "stack": "Claude Opus 5.5",
+            "models": [
+              "claude-opus-5-5"
+            ],
+            "effort": "high",
+            "cost": 0.4781367999999999,
+            "pass": 1.0,
+            "n": 1,
+            "minutes": 1.9,
             "kind": "cloud"
           },
           {
@@ -3233,8 +3269,31 @@
           "minutes": 8.1,
           "kind": "cloud"
         },
-        "local": null,
+        "local": {
+          "stack": "Muse Glimmer 1.5 30B (local llama.cpp, $0)",
+          "models": [
+            "llamacpp/Muse-Glimmer-1.5-30B"
+          ],
+          "effort": "default",
+          "cost": 0.0,
+          "pass": 1.0,
+          "n": 1,
+          "minutes": 38.1,
+          "kind": "local"
+        },
         "candidates": [
+          {
+            "stack": "Muse Glimmer 1.5 30B (local llama.cpp, $0)",
+            "models": [
+              "llamacpp/Muse-Glimmer-1.5-30B"
+            ],
+            "effort": "default",
+            "cost": 0.0,
+            "pass": 1.0,
+            "n": 1,
+            "minutes": 38.1,
+            "kind": "local"
+          },
           {
             "stack": "Claude Haiku 5.5",
             "models": [
@@ -3490,6 +3549,18 @@
             "kind": "local"
           },
           {
+            "stack": "Muse Glimmer 1.5 30B (local llama.cpp, $0)",
+            "models": [
+              "llamacpp/Muse-Glimmer-1.5-30B"
+            ],
+            "effort": "default",
+            "cost": 0.0,
+            "pass": 1.0,
+            "n": 3,
+            "minutes": 47.8,
+            "kind": "local"
+          },
+          {
             "stack": "Qwen4-35B-A3B + MTP (local llama.cpp, $0)",
             "models": [
               "llamacpp/Qwen4-35B-A3B-mtp"
@@ -3499,18 +3570,6 @@
             "pass": 1.0,
             "n": 2,
             "minutes": 93.1,
-            "kind": "local"
-          },
-          {
-            "stack": "Muse Glimmer 1.5 30B (local llama.cpp, $0)",
-            "models": [
-              "llamacpp/Muse-Glimmer-1.5-30B"
-            ],
-            "effort": "default",
-            "cost": 0.0,
-            "pass": 1.0,
-            "n": 2,
-            "minutes": 43.4,
             "kind": "local"
           },
           {
@@ -3745,8 +3804,31 @@
           "minutes": 7.3,
           "kind": "cloud"
         },
-        "local": null,
+        "local": {
+          "stack": "Muse Glimmer 1.5 30B (local llama.cpp, $0)",
+          "models": [
+            "llamacpp/Muse-Glimmer-1.5-30B"
+          ],
+          "effort": "default",
+          "cost": 0.0,
+          "pass": 1.0,
+          "n": 1,
+          "minutes": 55.5,
+          "kind": "local"
+        },
         "candidates": [
+          {
+            "stack": "Muse Glimmer 1.5 30B (local llama.cpp, $0)",
+            "models": [
+              "llamacpp/Muse-Glimmer-1.5-30B"
+            ],
+            "effort": "default",
+            "cost": 0.0,
+            "pass": 1.0,
+            "n": 1,
+            "minutes": 55.5,
+            "kind": "local"
+          },
           {
             "stack": "Claude Haiku 5.5",
             "models": [
@@ -3932,8 +4014,8 @@
             "effort": "default",
             "cost": 0.0,
             "pass": 1.0,
-            "n": 2,
-            "minutes": 50.9,
+            "n": 3,
+            "minutes": 47.7,
             "kind": "local"
           },
           {
@@ -4176,8 +4258,8 @@
           "effort": "default",
           "cost": 0.0,
           "pass": 1.0,
-          "n": 1,
-          "minutes": 48.0,
+          "n": 3,
+          "minutes": 52.3,
           "kind": "local"
         },
         "candidates": [
@@ -4189,8 +4271,8 @@
             "effort": "default",
             "cost": 0.0,
             "pass": 1.0,
-            "n": 1,
-            "minutes": 48.0,
+            "n": 3,
+            "minutes": 52.3,
             "kind": "local"
           },
           {
@@ -4268,8 +4350,31 @@
           "minutes": 7.3,
           "kind": "cloud"
         },
-        "local": null,
+        "local": {
+          "stack": "Muse Glimmer 1.5 30B (local llama.cpp, $0)",
+          "models": [
+            "llamacpp/Muse-Glimmer-1.5-30B"
+          ],
+          "effort": "default",
+          "cost": 0.0,
+          "pass": 1.0,
+          "n": 1,
+          "minutes": 55.5,
+          "kind": "local"
+        },
         "candidates": [
+          {
+            "stack": "Muse Glimmer 1.5 30B (local llama.cpp, $0)",
+            "models": [
+              "llamacpp/Muse-Glimmer-1.5-30B"
+            ],
+            "effort": "default",
+            "cost": 0.0,
+            "pass": 1.0,
+            "n": 1,
+            "minutes": 55.5,
+            "kind": "local"
+          },
           {
             "stack": "Claude Haiku 5.5",
             "models": [
@@ -4346,18 +4451,30 @@
           "kind": "cloud"
         },
         "local": {
-          "stack": "Qwen4-35B-A3B + MTP (local llama.cpp, $0)",
+          "stack": "Muse Glimmer 1.5 30B (local llama.cpp, $0)",
           "models": [
-            "llamacpp/Qwen4-35B-A3B-mtp"
+            "llamacpp/Muse-Glimmer-1.5-30B"
           ],
           "effort": "default",
           "cost": 0.0,
           "pass": 1.0,
-          "n": 2,
-          "minutes": 69.7,
+          "n": 3,
+          "minutes": 34.5,
           "kind": "local"
         },
         "candidates": [
+          {
+            "stack": "Muse Glimmer 1.5 30B (local llama.cpp, $0)",
+            "models": [
+              "llamacpp/Muse-Glimmer-1.5-30B"
+            ],
+            "effort": "default",
+            "cost": 0.0,
+            "pass": 1.0,
+            "n": 3,
+            "minutes": 34.5,
+            "kind": "local"
+          },
           {
             "stack": "Qwen4-35B-A3B + MTP (local llama.cpp, $0)",
             "models": [
@@ -4368,18 +4485,6 @@
             "pass": 1.0,
             "n": 2,
             "minutes": 69.7,
-            "kind": "local"
-          },
-          {
-            "stack": "Muse Glimmer 1.5 30B (local llama.cpp, $0)",
-            "models": [
-              "llamacpp/Muse-Glimmer-1.5-30B"
-            ],
-            "effort": "default",
-            "cost": 0.0,
-            "pass": 1.0,
-            "n": 2,
-            "minutes": 33.6,
             "kind": "local"
           },
           {

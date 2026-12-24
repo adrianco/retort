@@ -1,0 +1,18 @@
+[project]
+name = "bookstore"
+version = "1.0.0"
+description = "Book collection REST API (Python standard library + SQLite)"
+requires-python = ">=3.10"
+dependencies = []
+
+[project.optional-dependencies]
+dev = ["pytest>=8", "pytest-cov>=5"]
+
+[project.scripts]
+bookstore = "bookstore.server:main"
+
+[tool.setuptools]
+packages = ["bookstore"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]

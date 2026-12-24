@@ -1,0 +1,16 @@
+README.md
+pyproject.toml
+bookstore/__init__.py
+bookstore/__main__.py
+bookstore/db.py
+bookstore/server.py
+bookstore/validation.py
+bookstore.egg-info/PKG-INFO
+bookstore.egg-info/SOURCES.txt
+bookstore.egg-info/dependency_links.txt
+bookstore.egg-info/entry_points.txt
+bookstore.egg-info/requires.txt
+bookstore.egg-info/top_level.txt
+tests/test_api.py
+tests/test_db.py
+tests/test_validation.py

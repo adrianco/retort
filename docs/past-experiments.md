@@ -3864,3 +3864,131 @@ no token cap. All eight giant results were inside that tail, so nothing was elig
 **Hypothesis:** the run completes without overflow. Muse passing rust is a coin flip: Qwen4 and the 35B
 have both found brazil rust hard. A clean fail is still a valid result. A second overflow means the fix
 did not work.
+
+## exp-120 — Muse Glimmer 1.5 brazil replicas, four main languages  — COMPLETE, 2026-12-23
+
+`experiments/adrianco/experiment-120-muse-brazil-reps/brazil/`, driven by `scripts/drive_exp120_121.py`,
+2026-12-23 13:20-16:40 PST, one cell at a time, no orphans. Stack exactly exp-119's (GGUF 916bf4e6, llama.cpp 1.2.0,
+Hermes v1.0.8, hermes-lcm 6d5b946 with the 65K fresh-tail cap, 40K dynamic chunks and the 3600 s compaction ceiling,
+card sampling, effort xhigh by template default, ctx 262144 @ 0.9), wall 240 / stall 60. Judge on Claude Code 2.1.357.
+Live check at the first cell: all 7 `LCM_*` variables in the agent and gateway, and "LCM plugin loaded" in Hermes'
+log.
+
+**Result: 4/4 passed on the first attempt.** Muse is now 3/3 on brazil in python, go, typescript and rust.
+
+| language | run | min | turns | peak context | Mtok | code quality | idiomatic | maintainability |
+|---|---|---|---|---|---|---|---|---|
+| python | rep 3 | 41.2 | 54 | 99K | 3.6 | 0.83 | 0.70 | 0.63 |
+| go | rep 3 | 56.6 | 66 | 110K | 4.8 | 1.00 | 0.60 | 0.56 |
+| typescript | rep 3 | 36.5 | 47 | 75K | 2.5 | 0.73 | 0.72 | 0.63 |
+| rust | rep 2 | 49.4 | 43 | 115K | 3.8 | 0.83 | 0.74 | 0.34 |
+
+- **Hypothesis held** (4/4, 30-60 min). No compaction in any cell, so the lcm fix is still not exercised live: the
+  largest context was rust's 115K, far below the 236K threshold.
+- Decode dominates as before: 1,794-3,066 s of decode against 180-334 s of prefill per run.
+- Rust maintainability stays low (0.34; exp-119 0.35), the same judge finding on both rust runs.
+- **Netwatch:** llama-server 212 sockets, all loopback. The Hermes gateway made one HTTPS connection at startup, to
+  216.150.1.193 (a Vercel range); see exp-121 for the pattern. Agent children: one `pip install` to PyPI (Fastly).
+
+## exp-121 — Muse brazil rust rep 3, and four more languages  — COMPLETE, 2026-12-23
+
+`experiments/adrianco/experiment-121-muse-brazil-morelang/brazil/`, the same driver straight after exp-120,
+2026-12-23 16:40-21:18 PST. Same stack.
+
+**Result: 5/5 passed, four on the first attempt and clojure on retort's second attempt**, including the four languages no
+local stack had run on brazil before.
+
+| language | run | min | turns | serving calls | peak context | code quality | idiomatic | maintainability |
+|---|---|---|---|---|---|---|---|---|
+| rust | rep 3 | 59.4 | 51 | 51 | 165K | 0.83 | 0.80 | 0.35 |
+| java | rep 1 | 55.5 | 58 | 58 | 100K | 1.00 | 0.50 | 0.63 |
+| csharp | rep 1 | 38.1 | 54 | 54 | 85K | 1.00 | 0.60 | 0.71 |
+| clojure | rep 1, **2nd try** | 45.5 (26.3 + 19.2) | 92 | 37 (2nd try) | 70K | 0.90 | 0.82 | 0.80 |
+| swift | rep 1 | 55.5 | 71 | 71 | 102K | 0.83 | 0.45 | 0.66 |
+
+- **The hypothesis was too cautious.** I expected java and csharp to pass and swift and clojure to be coin flips.
+  All four passed. Clojure is the hardest brazil language for the cloud models in master.db (39 completed of 54).
+  Muse's first clojure attempt (26 min) scored 0.92: the judge found that **head-to-head miscounted W/L/D whenever
+  the team played away** (R11), a genuine bug, confirmed on the spec gate's re-judge. Handed that finding
+  (`FEEDBACK.md`), the second attempt fixed it in 19 min. Retort scores a second-try pass at half credit, so
+  Muse's hard-task board figure is 0.97, not 1.00.
+- **Muse on brazil is now 16/16 passed, 15 of them first time** (board credit 0.97): python, go, typescript and rust
+  3/3 each (mean 48, 48, 35 and 52 min); java, csharp and swift 1/1 first try, clojure 1/1 on the second. Every run
+  finished inside an hour, at \$0.
+- Rust rep 3 reached 165K context, the largest of the nine but still below the 236K compaction threshold. Its 618 s
+  of prefill is about double the others', consistent with the rustfmt lint diffs coming back (not counted).
+- **Netwatch, and the gateway's outbound call identified (probably).** llama-server: 332 sockets, all loopback.
+  The Hermes gateway made **five** outbound HTTPS connections here: four within 20 s of a cell's start
+  and one 32 min into the clojure cell (six over the nine cells of exp-120 and exp-121), every one to a Vercel address: 76.76.21.123/.164/.241, 66.33.60.130, 216.150.1.1. Of the Nous hosts in
+  Hermes' code, only **`portal.nousresearch.com`** is on Vercel (it resolves to 66.33.60.67 and 76.76.21.98, the same
+  ranges); the others (hermes-agent, inference-api, telemetry, web-assets) are on Cloudflare 104.18.x. The likely
+  caller is `hermes_cli/models.py: fetch_nous_recommended_models()`, an unauthenticated GET of the portal's public
+  "recommended models" list with a disk cache, which would explain why it does not happen on every start. This is
+  inferred from code and address ranges, not from a packet capture. No credentials are involved; the model server
+  itself still makes no outbound connection. Agent children: Maven (java) to 104.18.19.12 (Cloudflare).
+
+**Routes:** Muse brazil now has n≥2 in all four main languages, so the budgeted router (`--min-n 2`) can choose it;
+see the regenerated optimal.json and GEN tables.
+
+**Next:** the lcm fix has still never acted live (peak 165K). exp-122 (develop on plausibility, a much larger code
+base) is the first run likely to cross the threshold.
+
+## exp-123 — Claude 5.5 vs 5.6, a half-fraction of model × effort × language  — COMPLETE, 2026-12-23
+
+`experiments/adrianco/experiment-123-claude56-fractional/rest-api-crud/`, 2026-12-23 21:30-23:47 PST (run before
+exp-122 so that a 12-hour develop run would not straddle the ~08:06 daily scan). Claude Code 2.1.357, isolated runs,
+judge Opus 4.8. Models `claude-opus-5-5`, `-5-6`, `claude-sonnet-5-5`, `-5-6`; effort low/medium/high/xhigh, pinned
+on every row; python/go/typescript/rust. 32 runs = 1/2 of the 64-cell factorial: model × effort fully crossed, each
+cell twice on two languages from two Latin squares (each cell got either python + typescript or go + rust), so every
+model × language and effort × language pair also appears twice.
+
+**Smoke (2026-12-23, before launch):** both 5.6 ids resolve to themselves (`modelUsage` keys `claude-opus-5-6`,
+`claude-sonnet-5-6`), `costBasis: list`, and Opus 5.6's `total_cost_usd` reproduces list price from its usage to four
+decimals (1h cache writes \$8/M, reads \$0.20/M, output \$20/M). **Effort reaches the model:** on a no-tool prime-sum
+prompt, Opus 5.6 thought 356 / 545 / 1,422 tokens at low / xhigh / max, and Sonnet 5.6 420 / 1,148 / 1,601 (medium
+was not monotone for Sonnet: 339). Two easier prompts moved much less (179 → 254), the exp-49 lesson that a weak
+probe under-reads the dial.
+
+**Result: 32/32 passed** (coverage 1.00 everywhere, as expected on the saturated task). **Every archive's
+`modelUsage` names exactly the requested model**: no classifier fallback, and no second model.
+
+| model | low | medium | high | xhigh | mean | mean min | mean tokens |
+|---|---|---|---|---|---|---|---|
+| Opus 5.5 | \$0.17 | \$0.39 | \$0.69 | \$1.66 | \$0.73 | 2.9 | 442K |
+| **Opus 5.6** | \$0.38 | \$0.37 | \$0.46 | \$0.54 | **\$0.44** | 1.8 | 143K |
+| Sonnet 5.5 | \$0.08 | \$0.10 | \$0.13 | \$0.55 | \$0.22 | 1.3 | 209K |
+| Sonnet 5.6 | \$0.16 | \$0.14 | \$0.23 | \$0.38 | \$0.23 | 1.5 | 173K |
+
+Each cell is n=2. Minutes per cell: Opus 5.5 0.6 / 1.5 / 2.7 / 6.8, Opus 5.6 1.4 / 2.1 / 1.6 / 2.1, Sonnet 5.5
+0.4 / 0.5 / 0.8 / 3.5, Sonnet 5.6 0.9 / 0.8 / 1.2 / 3.2.
+
+- **The 5.6 effort ladders are nearly flat.** Opus 5.6 costs \$0.37-0.54 from low to xhigh (1.5×); Opus 5.5 spans
+  \$0.17-1.66 (9.8×). At xhigh 5.5 took 24-27 turns and 1.0-1.2M tokens; 5.6 took 8-10 turns and 0.2-0.27M.
+  Sonnet: 5.6 spans 2.7×, 5.5 7×.
+- **So "is 5.6 cheaper?" depends on the effort level.** At **low, both 5.6s cost about twice as much as 5.5**
+  (Opus \$0.38 vs \$0.17, Sonnet \$0.16 vs \$0.08). From the archives: 5.6 at low finishes in 3-4 turns but writes about
+  three times the output (Opus 10.5K vs 3.4-4.1K tokens) and twice the cache writes (19K vs 10K), so it does the
+  job in fewer, bigger turns. At **xhigh, 5.6 is cheaper** (Opus 3.1×, Sonnet 1.4×). At **medium**, Opus's API
+  default, the two Opus versions cost the same (\$0.37 vs \$0.39).
+- **Hypotheses:** (1) Opus 5.6 cheaper than 5.5 at equal effort: **true at medium-xhigh, false at low** (the
+  vendor's claim was at medium, where it holds only as a tie here). (2) Sonnet 5.6 ~10% dearer: **+6% averaged over
+  the ladder**, but that average hides 2.1× dearer at low and 0.7× at xhigh. (3) Effort dominates the model
+  effect: **true for 5.5, false for 5.6**, whose dial barely moves cost on this task.
+- **Operating point unchanged.** The cheapest Claude cells are still the 5.5s at low: Sonnet 5.5 \$0.08, Opus 5.5
+  \$0.17, and Haiku 5.5 (featured, not re-run) ~\$0.02. Nothing here changes a route. A user who runs Opus at
+  xhigh, or leaves effort unset, gets 5.6 for the same or less.
+- **Quality:** judge code-quality means are identical (0.83-0.84 for all four); Opus 5.6 maintainability 0.91 vs
+  5.5's 0.81, n=8 each, within noise.
+- **Language is not readable from this fraction.** go + rust averaged \$0.49 and python + typescript \$0.31, but the
+  most expensive cell (Opus 5.5 xhigh) drew go + rust, so the language contrast is aliased with the
+  model × effort interaction, the price of the half fraction. Rust and Go were not shown to be dearer.
+
+**Candidates:** the 2026-12-22 Opus 5.6 and Sonnet 5.6 entries (prices, effort levels, fallback trap) were removed from
+future-experiments.md's candidate list, now that both are measured.
+
+**Board:** both 5.6 ids are recorded as measured, not featured (`KNOWN_NONFEATURED`). The exp-123 Opus 5.5 rows pool
+into the featured Opus 5.5 stack as earlier ladder rows did (routine n 126 → 134).
+
+**Next:** the capability question (5.6 vs 5.5 where pass-proportion still moves) needs the hard task or the
+harder-than-brazil task (exp-73). On the hard task, run 5.6 at low and medium, since its flat ladder makes low a
+poor default.

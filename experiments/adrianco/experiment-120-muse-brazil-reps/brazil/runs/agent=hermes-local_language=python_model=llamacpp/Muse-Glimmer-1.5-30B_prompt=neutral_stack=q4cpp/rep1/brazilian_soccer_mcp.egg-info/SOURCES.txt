@@ -1,0 +1,17 @@
+README.md
+pyproject.toml
+brazilian_soccer_mcp.egg-info/PKG-INFO
+brazilian_soccer_mcp.egg-info/SOURCES.txt
+brazilian_soccer_mcp.egg-info/dependency_links.txt
+brazilian_soccer_mcp.egg-info/entry_points.txt
+brazilian_soccer_mcp.egg-info/top_level.txt
+soccer/__init__.py
+soccer/__main__.py
+soccer/cli.py
+soccer/loaders.py
+soccer/mcp_server.py
+soccer/models.py
+soccer/normalize.py
+soccer/store.py
+soccer/tools.py
+tests/test_soccer.py

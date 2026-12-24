@@ -1,0 +1,11 @@
+{
+  "severity_counts": {"critical": 0, "high": 1, "medium": 0, "low": 0, "info": 0},
+  "penalty_score": 0.9,
+  "top_findings": [
+    {"id": "R11", "kind": "requirement_partial", "severity": "high", "title": "Head-to-head miscounts W/L/D whenever a team plays away", "evidence": "src/bsoccer/query.clj:36-37 — :a-wins only counts a's HOME wins; :b-wins counts matches where a was AWAY and a won, crediting them to b, so b's real wins are never counted. Correct only when team a is always home. Fixture (test/bsoccer/fixtures.clj:11-18) never exercises an away win, so query_test.clj:23-25 passes despite the bug.", "suggestion": "Count a-wins as (home-key=ak & hg>ag) OR (away-key=ak & ag>hg); count b-wins symmetrically for bk."}
+  ],
+  "requirement_coverage": 0.9167,
+  "model": "llamacpp/Muse-Glimmer-1.5-30B",
+  "min_severity": "high",
+  "evaluated_at": "2026-12-24T03:55:47Z"
+}

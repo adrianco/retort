@@ -1,6 +1,6 @@
 # Thinking Level: What Opus Actually Does With the Extra Time
 
-*Published 2026-07-31 · updated 2026-12-21 — Adrian Cockcroft*
+*Published 2026-07-31 · updated 2026-12-23 — Adrian Cockcroft*
 
 `--effort low|medium|high|xhigh|max` is the newest and largest cost lever in retort, and the least understood. [versions-blog.md](versions-blog.md) established *that* it costs; this page is about *what the model does* with the time, read out of the archived agent logs rather than inferred from the totals.
 
@@ -144,11 +144,16 @@ Haiku 5.5 (exp-84) went through the same ladder: Python and Go, six levels, thre
 
 Muse Glimmer 1.5 30B runs locally through llama.cpp, which passes the effort to the model's chat template. Its default is xhigh. A one-prompt probe at `medium` halved the thinking: 2,350 reasoning characters against 5,300, and 870 completion tokens against 1,700. Across the 13-language routine grid (exp-117), it passed all 13 again, but took 202 minutes against 209 at the default. Calls dropped by 23%, but each call took longer to generate, 26 seconds against 22. Medium saved turns where the default had wandered (Python, Erlang, Swift, C++) and spent extra turns elsewhere (C, Clojure, C#, Java). For a model that generates at 16 tokens a second, the cost is generation speed, and the dial does not change it. Two caveats: the harness also moved from Hermes 0.23 to 1.0.8 between the two grids, and against same-harness second runs on five languages medium was about 20% faster, at one run per cell.
 
+
+## Update 2026-12-23: Opus and Sonnet 5.6 flatten the dial
+
+The 5.6 point releases reverse the 5.5 story. In exp-123, a 32-run half fraction on the routine task (Opus and Sonnet, 5.5 and 5.6, `low` to `xhigh`, four languages, two runs a cell), every run passed. **Opus 5.6 costs \$0.38, \$0.37, \$0.46 and \$0.54 a run from `low` to `xhigh`, a 1.5× span; Opus 5.5, re-run the same day, goes \$0.17 → \$1.66, nearly 10×.** At `xhigh` 5.5 took 24–27 turns and over a million tokens, and 5.6 took 8–10 turns and a quarter of that. Sonnet shows the same pattern, less strongly: 5.6 spans 2.7×, 5.5 7×. The catch is at the bottom of the dial. **At `low` each 5.6 costs about twice its predecessor**: it finishes in three or four turns, but writes about three times the output doing it. So the advice splits by version. On 5.5, `low` is still the cheap setting and the dial is expensive to turn. On 5.6, turning the dial up costs little, but `low` saves less than it used to. A no-tool reasoning probe confirmed the flag reaches 5.6: thinking tokens rose 4× from `low` to `max`. n=2 a cell, and on a task every setting passes.
+
 ---
 
 ## What to actually do with the dial
 
-- **On routine work, leave it at `low`.** Ten of ten cells scored 1.00; `low` did it in 2 minutes for 76 cents. Everything above it is paying for revision of an already-correct answer.
+- **On routine work, leave it at `low`.** Ten of ten cells scored 1.00; `low` did it in 2 minutes for 76 cents. Everything above it is paying for revision of an already-correct answer. (On the 5.6 models the dial is nearly flat, so the saving from `low` is small; see the 2026-12-23 update.)
 - **Raise it when a measured response has headroom** — the go coverage gain is real. That is a reason to go to `xhigh`, and the gain is already there at `xhigh` rather than `max`.
 - **Raise it when the deliverable is a method, not just working code.** With Dave Farley's ATDD skill (exp-83, Opus 5.5, hard task), going from `low` to `high` lifts the course reviewer's conformance score from **0.77 to 0.96** in every language; with the neutral prompt the same step moves it only 0.48 → 0.56. Reliability is 1.00 at both settings either way — the extra thinking buys the test architecture, not the pass.
 - **In a cheap-to-frontier climb, `medium` rarely rescues a model that failed at `low`.** In exp-109's staged build, the step from `low` to `medium` met the stage once in five tries (Opus 5.5 on Go). The other four were Haiku and Sonnet on Rust and Go, where `medium` missed the same requirements or new ones. Moving up a model at `low` met a stage once (Opus on Rust). That is one climb, so it is a pointer, but it matches the rest of this page: the dial buys revision, not knowledge the model lacks. **Supply the knowledge and the cheap step works.** In exp-110 the same Go stage gave Haiku `medium` the judge's finding on Haiku `low`'s attempt (file, line, suggested fix) and its code. It met the stage in 67 seconds for \$0.02. What was missing was the diagnosis, not the effort level. exp-114 repeated it on the Rust stage of the v0.1.0 docs: Haiku `medium`, handed Haiku `low`'s code and three findings, met all 23 requirements in 8 minutes for \$0.67.

@@ -1,0 +1,1 @@
+{"id": "delete-idempotency", "kind": "enhancement", "severity": "info", "title": "DELETE /books/{id} is not idempotent", "evidence": "app.py:89-95 returns 404 on a second DELETE of the same id", "suggestion": "Optional: return 204 for repeated deletes if strict REST idempotency is desired. Not required by TASK.md."}

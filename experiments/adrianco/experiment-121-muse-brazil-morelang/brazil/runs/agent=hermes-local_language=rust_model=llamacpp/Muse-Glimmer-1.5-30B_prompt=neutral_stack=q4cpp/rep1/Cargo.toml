@@ -1,0 +1,17 @@
+[package]
+name = "brazilian-soccer-mcp"
+version = "0.1.0"
+edition = "2021"
+
+[dependencies]
+# Zero external dependencies: CSV parsing, JSON parsing/serialisation and
+# the MCP stdio transport are implemented in-tree so the server builds
+# offline with a plain `cargo build`.
+
+[lib]
+name = "brazilian_soccer_mcp"
+path = "src/lib.rs"
+
+[[bin]]
+name = "brazilian-soccer-mcp"
+path = "src/main.rs"

@@ -99,3 +99,4 @@ routing_agent:
     mlxlocal/Qwen3.6-35B-A3B: m35
     llamacpp/Qwen4-35B-A3B-mtp: q4mtp        # MTP speculative decoding (exp-103); llama.cpp stacks.yaml
     llamacpp/Qwen4-35B-A3B: q4cpp            # llama.cpp backend: needs a llama.cpp stacks.yaml
+    llamacpp/Muse-Glimmer-1.5-30B: muse      # exp-116+ (their stacks.yaml call it q4cpp); a routed run's stacks.yaml must define `muse`
