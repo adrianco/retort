@@ -11,7 +11,7 @@ cd ~/code/retort
 X=experiments/adrianco
 D=experiment-124-metaharness-develop-plausibility-muse-rust-awake
 LOG=$X/drive-exp124.log
-busy() { pgrep -fl "retort run|retort metaharness|claude -p|codex exec|llama-server|omlx-cli|hermes chat" | grep -v grep; }
+busy() { pgrep -u "$(id -u)" -fl "retort run|retort metaharness|claude -p|codex exec|llama-server|omlx-cli|hermes chat" | grep -v grep; }
 log() { echo "$(date -u +%FT%TZ) $*" >> $LOG; }
 power() { pmset -g batt | head -1 | sed -E "s/.*'(.*)'.*/\1/"; }
 log "DRIVER START (waiting for 08:30 local, AC power and an idle machine)"
@@ -22,7 +22,7 @@ for i in {1..120}; do b=$(busy); [ -z "$b" ] && [ "$(power)" = "AC Power" ] && b
 T0=$(date "+%Y-%m-%d %H:%M:%S")
 log "START $D (local $T0, power=$(power))"
 python3 scripts/netwatch.py $X/$D/netwatch.jsonl & NW=$!
-( last=AC; while sleep 60; do p=$(power); [ "$p" != "$last" ] && log "POWER CHANGE: $p"; last=$p; done ) & PW=$!
+( last=$(power); while sleep 60; do p=$(power); [ "$p" != "$last" ] && log "POWER CHANGE: $p"; last=$p; done ) & PW=$!
 (cd $X/$D && caffeinate -s -i ~/code/retort/.venv/bin/retort metaharness develop --dir . > develop.log 2>&1)
 rc=$?
 kill $NW $PW 2>/dev/null
