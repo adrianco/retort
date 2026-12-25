@@ -74,6 +74,27 @@ repairs, so the run should still meet all stages, for ≤ exp-114's $2.74 if Mus
 
 exp-123 is done (past-experiments.md, 2026-12-23).
 
+**exp-122 ran 2026-12-24 08:38 → 2026-12-25 03:46 local and "succeeded" ($1.62, 5 attempts), but its rust stage
+is invalid: the laptop lid was closed on battery from 08:15 to 22:52, and clamshell sleep is not stopped by the
+long-running `caffeinate` (PreventUserIdleSystemSleep).** 302 sleep / dark-wake cycles in that window. Muse's rust
+attempt died "waiting for model response (1333.2s elapsed)" against a llama-server that was asleep; Haiku low
+failed in 270 s of agent time spread over 2 h of wall time; Haiku medium passed rust (22/22) but its 95 agent
+minutes took 11.7 h of wall time, with a 15-18-minute stall before each of its 163 API retries. Claude Code's
+`duration_ms` uses a clock that stops in sleep, which is why the reported minutes looked normal. The go and lean
+stages ran after the lid was opened, with no sleep events, and Muse met both locally (go 118 min, lean 123 min,
+$0). The Dec 18-23 power log shows one other clamshell sleep (Dec 20 14:02-22:01 local), and no experiment was
+running then.
+
+### exp-124 — exp-122's rust stage again, awake
+
+`experiments/adrianco/experiment-124-metaharness-develop-plausibility-muse-rust-awake/`. exp-122's develop.yaml
+cut to the rust stage (R1-R22); fresh memory, no priors, so Muse is tried first (`--dry-run` confirms); same stack,
+240-min wall, 60-min stall. `scripts/drive_exp124.sh` adds power guards: start only on AC, hold
+`caffeinate -s -i` (PreventSystemSleep, verified to register; honoured on AC only) for the run, log any change of
+power source, and afterwards count pmset Sleep events inside the run window (any → exit 3, timings unusable). Starts
+08:30 local 2026-12-25. **Hypothesis unchanged from exp-122:** Muse meets rust ~50/50 inside 240 min, and this is
+the attempt most likely to exercise lcm compaction. If Muse fails, Haiku repairs as in exp-122.
+
 ---
 
 ## PLAN 2026-10-17 — run order for the next batch (autonomous; one experiment at a time)

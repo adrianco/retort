@@ -1,0 +1,32 @@
+# Experiment 124 -- rerun of exp-122's RUST stage only (the exp-122 rust stage ran with the laptop lid closed on
+# battery: clamshell sleep 08:15-22:52 local, so Muse's rust attempt died waiting on a sleeping llama-server). Fresh memory,
+# no priors, Muse first. Same stack and limits as exp-122: wall 240 min, stall 60. Control: exp-114, exp-122.
+experiment:
+  name: experiment-124-metaharness-develop-plausibility-muse-rust-awake
+  visibility: public
+factors:
+  language: { levels: [rust, go] }
+  agent: { levels: [hermes-local, claude-code] }
+  prompt: { levels: [stage-rust, none] }
+  model: { levels: [llamacpp/Muse-Glimmer-1.5-30B, claude-haiku-5-5, claude-sonnet-5-5, claude-opus-5-5] }
+  effort: { levels: [default, low, medium] }
+  stack: { levels: [none, q4cpp] }
+  tooling: { levels: [none, ruvnet-brain] }
+responses: [code_quality, token_efficiency, test_coverage, defect_rate, maintainability, idiomatic]
+tasks:
+  - source: bundled://plausibility-from-docs  # v0.1.0 release docs (plausibility @ ff01167)
+playpen:
+  runner: local
+  replicates: 1
+  timeout_minutes: 240
+  stall_minutes: 60
+  max_turns: 400
+  stack_presets: stacks.yaml
+  prompts_dir: prompts
+  local_agents:
+    hermes-local:
+      harness: hermes
+      bin: /Users/adriancockcroft/code/hermes-agent/.venv/bin/hermes
+design: { screening_resolution: 3, significance_threshold: 0.10 }
+promotion: { screening_to_trial: { p_value: 0.10 }, trial_to_production: { posterior_confidence: 0.80 } }
+evaluation: { enabled: true, model: opus-4.8 }

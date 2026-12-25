@@ -1,0 +1,121 @@
+{
+ "task": "plausibility-from-docs",
+ "cell_language": "rust",
+ "tooling": "ruvnet-brain",
+ "budget": 40,
+ "repair": true,
+ "feedback_limit": 5,
+ "feedback_via": "prompt",
+ "prompt_extra": {
+  "llamacpp/Muse-Glimmer-1.5-30B": "Working method: this is a large codebase and your context is limited. Use the delegate_task tool to hand self-contained sub-tasks (for example: implement one module and make its tests pass) to a sub-agent with a fresh context, ONE AT A TIME, giving each the exact files it needs. Keep the overall plan and the final integration yourself."
+ },
+ "policy": {
+  "similarStart": false,
+  "skipAfterFailures": 1
+ },
+ "memory": "/Users/adriancockcroft/code/retort/experiments/adrianco/experiment-124-metaharness-develop-plausibility-muse-rust-awake/develop-sim.json",
+ "scope": {
+  "ownerId": "retort",
+  "repoId": "retort",
+  "benchmarkId": "retort-develop",
+  "harnessVersion": "retort-develop-1"
+ },
+ "priors": [],
+ "optimal_json": null,
+ "stages": [
+  {
+   "name": "rust",
+   "language": "rust",
+   "problemKey": "plausibility-from-docs:rust",
+   "requirements": [
+    "R1",
+    "R2",
+    "R3",
+    "R4",
+    "R5",
+    "R6",
+    "R7",
+    "R8",
+    "R9",
+    "R10",
+    "R11",
+    "R12",
+    "R13",
+    "R14",
+    "R15",
+    "R16",
+    "R17",
+    "R18",
+    "R19",
+    "R20",
+    "R21",
+    "R22"
+   ],
+   "ladder": [
+    {
+     "id": "hermes-local:llamacpp/Muse-Glimmer-1.5-30B",
+     "agent": "hermes-local",
+     "model": "llamacpp/Muse-Glimmer-1.5-30B",
+     "stack": "q4cpp",
+     "cost": 0.0
+    },
+    {
+     "id": "claude-code:claude-haiku-5-5@low",
+     "agent": "claude-code",
+     "model": "claude-haiku-5-5",
+     "effort": "low",
+     "stack": "none",
+     "cost": 0.8
+    },
+    {
+     "id": "claude-code:claude-haiku-5-5@medium",
+     "agent": "claude-code",
+     "model": "claude-haiku-5-5",
+     "effort": "medium",
+     "stack": "none",
+     "cost": 1.2
+    },
+    {
+     "id": "claude-code:claude-sonnet-5-5@low",
+     "agent": "claude-code",
+     "model": "claude-sonnet-5-5",
+     "effort": "low",
+     "stack": "none",
+     "cost": 3.5
+    },
+    {
+     "id": "claude-code:claude-sonnet-5-5@medium",
+     "agent": "claude-code",
+     "model": "claude-sonnet-5-5",
+     "effort": "medium",
+     "stack": "none",
+     "cost": 5.0
+    },
+    {
+     "id": "claude-code:claude-opus-5-5@low",
+     "agent": "claude-code",
+     "model": "claude-opus-5-5",
+     "effort": "low",
+     "stack": "none",
+     "cost": 9.0
+    },
+    {
+     "id": "claude-code:claude-opus-5-5@medium",
+     "agent": "claude-code",
+     "model": "claude-opus-5-5",
+     "effort": "medium",
+     "stack": "none",
+     "cost": 13.0
+    }
+   ]
+  }
+ ],
+ "exp_dir": "/Users/adriancockcroft/code/retort/experiments/adrianco/experiment-124-metaharness-develop-plausibility-muse-rust-awake",
+ "attempt_cmd": [
+  "/Users/adriancockcroft/code/retort/.venv/bin/retort",
+  "metaharness",
+  "attempt",
+  "--dir",
+  "/Users/adriancockcroft/code/retort/experiments/adrianco/experiment-124-metaharness-develop-plausibility-muse-rust-awake"
+ ]
+}
