@@ -1,0 +1,14 @@
+{
+  "replicate": 1,
+  "run_config": {
+    "agent": "hermes-local",
+    "effort": "default",
+    "language": "rust",
+    "model": "llamacpp/Muse-Glimmer-1.5-30B",
+    "prompt": "stage-lean",
+    "stack": "q4cpp",
+    "tooling": "ruvnet-brain"
+  },
+  "succeeded": true,
+  "visibility": "public"
+}

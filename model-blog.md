@@ -1,6 +1,6 @@
 # How Reliable Is Your AI Coding Stack? I Measured It
 
-*Published 2026-06-11 · updated 2026-12-23 — Adrian Cockcroft*
+*Published 2026-06-11 · updated 2026-12-25 — Adrian Cockcroft*
 
 ---
 
@@ -10,6 +10,7 @@ Those are the variables that decide a real project. So I built **[retort](https:
 
 ## What's new (2026-12-23)
 
+- **A free model built most of the design-docs task (2026-12-25).** In metaharness's staged build of the v0.1.0 plausibility docs, Muse Glimmer 1.5 30B, running on the laptop, met the Go and Lean stages first time and got 20 of 22 Rust requirements. Haiku 5.5 `low` repaired the last two for \$0.28, the whole cloud bill (exp-114: \$2.74, all Haiku). Muse split the work across two sub-agents and peaked at 125K tokens of context. The Rust stage had to be re-run (exp-124): the first time, the laptop slept with its lid closed and Muse's model server went to sleep under it ([metaharness](metaharness-blog.md#update-2026-12-25-a-free-model-does-most-of-the-build)).
 - **Muse Glimmer 1.5 passed the hard task 16 times in 16, in eight languages (2026-12-23).** Replicates brought Python, Go, TypeScript and Rust to three runs each, all passed first time (exp-120, exp-121). A first try in Java, C#, Clojure and Swift passed too, though Clojure needed the second attempt after the judge found its head-to-head counts wrong for away games. No local model had run the hard task in those four languages. Every run took 30–60 minutes on the 64 GB Mac and cost nothing. Counting the Clojure retry at half credit, its hard-task score is 0.97.
 - **Opus 5.6 and Sonnet 5.6: same price, a flatter effort dial (2026-12-23).** A 32-run fraction of model × effort × language on the routine task (exp-123), with 5.5 re-run the same day for comparison. All passed. The 5.6 models barely change cost with effort (Opus \$0.37–0.54 a run from `low` to `xhigh`, against 5.5's \$0.17–1.66). So at `low` each 5.6 costs about twice its predecessor, because it writes more per turn, while at `xhigh` Opus 5.6 is three times cheaper. At `medium`, Opus's default, the two Opus versions cost the same. The cheapest Claude settings are unchanged: the 5.5s at `low`, and Haiku 5.5 below both.
 - **A free model passed the hard task in Rust, the first to do so (2026-12-23).** Muse Glimmer 1.5 30B built the twelve-capability server in Rust on the first try, in 48 minutes, on the same 64 GB Mac (exp-119). It is the first local model to pass the hard task in Rust; none had tried before. That makes it 7 of 7 on the hard task in the four main languages. The run followed a fix to the agent harness: exp-118's Rust attempt had crashed when the context filled with formatting diffs, and the context engine now compacts in that situation. This time the formatting diffs came back (12 of them, 181,000 characters), but the run finished at 149K tokens, before compaction was needed. One run is not a reliable route yet; a second would make it one.

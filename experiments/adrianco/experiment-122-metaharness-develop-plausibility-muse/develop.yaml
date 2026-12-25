@@ -41,3 +41,6 @@ stages:
     requirements: [R34]
     continue_from: go
     ladder: [local, haiku, sonnet, opus]
+# Ruled invalid after the run (2026-12-25): read by reporting/develop_routes.py, ignored by the develop loop.
+invalid_stages:
+  rust: "laptop in clamshell sleep on battery 2026-12-24 08:15-22:52 local; Muse died on a sleeping llama-server and the Haiku times are stretched; re-run awake as exp-124"

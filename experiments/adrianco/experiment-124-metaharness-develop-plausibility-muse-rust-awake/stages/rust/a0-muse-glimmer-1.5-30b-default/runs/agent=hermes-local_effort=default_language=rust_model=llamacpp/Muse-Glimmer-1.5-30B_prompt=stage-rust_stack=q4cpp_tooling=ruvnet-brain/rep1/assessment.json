@@ -1,0 +1,55 @@
+{
+  "severity_counts": {
+    "critical": 0,
+    "high": 20,
+    "medium": 0,
+    "low": 0,
+    "info": 0
+  },
+  "penalty_score": 0.0,
+  "top_findings": [
+    {
+      "id": "R6",
+      "kind": "requirement_missing",
+      "severity": "high",
+      "title": "Scenarios are hardcoded in Rust, not TOML files in a scenarios/ directory",
+      "evidence": "crates/plausibility-sim/src/main.rs:65 SCENARIOS is a fixed [&str; 11] array; generate() (:209-337) hardcodes every injection/load/duration by matching on the scenario name; truth_for() (:171-201) hardcodes each hazard's series/interval. No scenarios/ directory and no non-Cargo *.toml exist (find . -name '*.toml' -not -name Cargo.toml -> none). SPEC.md section 7 even documents scenarios as a hardcoded table, not TOML.",
+      "suggestion": "Add a scenarios/ directory of TOML files naming seed, duration, load and injections (one per sensor hazard plus a clean run) and have the simulator load them instead of matching on hardcoded names."
+    },
+    {
+      "id": "R23",
+      "kind": "requirement_missing",
+      "severity": "high",
+      "title": "No native Go port of the hot path (go/core)",
+      "evidence": "No go/ directory and no *.go files anywhere in the tree (find ... -name '*.go' -> none). SPEC.md section 8 explicitly defers the Go port to 'milestone 3'. TASK.md milestone 3 requires the native Go port.",
+      "suggestion": "Implement go/core: observe/tick, the seven checks and the ladder without cgo."
+    },
+    {
+      "id": "R24",
+      "kind": "requirement_missing",
+      "severity": "high",
+      "title": "No Rust/Go differential equivalence of verdicts",
+      "evidence": "Go hot path absent (no *.go), so no test runs Rust and Go on the same corpus and compares field-by-field. hot_path.rs has no Go differential.",
+      "suggestion": "Once the Go port exists, add a differential test over the golden corpus comparing records field-by-field (f64 by bit pattern)."
+    },
+    {
+      "id": "R25",
+      "kind": "requirement_missing",
+      "severity": "high",
+      "title": "No OpenTelemetry Collector processor wrapping the Go hot path",
+      "evidence": "No go/processor package; no *.go files. Nothing attaches plausibility.* attributes to OTLP data points/log records.",
+      "suggestion": "Add an OTel Collector processor (go/processor) emitting verdicts as OTLP attributes and passing data UNCHECKED on panic."
+    },
+    {
+      "id": "R26",
+      "kind": "requirement_missing",
+      "severity": "high",
+      "title": "No C ABI crate plausibility-ffi with batch calls",
+      "evidence": "crates/ holds only plausibility-core and plausibility-sim; no plausibility-ffi cdylib/staticlib crate; no extern \"C\" functions found.",
+      "suggestion": "Add a plausibility-ffi crate exposing the hot path through extern \"C\" functions including a batch observe."
+    }
+  ],
+  "requirement_coverage": 0.4884,
+  "model": "llamacpp/Muse-Glimmer-1.5-30B",
+  "evaluated_at": "2026-12-25T18:24:54Z"
+}

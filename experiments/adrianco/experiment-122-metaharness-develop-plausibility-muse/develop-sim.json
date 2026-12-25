@@ -1,0 +1,145 @@
+{
+  "schema": "metaharness.sim.v1",
+  "records": [
+    {
+      "id": "esc-my1tgu5f-0-eizc1o",
+      "createdAt": "2026-12-24T17:09:30.147Z",
+      "scope": {
+        "ownerId": "retort",
+        "repoId": "retort",
+        "benchmarkId": "retort-develop",
+        "harnessVersion": "retort-develop-1",
+        "interfaceId": "metaharness.escalation.v1",
+        "modelId": "llamacpp/Muse-Glimmer-1.5-30B"
+      },
+      "problemKey": "plausibility-from-docs:rust",
+      "diagnosis": "agent did not complete (agent exited 130 with no stderr; stdout ends: Operation interrupted: waiting for model response (1333.2s elapsed).)",
+      "variantId": "hermes-local:llamacpp/Muse-Glimmer-1.5-30B",
+      "parentId": null,
+      "mutationSurface": "escalation-rung",
+      "rationale": "escalation attempt: hermes-local:llamacpp/Muse-Glimmer-1.5-30B on plausibility-from-docs:rust",
+      "predictedDelta": null,
+      "observedDelta": 0,
+      "finalScore": 0,
+      "promoted": false,
+      "evidenceIds": [
+        "experiment-122-metaharness-develop-plausibility-muse/stages/rust/a0-muse-glimmer-1.5-30b-default",
+        "run_id:1"
+      ],
+      "previousHash": null,
+      "hash": "7064f7ef1dca6585cb79617316cc341e5dce487a08a98643a832b9061be610fe"
+    },
+    {
+      "id": "esc-my1ynfwm-1-y012ja",
+      "createdAt": "2026-12-24T19:34:36.358Z",
+      "scope": {
+        "ownerId": "retort",
+        "repoId": "retort",
+        "benchmarkId": "retort-develop",
+        "harnessVersion": "retort-develop-1",
+        "interfaceId": "metaharness.escalation.v1",
+        "modelId": "claude-haiku-5-5"
+      },
+      "problemKey": "plausibility-from-docs:rust",
+      "diagnosis": "no judge findings",
+      "variantId": "claude-code:claude-haiku-5-5@low",
+      "parentId": "esc-my1tgu5f-0-eizc1o",
+      "mutationSurface": "escalation-rung",
+      "rationale": "escalation attempt: claude-code:claude-haiku-5-5@low on plausibility-from-docs:rust",
+      "predictedDelta": null,
+      "observedDelta": 0,
+      "finalScore": 0,
+      "promoted": false,
+      "evidenceIds": [
+        "experiment-122-metaharness-develop-plausibility-muse/stages/rust/a1-claude-haiku-5-5-low",
+        "run_id:1"
+      ],
+      "previousHash": "7064f7ef1dca6585cb79617316cc341e5dce487a08a98643a832b9061be610fe",
+      "hash": "c9cdc51f4c6030dd3841fb4abf4c2960d4b9949b770b5189fbc24a40e8b925bd"
+    },
+    {
+      "id": "esc-my2nwv97-2-md6ylv",
+      "createdAt": "2026-12-25T07:21:46.555Z",
+      "scope": {
+        "ownerId": "retort",
+        "repoId": "retort",
+        "benchmarkId": "retort-develop",
+        "harnessVersion": "retort-develop-1",
+        "interfaceId": "metaharness.escalation.v1",
+        "modelId": "claude-haiku-5-5"
+      },
+      "problemKey": "plausibility-from-docs:rust",
+      "diagnosis": "all 22 stage requirements met",
+      "variantId": "claude-code:claude-haiku-5-5@medium",
+      "parentId": "esc-my1ynfwm-1-y012ja",
+      "mutationSurface": "escalation-rung",
+      "rationale": "escalation attempt: claude-code:claude-haiku-5-5@medium on plausibility-from-docs:rust",
+      "predictedDelta": null,
+      "observedDelta": 1,
+      "finalScore": 1,
+      "promoted": true,
+      "evidenceIds": [
+        "experiment-122-metaharness-develop-plausibility-muse/stages/rust/a2-claude-haiku-5-5-medium",
+        "run_id:1"
+      ],
+      "previousHash": "c9cdc51f4c6030dd3841fb4abf4c2960d4b9949b770b5189fbc24a40e8b925bd",
+      "hash": "185fdc04de5b503e699e3cb9aac57f6c9fb56e3761887d6cab4f86830a65c22d"
+    },
+    {
+      "id": "esc-my2sm21q-3-qe0enn",
+      "createdAt": "2026-12-25T09:33:20.222Z",
+      "scope": {
+        "ownerId": "retort",
+        "repoId": "retort",
+        "benchmarkId": "retort-develop",
+        "harnessVersion": "retort-develop-1",
+        "interfaceId": "metaharness.escalation.v1",
+        "modelId": "llamacpp/Muse-Glimmer-1.5-30B"
+      },
+      "problemKey": "plausibility-from-docs:go",
+      "diagnosis": "all 4 stage requirements met",
+      "variantId": "hermes-local:llamacpp/Muse-Glimmer-1.5-30B",
+      "parentId": null,
+      "mutationSurface": "escalation-rung",
+      "rationale": "escalation attempt: hermes-local:llamacpp/Muse-Glimmer-1.5-30B on plausibility-from-docs:go",
+      "predictedDelta": null,
+      "observedDelta": 0,
+      "finalScore": 1,
+      "promoted": true,
+      "evidenceIds": [
+        "experiment-122-metaharness-develop-plausibility-muse/stages/go/a0-muse-glimmer-1.5-30b-default",
+        "run_id:1"
+      ],
+      "previousHash": "185fdc04de5b503e699e3cb9aac57f6c9fb56e3761887d6cab4f86830a65c22d",
+      "hash": "4edb5158c0348d5e4ddd93efc08b2d808340da4fc23c9e6865398f48f390cbc2"
+    },
+    {
+      "id": "esc-my2xcpon-4-mwhlhn",
+      "createdAt": "2026-12-25T11:46:02.375Z",
+      "scope": {
+        "ownerId": "retort",
+        "repoId": "retort",
+        "benchmarkId": "retort-develop",
+        "harnessVersion": "retort-develop-1",
+        "interfaceId": "metaharness.escalation.v1",
+        "modelId": "llamacpp/Muse-Glimmer-1.5-30B"
+      },
+      "problemKey": "plausibility-from-docs:lean",
+      "diagnosis": "all 1 stage requirements met",
+      "variantId": "hermes-local:llamacpp/Muse-Glimmer-1.5-30B",
+      "parentId": null,
+      "mutationSurface": "escalation-rung",
+      "rationale": "escalation attempt: hermes-local:llamacpp/Muse-Glimmer-1.5-30B on plausibility-from-docs:lean",
+      "predictedDelta": null,
+      "observedDelta": 0,
+      "finalScore": 1,
+      "promoted": true,
+      "evidenceIds": [
+        "experiment-122-metaharness-develop-plausibility-muse/stages/lean/a0-muse-glimmer-1.5-30b-default",
+        "run_id:1"
+      ],
+      "previousHash": "4edb5158c0348d5e4ddd93efc08b2d808340da4fc23c9e6865398f48f390cbc2",
+      "hash": "e25403930a5a0d786102b9f84f8bb8ed90931872e592792cd6e0185e9981219d"
+    }
+  ]
+}

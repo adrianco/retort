@@ -1,0 +1,17 @@
+[workspace]
+resolver = "2"
+members = [
+    "crates/plausibility-core",
+    "crates/plausibility-stream",
+    "crates/plausibility-sim",
+]
+
+[profile.release]
+debug = false
+codegen-units = 1
+lto = true
+
+[profile.bench]
+debug = false
+codegen-units = 1
+lto = true

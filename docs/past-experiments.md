@@ -3992,3 +3992,74 @@ into the featured Opus 5.5 stack as earlier ladder rows did (routine n 126 → 1
 **Next:** the capability question (5.6 vs 5.5 where pass-proportion still moves) needs the hard task or the
 harder-than-brazil task (exp-73). On the hard task, run 5.6 at low and medium, since its flat ladder makes low a
 poor default.
+
+## exp-122 — metaharness develop on plausibility, Muse as the local rung  — COMPLETE, 2026-12-25 (rust stage invalid: the machine slept)
+
+`experiments/adrianco/experiment-122-metaharness-develop-plausibility-muse/`. exp-114's three-stage develop on the
+v0.1.0 plausibility-from-docs, with Muse Glimmer 1.5 30B (llama.cpp, the exp-119 stack) as the local rung, a
+240-min wall, no priors (every stage starts at Muse), and R36 moved to the go stage. Plan: future-experiments.md,
+2026-12-23. Ran 2026-12-24 08:38 → 2026-12-25 03:46 local, driven by `scripts/drive_exp122.sh`.
+
+**The develop loop reported success ($1.62, 5 attempts), but the rust stage is not a valid measurement.** The
+laptop lid was closed on battery from 08:15 to 22:52 local on 2026-12-24, and the Mac went into clamshell sleep (302
+sleep / dark-wake cycles), which the long-running `caffeinate` (PreventUserIdleSystemSleep) does not prevent. The
+rust stage ran entirely inside that window:
+
+| stage | attempt | stack | result | cost | agent min | wall |
+|---|---|---|---|---|---|---|
+| rust | 1 | Muse (local) | died: "waiting for model response (1333.2s elapsed)", llama-server asleep | $0 | — | 31 min |
+| rust | 2 | Haiku 5.5 `low` | tests did not run, 0/22 | $0.06 | 4.5 | ~2 h |
+| rust | 3 | **Haiku 5.5 `medium`** | **22/22** | $1.56 | 95 | 11.7 h |
+| go | 1 | **Muse (local)**, continuing rust attempt 3 | **4/4, first time** | $0 | 118 | 118 min |
+| lean | 1 | **Muse (local)**, continuing go | **1/1, first time** | $0 | 123 | 123 min |
+
+- **How it was found.** Haiku `medium`'s stream shows a 15-18-minute stall before each of its 163 `api_retry`
+  events (error "unknown"), 7.2 h of gaps in all. Claude Code's `duration_ms` (5,670 s) uses a clock that stops
+  while the machine sleeps, so the reported minutes looked normal and only the stream's `written_at` timestamps and
+  `pmset -g log` showed the gap. The Muse failure is a harness failure, not a model result.
+- **Go and Lean are valid.** Both ran after the lid opened, with no sleep events. **These are the first develop
+  stages won by a local model:** in exp-114 Haiku won all three, and Qwen4 hit the 90-min wall on both of its
+  attempts. Muse met go (R23-R25 + R36: native Go port, OTel processor, flood fixture) and Lean (R34) from Haiku's
+  rust code. Whole-spec coverage after each stage was 0.63 and 0.65, as expected: no stage covers R26-R33.
+- **Context engine:** no `LCM compaction` line in Hermes' logs, so the lcm fix was still not exercised.
+- **Netwatch:** llama-server stayed on loopback. Hermes gateway → Vercel addresses three times (the known
+  `portal.nousresearch.com` lookup); `hermes --version` (run by retort's provenance) → GitHub (172.182.252.137,
+  185.199.111.133), most likely an update check; Hermes' package-manager worker `pm/worker.py` → Cloudflare
+  (104.16.x, the npm registry's range); Lean's `elan show` → Cloudflare (release check). No credentials are known
+  to go to any of them; not verified by packet capture.
+- **Also found:** an idle bookstore server orphaned by exp-123 (`/tmp/smoke.db`, port 8765) ran through the whole
+  of exp-122; killed. The 2026-12-18 to 12-23 power log has one other clamshell sleep (Dec 20 14:02-22:01) with no
+  experiment running.
+- **Fix:** exp-124 re-ran the rust stage with power guards (below), and the guards are now the pattern for long
+  local runs: start only on AC, hold `caffeinate -s -i`, check `pmset -g log` for sleeps inside the run window.
+
+## exp-124 — exp-122's rust stage again, awake  — COMPLETE, 2026-12-25
+
+`experiments/adrianco/experiment-124-metaharness-develop-plausibility-muse-rust-awake/`. exp-122's develop.yaml cut to
+the rust stage (R1-R22), fresh memory, no priors, Muse first, 240-min wall. `scripts/drive_exp124.sh`: AC power
+required, `caffeinate -s -i` for the run, power-source monitor, post-run sleep check. Ran 2026-12-25 08:30 → 10:43
+local on AC; **0 sleep events** in the window.
+
+| attempt | stack | result | cost | minutes |
+|---|---|---|---|---|
+| 1 | Muse (local) | 20/22: R5 partial (no customer-load driver, observability path, controllers or diurnal load), R6 missing (scenarios hardcoded in Rust, not TOML files) | $0 | 99 |
+| 2 | **Haiku 5.5 `low`**, repairing attempt 1 | **22/22** | $0.28 | 7 |
+
+- **Result: the rust stage met for $0.28 in 2 attempts**, against $1.80 in exp-114 (Haiku `low` then a Qwen4
+  timeout then Haiku `medium`). Muse did 20 of 22 requirements for free and Haiku `low` finished the job from the
+  judge's two findings. Combined with exp-122's valid go and lean stages, the v0.1.0 docs are built through Lean
+  for **$0.28 of cloud spend** (exp-114: $2.74).
+- **Muse delegated.** It handed two sub-tasks to `delegate_task` sub-agents (47 and 23 minutes), the working method
+  the prompt invites, and kept 20 calls and 21.7K output tokens for itself. Peak context in llama-server was 125K,
+  under the 236K compaction point, so **lcm compaction was again not exercised**: delegation kept each context
+  small.
+- **Hand check** (outside the judge): `cargo test --workspace --release` on the final build passes all 54 tests,
+  and `scenarios/` holds 11 TOML scenarios (one per sensor hazard plus clean and coordination).
+- **Netwatch:** llama-server on loopback; Hermes gateway → Vercel once at startup, `hermes --version` → GitHub once;
+  `cargo test` → 151.101.x (crates.io/Fastly) fetching dependencies.
+- **Hypothesis** (Muse meets rust ~50/50 in 240 min): **not met, but close:** 20/22 in 99 min, well inside the wall.
+- **Routes:** as with exp-109/114, the develop attempts stay out of master.db (each is judged on the whole spec but
+  asked for one stage) and were not re-judged by `retort recover`. No optimal.json route changes; the stage routes
+  published from exp-109 are unchanged.
+- **Driver bug, harmless:** the power monitor compared "AC" with "AC Power" and logged one false "POWER CHANGE: AC
+  Power" a minute in; fixed in the script (now starts from the measured source).

@@ -1,0 +1,1 @@
+{"language": "rust", "agent": "hermes-local", "framework": "unknown", "prompt": "stage-go", "model": "llamacpp/Muse-Glimmer-1.5-30B", "effort": "default", "stack": "q4cpp", "tooling": "ruvnet-brain"}

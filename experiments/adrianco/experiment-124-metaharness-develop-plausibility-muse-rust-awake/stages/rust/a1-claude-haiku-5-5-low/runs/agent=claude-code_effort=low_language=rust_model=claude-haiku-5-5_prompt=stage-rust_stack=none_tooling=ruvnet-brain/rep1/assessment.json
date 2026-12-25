@@ -1,0 +1,9 @@
+{
+  "severity_counts": {"critical": 0, "high": 0, "medium": 0, "low": 0, "info": 0},
+  "penalty_score": 1.0,
+  "top_findings": [],
+  "requirement_coverage": 0.5581,
+  "model": "claude-haiku-5-5",
+  "evaluated_at": "2026-12-25T18:43:10Z",
+  "note": "SECOND OPINION. min_severity=high: all 20 findings are info (19 out-of-stage-by-design + 1 correction), so none counted; penalty_score=1.0. requirement_coverage re-scored 24/43=0.5581 over the pinned full checklist (first pass: 23/43=0.5349, missed R35). All 24 in-stage reqs (R1-R22,R35,R36) implemented; R23-R34,R37-R43 deferred by stage scope (SPEC s8)."
+}

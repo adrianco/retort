@@ -276,6 +276,23 @@ def test_develop_routes_file_results_under_the_relabelled_task(tmp_path):
     (exp / "develop.yaml").write_text("task: plausibility-prerelease  # relabelled\n")
     assert set(develop_routes(tmp_path)) == {"plausibility-prerelease"}
 
+def test_develop_routes_skip_a_stage_ruled_invalid(tmp_path):
+    """exp-122's rust stage ran while the laptop slept: the receipt records a Haiku win, but
+    the run measured nothing. develop.yaml's invalid_stages keeps it out of the routes while
+    the other stages still publish."""
+    from retort.reporting.develop_routes import develop_routes
+
+    exp = tmp_path / "adrianco" / "experiment-122-x"
+    exp.mkdir(parents=True)
+    rung = {"id": "claude-code:claude-haiku-5-5@low", "agent": "claude-code", "model": "claude-haiku-5-5", "effort": "low"}
+    def stage(name):
+        return {"name": name, "language": name, "requirements": ["R1"], "termination": "success", "winner": rung,
+                "attempts": [{"rung": rung, "success": True, "cost": 0.1, "retort": {"duration_s": 60}}]}
+    (exp / "develop.json").write_text(json.dumps({"task": "plaus", "stages": [stage("rust"), stage("go")]}))
+    (exp / "develop.yaml").write_text("task: plaus\ninvalid_stages:\n  rust: machine asleep\n")
+    assert set(develop_routes(tmp_path)["plaus"]) == {"go"}
+
+
 def _agentdb_exp(tmp_path: Path, **extra) -> Path:
     exp = _exp(tmp_path)
     raw = yaml.safe_load((exp / "develop.yaml").read_text())

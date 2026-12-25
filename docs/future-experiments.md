@@ -46,57 +46,6 @@ Upgraded the same day (user rule: run the latest versions and record them):
 
 ---
 
-## PLAN 2026-12-23 — exp-120 to exp-123 (user: "run replicas for the four main languages for brazil-bench muse, then try more languages and replicas and then do a metaharness plausibility run to see if it works. There is also opus 5.6 etc. to test against 5.5 versions, use a fractional test of model/level/language to see how the cost and time varies.")
-
-Run in that order, one at a time. exp-120 and exp-121 are chained in `scripts/drive_exp120_121.py` (holds clear of
-the ~08:00 scan, reaps llama-server, one `scripts/netwatch.py` per experiment). Claude Code upgraded 2.1.346 →
-**2.1.357** before anything started (it judges exp-120/121 and drives exp-122/123's cloud rungs).
-
-exp-120 and exp-121 are done (past-experiments.md, 2026-12-23: 9/9 passed). **Order changed:** exp-123 ran
-first (cloud, ~2 h, started 21:30), because a 12-hour exp-122 started at night would overlap the ~08:06 daily scan;
-exp-122 starts after 08:30.
-
-### exp-122 — metaharness develop on plausibility, Muse as the local rung
-
-`experiments/adrianco/experiment-122-metaharness-develop-plausibility-muse/`. exp-114's design (v0.1.0
-plausibility-from-docs, three stages, ladders local → Haiku → Sonnet → Opus 5.5 at low/medium, repair + feedback,
-ruvnet-brain tooling, $40 budget) with: local rung **Qwen4-35B → Muse Glimmer 1.5** on the exp-119 stack; wall
-90 → **240 min**, stall 25 → 60 (Muse decodes ~17.7 tok/s against Qwen4's ~48, and Qwen4 hit the 90-min wall twice
-in exp-114); **no priors / `similar_start: false`**, so every stage starts at the local rung (exp-114's
-rest-api-crud priors started rust and go at Haiku, so the local model was never tried first); R36 moved to the go
-stage (the README's staging fix). `--dry-run` confirms each stage starts at `hermes-local:Muse`. This revisits the
-2026-12-19 decision to park the local rung for large stages, because Muse now passes the hard task and the lcm fix
-bounds context. **Hypothesis:** Muse meets the go stage (small: R23-R25 + R36) locally; rust (R1-R22, ~5,500
-lines in exp-114) is ~50/50 inside 240 min and is the first develop attempt likely to exercise lcm compaction;
-Lean is unlikely (Qwen4 spent its whole attempt probing Lean syntax). Whatever the local rung misses, Haiku
-repairs, so the run should still meet all stages, for ≤ exp-114's $2.74 if Muse wins any stage. Worst case
-~12 h of local wall time.
-
-exp-123 is done (past-experiments.md, 2026-12-23).
-
-**exp-122 ran 2026-12-24 08:38 → 2026-12-25 03:46 local and "succeeded" ($1.62, 5 attempts), but its rust stage
-is invalid: the laptop lid was closed on battery from 08:15 to 22:52, and clamshell sleep is not stopped by the
-long-running `caffeinate` (PreventUserIdleSystemSleep).** 302 sleep / dark-wake cycles in that window. Muse's rust
-attempt died "waiting for model response (1333.2s elapsed)" against a llama-server that was asleep; Haiku low
-failed in 270 s of agent time spread over 2 h of wall time; Haiku medium passed rust (22/22) but its 95 agent
-minutes took 11.7 h of wall time, with a 15-18-minute stall before each of its 163 API retries. Claude Code's
-`duration_ms` uses a clock that stops in sleep, which is why the reported minutes looked normal. The go and lean
-stages ran after the lid was opened, with no sleep events, and Muse met both locally (go 118 min, lean 123 min,
-$0). The Dec 18-23 power log shows one other clamshell sleep (Dec 20 14:02-22:01 local), and no experiment was
-running then.
-
-### exp-124 — exp-122's rust stage again, awake
-
-`experiments/adrianco/experiment-124-metaharness-develop-plausibility-muse-rust-awake/`. exp-122's develop.yaml
-cut to the rust stage (R1-R22); fresh memory, no priors, so Muse is tried first (`--dry-run` confirms); same stack,
-240-min wall, 60-min stall. `scripts/drive_exp124.sh` adds power guards: start only on AC, hold
-`caffeinate -s -i` (PreventSystemSleep, verified to register; honoured on AC only) for the run, log any change of
-power source, and afterwards count pmset Sleep events inside the run window (any → exit 3, timings unusable). Starts
-08:30 local 2026-12-25. **Hypothesis unchanged from exp-122:** Muse meets rust ~50/50 inside 240 min, and this is
-the attempt most likely to exercise lcm compaction. If Muse fails, Haiku repairs as in exp-122.
-
----
-
 ## PLAN 2026-10-17 — run order for the next batch (autonomous; one experiment at a time)
 
 Chosen for **information per dollar**. Every claude/codex run is isolated (`agent_context=mcp-cleared`);

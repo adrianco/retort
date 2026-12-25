@@ -1,6 +1,6 @@
 {
   "source": "retort report optimal (master.db)",
-  "generated_at": "2026-12-24T07:48:09Z",
+  "generated_at": "2026-12-25T18:47:13Z",
   "master_db_runs": 2103,
   "objective": "cheapest featured stack per language/task that clears its pass-bar",
   "notes": {
@@ -4603,6 +4603,23 @@
       "go": {
         "candidates": [
           {
+            "stack": "llamacpp/Muse-Glimmer-1.5-30B (hermes-local, default), $0 local",
+            "models": [
+              "llamacpp/Muse-Glimmer-1.5-30B"
+            ],
+            "effort": "default",
+            "cost": 0,
+            "pass": 1.0,
+            "n": 1,
+            "minutes": 118.2,
+            "kind": "local",
+            "scope": "stage go: R23, R24, R25, R36",
+            "source": "metaharness develop (experiment-122-metaharness-develop-plausibility-muse), rung 1 of the climb",
+            "climb": [
+              "hermes-local:llamacpp/Muse-Glimmer-1.5-30B"
+            ]
+          },
+          {
             "stack": "claude-haiku-5-5 (claude-code, low)",
             "models": [
               "claude-haiku-5-5"
@@ -4620,8 +4637,8 @@
             ]
           }
         ],
-        "scope": "stage go: R23, R24, R25",
-        "source": "metaharness develop (experiment-114-metaharness-develop-plausibility-v010), rung 1 of the climb",
+        "scope": "stage go: R23, R24, R25, R36",
+        "source": "metaharness develop (experiment-122-metaharness-develop-plausibility-muse), rung 1 of the climb",
         "cloud": {
           "stack": "claude-haiku-5-5 (claude-code, low)",
           "models": [
@@ -4639,10 +4656,43 @@
             "claude-code:claude-haiku-5-5@low"
           ]
         },
-        "local": null
+        "local": {
+          "stack": "llamacpp/Muse-Glimmer-1.5-30B (hermes-local, default), $0 local",
+          "models": [
+            "llamacpp/Muse-Glimmer-1.5-30B"
+          ],
+          "effort": "default",
+          "cost": 0,
+          "pass": 1.0,
+          "n": 1,
+          "minutes": 118.2,
+          "kind": "local",
+          "scope": "stage go: R23, R24, R25, R36",
+          "source": "metaharness develop (experiment-122-metaharness-develop-plausibility-muse), rung 1 of the climb",
+          "climb": [
+            "hermes-local:llamacpp/Muse-Glimmer-1.5-30B"
+          ]
+        }
       },
       "lean": {
         "candidates": [
+          {
+            "stack": "llamacpp/Muse-Glimmer-1.5-30B (hermes-local, default), $0 local",
+            "models": [
+              "llamacpp/Muse-Glimmer-1.5-30B"
+            ],
+            "effort": "default",
+            "cost": 0,
+            "pass": 1.0,
+            "n": 1,
+            "minutes": 122.7,
+            "kind": "local",
+            "scope": "stage lean: R34",
+            "source": "metaharness develop (experiment-122-metaharness-develop-plausibility-muse), rung 1 of the climb",
+            "climb": [
+              "hermes-local:llamacpp/Muse-Glimmer-1.5-30B"
+            ]
+          },
           {
             "stack": "claude-haiku-5-5 (claude-code, low)",
             "models": [
@@ -4663,7 +4713,7 @@
           }
         ],
         "scope": "stage lean: R34",
-        "source": "metaharness develop (experiment-114-metaharness-develop-plausibility-v010), rung 2 of the climb",
+        "source": "metaharness develop (experiment-122-metaharness-develop-plausibility-muse), rung 1 of the climb",
         "cloud": {
           "stack": "claude-haiku-5-5 (claude-code, low)",
           "models": [
@@ -4682,10 +4732,49 @@
             "claude-code:claude-haiku-5-5@low"
           ]
         },
-        "local": null
+        "local": {
+          "stack": "llamacpp/Muse-Glimmer-1.5-30B (hermes-local, default), $0 local",
+          "models": [
+            "llamacpp/Muse-Glimmer-1.5-30B"
+          ],
+          "effort": "default",
+          "cost": 0,
+          "pass": 1.0,
+          "n": 1,
+          "minutes": 122.7,
+          "kind": "local",
+          "scope": "stage lean: R34",
+          "source": "metaharness develop (experiment-122-metaharness-develop-plausibility-muse), rung 1 of the climb",
+          "climb": [
+            "hermes-local:llamacpp/Muse-Glimmer-1.5-30B"
+          ]
+        }
       },
       "rust": {
         "candidates": [
+          {
+            "stack": "claude-haiku-5-5 (claude-code, low), repairing hermes-local:llamacpp/Muse-Glimmer-1.5-30B",
+            "models": [
+              "claude-haiku-5-5",
+              "llamacpp/Muse-Glimmer-1.5-30B"
+            ],
+            "effort": "low",
+            "cost": 0.27813166,
+            "pass": 1.0,
+            "n": 1,
+            "minutes": 105.8,
+            "kind": "cloud",
+            "scope": "stage rust: R1, R2, R3, R4, R5, R6, R7, R8, R9, R10, R11, R12, R13, R14, R15, R16, R17, R18, R19, R20, R21, R22",
+            "source": "metaharness develop (experiment-124-metaharness-develop-plausibility-muse-rust-awake), rung 2 of the climb",
+            "climb": [
+              "hermes-local:llamacpp/Muse-Glimmer-1.5-30B",
+              "claude-code:claude-haiku-5-5@low"
+            ],
+            "repair_chain": [
+              "hermes-local:llamacpp/Muse-Glimmer-1.5-30B",
+              "claude-code:claude-haiku-5-5@low"
+            ]
+          },
           {
             "stack": "claude-haiku-5-5 (claude-code, medium), repairing claude-code:claude-haiku-5-5@low",
             "models": [
@@ -4710,29 +4799,29 @@
             ]
           }
         ],
-        "scope": "stage rust: R1, R2, R3, R4, R5, R6, R7, R8, R9, R10, R11, R12, R13, R14, R15, R16, R17, R18, R19, R20, R21, R22, R36",
-        "source": "metaharness develop (experiment-114-metaharness-develop-plausibility-v010), rung 3 of the climb",
+        "scope": "stage rust: R1, R2, R3, R4, R5, R6, R7, R8, R9, R10, R11, R12, R13, R14, R15, R16, R17, R18, R19, R20, R21, R22",
+        "source": "metaharness develop (experiment-124-metaharness-develop-plausibility-muse-rust-awake), rung 2 of the climb",
         "cloud": {
-          "stack": "claude-haiku-5-5 (claude-code, medium), repairing claude-code:claude-haiku-5-5@low",
+          "stack": "claude-haiku-5-5 (claude-code, low), repairing hermes-local:llamacpp/Muse-Glimmer-1.5-30B",
           "models": [
-            "claude-haiku-5-5"
+            "claude-haiku-5-5",
+            "llamacpp/Muse-Glimmer-1.5-30B"
           ],
-          "effort": "medium",
-          "cost": 1.80491268,
+          "effort": "low",
+          "cost": 0.27813166,
           "pass": 1.0,
           "n": 1,
-          "minutes": 21.3,
+          "minutes": 105.8,
           "kind": "cloud",
-          "scope": "stage rust: R1, R2, R3, R4, R5, R6, R7, R8, R9, R10, R11, R12, R13, R14, R15, R16, R17, R18, R19, R20, R21, R22, R36",
-          "source": "metaharness develop (experiment-114-metaharness-develop-plausibility-v010), rung 3 of the climb",
+          "scope": "stage rust: R1, R2, R3, R4, R5, R6, R7, R8, R9, R10, R11, R12, R13, R14, R15, R16, R17, R18, R19, R20, R21, R22",
+          "source": "metaharness develop (experiment-124-metaharness-develop-plausibility-muse-rust-awake), rung 2 of the climb",
           "climb": [
-            "claude-code:claude-haiku-5-5@low",
-            "hermes-local:llamacpp/Qwen4-35B-A3B",
-            "claude-code:claude-haiku-5-5@medium"
+            "hermes-local:llamacpp/Muse-Glimmer-1.5-30B",
+            "claude-code:claude-haiku-5-5@low"
           ],
           "repair_chain": [
-            "claude-code:claude-haiku-5-5@low",
-            "claude-code:claude-haiku-5-5@medium"
+            "hermes-local:llamacpp/Muse-Glimmer-1.5-30B",
+            "claude-code:claude-haiku-5-5@low"
           ]
         },
         "local": null

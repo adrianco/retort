@@ -1,0 +1,16 @@
+SESSION SCOPE -- stage 1 of 3 (Rust). In this session build ONLY milestones 1 and 2 of TASK.md: SPEC.md, the deterministic simulator with the ten single-hazard scenarios, ground truth and scorer, the JSON Lines input stream, the golden corpus, and the Rust `plausibility-core` hot path (all seven checks, the spike ladder, template clusters (ADR 20), the 16-byte verdict, bounded state, threshold tables) with its tests and a latency benchmark. Do NOT start the Go port, the FFI crate, the Lean model or anything in milestone 4: later sessions build on your work. Leave a README.md that says how to build, run the simulator and run the tests. No particular testing or development methodology is prescribed. Implement the task using whatever approach you judge best, and include tests that demonstrate the implementation meets the requirements.
+
+## REPAIR: build on the best earlier attempt at this stage
+
+The code in this directory is the best earlier attempt at this stage (hermes-local:llamacpp/Muse-Glimmer-1.5-30B). An independent judge found it met 20 of this stage's 22 requirements. Keep what works. Fix what the judge found missing, and check each fix against the design documents:
+- **R6 (missing)**: Scenarios are hardcoded in Rust, not TOML files in a scenarios/ directory
+  - evidence: crates/plausibility-sim/src/main.rs:65 SCENARIOS is a fixed [&str; 11] array; generate() (:209-337) hardcodes every injection/load/duration by matching on the scenario name; truth_for() (:171-201) hardcodes each hazard's series/interval. No scenarios/ directory and no non-Cargo *.toml exist (find . -name '*.toml' -not -name Cargo.toml -> none). SPEC.md section 7 even documents scenarios as a hardcoded table, not TOML.
+  - suggested fix: Add a scenarios/ directory of TOML files naming seed, duration, load and injections (one per sensor hazard plus a clean run) and have the simulator load them instead of matching on hardcoded names.
+- **R5 (partial)**: Simulator model is simplified: no customer-load component, observability path, controllers, or diurnal load
+  - evidence: crates/plausibility-sim/src/main.rs:90-109 defines 8 series across zones a/b/c (api/payment throughput, fraud latency, payment counter) but no explicit customer-load component, no agent/gateway observability path and no controllers; SPEC.md:203 states load is 'diurnal-free steady' with integer-hash noise, whereas R5 asks for diurnal load.
+  - suggested fix: Add a customer-load driver and agent/gateway observability path, model controllers, and give the load a diurnal profile.
+
+## What earlier attempts at this stage missed
+
+An independent judge checked these earlier attempts. Do not repeat their misses:
+- [hermes-local:llamacpp/Muse-Glimmer-1.5-30B, this run] unmet R6 missing: Scenarios are hardcoded in Rust, not TOML files in a scenarios/ directory (fix: Add a scenarios/ directory of TOML files naming seed, duration, load and injections (one per sensor hazard plus a clean run) and have the simulator load them instead of matching on hardcoded names.); R5 partial: Simulator model is simplified: no customer-load component, observability path, controllers, or diurnal load (fix: Add a customer-load driver and agent/gateway observability path, model controllers, and give the load a diurnal profile.)

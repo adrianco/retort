@@ -1,0 +1,15 @@
+[package]
+name = "plausibility-core"
+version = "0.1.0"
+edition = "2021"
+description = "Plausibility hot path: per-sample verdicts with no dependencies and no allocation per sample"
+license = "Apache-2.0"
+publish = false
+
+# ADR 10 / DESIGN.md: the hot path MUST NOT depend on ruVector or any other crate.
+# This section is intentionally empty.
+[dependencies]
+
+[[bench]]
+name = "observe"
+harness = false

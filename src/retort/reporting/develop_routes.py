@@ -16,6 +16,24 @@ from typing import Any
 import yaml
 
 
+def _cfg(exp_dir: Path) -> dict:
+    try:
+        return yaml.safe_load((exp_dir / "develop.yaml").read_text()) or {}
+    except (OSError, yaml.YAMLError):
+        return {}
+
+
+def _invalid_stages(exp_dir: Path) -> set[str]:
+    """Stages a write-up ruled invalid after the run, from develop.yaml's ``invalid_stages``.
+
+    A receipt can record a success that measured nothing: exp-122's rust stage ran while the
+    laptop was in clamshell sleep, so its attempts' times (and the local rung's failure) are
+    harness artefacts. ``invalid_stages: {rust: "<reason>"}`` keeps the receipt intact as the
+    record of what happened while keeping its routes out of optimal.json.
+    """
+    return set((_cfg(exp_dir).get("invalid_stages") or {}).keys())
+
+
 def _task_label(exp_dir: Path, recorded: str | None) -> str | None:
     """The task an experiment's develop results belong to.
 
@@ -24,11 +42,7 @@ def _task_label(exp_dir: Path, recorded: str | None) -> str | None:
     (2026-12-17), exp-109/110's develop.yaml became ``plausibility-prerelease`` while their
     develop.json still records the name the task had when they ran.
     """
-    try:
-        cfg = yaml.safe_load((exp_dir / "develop.yaml").read_text()) or {}
-    except (OSError, yaml.YAMLError):
-        return recorded
-    return cfg.get("task") or recorded
+    return _cfg(exp_dir).get("task") or recorded
 
 
 def _repair_chain(stage: dict, attempt: dict) -> list[dict]:
@@ -82,7 +96,10 @@ def develop_routes(experiments_root: Path) -> dict[str, dict[str, dict]]:
         except (OSError, ValueError):
             continue
         task = _task_label(receipt.parent, rec.get("task"))
+        invalid = _invalid_stages(receipt.parent)
         for st in rec.get("stages") or []:
+            if st.get("name") in invalid:
+                continue
             if st.get("skipped") or st.get("termination") != "success" or not st.get("winner"):
                 continue
             win = next((a for a in st["attempts"] if a["rung"]["id"] == st["winner"]["id"] and a.get("success")), None)

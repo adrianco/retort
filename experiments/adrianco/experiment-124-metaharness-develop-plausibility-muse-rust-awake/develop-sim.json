@@ -1,0 +1,61 @@
+{
+  "schema": "metaharness.sim.v1",
+  "records": [
+    {
+      "id": "esc-my3bm1c9-0-hmkcim",
+      "createdAt": "2026-12-25T18:25:12.008Z",
+      "scope": {
+        "ownerId": "retort",
+        "repoId": "retort",
+        "benchmarkId": "retort-develop",
+        "harnessVersion": "retort-develop-1",
+        "interfaceId": "metaharness.escalation.v1",
+        "modelId": "llamacpp/Muse-Glimmer-1.5-30B"
+      },
+      "problemKey": "plausibility-from-docs:rust",
+      "diagnosis": "unmet R6 missing: Scenarios are hardcoded in Rust, not TOML files in a scenarios/ directory (fix: Add a scenarios/ directory of TOML files naming seed, duration, load and injections (one per sensor hazard plus a clean run) and have the simulator load them instead of matching on hardcoded names.); R5 partial: Simulator model is simplified: no customer-load component, observability path, controllers, or diurnal load (fix: Add a customer-load driver and agent/gateway observability path, model controllers, and give the load a diurnal profile.)",
+      "variantId": "hermes-local:llamacpp/Muse-Glimmer-1.5-30B",
+      "parentId": null,
+      "mutationSurface": "escalation-rung",
+      "rationale": "escalation attempt: hermes-local:llamacpp/Muse-Glimmer-1.5-30B on plausibility-from-docs:rust",
+      "predictedDelta": null,
+      "observedDelta": 0,
+      "finalScore": 0.9090909090909091,
+      "promoted": false,
+      "evidenceIds": [
+        "experiment-124-metaharness-develop-plausibility-muse-rust-awake/stages/rust/a0-muse-glimmer-1.5-30b-default",
+        "run_id:1"
+      ],
+      "previousHash": null,
+      "hash": "238e89ae0d9bdc29b2d138da21066c501f7a0ce662af660006cb2a55113e45d9"
+    },
+    {
+      "id": "esc-my3c9l0g-1-0d5rwk",
+      "createdAt": "2026-12-25T18:43:30.592Z",
+      "scope": {
+        "ownerId": "retort",
+        "repoId": "retort",
+        "benchmarkId": "retort-develop",
+        "harnessVersion": "retort-develop-1",
+        "interfaceId": "metaharness.escalation.v1",
+        "modelId": "claude-haiku-5-5"
+      },
+      "problemKey": "plausibility-from-docs:rust",
+      "diagnosis": "(repairing hermes-local:llamacpp/Muse-Glimmer-1.5-30B) all 22 stage requirements met",
+      "variantId": "claude-code:claude-haiku-5-5@low",
+      "parentId": "esc-my3bm1c9-0-hmkcim",
+      "mutationSurface": "escalation-rung",
+      "rationale": "escalation attempt: claude-code:claude-haiku-5-5@low on plausibility-from-docs:rust",
+      "predictedDelta": null,
+      "observedDelta": 0.09090909090909094,
+      "finalScore": 1,
+      "promoted": true,
+      "evidenceIds": [
+        "experiment-124-metaharness-develop-plausibility-muse-rust-awake/stages/rust/a1-claude-haiku-5-5-low",
+        "run_id:1"
+      ],
+      "previousHash": "238e89ae0d9bdc29b2d138da21066c501f7a0ce662af660006cb2a55113e45d9",
+      "hash": "137173fbc0fa10abcf0dd017fe4baeb3ffebe22fd4b0da20b79611ff5f3917fc"
+    }
+  ]
+}

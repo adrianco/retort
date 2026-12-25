@@ -1,0 +1,2 @@
+run,language,agent,prompt,model,effort,stack,tooling
+0,rust,hermes-local,stage-go,llamacpp/Muse-Glimmer-1.5-30B,default,q4cpp,ruvnet-brain

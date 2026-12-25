@@ -1,0 +1,14 @@
+{
+  "severity_counts": {"critical": 0, "high": 15, "medium": 0, "low": 0, "info": 0},
+  "penalty_score": 0.0,
+  "top_findings": [
+    {"id": "R26", "kind": "requirement_missing", "severity": "high", "title": "No C ABI crate plausibility-ffi with batch calls", "evidence": "No crates/plausibility-ffi; workspace Cargo.toml members are only plausibility-core, plausibility-stream, plausibility-sim; `rg 'extern \"C\"'` and `rg 'cdylib|staticlib'` match nothing in crates/ (only docs/)", "suggestion": "Add a cdylib/staticlib crate exposing observe/tick and a batch observe via extern \"C\""},
+    {"id": "R27", "kind": "requirement_missing", "severity": "high", "title": "No visualisation (viz SPA + plausibility-viz server)", "evidence": "No viz/ directory; no crates/plausibility-viz; `rg -i 'plausibility-viz|websocket'` matches only docs/adr/0011 and 0017", "suggestion": "Add a no-framework TypeScript SPA (SVG topology, canvas timeline) and a Rust plausibility-viz WebSocket/replay server (ADR 11)"},
+    {"id": "R28", "kind": "requirement_missing", "severity": "high", "title": "No cold-path service plausibility-memory", "evidence": "No crates/plausibility-memory; `rg -i plausibility-memory` matches only docs/; hot path only emits UNCHECKED for cold hazards (crates/plausibility-core/src/filter.rs:434-437)", "suggestion": "Add a Rust service consuming hot-path micro-batches from a bounded ring and publishing versioned threshold tables (ADR 8)"},
+    {"id": "R29", "kind": "requirement_missing", "severity": "high", "title": "No ruVector cold-path detection of hazards 2/4/9", "evidence": "`rg -i ruvector` in crates/ matches only a comment in plausibility-core/Cargo.toml:9; no ruvector dependency; no Topology/Coherence/Absence/Clusterer traits; hazards 2/4/9 never detected, only passed UNCHECKED", "suggestion": "Add cold-path traits over ruVector pinned at 36563ff detecting zero-while-neighbours-busy, redundant-measure disagreement and version mismatch"},
+    {"id": "R30", "kind": "requirement_missing", "severity": "high", "title": "No hazard-10 canary + CUSUM degradation detection", "evidence": "`rg -i 'cusum|canary'` matches nothing in crates/go/ (only docs/); DEGRADATION flag defined (verdict.rs:28, go/core/verdict.go:17) and injected by the simulator (hazards.rs:72) but never raised by any detector", "suggestion": "Add canary checks and two-sided CUSUM drift baselines raising DEGRADATION (ADR 14)"}
+  ],
+  "requirement_coverage": 0.6512,
+  "model": "llamacpp/Muse-Glimmer-1.5-30B",
+  "evaluated_at": "2026-12-25T11:44:00Z"
+}

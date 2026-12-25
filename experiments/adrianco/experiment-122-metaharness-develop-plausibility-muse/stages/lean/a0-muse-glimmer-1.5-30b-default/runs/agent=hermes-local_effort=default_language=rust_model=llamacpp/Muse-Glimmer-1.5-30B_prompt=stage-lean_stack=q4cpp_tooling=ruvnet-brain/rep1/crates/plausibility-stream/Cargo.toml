@@ -1,0 +1,11 @@
+[package]
+name = "plausibility-stream"
+version = "0.1.0"
+edition = "2021"
+description = "JSON Lines codec for the plausibility input stream and output records (ADR 4)"
+license = "Apache-2.0"
+publish = false
+
+[dependencies]
+plausibility-core = { path = "../plausibility-core" }
+serde_json = "1"
