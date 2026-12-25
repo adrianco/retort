@@ -630,7 +630,7 @@ invest in the solver dependency, master.db merge, and first-class docs.
 <!-- SCAN-HEARTBEAT: the daily scan rewrites the next line on EVERY run, including
      days it finds nothing. Do not hand-edit it. If the date is more than ~2 days
      stale, the scan is not running — see "when the heartbeat goes stale" below. -->
-**Daily scan last completed: 2026-12-24** (scanning for new coding models: 64GB-fittable open weights, and frontier cloud models/versions)
+**Daily scan last completed: 2026-12-25** (scanning for new coding models: 64GB-fittable open weights, and frontier cloud models/versions)
 
 - 2026-09-08 — **GPT-6 Astra (OpenAI) — `gpt-6-astra`** — *the "new codex model"; added by hand
   because the daily scan's scope was open-weights-only until today (widened the same day, see the
@@ -2566,6 +2566,75 @@ survives the toggle, restart the Claude desktop app, which clears the in-memory 
   [newaimodels.org December log](https://newaimodels.org/releases/2026-12),
   [llm-releases.com](https://www.llm-releases.com/),
   [The New Stack AI](https://thenewstack.io/ai/).
+
+- 2026-12-25 — **Sage-A1.5-27B (InternScience) — `InternScience/Sage-A1.5-27B`** — *repo created 2026-12-22; from the
+  lab behind the listed Agents-A1, and another post-train of the listed **Qwen3.8-27B**.* **Apache 2.0**, 27B dense,
+  262,144 context (524,288 via YaRN). First-party **Q4_K_M GGUF** (no size on the card; ~17–19 GB for this base), so it
+  **fits 64GB**. No MLX build found. Vendor-reported against its base: **DeepSWE 61.1 vs 42.2**, SWE-bench Pro 62.9 vs
+  61.7, SWE-bench Multilingual 78.6 vs 73.8. The card mixes scores copied from other reports with its own runs and does not
+  say which is which. Tool calls use **`qwen3_coder`**, our parser family. **Serving:** the card documents vLLM and SGLang
+  only, so load-test the GGUF and smoke-test a real `<tool_call>` through Hermes. **Record per CLAUDE.md:** sampling is
+  **temperature 1.0 / top_p 0.95 / top_k 20** (the temp-1.0 trap); its "Verification Mode" and "Agentic Orchestration" are
+  off by default, so record that they stayed off. **Why it earns a slot:** the largest DeepSWE gain claimed so far on this
+  base, beside DaisyRose-27B (46.2) and Sabi-Noema 1.5 (50.4), and no patched runtime is mentioned. It needs the stock
+  Qwen3.8-27B 4-bit control.
+  Sources: [HF card](https://huggingface.co/InternScience/Sage-A1.5-27B),
+  [GGUF Q4_K_M](https://huggingface.co/InternScience/Sage-A1.5-27B-Q4_K_M-GGUF).
+- 2026-12-25 — **Mistral 5 Nano at 2.25–3.25 bpw (ISTA-DASLab) —
+  `ISTA-DASLab/NemoChonk-Nano-95B-A7B-Preview-GSQ-RCO-GGUF` — REOPENS the 2026-12-18 size exclusion of Mistral 5 Nano** —
+  *repo created 2026-12-24; not a new model, a mixed-precision quant (no pruning, no training).* 95.2B total / 6.7B active
+  hybrid recurrent MoE, 1M context. The release build needs 56.5 GB on the GPU. These need **38.3 GB (IQ3_S), 35.4 GB
+  (IQ3_XXS) or 32.4 GB (IQ2_S)**, plus 1.6 GB of embeddings in system memory, so all three clear the ~48 GB bar and the
+  exp-62 ceiling with room for KV cache. Quantizer-reported, one run each: **Terminal-Bench 2.1 87.6 (IQ3_S) vs 86.5 for
+  the release build, DeepSWE 1.1 69.9 vs 70.8**; IQ2_S holds 87.6 / 68.1, and below that DeepSWE falls to about 60.
+  **Gates:** (1) it needs a llama.cpp "with NemoChonk support", and the card does not say whether that is mainline or a
+  fork; (2) no tool-call parser is documented, so smoke-test one through Hermes; (3) low-bit quants are where §3 found
+  tool-loop stalls, so **measure the stall rate first**. **Record per CLAUDE.md:** temperature 1.0 / top_p 1.0 / min_p 0.005
+  (the temp-1.0 trap), effort low / high (default) / max. **Licence:** modified MIT; a separate agreement is needed for
+  model-as-a-service use or company revenue over $1B. **Why it earns a slot:** a new-lineage model in the size class of our
+  80B incumbent (~42 GB). Start with IQ3_S.
+  Source: [HF card](https://huggingface.co/ISTA-DASLab/NemoChonk-Nano-95B-A7B-Preview-GSQ-RCO-GGUF).
+- 2026-12-25 — **Agent-Venus-35BA3B (inclusionAI / Ant Group) — `inclusionAI/Agent-Venus-35BA3B`** — *repo created
+  2026-12-22, listed as released 2026-12-24; a general agent post-train of the listed **Qwen4-35B-A3B**, not
+  coder-specialised.* **Apache 2.0**, 35B / 3B active plus the base's n-gram table (57B stored), served at 262,144 context.
+  **Fits 64GB** by the base's arithmetic (Swift-Qwen4 records a 33.6 GiB Q4_K_M); the card gives no 4-bit size.
+  Vendor-reported against its base: Terminal-Bench 2.1 86.7 vs 85.4, **Terminal-Bench 4.1 12.1 vs 5.6**, AutomationBench
+  59.8 vs 53.0, OSWorld-Verified 83.1 vs 61.2. **No SWE-bench or DeepSWE row.** (That 5.6 base figure disagrees with the
+  21.2 in the 2026-12-04 entry, so do not mix the sources.) **Serving:** community GGUFs exist (bartowski, mradermacher)
+  and one 8-bit MLX build; the same Qwen4 arch gate as the base applies. The card uses vLLM's **`qwen4`** tool-call parser,
+  not `qwen3_coder`, so smoke-test a real call through Hermes. Recommended sampling and the thinking default are not
+  stated: set, verify and record both. Priority: below Swift-Qwen4 and the stock Qwen4-35B-A3B control, as the
+  Agents-A1 / Holo4 question (what non-coding agent training does to coding) on the newer base.
+  Sources: [HF card](https://huggingface.co/inclusionAI/Agent-Venus-35BA3B),
+  [GGUF](https://huggingface.co/bartowski/Agent-Venus-35BA3B-GGUF),
+  [llm-releases.com](https://www.llm-releases.com/models/agent-venus-35ba3b).
+- 2026-12-25 — **Qwen4-35B-A3B-hermes-adapted (harness-hub) — `harness-hub/Qwen4-35B-A3B-hermes-adapted` — LOW priority:
+  its own card shows no reliable gain** — *repo created 2026-12-21; the Qwen4 version of the listed
+  Qwen3.8-27B-hermes-adapted (2026-11-23 entry).* **Apache 2.0**, a rank-32 LoRA trained by RL inside **Hermes Agent**
+  (0.22.6), our agent. Adapter vs base under Hermes, three runs per task: Terminal-Bench 2.1 at high effort **73.2 vs
+  78.2** (95% interval −10.3 to 0.0), SWE-bench Pro hard-51 at high **80.4 vs 77.8** (−3.9 to +9.8); low and xhigh are
+  also within noise. So the large gain on Qwen3.8-27B did not repeat here. **Serving:** the only full GGUF is a **60 GB
+  Q8_0**, too big for this box. A cell needs a 4-bit build from the merged weights, or the 13.8 MB F16 LoRA file on a
+  4-bit base if llama.cpp applies it correctly (untested here). The card says running Hermes straight against llama.cpp
+  was not evaluated. Evaluated at temperature 1.0. **More useful than the adapter:** the card's base rows are an outside
+  measurement of **stock Qwen4-35B-A3B under Hermes**: Terminal-Bench 2.1 78.7 / 78.2 / 78.9 at low / high / xhigh, which
+  suggests effort buys little there and `low` is the setting to try first. Sibling adapters for pi, OpenCode and omp exist.
+  *(Also this cycle, not candidates:* **Muse-Glimmer-1.5-30B-GSQ-RCO** (ISTA-DASLab, 2026-12-21) is a requant of the listed
+  Muse Glimmer 1.5 at 8.3–10.8 GB on the GPU, with DeepSWE 72.6 at IQ3_S vs 67.3 for BF16 on single runs; it is worth trying
+  as a speed lever for that model, since Muse decodes at only ~17.7 tok/s here. **Ling-3.3-flash** (inclusionAI,
+  2026-12-24) is 560B-A25B, oversized. **Agent-Venus-125BA6B** has the Qwen3.8-Flash-Next footprint, over the bar at a plain
+  4-bit. **LLM-jp-4.2 8B Thinking** (2026-12-25) is a Japanese/English general model with 65K context that its card rates
+  level with Qwen3.5-9B. **Olmo-Research-Preview-72B-A4B-Base** (Ai2) is a base model. **MOBIUS-1** is a decision model and
+  **TRELLIS.2 Turbo** is image-to-3D. **GLM-5.4**, **Hy4.1 flash**, **Neutrino-2** and **Loyal-Puli** keep their earlier
+  verdicts. **Kimi K3.2 Flash** still has no weights or API. No new Anthropic, OpenAI or Gemini model or version since the
+  2026-12-21 Claude 5.6 pair. The New Stack's AI category returned HTTP 403; its RSS feed was read in part, through
+  2026-12-24, with no model launch beyond Neutrino-2.)*
+  Sources: [HF card](https://huggingface.co/harness-hub/Qwen4-35B-A3B-hermes-adapted),
+  [GGUF](https://huggingface.co/harness-hub/Qwen4-35B-A3B-hermes-adapted-GGUF),
+  [Muse GSQ-RCO](https://huggingface.co/ISTA-DASLab/Muse-Glimmer-1.5-30B-GSQ-RCO-GGUF),
+  [llm-releases.com](https://www.llm-releases.com/),
+  [newaimodels.org December log](https://newaimodels.org/releases/2026-12),
+  [The New Stack feed](https://thenewstack.io/feed/).
 
 *Not a candidate yet, 2026-12-22, re-check when weights land:* **Kimi K3.2 Flash** (Moonshot, 2026-12-22) — coding- and
 agent-capable, 1M context, API planned at $0.30 / $1.20 per 1M. Moonshot promises API access and open weights "in the
