@@ -579,7 +579,7 @@ invest in the solver dependency, master.db merge, and first-class docs.
 <!-- SCAN-HEARTBEAT: the daily scan rewrites the next line on EVERY run, including
      days it finds nothing. Do not hand-edit it. If the date is more than ~2 days
      stale, the scan is not running — see "when the heartbeat goes stale" below. -->
-**Daily scan last completed: 2026-12-26** (scanning for new coding models: 64GB-fittable open weights, and frontier cloud models/versions)
+**Daily scan last completed: 2026-12-27** (scanning for new coding models: 64GB-fittable open weights, and frontier cloud models/versions)
 
 - 2026-09-08 — **GPT-6 Astra (OpenAI) — `gpt-6-astra`** — *the "new codex model"; added by hand
   because the daily scan's scope was open-weights-only until today (widened the same day, see the
@@ -2584,6 +2584,48 @@ survives the toggle, restart the Claude desktop app, which clears the in-memory 
   [llm-releases.com](https://www.llm-releases.com/),
   [newaimodels.org December log](https://newaimodels.org/releases/2026-12),
   [The New Stack feed](https://thenewstack.io/feed/).
+- 2026-12-27 — **Muse-Glimmer-1.5-30B-Hermes-Agent-LoRA (AtomicChat) —
+  `AtomicChat/Muse-Glimmer-1.5-30B-Hermes-Agent-LoRA`** — *repo created 2026-12-24; a LoRA on the listed **Muse Glimmer
+  1.5 30B** (2026-12-18 entry), trained for **Hermes Agent**, our agent.* **Apache 2.0**, 27.9B dense. Ships as a merged
+  **9.21 GB GGUF (`IQ2_XXS_S`)**, a 58.8 MB GGUF adapter or a PEFT adapter, so it **fits 64GB** easily. No MLX build is
+  named. Author-reported on 12 SWE-bench Verified issues × 2 seeds under Hermes: the merged build passed **15/24 vs 16/24**
+  for the base GGUF, and the external adapter **17/24 vs 15/24**. Output tokens fell about 20% and timeouts fell from 10–11
+  to 2–4. **Two confounds:** the adapter arms ran with gateway cancellation on and the base arms with it off, and loading
+  the GGUF does not enable cancellation. In the card's four-way table the base scored 12/24, the adapter 13, cancellation
+  alone 11, and both 14, so no quality gain is shown. **Gates:** it needs a llama.cpp with Muse Glimmer support (the card
+  links commit `db116548`), and no tool-call parser is named, so smoke-test a real call through Hermes. **Record per
+  CLAUDE.md:** the author ran effort `low`, temperature 0.4, top_p 1, a Q8_0 KV cache and 65,536 context. **Why it earns a
+  slot:** it targets our exact agent, and fewer tokens and timeouts matter most on a model that decodes at only ~17.7 tok/s
+  here. Test the 58.8 MB adapter against the same base GGUF, with stall rate, tokens and wall-clock as the response. Do not
+  stack the adapter on the merged file.
+  Source: [HF card](https://huggingface.co/AtomicChat/Muse-Glimmer-1.5-30B-Hermes-Agent-LoRA).
+- 2026-12-27 — **Hy4.1 flash at 2.25 bpw (ISTA-DASLab) — `ISTA-DASLab/Hy4.1-flash-GSQ-RCO-GGUF` — BORDERLINE on memory;
+  REOPENS the 2026-12-24 size exclusion of Hy4.1 flash** — *repo created 2026-12-26; not a new model, a mixed-precision
+  quant of Tencent's 2026-12-24 release.* 220B total: a 155.6B MoE backbone with ~12B active, plus a 63.5B Engram lookup
+  table. 1M context. **Only the smallest build is under the ~48 GB bar: `IQ2_XXS` needs 43.66 GB on the GPU** plus 0.74 GB
+  of embeddings, before any KV cache; `IQ2_S` needs 53.36 GB, which leaves nothing under exp-62's 54 GB ceiling. Every build
+  also needs the **126.72 GB BF16 Engram file**, memory-mapped from SSD, so budget about 171 GB of disk. Quantizer-reported,
+  IQ2_XXS vs the BF16 release: LiveCodeBench v6 84.8 vs 83.1, GPQA-Diamond 90.7 vs 92.8. Those runs used dequantized weights
+  in vLLM, not the GGUF in llama.cpp. **Terminal-Bench 2.1 and DeepSWE are "to be added", so there is no agentic evidence
+  yet.** **Gates:** (1) a llama.cpp with Hy4.1-flash support and the `--ple` option (no minimum build stated); (2) a memory
+  probe at our agent's context, plus decode speed with the Engram table paged from SSD; (3) no tool-call parser is named;
+  (4) measure the **stall rate** first, as for any ~2-bit build. **Record per CLAUDE.md:** temperature 0.9 / top_p 1.0, effort
+  `high` by default. **Licence:** Tencent Hy License 1.0, with commercial terms; read it first. Priority: below Mistral 5 Nano
+  at `IQ3_S` (38.3 GB, with agentic numbers). Re-check when the agentic results land.
+  *(Also this cycle, not candidates:* **Inkling-2-Mini-Thinkingless** (Ash-Eriga, 2026-12-26) is an untrained weight edit of
+  the listed Inkling 2 Mini with no agentic test, and its merged checkpoint has not been benchmarked.
+  **Qwen4-35B-A3B-Fable-5-Coding-Distilled** (banyohavlusu23, 2026-12-08) is a 50-step LoRA on 400 traces with no
+  evaluation. **Bolt-1-30B** (Akahsizrr, 2026-12-19) is a Q3_K_M post-train of Muse Glimmer 1.5 with no tool-use result, and
+  is unrelated to NVIDIA's Bolt. **DeepSeek-V4.1-Flash-1214-GSQ-RCO** (ISTA-DASLab) has a 103.8 GB backbone at its smallest,
+  oversized. **Minico M1.1** (350M) is too small, **SherryOmni 1.0** is a speech model and **Veritas Sans** is a font. **Grok
+  4.8 / 4.9** are teasers with no release. **Ling-3.3-flash**, **LLM-jp-4.2 8B** and **GLM-5.4** keep their earlier verdicts.
+  No new Anthropic, OpenAI or Gemini model or version since the 2026-12-21 Claude 5.6 pair. The New Stack's AI category
+  returned HTTP 403; its RSS feed was read through 2026-12-26, with no new launch.)*
+  Sources: [HF card](https://huggingface.co/ISTA-DASLab/Hy4.1-flash-GSQ-RCO-GGUF),
+  [Hy4.1 flash](https://huggingface.co/tencent/Hy4.1-flash),
+  [newaimodels.org December log](https://newaimodels.org/releases/2026-12),
+  [nocode.mba tracker](https://www.nocode.mba/ai-release-tracker/2026/12),
+  [The New Stack RSS](https://thenewstack.io/feed/).
 
 *Not a candidate yet, 2026-12-22, re-check when weights land:* **Kimi K3.2 Flash** (Moonshot, 2026-12-22) — coding- and
 agent-capable, 1M context, API planned at $0.30 / $1.20 per 1M. Moonshot promises API access and open weights "in the
