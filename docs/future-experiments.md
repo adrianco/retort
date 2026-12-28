@@ -579,7 +579,7 @@ invest in the solver dependency, master.db merge, and first-class docs.
 <!-- SCAN-HEARTBEAT: the daily scan rewrites the next line on EVERY run, including
      days it finds nothing. Do not hand-edit it. If the date is more than ~2 days
      stale, the scan is not running — see "when the heartbeat goes stale" below. -->
-**Daily scan last completed: 2026-12-27** (scanning for new coding models: 64GB-fittable open weights, and frontier cloud models/versions)
+**Daily scan last completed: 2026-12-28** (scanning for new coding models: 64GB-fittable open weights, and frontier cloud models/versions)
 
 - 2026-09-08 — **GPT-6 Astra (OpenAI) — `gpt-6-astra`** — *the "new codex model"; added by hand
   because the daily scan's scope was open-weights-only until today (widened the same day, see the
@@ -2626,6 +2626,42 @@ survives the toggle, restart the Claude desktop app, which clears the in-memory 
   [newaimodels.org December log](https://newaimodels.org/releases/2026-12),
   [nocode.mba tracker](https://www.nocode.mba/ai-release-tracker/2026/12),
   [The New Stack RSS](https://thenewstack.io/feed/).
+- 2026-12-28 — **Kimi K3.2 Flash (Moonshot) — `kimi-k3.2-flash` — the API is now LIVE, so it becomes a Track B candidate;
+  updates the 2026-12-22 "not a candidate yet" note below** — *announced 2026-12-22.* From Moonshot's API docs: **$0.30 in /
+  $1.20 out per 1M, cached input $0.006**; the launch post gives cache writes as $0.30 (5-min) / $0.60 (1-hour).
+  **1,048,576 context**, output cap 131,072 by default. Effort **low / medium / high / xhigh / max, default `max`**, and
+  thinking cannot be turned off. Moonshot itself says it "tends to overthink" at max, so set and record the effort.
+  Temperature 1.0 and top_p 0.95 are fixed; omit them from requests. **No open weights yet** (promised "shortly") and no
+  parameter count, so it is not a Track A candidate. **Reach it with** a custom provider, like SubQ: Moonshot documents
+  Codex (`base_url = "https://api.moonshot.ai/v1"`, `wire_api = "responses"`) and Claude Code
+  (`https://api.moonshot.ai/anthropic`), but **its guides name only other K3 models, not K3.2 Flash**, so neither route is
+  confirmed for this id. **Gates:** (1) a smoke cell that proves the id resolves and that tool calls work; (2) a Moonshot API
+  key, with the provider block carried in retort's per-run `CODEX_HOME`; (3) **⚠ NOT in `src/retort/pricing.py`** (checked
+  2026-12-28): a Codex run has no computed cost. `TokenPrice(0.30, 0.006, 1.20)` covers input, cached and output, but the
+  cache-write rule applies only to `gpt-5.6` / `gpt-6` ids, so check how writes are reported. Do not trust Claude Code's own
+  cost figure for a non-Anthropic id. Vendor-reported: AutomationBench-AA 76.0, SWE-sweep 13.8; no SWE-bench,
+  Terminal-Bench or DeepSWE figure was found. **Framing:** the cheap tier, at 3× Luna 6 / Haiku 5.5 / SubQ on input and 2.4× on
+  output, where pass-proportion is still a live response. Run it on the routine grid at `low` against Luna 6.
+  *(Updates to listed entries:* **Gemini 4 Argon is retired**: since 2026-12-15 Google routes `gemini-4-argon` to
+  `gemini-4-carbon` at Carbon rates ($4 / $20) for existing projects, and new projects cannot call it, so drop Argon from any
+  Gemini plan. **Gemini Helium**'s default thinking level is **high** per Google's changelog, not the `medium` a tracker gave
+  in the 2026-12-18 entry.
+  *Also this cycle, not candidates:* **Qwen4-35B-A3B-Guillotine-160E** (shpongleholic, 2026-12-26) is an untrained expert-prune
+  of the listed Qwen4-35B-A3B with no standard coding benchmark. **Qwen4-35B-A3B-dsh-adapted** (harness-hub, 2026-12-25) is
+  tuned for the DeepSeek harness, not ours, and shows no reliable gain. **Qwen4-27B-A3B-Coder-Ternary** (ManniX-ITA,
+  2026-12-24) does not load in stock llama.cpp and drops LiveCodeBench from 71 to 41. **Ronin-Coder-35B-A3B** has no released
+  weights. **Loyal-Puli-1.5-30B** (LoyalAI) has a licence that restricts use with Claude. **sci-LLM-jp-4 8B Thinking** (NII) is
+  a Japanese science model and **ETA-RL-27B** (OpenMOSS) is a robot-use agent. **Ling-3.3-flash** (560B) keeps its earlier
+  verdict. GPT-6.3 Sol / Luna are rumours only. No new Anthropic, OpenAI or Gemini model or version since the 2026-12-21
+  Claude 5.6 pair. The New Stack's AI category returned HTTP 403; its RSS feed was read for 2026-12-21 to 12-28, with no
+  further launch.)*
+  Sources: [Moonshot quickstart](https://platform.kimi.ai/docs/guide/kimi-k3-2-flash-quickstart.md),
+  [launch post](https://www.kimi.ai/blog/kimi-k3-2-flash),
+  [LLM Gateway](https://llmgateway.io/models/kimi-k3.2-flash),
+  [Codex guide](https://platform.kimi.ai/docs/guide/codex-kimi.md),
+  [Claude Code guide](https://platform.kimi.ai/docs/guide/claude-code-kimi.md),
+  [Gemini changelog](https://aistudio.google.com/docs/changelog),
+  [The New Stack RSS feed](https://thenewstack.io/feed/).
 
 *Not a candidate yet, 2026-12-22, re-check when weights land:* **Kimi K3.2 Flash** (Moonshot, 2026-12-22) — coding- and
 agent-capable, 1M context, API planned at $0.30 / $1.20 per 1M. Moonshot promises API access and open weights "in the
