@@ -579,7 +579,7 @@ invest in the solver dependency, master.db merge, and first-class docs.
 <!-- SCAN-HEARTBEAT: the daily scan rewrites the next line on EVERY run, including
      days it finds nothing. Do not hand-edit it. If the date is more than ~2 days
      stale, the scan is not running — see "when the heartbeat goes stale" below. -->
-**Daily scan last completed: 2026-12-29** (scanning for new coding models: 64GB-fittable open weights, and frontier cloud models/versions)
+**Daily scan last completed: 2026-12-30** (scanning for new coding models: 64GB-fittable open weights, and frontier cloud models/versions)
 
 - 2026-09-08 — **GPT-6 Astra (OpenAI) — `gpt-6-astra`** — *the "new codex model"; added by hand
   because the daily scan's scope was open-weights-only until today (widened the same day, see the
@@ -2660,6 +2660,46 @@ survives the toggle, restart the Claude desktop app, which clears the in-memory 
   [LLM Gateway](https://llmgateway.io/models/kimi-k3.2-flash),
   [Codex guide](https://platform.kimi.ai/docs/guide/codex-kimi.md),
   [Claude Code guide](https://platform.kimi.ai/docs/guide/claude-code-kimi.md),
+  [Gemini changelog](https://aistudio.google.com/docs/changelog),
+  [The New Stack RSS feed](https://thenewstack.io/feed/).
+- 2026-12-30 — **Muse-Glimmer-1.5-30B-Fable-Coder (Rumiii) — `Rumiii/Muse-Glimmer-1.5-30B-Fable-Coder` — LOW priority: its
+  card reports no benchmark at all** — *a community GGUF of it was created 2026-12-30; the model repo's own date was not
+  checked. A coding-agent fine-tune of the listed **Muse Glimmer 1.5 30B** (2026-12-18 entry).* **Apache 2.0**, plus Meta's
+  usage policy. ~29.6B dense including the vision encoder, with the base's 1M context. Trained on `nvidia/Open-SWE-Traces`
+  for Python repository work in agent loops: explore, edit, run commands, run tests. Despite the name, the card says it is
+  not distilled from an Anthropic model. **Fit:** BF16 is ~60 GB; a 4-bit build should match the base's ~17–18 GB, so it
+  **fits 64GB**, but no quant size was read. **Serving:** a GGUF exists (mradermacher); no MLX build was confirmed. The card
+  documents vLLM with **`muse_glimmer`** tool-call and reasoning parsers, not our parser family, so smoke-test a real call
+  through Hermes. **Record per CLAUDE.md:** temperature 1.0 / top_p 0.95 / top_k 64 (the temp-1.0 trap), and effort, where
+  the card recommends `high` or `xhigh` for coding. That is costly on a model that decodes at only ~17.7 tok/s here. **Why
+  list it:** a matched-base probe of coding post-training on Muse. Run it only against a stock Muse Glimmer 1.5 cell on the
+  same quant scheme, and after the two Muse variants above that publish results (EfficientThink and the Hermes-Agent LoRA).
+  *(Also this cycle, not candidates:* **Muse-Glimmer-1.5-30B-Ora** (oracomputing, 2026-12-22) is a requant of the listed Muse
+  Glimmer 1.5 at **8.88 GB (2.5 bpw) or 10.74 GB (3.1 bpw)**, with Meta's DFlash-2 drafter. The author reports the 2.5 bpw
+  build level with BF16: Terminal-Bench 2.1 74.2 vs 74.2, DeepSWE 68.1 vs 66.4. Those runs used dequantized weights in vLLM,
+  not llama.cpp. It was tested on llama.cpp v1.2.0, newer than the 0.9.0 recorded here. Like the ISTA-DASLab requant noted
+  2026-12-25, it is worth trying as a speed lever for Muse; measure the stall rate first. **Muse-Glimmer-1.5-30B-STQ-Basalt**
+  runs only in the Basalt runtime. **Swift-Qwen4-35B-A3B-Hermes-LoRA-Merged** (deeno13, 2026-12-26) is an attention-only LoRA
+  on the listed Swift-Qwen4, BF16 only, whose sole evidence is the author's own 30-task suite (30/30 vs 27/30).
+  **Perdix-Coder-30B** (prismdata, 2026-12-29) is a Korean tool-call LoRA on Muse whose card says multi-step agent
+  reliability is not established. **Qwen4-35B-A3B-Cyber** (InfronAI, 2026-12-28) is a security-refusal LoRA. **MiniCPM-o 5.5**
+  (OpenBMB, 2026-12-29, 35B-A3B) is a live audio-video model with no coding benchmark. **MOBIUS-1 Flash** (vLLM-SR,
+  2026-12-28, 9B) is a decision model. **LLaVA-OneVision-2.5**, **Sprout 1.1**, **MAGI-2.5**, **HyDeNovo-1.0**, **Pingo** and
+  **Tablextract** are vision, interpretability, video, protein, speech and table-extraction releases. **Ling-3.3-flash**
+  (560B) keeps its earlier verdict. **Kimi K3.2 Flash** still has no weights on the trackers read.
+  **Update to the 2026-12-18 GPT-6.3 Astra entry:** `gpt-6.3-astra` is now in `src/retort/pricing.py`, and a web-search
+  summary says ChatGPT-login Codex needs CLI **0.177.1 or newer**, above the 0.171.0 recorded here. The summary did not name
+  its source page, so treat that as unverified and check it on a smoke cell. No new Anthropic or Gemini model or version since the 2026-12-21 Claude 5.6 pair, per their own docs. **Coverage
+  gap:** OpenAI's model page and changelogs could not be fetched, so "no new OpenAI model" rests on trackers and a web search.
+  The New Stack's AI category refused the fetcher; its RSS feed was read for 2026-12-26 to 12-29, with no model launch. The
+  Hugging Face "coder" and "agent" searches reached back only to 2026-12-29, so small repos from 12-26 to 12-28 may be
+  missing.)*
+  Sources: [HF card](https://huggingface.co/Rumiii/Muse-Glimmer-1.5-30B-Fable-Coder),
+  [GGUF](https://huggingface.co/mradermacher/Muse-Glimmer-1.5-30B-Fable-Coder-GGUF),
+  [Muse Ora GGUF](https://huggingface.co/oracomputing/Muse-Glimmer-1.5-30B-Ora-GGUF),
+  [newaimodels.org December log](https://newaimodels.org/releases/2026-12),
+  [nocode.mba tracker](https://www.nocode.mba/ai-release-tracker/2026/12),
+  [Claude models](https://platform.claude.com/docs/en/about-claude/models/overview),
   [Gemini changelog](https://aistudio.google.com/docs/changelog),
   [The New Stack RSS feed](https://thenewstack.io/feed/).
 
