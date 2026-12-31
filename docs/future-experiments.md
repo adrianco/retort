@@ -579,7 +579,7 @@ invest in the solver dependency, master.db merge, and first-class docs.
 <!-- SCAN-HEARTBEAT: the daily scan rewrites the next line on EVERY run, including
      days it finds nothing. Do not hand-edit it. If the date is more than ~2 days
      stale, the scan is not running — see "when the heartbeat goes stale" below. -->
-**Daily scan last completed: 2026-12-30** (scanning for new coding models: 64GB-fittable open weights, and frontier cloud models/versions)
+**Daily scan last completed: 2026-12-31** (scanning for new coding models: 64GB-fittable open weights, and frontier cloud models/versions)
 
 - 2026-09-08 — **GPT-6 Astra (OpenAI) — `gpt-6-astra`** — *the "new codex model"; added by hand
   because the daily scan's scope was open-weights-only until today (widened the same day, see the
@@ -2699,6 +2699,48 @@ survives the toggle, restart the Claude desktop app, which clears the in-memory 
   [Muse Ora GGUF](https://huggingface.co/oracomputing/Muse-Glimmer-1.5-30B-Ora-GGUF),
   [newaimodels.org December log](https://newaimodels.org/releases/2026-12),
   [nocode.mba tracker](https://www.nocode.mba/ai-release-tracker/2026/12),
+  [Claude models](https://platform.claude.com/docs/en/about-claude/models/overview),
+  [Gemini changelog](https://aistudio.google.com/docs/changelog),
+  [The New Stack RSS feed](https://thenewstack.io/feed/).
+
+- 2026-12-31 — **Qwen4-35B-A3B-Terse-Coder (Shockem) — `Shockem/Qwen4-35B-A3B-Terse-Coder-GGUF` — LOW priority: small
+  self-run evaluations only** — *GGUF repo created 2026-12-29; a community fine-tune of the listed **Qwen4-35B-A3B**
+  (2026-12-04 entry) for coding with shorter reasoning.* **Apache 2.0.** **Q4_K_M is 38.43 GB on disk, so it fits 64GB**
+  under the ~48 GB bar (Q5_K_M is 43.14 GB; Q6_K and Q8_0 are too big). That is more than Swift-Qwen4's 33.6 GiB, so check
+  memory at our agent's context. The author claims about half the base's thinking tokens. On the author's own suites, base vs
+  Terse: Unseen Blind 37 vs 44 of 52, Real-World 7 vs 10 of 12, WebDev 13 vs 16 of 20, but **Agentic 11 vs 11 of 12** and
+  HumanEval+ 151 vs 150 of 164. **No SWE-bench, Terminal-Bench or DeepSWE result**, and the training data and method are not
+  stated. **Gates:** (1) it needs a llama.cpp "with qwen4exp support", and the card does not say whether that is mainline;
+  (2) the card claims "cleaner tool calling" but names no parser, so smoke-test a real call through Hermes; (3) no MLX build
+  is named. **Record per CLAUDE.md:** recommended sampling, thinking default and native context are not stated, so set, verify
+  and record all three. **Why list it:** the same question as Swift-Qwen4 (2026-12-23 entry), whether shorter reasoning
+  survives an agent loop. Run Swift-Qwen4 first, because it publishes agentic numbers and MLX builds, and use the same stock
+  Qwen4-35B-A3B control.
+  *(Also this cycle, not candidates:* **Uni-Merge-Qwen4-35B-A3B-General-10in1** (inclusionAI, 2026-12-27) is a training-free
+  merge of ten Qwen4-35B-A3B derivatives, several of them listed here. Its Q4_K_M is 41.10 GiB, and the gains it reports over
+  the base are small (LiveCodeBench 48.0 to 50.9, BFCL v3 multi-turn 35.1 to 37.8), with no agentic coding result.
+  **LastKV-Qwen4-Preview** (Zefan Cai, 2026-12-30) shrinks the base's global KV cache 10× but runs only on a patched vLLM.
+  Two repackagings of our 80B incumbent, Qwen3-Coder-Next, cannot run here as shipped: **…-20GB-HEALED** (Spagyria,
+  2026-12-30, 19.5 GB) needs its own decoder script and has a restrictive runtime licence, and **…-StrataMoE**
+  (Asystemoffields, 2026-12-31) needs a Linux x86 fork of llama.cpp. **Muse-Glimmer-1.5-30B-AgentCoder** (br1-pist,
+  2026-12-30) is trained for answering from supplied records, not coding, despite its name. **Gray-Coder-One-14B** (GrayArea
+  Labs, 2026-12-29) is a Qiskit specialist on Qwen2.5-Coder-14B. **LFM2.5-8B-A1B-Hermes-Agentic-Coder-Abliterated-v3**
+  (DuoNeural) lists a 3,072-token context, too short for an agent loop. **Marlin-4B** (Simeron AI, 2026-12-29) is a general 4B
+  model; only a third-party summary was read, and it gives no coding result. **Qwen-Audio-4**, **Qwen-Image-3.5**,
+  **LLaDA3.0-Live**, **SeedWorld 1.0** and **Xiaomi-Robotics-2** are audio, image, speech, world-model and robotics releases.
+  **Grok 5 beta** (xAI, 2026-12-31) is a teaser for selected users with no public API. **Kimi K3.2 Flash** still has no
+  weights. No new Anthropic, OpenAI or Gemini text model or version since the 2026-12-21 Claude 5.6 pair, and this time
+  all three vendors' own model or changelog pages loaded, which closes the 2026-12-30 OpenAI gap. Codex CLI 0.180.0
+  (2026-12-23) names no new model. **Coverage gaps:** The New Stack's AI category returned HTTP 403, and its RSS feed was
+  read for 2026-12-29 to 12-31 only, partly as a summary, with no new launch. The Hugging Face "agent" search reached back
+  only to 2026-12-29.)*
+  Sources: [HF card](https://huggingface.co/Shockem/Qwen4-35B-A3B-Terse-Coder-GGUF),
+  [Uni-Merge](https://huggingface.co/inclusionAI/Uni-Merge-Qwen4-35B-A3B-General-10in1),
+  [LastKV](https://huggingface.co/ZefanCai/LastKV-Qwen4-Preview),
+  [Qwen3-Coder-Next HEALED](https://huggingface.co/Spagyria/Qwen3-Coder-Next-80B-A3B-20GB-HEALED),
+  [StrataMoE](https://huggingface.co/Asystemoffields/Qwen3-Coder-Next-80B-A3B-StrataMoE),
+  [newaimodels.org December log](https://newaimodels.org/releases/2026-12),
+  [OpenAI changelog](https://developers.openai.com/api/docs/changelog),
   [Claude models](https://platform.claude.com/docs/en/about-claude/models/overview),
   [Gemini changelog](https://aistudio.google.com/docs/changelog),
   [The New Stack RSS feed](https://thenewstack.io/feed/).
