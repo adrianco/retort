@@ -579,7 +579,7 @@ invest in the solver dependency, master.db merge, and first-class docs.
 <!-- SCAN-HEARTBEAT: the daily scan rewrites the next line on EVERY run, including
      days it finds nothing. Do not hand-edit it. If the date is more than ~2 days
      stale, the scan is not running — see "when the heartbeat goes stale" below. -->
-**Daily scan last completed: 2026-12-31** (scanning for new coding models: 64GB-fittable open weights, and frontier cloud models/versions)
+**Daily scan last completed: 2027-01-01** (scanning for new coding models: 64GB-fittable open weights, and frontier cloud models/versions)
 
 - 2026-09-08 — **GPT-6 Astra (OpenAI) — `gpt-6-astra`** — *the "new codex model"; added by hand
   because the daily scan's scope was open-weights-only until today (widened the same day, see the
@@ -2741,6 +2741,66 @@ survives the toggle, restart the Claude desktop app, which clears the in-memory 
   [StrataMoE](https://huggingface.co/Asystemoffields/Qwen3-Coder-Next-80B-A3B-StrataMoE),
   [newaimodels.org December log](https://newaimodels.org/releases/2026-12),
   [OpenAI changelog](https://developers.openai.com/api/docs/changelog),
+  [Claude models](https://platform.claude.com/docs/en/about-claude/models/overview),
+  [Gemini changelog](https://aistudio.google.com/docs/changelog),
+  [The New Stack RSS feed](https://thenewstack.io/feed/).
+
+- 2027-01-01 — **Agnes-3.1-Flash (Agnes AI) — `Agnes-AI/Agnes-3.1-Flash`** — *repo created **2026-12-31**; the first
+  Agnes-lineage candidate, in the same architecture style as the listed Qwen4-35B-A3B and slightly larger.* **Apache 2.0.**
+  **~42B MoE backbone / ~4.4B active** (256 routed experts, 8 active + 1 shared; 3:1 Gated DeltaNet / sparse attention), plus
+  a 20B n-gram embedding table, a 0.9B MTP module and a vision encoder (dead weight for retort). 1,048,576 context. Layers
+  16–27 are a **weight-shared recurrent block**, so it is also a looped model. **Fit:** community GGUFs (Preyazz) are
+  **38.74 GB at Q4_K_M, 35.78 GB at IQ4_XS, 31.98 GB at IQ3_M**, each including ~10.5 GiB of n-gram table that the card
+  places on the CPU side with `-ot "per_layer_token_embd.weight=CPU"`. Under the ~48 GB bar, but on unified memory that flag
+  may not save anything, so probe memory at our agent's context against exp-62's 54 GB ceiling. Vendor-reported against
+  Qwen4-35B-A3B: **DeepSWE 1.1 73.5 vs 61.8, Terminal-Bench 4.1 27.9 vs 21.7**. Agnes ran its own numbers on its own harness
+  and took the comparators from Artificial Analysis, so this is not a like-for-like test. No SWE-bench Verified row was found.
+  **Serving:** the vendor documents only vLLM / Transformers with a bundled `agnes_moe` plugin. The Preyazz card says its
+  GGUFs needed a converter patch but no llama.cpp runtime change (tested on b13263, newer than the b12110 recorded here), and
+  that OpenAI-style tool calls worked on llama-server with Vulkan. No Metal result was found for the GGUFs. The only 4-bit MLX
+  build found (`vanch007/…-Uncensored-oQ4e-mtp`, 39.35 GB) is an **abliterated** variant, so it is not the stock model; it needs
+  an oMLX build that aliases `agnes_moe` to `qwen4_exp`, and its author reports 57–70 tok/s decode on an M3 Max.
+  **Gates:** (1) upgrade llama.cpp, then confirm the runtime executes the recurrent block, since a silent single pass would
+  score a weaker model (see Inkling 2 Mini); (2) smoke-test a real tool call through Hermes, because the vendor ships its own
+  parser; (3) measure the stall rate first. **Record per CLAUDE.md:** temperature 1.0 / top_p 0.95 / top_k 20 (the temp-1.0
+  trap), thinking on by default, effort `xhigh` by default (also `medium`, `low`). **Why it earns a slot:** the highest DeepSWE
+  claim of any local candidate here at this footprint. Priority: after the stock Qwen4-35B-A3B cell, which is its natural
+  control; the quants are a day old, so let the builds settle first.
+  Sources: [HF card](https://huggingface.co/Agnes-AI/Agnes-3.1-Flash),
+  [GGUF](https://huggingface.co/Preyazz/Agnes-3.1-Flash-GGUF),
+  [MLX 4-bit, abliterated](https://huggingface.co/vanch007/Agnes-3.1-Flash-Uncensored-oQ4e-mtp).
+- 2027-01-01 — **Grok 5 beta (xAI / SpaceX) — `grok-5-beta` — BLOCKED on access; updates the 2026-12-31 "teaser" note** —
+  *announced **2026-12-31**; the vendor's docs now list an id and prices.* Under 256K prompt tokens: **$1.00 in / $3.00 out per
+  1M, cached $0.10 during the beta; list $2.00 / $6.00 / $0.20**. At 256K and above the rates double. Listed context **576K**;
+  a 1M option is to cost 3× standard after the beta. Effort levels are **not documented** on the pages read. No open weights.
+  **Not runnable today:** the docs limit API access to "selected enterprise teams during the beta", and neither page mentions
+  Codex CLI or Claude Code. The vendor has its own CLI, Grok Build, for which retort has no runner. **⚠ NOT in
+  `src/retort/pricing.py`** (checked 2027-01-01), so a Codex-routed run would have no computed cost; use list price, not the
+  beta discount, and note that the table has no long-context tier. Vendor-reported: Terminal-Bench 4.1 67.7 (Opus 5.6 73.7,
+  GPT-6.3 Astra 66.2), CodeBench 4.1 67.5 (Astra 67.7, Opus 5.6 63.9). **Framing:** Sol / Sonnet input price with cheaper
+  output, so the question is cost and clock at matched effort. Re-check at general availability.
+  *(Also this cycle, not candidates:* **Xing4.1-Flash** (China Telecom, 2026-12-30) is 285B-A17B, the size already excluded as
+  Xing4.1-Preview. **Agnes-3.1-Pro** is ~147B-A8.3B plus a 51B table, ~74 GB at 4-bit for the backbone alone, oversized.
+  **River-1-Base** (River AI, 2026-12-31) is a 2.66T base model. **Sage-NCP-Preview-9B-Agent** (InternLM, 2026-12-23, Apache
+  2.0) fits but reports below Qwen3.5-9B on coding (Terminal-Bench 2.1 16.5 vs 30.4) and needs a vLLM fork.
+  **Rune-Coder-30B-A3B** is a LoRA on Qwen3-Coder-30B that its own card calls statistically indistinguishable from the parent.
+  **Muse-Glimmer-1.5-30B-Pi-Coder-Sec-RLVR** (schaoufi, 2026-12-31) is tuned for the Pi agent, not ours, with only a small
+  in-house suite (113 to 120 of 126). **Muse-Glimmer-1.5-30B-Ora-1.9bpw** has vLLM / ExLlamaV3 builds only and drops DeepSWE
+  from 66.4 to 57.5. **SkyCUA** 27B / 9B are computer-use agents. **HyperCLOVA X OMNI** (NAVER, 2026-12-30) is a multimodal
+  announcement with no size or access details. **Kimi K3.2 Flash** still has no weights. Google is doubling Gemini 3.8 / 3.6
+  Flash prices, which affects no listed entry. No new Anthropic, OpenAI or Gemini text model or version since the 2026-12-21
+  Claude 5.6 pair, per the vendors' own pages. **Coverage gaps:** The New Stack's AI category returned HTTP 403; its RSS feed was
+  read through 2026-12-31, with no model launch. Hugging Face searches reached back to 2026-12-29 ("coder") and 2026-12-30
+  ("agent"). The 2027-01 tracker pages do not exist yet.)*
+  Sources: [Grok 5 announcement](https://spacexsi.com/news/grok-5),
+  [Grok model docs](https://docs.grok.com/docs/models),
+  [Xing4.1-Flash](https://huggingface.co/XingChen-AGI/Xing4.1-Flash),
+  [Agnes-3.1-Pro](https://huggingface.co/Agnes-AI/Agnes-3.1-Pro),
+  [Sage-NCP](https://huggingface.co/internlm/Sage-NCP-Preview-9B-Agent),
+  [Rune-Coder](https://huggingface.co/vaishnav-kakade01/Rune-Coder-30B-A3B),
+  [newaimodels.org December log](https://newaimodels.org/releases/2026-12),
+  [nocode.mba tracker](https://www.nocode.mba/ai-release-tracker/2026/12),
+  [OpenAI models](https://developers.openai.com/api/docs/models),
   [Claude models](https://platform.claude.com/docs/en/about-claude/models/overview),
   [Gemini changelog](https://aistudio.google.com/docs/changelog),
   [The New Stack RSS feed](https://thenewstack.io/feed/).
