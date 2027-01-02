@@ -579,7 +579,7 @@ invest in the solver dependency, master.db merge, and first-class docs.
 <!-- SCAN-HEARTBEAT: the daily scan rewrites the next line on EVERY run, including
      days it finds nothing. Do not hand-edit it. If the date is more than ~2 days
      stale, the scan is not running — see "when the heartbeat goes stale" below. -->
-**Daily scan last completed: 2027-01-01** (scanning for new coding models: 64GB-fittable open weights, and frontier cloud models/versions)
+**Daily scan last completed: 2027-01-02** (scanning for new coding models: 64GB-fittable open weights, and frontier cloud models/versions)
 
 - 2026-09-08 — **GPT-6 Astra (OpenAI) — `gpt-6-astra`** — *the "new codex model"; added by hand
   because the daily scan's scope was open-weights-only until today (widened the same day, see the
@@ -2800,6 +2800,44 @@ survives the toggle, restart the Claude desktop app, which clears the in-memory 
   [Rune-Coder](https://huggingface.co/vaishnav-kakade01/Rune-Coder-30B-A3B),
   [newaimodels.org December log](https://newaimodels.org/releases/2026-12),
   [nocode.mba tracker](https://www.nocode.mba/ai-release-tracker/2026/12),
+  [OpenAI models](https://developers.openai.com/api/docs/models),
+  [Claude models](https://platform.claude.com/docs/en/about-claude/models/overview),
+  [Gemini changelog](https://aistudio.google.com/docs/changelog),
+  [The New Stack RSS feed](https://thenewstack.io/feed/).
+
+- 2027-01-02 — **MiniCPM5-15B-A2.5B (OpenBMB) — `openbmb/MiniCPM5-15B-A2.5B`** — *a gap entry, not a last-cycle drop: the
+  repo was created **2026-11-18** and earlier scans missed it; it surfaced in today's Hugging Face trending list. First
+  OpenBMB-lineage candidate.* **Apache 2.0**, **15B total / 2.5B active MoE** (160 routed experts, 16 active + 1 shared; 28
+  layers), **524,288 context**. First-party **GGUF at 9.12 GB (Q4_K_M) or 16 GB (Q8_0)**, so it **fits 64GB** with most of the
+  memory free. Vendor-run: **SWE-bench Verified 68.4, against 67.8 for Qwen3.6-35B-A3B (our incumbent) in the same table**,
+  SWE-bench Pro 52.2, Terminal-Bench 2.1 50.2. No DeepSWE figure. (Other entries here quote 69.9 and 73.4 for that incumbent
+  from other sources, so do not mix them.) **Serving:** the card says stock llama.cpp **b12847 or later**, newer than the
+  b12110 recorded here, so upgrade first. A first-party MLX 4-bit repo exists and runs through **MLX-VLM**; it was not read, and
+  oMLX support is unconfirmed. **Gates:** (1) tool calls use the model's own **`minicpm5`** parser, not our `qwen3_coder` /
+  `hermes` family, and the card recommends SGLang for tool calling, so smoke-test a real call through Hermes; (2) measure the
+  stall rate first. **Record per CLAUDE.md:** thinking is on by default and prior thinking is kept in history; thinking
+  sampling is temperature 1.0 / top_p 0.95 / min_p 0 (the temp-1.0 trap). Set min_p explicitly, because the card warns that
+  llama.cpp's 0.05 default can cause repetition. It also suggests repetition_penalty 1.05 if needed, the setting that derailed
+  our tool loop before. **Why it earns a slot:** it claims our incumbent's SWE-bench score at less than half the parameters, so
+  it is a cheap test of how small a local agent model can be. Priority: beside Ornith-1.5-9B among the small models, below the
+  27B–35B coders.
+  *(Also this cycle, not candidates:* **Neo-Lite-Base** (206B-A4B) and **Neo-Flash-Base** (426B-A7B) (Arcee AI, 2027-01-01,
+  OpenMDW-1.1) are pretrained base models and oversized, ~103 GB and ~213 GB at 4-bit; Arcee promises post-trained versions.
+  **Ajax-9B** (pewdsiepie, 2026-12-29) is a Qwen3.5-9B fine-tune for the Odysseus app with web-research scores and no coding
+  benchmark. **Qwen4-27B-12GB-1M-Gauss8D-Coder-DevEdition** (InVRAM, 2026-12-27) is, despite its name, a build of the listed
+  Qwen3.8-27B whose proprietary runtime is offered for Linux and Windows only. **PhaseQwen4-35B-A3B** (2026-12-30) needs a
+  patched llama.cpp and **Qwen4-35B-A3B-Strata** (2026-12-04) needs the Strata app; both repackage the listed Qwen4-35B-A3B and
+  report no standard coding benchmark. **zen7-coder-35b-a3b** (zenlm, 2026-12-12, mirrored 2027-01-01) has no benchmark, and its
+  card says its checksums disagree. **Superintelligence-1** is a 73M research model and **Qwen3.8-27B-Riemann-8K** is a Lean
+  prover. **River-1-Base**, **Grok 5 beta**, **Xing4.1-Flash** and **Kimi K3.2 Flash** keep their earlier verdicts. No new
+  Anthropic, OpenAI or Gemini text model or version since the 2026-12-21 Claude 5.6 pair, per the vendors' own pages.
+  **Coverage gaps:** The New Stack's AI category returned HTTP 403; its RSS feed was read for 2026-12-23 to 2027-01-01, partly as
+  a summary, with no further launch. The Hugging Face "coder" search reached back only to 2026-12-29.)*
+  Sources: [HF card](https://huggingface.co/openbmb/MiniCPM5-15B-A2.5B),
+  [GGUF](https://huggingface.co/openbmb/MiniCPM5-15B-A2.5B-GGUF),
+  [Neo-Lite-Base](https://huggingface.co/arcee-ai/Neo-Lite-Base),
+  [Ajax-9B](https://huggingface.co/pewdsiepie/Ajax-9B),
+  [newaimodels.org January log](https://newaimodels.org/releases/2027-01),
   [OpenAI models](https://developers.openai.com/api/docs/models),
   [Claude models](https://platform.claude.com/docs/en/about-claude/models/overview),
   [Gemini changelog](https://aistudio.google.com/docs/changelog),
